@@ -1589,12 +1589,6 @@
         refs.shortNameInp.setAttribute('data-supplier-alias', '1');
         refs.shortNameInp.setAttribute('data-required-msg', '请输入供应商别名');
         body.appendChild(formRow('供应商别名', true, refs.shortNameInp));
-        var aliasTip = document.createElement('div');
-        aliasTip.className = 'store-form__tip';
-        aliasTip.style.cssText = 'margin:-4px 0 12px 168px;font-size:12px;color:#999;line-height:1.5;';
-        aliasTip.textContent =
-            '必填，最多20个字符（10个汉字），汉字计2、英文/数字计1。由平台运营维护，用于 C 端供应商标题。存量未填列表显示「-」，编辑时若为空会按名称预填，提示「请填写对外简称」。';
-        body.appendChild(aliasTip);
         refs.typeSel = sel(
             [
                 { value: '', label: '请选择供应商类型' },
@@ -1803,18 +1797,21 @@
             if (!shortName && tr.getAttribute('data-short-name')) {
                 shortName = String(tr.getAttribute('data-short-name') || '').trim();
             }
-            /* 历史空别名：预填供应商名称，提示填写对外简称 */
+            /* 历史空别名：预填供应商名称 */
             refs.shortNameInp.value = shortName || nameVal;
-            if (!shortName && nameVal) {
-                aliasTip.textContent = '请填写对外简称';
-            }
             refs.regionInp.value = cellPlainText(c[4]);
             if (refs.detailTa) refs.detailTa.value = cellPlainText(c[5]);
             var tmap = { 品牌商: 'brand', 代理商: 'agent', 个人: 'person' };
             refs.typeSel.value = tmap[cellPlainText(c[6])] || '';
             refs.contactInp.value = cellPlainText(c[7]);
-            if (refs.phoneInp) refs.phoneInp.value = cellPlainText(c[8]);
-            refs.verifyInp.value = '';
+            var phoneShown = cellPlainText(c[8]);
+            var demo = window.MdmEntryMaterials && window.MdmEntryMaterials.archiveBusinessDemo
+                ? window.MdmEntryMaterials.archiveBusinessDemo('supplier', nameVal)
+                : null;
+            if (refs.phoneInp) {
+                refs.phoneInp.value = /^1\d{10}$/.test(phoneShown) ? phoneShown : ((demo && demo.phone) || phoneShown);
+            }
+            refs.verifyInp.value = '123456';
             var sid = cellPlainText(c[0]);
             var sname = cellPlainText(c[2]);
             if (window.LFSettleCycleStore && window.LFSettleCycleStore.getSupplier) {
@@ -3249,7 +3246,7 @@
             var cells = tr.querySelectorAll('td');
             var supplierId = cells[0] ? cellPlainText(cells[0]) : '';
             var supplierName = cells[2] ? cellPlainText(cells[2]) : '';
-            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName);
+            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName) || '沪南一号仓';
             var bundle = createSupplierFormBundle({
                 includeInboundWarehouse: true,
                 initialInboundWarehouse: inboundWarehouse

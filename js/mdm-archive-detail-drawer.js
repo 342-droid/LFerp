@@ -6431,7 +6431,6 @@
                 settleAmount: '—',
                 related: 'ST_357556279620669440',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-31 13:58:02',
                 exception: '—'
             },
@@ -6452,7 +6451,6 @@
                 settleAmount: '—',
                 related: 'ST_2086759712106688514',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-16 09:10:00',
                 exception: '—'
             },
@@ -6473,7 +6471,6 @@
                 settleAmount: '0.24',
                 related: 'ST_2088198765544431618',
                 triggerNode: '售后期结束',
-                poolStatus: '已入池',
                 orderTime: '2026-10-13 10:22:00',
                 exception: '—'
             },
@@ -6494,7 +6491,6 @@
                 settleAmount: '1.50',
                 related: 'ST_351310165011607552',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-30 18:05:11',
                 exception: '—'
             },
@@ -6515,7 +6511,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '售后期结束',
-                poolStatus: '待入池',
                 orderTime: '2026-10-08 14:20:00',
                 exception: '—'
             },
@@ -6536,7 +6531,6 @@
                 settleAmount: '—',
                 related: 'ST_358643443066482688',
                 triggerNode: '订单履约确认后',
-                poolStatus: '未入池',
                 orderTime: '2026-09-10 11:05:00',
                 exception: '未配置供应商结算账户或结算主体'
             }
@@ -6573,7 +6567,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '订单履约确认后',
-                poolStatus: '待入池',
                 orderTime: '2026-11-29 09:20:00',
                 exception: '—'
             },
@@ -6594,7 +6587,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '订单履约确认后',
-                poolStatus: '待入池',
                 orderTime: '2026-11-29 09:40:00',
                 exception: '—'
             },
@@ -6615,7 +6607,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '订单履约确认后',
-                poolStatus: '—',
                 orderTime: '2026-11-29 10:10:00',
                 exception: '—'
             },
@@ -6636,7 +6627,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '订单履约确认后',
-                poolStatus: '—',
                 orderTime: '2026-11-29 10:30:00',
                 exception: '—'
             }
@@ -6646,10 +6636,10 @@
     function settleStatusTagHtml(v) {
         var text = String(v || '—');
         var safe = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        if (/已结款|已入账|已清分|已入池/.test(text)) {
+        if (/已结款|已入账|已清分/.test(text)) {
             return { html: '<span class="status active">' + safe + '</span>' };
         }
-        if (/异常|失败|未入池/.test(text)) {
+        if (/异常|失败/.test(text)) {
             return { html: '<span class="status inactive">' + safe + '</span>' };
         }
         return safe;
@@ -6662,15 +6652,14 @@
             el(
                 'p',
                 'erp-page__note mdm-detail-note',
-                '本页展示该供应商订单行的采购款清分明细（货款入池），与门店「佣金/分佣」无关。链路：清分 → 结算/结款 → 入账；结款单汇总请到结算中心「供应商结算」查看。'
+                '链路：清分 → 结算/结款 → 入账；结款单汇总请到结算中心「供应商结算」查看。'
             )
         );
 
         var state = {
             query: '',
             clearStatus: '',
-            settleStatus: '',
-            poolStatus: ''
+            settleStatus: ''
         };
         var summaryHost = el('div');
         var tableHost = el('div');
@@ -6694,7 +6683,6 @@
             return listSupplierClearingDemo(r).filter(function (row) {
                 if (state.clearStatus && row.clearStatus !== state.clearStatus) return false;
                 if (state.settleStatus && row.settleStatus !== state.settleStatus) return false;
-                if (state.poolStatus && row.poolStatus !== state.poolStatus) return false;
                 if (state.query) {
                     var q = state.query.toLowerCase();
                     var blob = (row.orderNo + ' ' + row.lineNo + ' ' + row.product).toLowerCase();
@@ -6743,7 +6731,6 @@
                 '扣减合计',
                 '净额',
                 '起算节点',
-                '入池状态',
                 '清分状态',
                 '结算状态',
                 '入账状态',
@@ -6763,7 +6750,6 @@
                     moneyText(row.deduct),
                     moneyText(row.net),
                     row.triggerNode || '—',
-                    settleStatusTagHtml(row.poolStatus),
                     settleStatusTagHtml(row.clearStatus),
                     settleStatusTagHtml(row.settleStatus),
                     settleStatusTagHtml(row.postingStatus),
@@ -6827,45 +6813,27 @@
             settleSel.appendChild(o);
         });
 
-        var poolSel = document.createElement('select');
-        poolSel.className = 'store-ledger-filter__control';
-        [
-            ['', '全部'],
-            ['待入池', '待入池'],
-            ['已入池', '已入池'],
-            ['未入池', '未入池']
-        ].forEach(function (opt) {
-            var o = document.createElement('option');
-            o.value = opt[0];
-            o.textContent = opt[1];
-            poolSel.appendChild(o);
-        });
-
         var btnQuery = mkBtn('查询', true);
         var btnReset = mkBtn('重置', false);
         btnQuery.addEventListener('click', function () {
             state.query = String(qInp.value || '').trim();
             state.clearStatus = clearSel.value;
             state.settleStatus = settleSel.value;
-            state.poolStatus = poolSel.value;
             render();
         });
         btnReset.addEventListener('click', function () {
             qInp.value = '';
             clearSel.value = '';
             settleSel.value = '';
-            poolSel.value = '';
             state.query = '';
             state.clearStatus = '';
             state.settleStatus = '';
-            state.poolStatus = '';
             render();
         });
 
         filterBar.appendChild(filterField('关键词', qInp));
         filterBar.appendChild(filterField('清分状态', clearSel));
         filterBar.appendChild(filterField('结算状态', settleSel));
-        filterBar.appendChild(filterField('入池状态', poolSel));
         var actWrap = el('div', 'store-ledger-filter__actions');
         actWrap.appendChild(btnQuery);
         actWrap.appendChild(btnReset);
