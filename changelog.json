@@ -1,7 +1,112 @@
 {
-  "latestSha": "e4e82258fb0aa82db427b1244cb4ab1782b9e2f9",
-  "total": 683,
+  "latestSha": "32d75a340b6e07761aff19f4221954a4161c3cde",
+  "total": 684,
   "days": [
+    {
+      "date": "2026-11-30",
+      "items": [
+        {
+          "sha": "32d75a3",
+          "type": "feat",
+          "text": "清分补上结算前退款样例，并记下结算后应回退的钱",
+          "author": "sisi",
+          "time": "00:59",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale.html",
+              "module": "",
+              "title": "售后管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-orders.html",
+              "module": "",
+              "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-bill-detail.html",
+              "module": "",
+              "title": "结款详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "module": "",
+              "title": "清分明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "清分台账增加结算前部分退款和全额退款；净额为 0 时结算状态为「结算关闭」，商品名只写商品本身，场景写在备注；新增「结算后回退」，记下已经出过结算单后再转线下、供应商和各分佣方应退的钱"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "清分明细同样放上这四笔结算前退款，全额退款显示结算关闭"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "结算中心 · 丰银宝: 清分明细增加这四笔，可按「结算关闭」筛选"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "text": "结算中心 · 丰银宝: 清分明细增加这四笔，可按「结算关闭」筛选"
+            },
+            {
+              "file": null,
+              "text": "结算关闭不计入待结算"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "text": "详情展示清分净额、结算状态和备注里的退款场景"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-11-29",
       "items": [
