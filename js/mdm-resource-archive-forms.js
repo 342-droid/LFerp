@@ -1674,6 +1674,21 @@
                 : platCfg;
         }
 
+        function lineEffective(cfg, line) {
+            var store = window.LFSettleCycleStore;
+            var procure = line === 'procure';
+            if (store && store.effectiveTrigger && store.effectiveCycle) {
+                return {
+                    trigger: store.effectiveTrigger(cfg, line),
+                    cycle: store.effectiveCycle(cfg, line)
+                };
+            }
+            return {
+                trigger: procure ? (cfg && cfg.procureTrigger) || 'aftersale' : (cfg && cfg.retailTrigger) || 'fulfill',
+                cycle: procure ? (cfg && cfg.procureCycle) || '7' : (cfg && cfg.retailCycle) || '1'
+            };
+        }
+
         function appendSettleLine(line) {
             var procure = line === 'procure';
             var strategyName = kind + '-' + line + '-settle-strategy';
@@ -1681,10 +1696,9 @@
             var triggerText = procure ? '代采起算节点' : '零售起算节点';
             var cycleText = procure ? '代采结算周期' : '零售结算周期';
             var inheritText = procure ? '跟随代采平台默认' : '跟随零售平台默认';
-            var platTrigger = procure
-                ? platCfg.procureTrigger || 'aftersale'
-                : platCfg.retailTrigger || 'fulfill';
-            var platCycle = procure ? platCfg.procureCycle || '7' : platCfg.retailCycle || '1';
+            var platLine = lineEffective(platCfg, line);
+            var platTrigger = platLine.trigger;
+            var platCycle = platLine.cycle;
             var strategyRow = radioGroup(
                 strategyText,
                 true,
@@ -1740,10 +1754,9 @@
                 var inherit = readMode() === 'inherit';
                 var cfg = currentPlatCfg();
                 if (inherit) {
-                    triggerSel.value = procure
-                        ? cfg.procureTrigger || 'aftersale'
-                        : cfg.retailTrigger || 'fulfill';
-                    cycleSel.value = procure ? cfg.procureCycle || '7' : cfg.retailCycle || '1';
+                    var live = lineEffective(cfg, line);
+                    triggerSel.value = live.trigger;
+                    cycleSel.value = live.cycle;
                 }
                 /* 隐藏时禁用，跳过必填校验 */
                 triggerSel.disabled = inherit;

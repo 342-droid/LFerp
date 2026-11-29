@@ -36,6 +36,8 @@
         policyMode: params.get('mode') || '',
         policyEditing: params.get('id') || '',
         policyDraft: null,
+        bizSettleEdit: '',
+        bizSettleSnap: null,
         ruleEditing: -1,
         multiOpen: '',
         exceptionPayee: '',
@@ -1277,32 +1279,50 @@
             return '<label><input type="radio" name="roundMode" value="' + h(item[0]) + '" disabled' + (on ? ' checked' : '') + '> ' + h(item[1]) + '</label>';
         }).join('') + '</div>';
     }
-    var TRIGGER_HINT = '① 订单履约确认后：整单完成日（自提=全部核销；配送/直发=确认收货）+ 结算周期生成结算单；商品售后期只约束用户端售后，与结算互不影响。② 售后期结束：整单履约确认后，取本单各商品售后期的最大值（商品 > 类目 > 平台兜底）再加结算周期；同单各行可结算时点一致；用户端申请售后仍按各商品自己的售后期。';
+    function triggerHint(key) {
+        if (config[key] === 'aftersale') {
+            return '售后期结束：整单履约确认后，取本单各商品售后期的最大值（商品 > 类目 > 平台兜底）再加结算周期；同单各行可结算时点一致；用户端申请售后仍按各商品自己的售后期。';
+        }
+        return '订单履约确认后：整单完成日（自提=全部核销；配送/直发=确认收货）+ 结算周期生成结算单；商品售后期只约束用户端售后，与结算互不影响。';
+    }
     var CYCLE_OPTS = [['1','1天'],['2','2天'],['3','3天'],['5','5天'],['7','7天'],['15','15天'],['30','30天'],['month','自然月1日']];
-    function triggerCards(key) {
+    function triggerCards(key, locked) {
         var opts=[['fulfill','订单履约确认后'],['aftersale','售后期结束']];
         var current=config[key]==='aftersale'?'aftersale':'fulfill';
         return '<div class="settle-config-cards">'+opts.map(function(x){
-            return '<label class="settle-config-card'+(current===x[0]?' selected':'')+'"><input type="radio" name="settle-'+h(key)+'" data-config="'+h(key)+'" value="'+h(x[0])+'"'+(current===x[0]?' checked':'')+'>'+h(x[1])+'</label>';
+            return '<label class="settle-config-card'+(current===x[0]?' selected':'')+(locked?' is-locked':'')+'"><input type="radio" name="settle-'+h(key)+'" data-config="'+h(key)+'" value="'+h(x[0])+'"'+(current===x[0]?' checked':'')+(locked?' disabled':'')+'>'+h(x[1])+'</label>';
         }).join('')+'</div>';
     }
-    function cycleSelect(key) {
+    function cycleSelect(key, locked) {
         var current=String(config[key]||'1');
-        return '系统每 <select class="settle-select settle-config-short" data-config="'+h(key)+'">'+CYCLE_OPTS.map(function(x){return '<option value="'+x[0]+'"'+(current===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select> 结算并出账一次';
+        return '系统每 <select class="settle-select settle-config-short" data-config="'+h(key)+'"'+(locked?' disabled':'')+'>'+CYCLE_OPTS.map(function(x){return '<option value="'+x[0]+'"'+(current===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select> 结算并出账一次';
+    }
+    function bizSettleKeys(line) {
+        return line==='procure'
+            ? {trigger:'procureTrigger', cycle:'procureCycle'}
+            : {trigger:'retailTrigger', cycle:'retailCycle'};
+    }
+    function restoreBizSettle() {
+        if(state.bizSettleEdit && state.bizSettleSnap){
+            var keys=bizSettleKeys(state.bizSettleEdit);
+            config[keys.trigger]=state.bizSettleSnap.trigger;
+            config[keys.cycle]=state.bizSettleSnap.cycle;
+        }
+        state.bizSettleEdit='';
+        state.bizSettleSnap=null;
     }
     function renderBizSettle(line) {
-        var procure=line==='procure';
-        var triggerKey=procure?'procureTrigger':'retailTrigger';
-        var cycleKey=procure?'procureCycle':'retailCycle';
-        var title=procure?'代采结算规则':'零售结算规则';
-        var tip=procure
-            ? '<div class="mdm-biz-tip" role="note">代采订单单独一套平台默认，可与零售不同。供应商选择<strong>跟随代采平台默认</strong>时用这一套。已生成清分不变，新增清分按新配置。</div>'
-            : '<div class="mdm-biz-tip" role="note">零售订单的平台默认，本页全部分佣策略共用，不按单条策略分别设置。供应商选择<strong>跟随零售平台默认</strong>时用这一套。已生成清分不变，新增清分按新配置。</div>';
-        var body='<div class="settle-card-body">'+tip+'<div class="settle-config-grid">' +
-            configLine('结算起算节点',triggerCards(triggerKey),TRIGGER_HINT) +
-            configLine('结算周期',cycleSelect(cycleKey),'「N 天」自上次结算滚动；「自然月1日」每月固定 1 号结算。已生成清分不变，新增清分按新配置。') +
-            '</div><div class="settle-actions" style="margin-top:18px">' + button('保存','save-biz-settle',line,'primary') + '</div></div>';
-        return card(title, body);
+        var keys=bizSettleKeys(line);
+        var title='结算规则';
+        var editing=state.bizSettleEdit===line;
+        var actions=editing
+            ? button('取消','cancel-biz-settle',line,'plain')+button('保存','save-biz-settle',line,'primary')
+            : button('修改','edit-biz-settle',line,'plain');
+        var body='<div class="settle-card-body"><div class="settle-config-grid">' +
+            configLine('结算起算节点',triggerCards(keys.trigger, !editing),triggerHint(keys.trigger)) +
+            configLine('结算周期',cycleSelect(keys.cycle, !editing),'「N 天」自上次结算滚动；「自然月1日」每月固定 1 号结算。已生成清分不变，新增清分按新配置。') +
+            '</div></div>';
+        return card(title, body, actions);
     }
     function renderConfig() {
         var lockedCards=function(options,selected){return '<div class="settle-config-cards">'+options.map(function(x){return '<label class="settle-config-card is-locked'+(x===selected?' selected':'')+'"><input type="radio" disabled'+(x===selected?' checked':'')+'>'+h(x)+'</label>';}).join('')+'</div>';};
@@ -1636,7 +1656,7 @@
             render();
             return;
         }
-        if(act==='tab'){state.tab=id;state.query='';state.status='';state.supplierSelection=[];state.supplierPage=1;state.carrierSelection=[];state.carrierPage=1;state.policyMenu='';if(state.view==='ledger'){state.ledgerPage=1;state.exceptionPage=1;state.exceptionPayee='';state.exceptionStatus='';}render();return;}
+        if(act==='tab'){if((state.bizSettleEdit==='retail'&&id!=='retail')||(state.bizSettleEdit==='procure'&&id!=='procurement'))restoreBizSettle();state.tab=id;state.query='';state.status='';state.supplierSelection=[];state.supplierPage=1;state.carrierSelection=[];state.carrierPage=1;state.policyMenu='';if(state.view==='ledger'){state.ledgerPage=1;state.exceptionPage=1;state.exceptionPayee='';state.exceptionStatus='';}render();return;}
         if(act==='goto-doc'){
             var target=resolveDocTarget(id);
             if(!target){openModal('关联单据',note('未找到关联单据：'+h(id)));return;}
@@ -1774,11 +1794,20 @@
         if(act==='policy-log'){openLogs('policy',id);return;}
         if(act==='switch'){config[id]=!config[id];render();return;}
         if(act==='save-config'){readGeneralConfig();openModal('保存通用配置','确认保存佣金规则和出账执行？<br><br><span class="muted">零售、代采的起算节点和结算周期在各自策略页单独保存。</span>',false,button('取消','close','','')+button('确认保存','confirm-save','','primary'));return;}
+        if(act==='edit-biz-settle'){
+            var editLine=id==='procure'?'procure':'retail';
+            var editKeys=bizSettleKeys(editLine);
+            state.bizSettleEdit=editLine;
+            state.bizSettleSnap={trigger:config[editKeys.trigger], cycle:config[editKeys.cycle]};
+            render();
+            return;
+        }
+        if(act==='cancel-biz-settle'){restoreBizSettle();render();return;}
         if(act==='save-biz-settle'){
             readGeneralConfig();
             state.pendingBizLine=id==='procure'?'procure':'retail';
             var bizName=state.pendingBizLine==='procure'?'代采':'零售';
-            openModal('保存'+bizName+'结算规则','确认保存'+bizName+'订单的平台结算起算和周期？<br><br><span class="muted">已生成的清分不变。跟随'+bizName+'平台默认的供应商，新清分按这一套。另一业态不受影响。</span>',false,button('取消','close','','')+button('确认保存','confirm-save-biz','','primary'));
+            openModal('保存'+bizName+'结算规则','确认保存'+bizName+'订单的平台结算起算和周期？<br><br><span class="muted">已生成的清分不变。跟随'+bizName+'平台默认的供应商，新清分按这一套。</span>',false,button('取消','close','','')+button('确认保存','confirm-save-biz','','primary'));
             return;
         }
         if(act==='export-summary'){exportSummary();return;}
@@ -1999,6 +2028,8 @@
         if(act==='confirm-save-biz'){
             readGeneralConfig();
             if(window.LFSettleCycleStore) window.LFSettleCycleStore.saveConfig(config);
+            state.bizSettleEdit='';
+            state.bizSettleSnap=null;
             var savedLine=state.pendingBizLine==='procure'?'代采':'零售';
             overlay.innerHTML='';
             if(typeof showToast==='function') showToast(savedLine+'结算规则已保存；跟随'+savedLine+'平台默认的供应商已同步','success');
@@ -2011,12 +2042,8 @@
     app.addEventListener('change',function(e){
         if(e.target.dataset.config){
             config[e.target.dataset.config]=e.target.type==='checkbox'?e.target.checked:e.target.value;
-            if(e.target.type==='radio' && /Trigger$/.test(e.target.dataset.config||'')){
-                var radioName=e.target.name;
-                app.querySelectorAll('input[name="'+radioName+'"]').forEach(function(inp){
-                    var card=inp.closest('.settle-config-card');
-                    if(card) card.classList.toggle('selected', !!inp.checked);
-                });
+            if(e.target.type==='radio' && (/Trigger$/.test(e.target.dataset.config||'') || e.target.dataset.config==='trigger')){
+                render();
             }
         }
         if(e.target.dataset.selectSupplier){state.supplierSelection=e.target.checked?state.supplierSelection.concat(e.target.dataset.selectSupplier):state.supplierSelection.filter(function(id){return id!==e.target.dataset.selectSupplier;});render();}
