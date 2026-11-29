@@ -3529,12 +3529,13 @@
   function renderPartyTaskPanel(scene, name) {
     var wrap = document.createElement('div');
     wrap.className = 'supplier-detail-tab';
-    var note = document.createElement('p');
-    note.className = 'erp-page__note mdm-detail-note';
     var gate = scene === 'store' ? storeCommerceLabel(name) : null;
-    note.textContent = '列出推送给「' + (name || '—') + '」的签署任务。查看、催签、延期、撤销、下载、作废与合同管理的签署任务相同。'
-      + (gate ? '经营限制状态：' + gate.text + '。' + gate.title : '');
-    wrap.appendChild(note);
+    if (gate) {
+      var note = document.createElement('p');
+      note.className = 'erp-page__note mdm-detail-note';
+      note.textContent = '经营限制状态：' + gate.text + '。' + gate.title;
+      wrap.appendChild(note);
+    }
     var table = document.createElement('table');
     table.className = 'table';
     var tasks = partyTasks(scene, name);
