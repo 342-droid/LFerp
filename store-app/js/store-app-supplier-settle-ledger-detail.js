@@ -14,7 +14,16 @@
     return isNaN(n) ? '¥' + v : '¥' + n.toFixed(2);
   }
 
+  function displayStatus(value) {
+    return String(value || '')
+      .replace(/待结算/g, '待结款')
+      .replace(/结算中/g, '结款中')
+      .replace(/已结算/g, '已结款')
+      .replace(/结算失败/g, '结款失败');
+  }
+
   function tagClass(status) {
+    if (status === '结算关闭' || status === '—') return '';
     if (/已结款|已清分|已入账/.test(status) && !/部分|异常/.test(status)) return 'is-ok';
     if (/异常|失败/.test(status)) return 'is-bad';
     return 'is-wait';
@@ -44,7 +53,7 @@
     '</div><span class="sa-sup-tag ' +
     tagClass(row.settleStatus) +
     '">' +
-    String(row.settleStatus).replace(/结算/g, '结款') +
+    displayStatus(row.settleStatus) +
     '</span></div>' +
     '<div class="sa-sup-od-grid">' +
     kv(
@@ -95,7 +104,7 @@
     ) +
     kv(
       '结款状态',
-      '<span class="sa-sup-tag ' + tagClass(row.settleStatus) + '">' + String(row.settleStatus).replace(/结算/g, '结款') + '</span>'
+      '<span class="sa-sup-tag ' + tagClass(row.settleStatus) + '">' + displayStatus(row.settleStatus) + '</span>'
     ) +
     kv(
       '入账状态',

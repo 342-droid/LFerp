@@ -6546,9 +6546,101 @@
             if (sname && row.supplier === sname) return true;
             return false;
         });
-        return matched.length ? matched : all.filter(function (row) {
+        var base = matched.length ? matched : all.filter(function (row) {
             return row.supplierId === 'SUP20188301';
         });
+        var owner = base[0] || { supplierId: sid || 'SUP20188301', supplier: sname || '超管创建仓库042402' };
+        return preSettleRefundClearingRows(owner.supplierId, owner.supplier).concat(base);
+    }
+
+    /* 结算前退款样例：每个供应商的清分明细都能直接看到。净额 > 0 待结算；净额 = 0 结算关闭。 */
+    function preSettleRefundClearingRows(supplierId, supplier) {
+        return [
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900101',
+                lineNo: 'ORD-261129900101-1',
+                orderType: '零售',
+                product: '芒果干',
+                qty: 1,
+                goods: '2.56',
+                deduct: '0.00',
+                net: '1.20',
+                clearStatus: '已清分',
+                settleStatus: '待结算',
+                postingStatus: '待入账',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                poolStatus: '待入池',
+                orderTime: '2026-11-29 09:20:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900102',
+                lineNo: 'ORD-261129900102-1',
+                orderType: '代采',
+                product: '低糖养乐多',
+                qty: 1,
+                goods: '14.00',
+                deduct: '0.00',
+                net: '8.40',
+                clearStatus: '已清分',
+                settleStatus: '待结算',
+                postingStatus: '待入账',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                poolStatus: '待入池',
+                orderTime: '2026-11-29 09:40:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900103',
+                lineNo: 'ORD-261129900103-1',
+                orderType: '零售',
+                product: '芒果干',
+                qty: 1,
+                goods: '2.56',
+                deduct: '0.00',
+                net: '0.00',
+                clearStatus: '已清分',
+                settleStatus: '结算关闭',
+                postingStatus: '—',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                poolStatus: '—',
+                orderTime: '2026-11-29 10:10:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900104',
+                lineNo: 'ORD-261129900104-1',
+                orderType: '代采',
+                product: '低糖养乐多',
+                qty: 1,
+                goods: '14.00',
+                deduct: '0.00',
+                net: '0.00',
+                clearStatus: '已清分',
+                settleStatus: '结算关闭',
+                postingStatus: '—',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                poolStatus: '—',
+                orderTime: '2026-11-29 10:30:00',
+                exception: '—'
+            }
+        ];
     }
 
     function settleStatusTagHtml(v) {
@@ -6726,7 +6818,8 @@
             ['结款中', '结款中'],
             ['部分结款', '部分结款'],
             ['已结款', '已结款'],
-            ['结款失败', '结款失败']
+            ['结款失败', '结款失败'],
+            ['结算关闭', '结算关闭']
         ].forEach(function (opt) {
             var o = document.createElement('option');
             o.value = opt[0];
