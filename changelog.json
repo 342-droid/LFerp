@@ -1,7 +1,80 @@
 {
-  "latestSha": "e5987c5804628db37287801761863ea1753ade49",
-  "total": 682,
+  "latestSha": "e4e82258fb0aa82db427b1244cb4ab1782b9e2f9",
+  "total": 683,
   "days": [
+    {
+      "date": "2026-11-29",
+      "items": [
+        {
+          "sha": "e4e8225",
+          "type": "feat",
+          "text": "零售和代采分开配置结算起算与周期",
+          "author": "sisi",
+          "time": "23:52",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "零售、代采各自一套起算节点和结算周期，卡片标题改为「结算规则」，用修改、取消、保存；通用配置只留佣金规则和出账执行；保存某一业态只同步跟随该业态的供应商，已生成清分不变"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "分成跟随零售平台默认或独立配置、跟随代采平台默认或独立配置；跟随时不展示起算和周期"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "编辑供应商时的结算策略与供应商档案一致"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-11-28",
       "items": [
