@@ -20,6 +20,7 @@
   }
 
   function tagClass(status) {
+    if (status === '结算关闭') return '';
     if (/已结款|已清分|已入账/.test(status) && !/部分|异常/.test(status)) return 'is-ok';
     if (/异常|失败/.test(status)) return 'is-bad';
     return 'is-wait';
@@ -50,7 +51,7 @@
     ledger.forEach(function (x) {
       var n = Number(x.net) || 0;
       if (x.settleStatus === '已结款') settled += n;
-      else pending += n;
+      else if (x.settleStatus !== '结算关闭') pending += n;
     });
     var acc = window.FybSupplierSettle.accounts[org.id] || { accountName: '—', accountNo: '—' };
     return (

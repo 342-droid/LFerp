@@ -15,6 +15,7 @@
   }
 
   function tagClass(status) {
+    if (status === '结算关闭' || status === '—') return '';
     if (/已结款|已清分|已入账/.test(status) && !/部分|异常/.test(status)) return 'is-ok';
     if (/异常|失败/.test(status)) return 'is-bad';
     return 'is-wait';
