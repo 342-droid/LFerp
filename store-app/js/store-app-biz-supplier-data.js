@@ -82,10 +82,10 @@
     pendingShip: 8,
     avgShipHours: 18.6,
     stockoutCancel: 2,
-    deliveryAbnormal: 1,
-    /* 货款三项分列；未确认互斥前不得相加 */
+    /* 应结、待结款、已结款分别展示，按各自业务时间统计 */
     duePayable: 52840.2,
     pendingSettle: 9680.4,
+    settling: 4500,
     settled: 48600.5,
     writeOff: 1280.3,
     reconcileDiff: 1
@@ -118,7 +118,6 @@
         goodsPayable: round2(10240 * s),
         refundQty: Math.max(0, Math.round(4 * s)),
         refundAmount: round2(120 * s),
-        aftersaleRate: 2.1,
         stock: 86
       },
       {
@@ -130,7 +129,6 @@
         goodsPayable: round2(6720 * s),
         refundQty: Math.max(0, Math.round(18 * s)),
         refundAmount: round2(960 * s),
-        aftersaleRate: 11.2,
         stock: 14
       },
       {
@@ -142,7 +140,6 @@
         goodsPayable: round2(2880 * s),
         refundQty: 0,
         refundAmount: 0,
-        aftersaleRate: 0,
         stock: 0
       },
       {
@@ -154,7 +151,6 @@
         goodsPayable: round2(5760 * s),
         refundQty: Math.max(0, Math.round(3 * s)),
         refundAmount: round2(180 * s),
-        aftersaleRate: 3.4,
         stock: 42
       },
       {
@@ -166,7 +162,6 @@
         goodsPayable: round2(640 * s),
         refundQty: 0,
         refundAmount: 0,
-        aftersaleRate: 0,
         stock: 999
       }
     ];
@@ -368,6 +363,7 @@
         var aftersaleRate = orderCount ? pct((aftersaleCount / orderCount) * 100) : 0;
         var duePayable = mode === 'settle0' ? 0 : scale(BASE.duePayable, rangeKey);
         var pendingSettle = mode === 'settle0' ? 0 : scale(BASE.pendingSettle, rangeKey);
+        var settlingAmt = mode === 'settle0' ? 0 : scale(BASE.settling, rangeKey);
         var settledAmt = mode === 'settle0' ? 0 : scale(BASE.settled, rangeKey);
 
         var overview = {
@@ -381,6 +377,7 @@
           aftersaleRate: comparePair(aftersaleRate, hasPrev),
           duePayable: comparePair(duePayable, hasPrev && mode !== 'settle0'),
           pendingSettle: comparePair(pendingSettle, hasPrev && mode !== 'settle0'),
+          settling: comparePair(settlingAmt, hasPrev && mode !== 'settle0'),
           settled: comparePair(settledAmt, hasPrev && mode !== 'settle0'),
           pendingShip: { value: BASE.pendingShip, prev: null, deltaPct: null, pointInTime: true }
         };
@@ -388,11 +385,12 @@
         var settle = {
           duePayable: duePayable,
           pendingSettle: pendingSettle,
+          settling: settlingAmt,
           settled: settledAmt,
           writeOff: scale(BASE.writeOff, rangeKey),
           reconcileDiff: mode === 'settle0' ? 0 : BASE.reconcileDiff,
           pendingArrival: POINT.pendingArrival,
-          /* 三项是否包含关系未确认，禁止前端相加展示合计 */
+          /* 应结与结款阶段金额分列，不直接相加 */
           sumForbidden: true,
           detailHref: 'supplier-settle.html'
         };
@@ -402,7 +400,6 @@
           products = products.map(function (p, i) {
             if (i === 1) {
               return Object.assign({}, p, {
-                aftersaleRate: 18.6,
                 refundAmount: round2(p.refundAmount * 4),
                 refundQty: Math.max(1, p.refundQty * 3)
               });
@@ -410,6 +407,12 @@
             return p;
           });
         }
+        /* 演示数据中的 refundQty 表示本期完成售后的去重商品件数。 */
+        products = products.map(function (p) {
+          return Object.assign({}, p, {
+            aftersaleRate: p.paidQty ? round2(p.refundQty / p.paidQty * 100) : null
+          });
+        });
 
         var kw = String(params.keyword || '')
           .trim()
@@ -426,7 +429,7 @@
         products = products.slice().sort(function (a, b) {
           if (sort === 'paidQty') return b.paidQty - a.paidQty;
           if (sort === 'fulfillQty') return b.fulfillQty - a.fulfillQty;
-          if (sort === 'aftersaleRate') return b.aftersaleRate - a.aftersaleRate;
+          if (sort === 'aftersaleRate') return (b.aftersaleRate == null ? -1 : b.aftersaleRate) - (a.aftersaleRate == null ? -1 : a.aftersaleRate);
           return b.paidGmv - a.paidGmv;
         });
 
@@ -489,7 +492,6 @@
             fulfillOrderCount: Math.max(1, Math.round(orderCount * 0.92)),
             avgShipHours: BASE.avgShipHours,
             stockoutCancel: BASE.stockoutCancel,
-            deliveryAbnormal: mode === 'aftersale' ? BASE.deliveryAbnormal + 3 : BASE.deliveryAbnormal,
             aftersaleTypes: asTypes,
             aftersaleReasons: asReasons,
             ordersHref: 'supplier-orders.html',

@@ -50,14 +50,27 @@
 
   function renderAccount() {
     var ledger = allLedger();
+    var bills = window.FybSupplierSettle.listBillsBySupplier(org.name);
+    var billedLedgerIds = {};
     var pending = 0;
     var settled = 0;
     var settling = 0;
+    bills.forEach(function (bill) {
+      (bill.lines || []).forEach(function (line) {
+        if (line.ledgerId) billedLedgerIds[String(line.ledgerId)] = true;
+      });
+      var paid = Number(bill.paid) || 0;
+      var unpaid = Number(bill.unpaid) || 0;
+      settled += paid;
+      if (/部分结款|结款中|结款异常|结款失败|结算中|结算失败/.test(bill.status)) settling += unpaid;
+      else if (!/结算关闭|已结款|已结算/.test(bill.status)) pending += unpaid;
+    });
     ledger.forEach(function (x) {
+      if (billedLedgerIds[String(x.id)] || x.billId) return;
       var n = Number(x.net) || 0;
-      if (x.settleStatus === '已结款') settled += n;
-      else if (x.settleStatus === '结算关闭') return;
-      else if (/结款中|结算中/.test(x.settleStatus)) settling += n;
+      if (x.settleStatus === '结算关闭' || n <= 0) return;
+      if (/已结款|已结算/.test(x.settleStatus)) settled += n;
+      else if (/结款中|结算中|结款异常|结款失败|结算失败/.test(x.settleStatus)) settling += n;
       else pending += n;
     });
     var expected = pending + settling + settled;
@@ -179,7 +192,7 @@
             ' · ' +
             x.orders +
             ' 单' +
-            (x.unpaid != null ? '<br>待结款 ' + money(x.unpaid) : '') +
+            (x.unpaid != null ? '<br>未付金额 ' + money(x.unpaid) : '') +
             '</div><div class="sa-sup-card__amt">' +
             money(x.net) +
             '</div></div>' +
