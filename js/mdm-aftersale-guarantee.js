@@ -6,7 +6,7 @@
   var state = {
     tab: 'platform',
     data: store.load(),
-    /* 类目列表默认查看。修改后先改草稿，点保存才入库。 */
+    /* 类目列表默认查看。修改只改保障天数（草稿），取消放弃、保存才入库。移除不进入修改，点了立即生效。 */
     editing: false,
     draft: null
   };
@@ -80,9 +80,8 @@
         var daysCell = editing
           ? '<input class="erp-input" type="number" min="0" step="1" data-cat-days="' + i + '" value="' + h(c.days) + '"> 天'
           : h(c.days) + ' 天';
-        var ops = editing
-          ? '<button type="button" class="erp-btn" data-act="remove-cat" data-id="' + i + '">移除</button>'
-          : '—';
+        var ops =
+          '<button type="button" class="erp-btn" data-act="remove-cat" data-id="' + i + '">移除</button>';
         return (
           '<tr data-cat-index="' + i + '">' +
           '<td>' + h(c.id) + '</td><td>' + h(c.name) + '</td><td>' + daysCell +
@@ -91,7 +90,8 @@
       })
       .join('');
     var corner = editing
-      ? '<button type="button" class="erp-btn erp-btn--primary" data-act="save-category">保存</button>'
+      ? '<button type="button" class="erp-btn" data-act="cancel-category">取消</button>' +
+        '<button type="button" class="erp-btn erp-btn--primary" data-act="save-category">保存</button>'
       : '<button type="button" class="erp-btn erp-btn--primary" data-act="edit-category">修改</button>';
     return (
       '<div class="as-g-card">' +
@@ -143,8 +143,36 @@
 
   function beginCategoryEdit() {
     if (state.editing) return;
-    state.draft = JSON.parse(JSON.stringify(state.data.categories || []));
+    state.draft = (state.data.categories || []).map(function (c, i) {
+      var row = JSON.parse(JSON.stringify(c));
+      row.__src = i;
+      return row;
+    });
     state.editing = true;
+  }
+
+  function stripDraftMeta(list) {
+    return (list || []).map(function (c) {
+      var row = JSON.parse(JSON.stringify(c));
+      delete row.__src;
+      return row;
+    });
+  }
+
+  /* 移除按进入修改时的原下标删已保存行，并修正草稿里其余行的下标。新增未保存行 __src 为 -1，只从草稿去掉。 */
+  function removePersistedBySrc(src) {
+    if (typeof src !== 'number' || src < 0) return false;
+    var cats = state.data.categories || [];
+    if (!cats[src]) return false;
+    cats.splice(src, 1);
+    state.data.categories = cats;
+    if (state.draft) {
+      state.draft.forEach(function (r) {
+        if (r && typeof r.__src === 'number' && r.__src > src) r.__src -= 1;
+      });
+    }
+    persist();
+    return true;
   }
 
   function openModal(title, bodyHtml, onOk) {
@@ -203,7 +231,8 @@
           id: pick.value,
           name: name,
           days: days,
-          inheritParent: false
+          inheritParent: false,
+          __src: -1
         });
         toast('已加入列表，保存后生效');
         render();
@@ -243,12 +272,18 @@
       render();
       return;
     }
+    if (act === 'cancel-category') {
+      state.editing = false;
+      state.draft = null;
+      render();
+      return;
+    }
     if (act === 'save-category') {
       if (!collectDraftDays()) {
         toast('请填写有效的保障天数', 'error');
         return;
       }
-      state.data.categories = state.draft || [];
+      state.data.categories = stripDraftMeta(state.draft || []);
       persist();
       state.editing = false;
       state.draft = null;
@@ -261,14 +296,24 @@
       return;
     }
     if (act === 'remove-cat') {
-      if (!state.editing || !state.draft) return;
-      if (!collectDraftDays()) {
-        toast('请填写有效的保障天数', 'error');
+      var idx = Number(id);
+      if (state.editing && state.draft) {
+        if (!state.draft[idx]) return;
+        collectDraftDays();
+        var src = state.draft[idx].__src;
+        state.draft.splice(idx, 1);
+        if (typeof src === 'number' && src >= 0) removePersistedBySrc(src);
+        render();
+        toast('已移除');
         return;
       }
-      state.draft.splice(Number(id), 1);
+      var cats = state.data.categories || [];
+      if (!cats[idx]) return;
+      cats.splice(idx, 1);
+      state.data.categories = cats;
+      persist();
+      toast('已移除');
       render();
-      toast('已从列表移除，保存后生效');
     }
   });
 
