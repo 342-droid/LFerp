@@ -1,11 +1,34 @@
 /**
  * 基础设置 · 商城装修
- * 绑定商城商品弹窗：仅展示带冷丰商城标签 ID 的商品
+ * 绑定商城商品弹窗：按当前商城和可见标签筛选商品
  */
 (function () {
-  /** 冷丰商城商品标签 ID（进入弹窗列表的过滤条件） */
-  var ONLINE_PRODUCT_TAG_ID = '382058562475524096';
-  var ONLINE_PRODUCT_TAG_LABEL = '冷丰商城（' + ONLINE_PRODUCT_TAG_ID + '）';
+  var CURRENT_MALL_ID = 'mall-shanghai-lengfeng';
+  var CURRENT_MALL_LABEL = '上海冷丰科技有限公司';
+  var MALL_ENTRANCES = [
+    {
+      id: '379873101606834176',
+      name: '上海仓线上商城',
+      mallId: 'mall-shanghai-lengfeng',
+      mallLabel: '上海冷丰科技有限公司'
+    },
+    {
+      id: '379873101606834177',
+      name: '杭州仓线上商城',
+      mallId: 'mall-hangzhou',
+      mallLabel: '杭州冷丰商贸有限公司'
+    }
+  ];
+  var MALL_TAGS = [
+    { id: '319738699568918528', name: '冷丰商城' },
+    { id: '319738699568918529', name: '商城热销' },
+    { id: '319738699568918530', name: '商城新品' }
+  ];
+  var PLATFORM_TAGS = [
+    { id: 'platform-featured', name: '平台精选' },
+    { id: 'platform-hot', name: '平台热销' },
+    { id: 'platform-new', name: '平台新品' }
+  ];
 
   var MODULE_DEFS = [
     { type: 'banner', name: '推荐位轮播' },
@@ -18,7 +41,7 @@
 
   var ASSET = '../user-app/assets/restock/';
 
-  /** 演示商品：仅带 ONLINE_PRODUCT_TAG_ID 的可被商城入口绑定 */
+  /** 演示商品：按商城归属隔离，标签由商城或平台分别维护 */
   var DEMO_PRODUCTS = [
     {
       id: '379873502481633280',
@@ -27,7 +50,9 @@
       category: '熟鲜融合店',
       img: 'https://picsum.photos/seed/deco-p1/480/320',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[0].id],
+      platformTagIds: [PLATFORM_TAGS[0].id]
     },
     {
       id: '379873502481633281',
@@ -36,7 +61,9 @@
       category: '生鲜线 (C)',
       img: 'https://picsum.photos/seed/deco-p2/480/320',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[1].id],
+      platformTagIds: [PLATFORM_TAGS[1].id]
     },
     {
       id: '379873502481633282',
@@ -45,7 +72,9 @@
       category: '生鲜线 (C)',
       img: ASSET + 'product-leaf.svg',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[2].id],
+      platformTagIds: [PLATFORM_TAGS[2].id]
     },
     {
       id: '379873502481633283',
@@ -54,7 +83,9 @@
       category: '熟鲜融合店',
       img: 'https://picsum.photos/seed/deco-p3/480/320',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[0].id],
+      platformTagIds: [PLATFORM_TAGS[0].id]
     },
     {
       id: '379873502481633284',
@@ -63,7 +94,9 @@
       category: '百货线 (F)',
       img: 'https://picsum.photos/seed/deco-p4/480/320',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[1].id],
+      platformTagIds: [PLATFORM_TAGS[1].id]
     },
     {
       id: '379873502481633285',
@@ -72,25 +105,31 @@
       category: '生鲜线 (C)',
       img: ASSET + 'product-egg.svg',
       onSale: true,
-      tagIds: [ONLINE_PRODUCT_TAG_ID]
+      mallId: CURRENT_MALL_ID,
+      mallTagIds: [MALL_TAGS[2].id],
+      platformTagIds: [PLATFORM_TAGS[2].id]
     },
     {
       id: '379873502481633286',
       code: 'SPU00999',
-      name: '未打标签商品（不应出现）',
+      name: '杭州仓演示商品',
       category: '测试类目',
       img: ASSET + 'product-tomato.svg',
       onSale: true,
-      tagIds: []
+      mallId: 'mall-hangzhou',
+      mallTagIds: [MALL_TAGS[0].id],
+      platformTagIds: [PLATFORM_TAGS[1].id]
     },
     {
       id: '379873502481633287',
       code: 'SPU00998',
-      name: '其他标签商品（不应出现）',
+      name: '杭州仓热销商品',
       category: '测试类目',
       img: ASSET + 'product-cola.svg',
       onSale: true,
-      tagIds: ['111111111111111111']
+      mallId: 'mall-hangzhou',
+      mallTagIds: [MALL_TAGS[1].id],
+      platformTagIds: [PLATFORM_TAGS[2].id]
     }
   ];
 
@@ -109,9 +148,10 @@
         title: '上海仓',
         mallEntrance: {
           id: '379873101606834176',
-          name: '上海仓线上商城'
+          name: '上海仓线上商城',
+          mallId: 'mall-shanghai-lengfeng',
+          mallLabel: '上海冷丰科技有限公司'
         },
-        productMode: 'manual',
         products: [
           { id: '379873502481633280', name: '下游商品1', code: 'SPU00171' }
         ]
@@ -141,6 +181,7 @@
     category: '全部',
     searchField: 'name',
     keyword: '',
+    tagId: '',
     selected: {},
     page: 1,
     pageSize: 20
@@ -198,22 +239,37 @@
     if (type === 'mall_entrance') {
       base.title = '';
       base.mallEntrance = null;
-      base.productMode = 'manual';
       base.products = [];
     }
     return base;
   }
 
-  /** 仅返回带冷丰商城标签 ID 的商品（弹窗列表过滤口径） */
+  function activeMallContext(mod) {
+    var entrance = mod && mod.mallEntrance;
+    if (entrance && entrance.mallId) {
+      return {
+        mallId: entrance.mallId,
+        mallLabel: entrance.mallLabel || entrance.name || CURRENT_MALL_LABEL
+      };
+    }
+    return { mallId: CURRENT_MALL_ID, mallLabel: CURRENT_MALL_LABEL };
+  }
+
+  /** 商城入口：仅当前商城组织商品；商品推荐：平台池 */
   function productsWithOnlineTag() {
     return DEMO_PRODUCTS.filter(function (p) {
-      return (p.tagIds || []).indexOf(ONLINE_PRODUCT_TAG_ID) !== -1;
+      if (p.onSale === false) return false;
+      if (pickerState.source === 'platform') return true;
+      var ctx = activeMallContext(selectedModule());
+      return (p.mallId || CURRENT_MALL_ID) === ctx.mallId;
     });
   }
 
   function getPickerPool() {
     return productsWithOnlineTag().filter(function (p) {
       if (pickerState.category !== '全部' && p.category !== pickerState.category) return false;
+      var tagIds = pickerState.source === 'platform' ? (p.platformTagIds || []) : (p.mallTagIds || []);
+      if (pickerState.tagId && tagIds.indexOf(pickerState.tagId) === -1) return false;
       var kw = String(pickerState.keyword || '').trim().toLowerCase();
       if (!kw) return true;
       var value = pickerState.searchField === 'code' ? p.code : p.name;
@@ -272,12 +328,10 @@
     var title = mod.title || moduleLabel(mod.type);
     if (mod.type === 'mall_entrance') {
       var entranceName = (mod.mallEntrance && mod.mallEntrance.name) || '未绑定商城入口';
-      var productHint =
-        mod.productMode === 'auto'
-          ? '自动取商城商品'
-          : (mod.products || []).length
-            ? '已绑定 ' + mod.products.length + ' 件商品'
-            : '尚未绑定商城商品';
+      var mallCtxPreview = activeMallContext(mod);
+      var productHint = (mod.products || []).length
+        ? mallCtxPreview.mallLabel + ' · 已选 ' + mod.products.length + ' 件'
+        : mallCtxPreview.mallLabel + ' · 尚未选商品';
       return (
         '<div class="mdm-deco-preview-block' +
         active +
@@ -348,13 +402,15 @@
 
   function renderMallEntranceSettings(mod) {
     var entrance = mod.mallEntrance;
-    var mode = mod.productMode === 'auto' ? 'auto' : 'manual';
     var products = mod.products || [];
+    var mallCtx = activeMallContext(mod);
     var entranceHtml = entrance
       ? '<div class="mdm-deco-bound-card"><div><strong>' +
         escapeHtml(entrance.name) +
         '</strong><span class="mdm-deco-bound-card__id">' +
         escapeHtml(entrance.id) +
+        ' · ' +
+        escapeHtml(mallCtx.mallLabel) +
         '</span></div><button type="button" class="erp-btn" data-clear-entrance>更换</button></div>'
       : '<button type="button" class="mdm-deco-search-trigger" data-pick-entrance>搜索并绑定商城入口</button>';
 
@@ -378,15 +434,15 @@
           })
           .join('') +
         '</div>'
-      : '<p class="mdm-deco-empty-tip">尚未绑定商城商品</p>';
+      : '<p class="mdm-deco-empty-tip">尚未添加商城商品</p>';
 
-    var productBlock =
-      mode === 'auto'
-        ? '<p class="mdm-deco-auto-tip">自动模式：按商城入口关联规则拉取商品，仍仅包含带标签<strong>' +
-          escapeHtml(ONLINE_PRODUCT_TAG_LABEL) +
-          '</strong>的商品。</p>'
-        : '<button type="button" class="mdm-deco-search-trigger" data-open-product-picker>搜索并添加商城商品</button>' +
-          productListHtml;
+    var productBlock = entrance
+      ? '<button type="button" class="mdm-deco-search-trigger" data-open-product-picker>搜索并添加商城商品</button>' +
+        '<p class="mdm-deco-mode-hint">仅可选择「' +
+        escapeHtml(mallCtx.mallLabel) +
+        '」组织下的商品，可用商品标签过滤。</p>' +
+        productListHtml
+      : '<p class="mdm-deco-empty-tip">请先绑定商城入口后，再从该商城组织商品中选择。</p>';
 
     return (
       '<h3 class="mdm-deco-panel__title">' +
@@ -400,19 +456,20 @@
       entranceHtml +
       '</div>' +
       '<div class="mdm-deco-field"><div class="mdm-deco-field__label">绑定商城商品</div>' +
-      '<div class="mdm-deco-mode-switch">' +
-      '<button type="button" data-product-mode="manual"' +
-      (mode === 'manual' ? ' class="is-active"' : '') +
-      '>指定</button>' +
-      '<button type="button" data-product-mode="auto"' +
-      (mode === 'auto' ? ' class="is-active"' : '') +
-      '>自动</button></div>' +
       productBlock +
       '</div>'
     );
   }
 
   function renderGenericSettings(mod) {
+    if (mod.type === 'product_rec') {
+      return (
+        '<h3 class="mdm-deco-panel__title">商品推荐</h3>' +
+        '<div class="mdm-deco-field"><div class="mdm-deco-field__label">绑定平台商品</div>' +
+        '<button type="button" class="mdm-deco-search-trigger" data-open-product-picker>选择平台商品</button>' +
+        '<p class="mdm-deco-empty-tip">商品推荐从平台商品池选择，可按平台管理的商品标签筛选。</p></div>'
+      );
+    }
     return (
       '<h3 class="mdm-deco-panel__title">' +
       escapeHtml(moduleLabel(mod.type)) +
@@ -508,9 +565,7 @@
 
     if (!list.length) {
       grid.innerHTML =
-        '<div class="mdm-deco-picker__empty">暂无带标签' +
-        escapeHtml(ONLINE_PRODUCT_TAG_LABEL) +
-        '的商品</div>';
+        '<div class="mdm-deco-picker__empty">暂无符合当前商城及标签筛选条件的商品</div>';
     } else {
       grid.innerHTML = pageItems
         .map(function (p) {
@@ -604,34 +659,54 @@
     renderPickerGrid(mod);
   }
 
+  function renderPickerTagOptions() {
+    var tags = pickerState.source === 'platform' ? PLATFORM_TAGS : MALL_TAGS;
+    return '<option value="">全部标签</option>' + tags.map(function (tag) {
+      return '<option value="' + escapeHtml(tag.id) + '">' + escapeHtml(tag.name) + '</option>';
+    }).join('');
+  }
+
   function openProductPicker() {
     var mod = selectedModule();
-    if (!mod || mod.type !== 'mall_entrance') return;
+    if (!mod || (mod.type !== 'mall_entrance' && mod.type !== 'product_rec')) return;
+    if (mod.type === 'mall_entrance' && !mod.mallEntrance) {
+      toast('请先绑定商城入口');
+      return;
+    }
 
     closeProductPicker();
     pickerState.open = true;
     pickerState.tab = 'mall';
+    pickerState.source = mod.type === 'product_rec' ? 'platform' : 'mall';
     pickerState.category = '全部';
     pickerState.searchField = 'name';
     pickerState.keyword = '';
+    pickerState.tagId = '';
     pickerState.selected = {};
     pickerState.page = 1;
+
+    var mallCtx = activeMallContext(mod);
+    var scopeTip =
+      pickerState.source === 'platform'
+        ? '平台商品池；可按平台商品标签筛选'
+        : '当前商城组织：<strong>' +
+          escapeHtml(mallCtx.mallLabel) +
+          '</strong>；仅展示该组织商品，可按商城标签筛选';
 
     var html =
       '<div class="mdm-deco-picker-backdrop" data-deco-picker-backdrop></div>' +
       '<div class="mdm-deco-picker" id="mdmDecoProductPicker" role="dialog" aria-modal="true" aria-label="选择商城商品">' +
       '<div class="mdm-deco-picker__tabs">' +
-      '<button type="button" class="mdm-deco-picker__tab is-active" data-picker-tab="mall">从商城商品列表添加</button>' +
+      '<button type="button" class="mdm-deco-picker__tab is-active" data-picker-tab="mall">' + (pickerState.source === 'platform' ? '从平台商品列表添加' : '从商城商品列表添加') + '</button>' +
       '</div>' +
-      '<p class="mdm-deco-picker__tag-tip">列表已按标签过滤：仅展示带<strong>' +
-      escapeHtml(ONLINE_PRODUCT_TAG_LABEL) +
-      '</strong>的商品</p>' +
+      '<p class="mdm-deco-picker__tag-tip">' + scopeTip + '</p>' +
       '<div class="mdm-deco-picker__body">' +
       '<aside class="mdm-deco-picker__sidebar"><ul id="decoPickerCatList" style="list-style:none;margin:0;padding:8px 0;"></ul></aside>' +
       '<div class="mdm-deco-picker__main">' +
       '<div class="mdm-deco-picker__toolbar">' +
       '<div class="mdm-deco-picker__filter">' +
       '<select id="decoPickerSearchField" aria-label="搜索字段"><option value="name">商品名称</option><option value="code">商品编码</option></select>' +
+      '<select id="decoPickerTag" aria-label="商品标签">' + renderPickerTagOptions() + '</select>' +
       '<input type="text" id="decoPickerKeyword" placeholder="搜索商品名称" autocomplete="off">' +
       '</div>' +
       '<label class="mdm-deco-picker__checkall"><input type="checkbox" id="decoPickerCheckAll"> 全选本页 <span id="decoPickerTotal">共 0 条</span></label>' +
@@ -689,6 +764,15 @@
       searchField.addEventListener('change', function () {
         pickerState.searchField = searchField.value === 'code' ? 'code' : 'name';
         if (keyword) keyword.placeholder = pickerState.searchField === 'code' ? '搜索商品编码' : '搜索商品名称';
+        pickerState.page = 1;
+        refreshPicker(mod);
+      });
+    }
+
+    var tagSelect = document.getElementById('decoPickerTag');
+    if (tagSelect) {
+      tagSelect.addEventListener('change', function () {
+        pickerState.tagId = tagSelect.value || '';
         pickerState.page = 1;
         refreshPicker(mod);
       });
@@ -857,36 +941,49 @@
         var mod = selectedModule();
         if (!mod) return;
 
-        var modeBtn = e.target.closest('[data-product-mode]');
-        if (modeBtn && mod.type === 'mall_entrance') {
-          mod.productMode = modeBtn.getAttribute('data-product-mode') === 'auto' ? 'auto' : 'manual';
-          renderSettings();
-          renderPreview();
-          return;
-        }
-
         if (e.target.closest('[data-open-product-picker]')) {
           openProductPicker();
           return;
         }
 
         if (e.target.closest('[data-pick-entrance]')) {
+          var nextEntrance = MALL_ENTRANCES[0];
+          if (mod.mallEntrance && mod.mallEntrance.id === MALL_ENTRANCES[0].id) {
+            nextEntrance = MALL_ENTRANCES[1];
+          }
           mod.mallEntrance = {
-            id: '379873101606834176',
-            name: '上海仓线上商城'
+            id: nextEntrance.id,
+            name: nextEntrance.name,
+            mallId: nextEntrance.mallId,
+            mallLabel: nextEntrance.mallLabel
           };
-          if (!mod.title) mod.title = '上海仓';
+          if (!mod.title) mod.title = nextEntrance.name.replace(/线上商城$/, '');
+          mod.products = (mod.products || []).filter(function (p) {
+            var row = DEMO_PRODUCTS.filter(function (d) { return d.id === p.id; })[0];
+            return row && row.mallId === nextEntrance.mallId;
+          });
           renderAll();
-          toast('已绑定商城入口');
+          toast('已绑定商城入口：' + nextEntrance.mallLabel);
           return;
         }
 
         if (e.target.closest('[data-clear-entrance]')) {
+          var swap = MALL_ENTRANCES[0];
+          if (mod.mallEntrance && mod.mallEntrance.id === MALL_ENTRANCES[0].id) {
+            swap = MALL_ENTRANCES[1];
+          }
           mod.mallEntrance = {
-            id: '379873101606834176',
-            name: '上海仓线上商城'
+            id: swap.id,
+            name: swap.name,
+            mallId: swap.mallId,
+            mallLabel: swap.mallLabel
           };
-          renderSettings();
+          mod.products = (mod.products || []).filter(function (p) {
+            var row = DEMO_PRODUCTS.filter(function (d) { return d.id === p.id; })[0];
+            return row && row.mallId === swap.mallId;
+          });
+          renderAll();
+          toast('已更换商城入口：' + swap.mallLabel);
           return;
         }
 
@@ -954,7 +1051,9 @@
   }
 
   window.MdmMallDecoration = {
-    ONLINE_PRODUCT_TAG_ID: ONLINE_PRODUCT_TAG_ID,
+    CURRENT_MALL_ID: CURRENT_MALL_ID,
+    MALL_TAGS: MALL_TAGS,
+    PLATFORM_TAGS: PLATFORM_TAGS,
     productsWithOnlineTag: productsWithOnlineTag
   };
 })();

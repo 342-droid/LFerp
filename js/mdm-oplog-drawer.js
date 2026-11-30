@@ -204,15 +204,10 @@
         var b = bizCell(scene, l);
         var infoRows = [
             ['操作时间', l.timestamp],
-            ['操作人', l.operator]
-        ];
-        if (scene === 'product') {
-            infoRows.push(['商品编码', l.productCode || '—']);
-        }
-        infoRows.push(
+            ['操作人', l.operator],
             [bizLabel(scene), b.primary + (b.secondary ? '（' + b.secondary + '）' : '')],
             ['操作结果', l.success ? '成功' : '失败']
-        );
+        ];
         var html = '<div class="mol-detail-head">' + resultTag(l.success) + '<strong>' + esc(l.actionLabel) + '</strong></div>' +
             desc(infoRows) +
             '<div class="mol-section-title">变更明细 <span>（共 ' + l.changes.length + ' 项）</span></div>' +
@@ -255,7 +250,8 @@
         var logs = logsFor(scene, opts);
         var st = { page: 1, size: 20, action: '', success: '', kw: '', productCode: '' };
         var keyword = scene === 'shippingFee' && !opts.resourceId;
-        var showProductCode = scene === 'product';
+        // 选品库「具体商品 · 操作日志」已锁定商品，不再展示商品编码筛选与列表列；仅未指定商品时展示
+        var showProductCode = scene === 'product' && !(opts.productCode || opts.resourceId);
         var colCount = showProductCode ? 7 : 6;
         var box = layer('mol-drawer',
             '<div class="mol-drawer__head"><span class="mol-drawer__title">' + esc(def.title + ' · 操作日志' + (obj ? ' · ' + obj : '')) + '</span>' +

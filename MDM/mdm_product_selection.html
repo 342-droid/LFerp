@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
-    <link rel="stylesheet" href="../css/lf-product.css?v=20260923-spec-client-sort">
+    <link rel="stylesheet" href="../css/lf-product.css?v=20261130-selection-tag">
     <link rel="stylesheet" href="../css/lf-product-selection-tag.css?v=20260902-tag">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
 </head>
@@ -44,6 +44,17 @@
                                         <option value="酒水饮料">酒水饮料</option>
                                     </select>
                                 </div>
+                                <div class="product-filter-field">
+                                    <label class="product-filter-field__label" for="qProductTag">商品标签</label>
+                                    <select class="product-filter-field__select" id="qProductTag">
+                                        <option value="">请选择商品标签</option>
+                                        <option value="冷丰溯源">冷丰溯源</option>
+                                        <option value="牛牛专用">牛牛专用</option>
+                                        <option value="不走订货单">不走订货单</option>
+                                        <option value="爆款">爆款</option>
+                                        <option value="新品">新品</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="product-filter-actions">
                                 <button type="button" class="product-filter-btn product-filter-btn--primary" id="productFilterQuery">
@@ -70,7 +81,6 @@
                                     <option value="stopped">已停售</option>
                                 </select>
                                 <button type="button" class="product-toolbar__ghost" id="productTagManageBtn">标签管理</button>
-                                <button type="button" class="product-toolbar__ghost" data-oplog-scene="product">操作日志</button>
                                 <button type="button" class="product-toolbar__add" id="productAddBtn">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                                     添加商品
@@ -83,6 +93,7 @@
                                     <col class="product-table__col product-table__col--code">
                                     <col class="product-table__col product-table__col--img">
                                     <col class="product-table__col product-table__col--name">
+                                    <col class="product-table__col product-table__col--tag">
                                     <col class="product-table__col product-table__col--price">
                                     <col class="product-table__col product-table__col--channel">
                                     <col class="product-table__col product-table__col--category">
@@ -95,6 +106,7 @@
                                         <th class="product-table__th product-table__th--code">商品编码</th>
                                         <th class="product-table__th product-table__th--img">商品图</th>
                                         <th class="product-table__th product-table__th--name">商品名称</th>
+                                        <th class="product-table__th product-table__th--tag">商品标签</th>
                                         <th class="product-table__th product-table__th--price">商品采购价</th>
                                         <th class="product-table__th product-table__th--channel">销售渠道</th>
                                         <th class="product-table__th product-table__th--category">商品类目</th>
@@ -227,14 +239,14 @@
 
     <script src="../js/common.js"></script>
     <script src="../js/product-page-tabs.js"></script>
-    <script src="../js/mdm-product-catalog-store.js?v=20260913-dims"></script>
+    <script src="../js/mdm-product-catalog-store.js?v=20261130-product-tag"></script>
     <script src="../js/mdm-live-demo-data.js?v=20261127-coupon-simple"></script>
     <script src="../js/business-tag-prototype-store.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-product-selection-tag-store.js?v=20260905-domain-owned-tag"></script>
     <script src="../js/mdm-product-add-drawer.js?v=20260923-spec-client-help"></script>
-    <script src="../js/mdm-product-selection.js?v=20260905-sellable"></script>
+    <script src="../js/mdm-product-selection.js?v=20261130-product-tag"></script>
     <script src="../js/mdm-product-selection-tag.js?v=20260905-domain-owned-tag"></script>
     <script src="../js/mdm-oplog-dict.js"></script>
-    <script src="../js/mdm-oplog-drawer.js"></script>
+    <script src="../js/mdm-oplog-drawer.js?v=20261130-scoped-no-code"></script>
 </body>
 </html>
