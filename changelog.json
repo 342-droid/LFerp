@@ -1,10 +1,172 @@
 {
-  "latestSha": "9db3493a5238954a6eb9ec310dc9d848326c7176",
-  "total": 689,
+  "latestSha": "ad9945b5c0ab9fc9c55e631efc41f4dfe82da9c5",
+  "total": 690,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "ad9945b",
+          "type": "feat",
+          "text": "商品标签按组织隔离，商城装修仅手工绑品",
+          "author": "u ｌ",
+          "time": "16:25",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_live_session.html",
+              "module": "冷丰WMS",
+              "title": "直播场次"
+            },
+            {
+              "file": "MDM/mdm_member_level.html",
+              "module": "冷丰WMS",
+              "title": "会员等级"
+            },
+            {
+              "file": "MDM/mdm_member_level_rule.html",
+              "module": "冷丰WMS",
+              "title": "成长值规则"
+            },
+            {
+              "file": "MDM/mdm_order_express_cutoff.html",
+              "module": "冷丰订单",
+              "title": "订单截单"
+            },
+            {
+              "file": "MDM/mdm_order_freight_config.html",
+              "module": "冷丰订单",
+              "title": "运费配置"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_product_audit.html",
+              "module": "冷丰WMS",
+              "title": "商品详情"
+            },
+            {
+              "file": "MDM/mdm_product_brand.html",
+              "module": "冷丰WMS",
+              "title": "商品品牌"
+            },
+            {
+              "file": "MDM/mdm_product_category.html",
+              "module": "冷丰WMS",
+              "title": "商品类目"
+            },
+            {
+              "file": "MDM/mdm_product_mall.html",
+              "module": "冷丰WMS",
+              "title": "商品列表"
+            },
+            {
+              "file": "MDM/mdm_product_mall_category.html",
+              "module": "冷丰WMS",
+              "title": "商城类目"
+            },
+            {
+              "file": "MDM/mdm_product_mall_tag.html",
+              "module": "冷丰WMS",
+              "title": "商品标签"
+            },
+            {
+              "file": "MDM/mdm_product_proxy_category.html",
+              "module": "冷丰WMS",
+              "title": "类目管理"
+            },
+            {
+              "file": "MDM/mdm_product_proxy_list.html",
+              "module": "冷丰WMS",
+              "title": "代采商品列表"
+            },
+            {
+              "file": "MDM/mdm_product_proxy_tag.html",
+              "module": "冷丰WMS",
+              "title": "商品标签"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "MDM/mdm_product_stock.html",
+              "module": "冷丰WMS",
+              "title": "库存统计"
+            },
+            {
+              "file": "MDM/mdm_supplier_product.html",
+              "module": "冷丰WMS",
+              "title": "供货关系"
+            },
+            {
+              "file": "SCM/basic_settings_mall_decoration.html",
+              "module": "冷丰WMS",
+              "title": "商城装修"
+            },
+            {
+              "file": "SCM/basic_settings_miniprogram_agreement.html",
+              "module": "冷丰WMS",
+              "title": "小程序协议"
+            },
+            {
+              "file": "SCM/basic_settings_order.html",
+              "module": "冷丰WMS",
+              "title": "门店配置"
+            },
+            {
+              "file": "SCM/basic_settings_recommendation.html",
+              "module": "冷丰WMS",
+              "title": "推荐位配置"
+            },
+            {
+              "file": "SCM/logistics_rate.html",
+              "module": "冷丰TMS",
+              "title": "物流费率表"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "text": "列表与筛选补上商品标签"
+            },
+            {
+              "file": "MDM/mdm_product_mall.html",
+              "text": "平台可看平台标签和下游商品标签，分列分筛；下游组织只看本组织商品标签"
+            },
+            {
+              "file": "MDM/mdm_product_mall_tag.html",
+              "text": "商城标签/标签管理: 侧栏与页签统一改为商品标签"
+            },
+            {
+              "file": "MDM/mdm_product_proxy_tag.html",
+              "text": "商城标签/标签管理: 侧栏与页签统一改为商品标签"
+            },
+            {
+              "file": "SCM/basic_settings_mall_decoration.html",
+              "text": "去掉自动取品，仅按商城组织手工选品"
+            }
+          ]
+        },
         {
           "sha": "9db3493",
           "type": "fix",
@@ -21330,7 +21492,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -21345,7 +21507,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -34681,7 +34843,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -34696,7 +34858,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -35507,7 +35669,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -35522,7 +35684,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -47913,7 +48075,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -47928,7 +48090,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -48138,8 +48300,8 @@
               "text": "按原图还原扁平列表与 80×80 圆形图；支持编辑、上下架、删除，有绑定商品时禁止下架删除"
             },
             {
-              "file": "MDM/mdm_product_mall_tag.html",
-              "text": "新增标签管理页，支持排序与商品绑定数量展示"
+              "file": "user-app/h5/mall.html",
+              "text": "商城标签: 新增标签管理页，支持排序与商品绑定数量展示"
             },
             {
               "file": "MDM/mdm_product_mall.html",
@@ -48367,7 +48529,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -48382,7 +48544,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -54792,7 +54954,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -54807,7 +54969,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -54832,11 +54994,7 @@
               "text": "编辑商品表单：三级类目逐级多选、省市区/门店售卖范围选择器"
             },
             {
-              "file": "MDM/mdm_product_mall_tag.html",
-              "text": "商城标签管理页与标签数据层"
-            },
-            {
-              "file": "MDM/mdm_product_proxy_tag.html",
+              "file": null,
               "text": "商城标签管理页与标签数据层"
             },
             {
@@ -54919,7 +55077,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -54934,7 +55092,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -55471,7 +55629,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -55486,7 +55644,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -55675,7 +55833,7 @@
             {
               "file": "MDM/mdm_product_mall_tag.html",
               "module": "冷丰WMS",
-              "title": "商城标签"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_proxy_category.html",
@@ -55690,7 +55848,7 @@
             {
               "file": "MDM/mdm_product_proxy_tag.html",
               "module": "冷丰WMS",
-              "title": "标签管理"
+              "title": "商品标签"
             },
             {
               "file": "MDM/mdm_product_selection.html",
