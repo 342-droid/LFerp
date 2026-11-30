@@ -24,6 +24,7 @@
   }
 
   function tagClass(status) {
+    if (status === '结算关闭') return '';
     if (/已结款|已清分|已入账/.test(status) && !/部分|异常/.test(status)) return 'is-ok';
     if (/异常|失败/.test(status)) return 'is-bad';
     return 'is-wait';
@@ -55,6 +56,7 @@
     ledger.forEach(function (x) {
       var n = Number(x.net) || 0;
       if (x.settleStatus === '已结款') settled += n;
+      else if (x.settleStatus === '结算关闭') return;
       else if (/结款中|结算中/.test(x.settleStatus)) settling += n;
       else pending += n;
     });
@@ -136,30 +138,14 @@
             '">' +
             displayStatus(x.settleStatus) +
             '</span></div>' +
-            '<h3 class="sa-sup-card__name">' +
+            '<div class="sa-sup-card__row"><h3 class="sa-sup-card__name">' +
             x.product +
-            '</h3>' +
-            '<div class="sa-sup-card__row"><div class="sa-sup-card__meta">' +
-            (x.orderType || '') +
-            ' · 清分 ' +
-            x.clearStatus +
-            ' · 入账 ' +
-            (x.postingStatus || '—') +
-            '<br>' +
-            x.time +
-            ' · 清分单 ' +
-            x.id +
-            (x.billId
-              ? '<br>结款单 <a class="sa-sup-link" href="supplier-settle-bill-detail.html?id=' +
-                encodeURIComponent(x.billId) +
-                '" data-act="order">' +
-                x.billId +
-                '</a>'
-              : '') +
-            '</div><div class="sa-sup-card__amt">' +
+            '</h3><div class="sa-sup-card__amt">' +
             money(x.net) +
             '</div></div>' +
-            '<div class="sa-sup-card__actions"><button type="button" class="sa-sup-card__act" data-act="detail">查看详情</button></div>' +
+            '<div class="sa-sup-card__actions"><span class="sa-sup-card__time">' +
+            (x.time || '—') +
+            '</span><button type="button" class="sa-sup-card__act" data-act="detail">查看详情</button></div>' +
             '</article>'
           );
         })
