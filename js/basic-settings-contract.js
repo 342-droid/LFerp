@@ -442,13 +442,14 @@
       if (item.name && names.indexOf(item.name) < 0) names.push(item.name);
     });
     var current = preferred != null ? preferred : sel.value;
-    if (current && current !== SCOPE_ALL && names.indexOf(current) < 0) names.push(current);
-    var options = [{ value: SCOPE_ALL, label: SCOPE_ALL }].concat(names.map(function (name) {
+    if (current === SCOPE_ALL) current = '';
+    if (current && names.indexOf(current) < 0) names.push(current);
+    var options = names.map(function (name) {
       return { value: name, label: name };
-    }));
+    });
     var next = current && options.some(function (item) { return item.value === current; })
       ? current
-      : (names[0] || SCOPE_ALL);
+      : (names[0] || '');
     fillSelect(sel, options, next);
   }
 
