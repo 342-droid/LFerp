@@ -2714,6 +2714,81 @@
     "status": "diff",
     "date": "2026-11-28"
   },
+  "7349a78|store-app/h5/biz-bd-center.html": {
+    "before": "changelog-assets/7349a78/store-app__h5__biz-bd-center.html.before.jpg",
+    "after": "changelog-assets/7349a78/store-app__h5__biz-bd-center.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-bd-commission-list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-bd-commission.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-bd-store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-bd-stores.html": {
+    "before": "changelog-assets/7349a78/store-app__h5__biz-bd-stores.html.before.jpg",
+    "after": "changelog-assets/7349a78/store-app__h5__biz-bd-stores.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-center.html": {
+    "before": "changelog-assets/7349a78/store-app__h5__biz-center.html.before.jpg",
+    "after": "changelog-assets/7349a78/store-app__h5__biz-center.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-commission.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-operate.html": {
+    "before": "changelog-assets/7349a78/store-app__h5__biz-operate.html.before.jpg",
+    "after": "changelog-assets/7349a78/store-app__h5__biz-operate.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-ops.html": {
+    "before": "changelog-assets/7349a78/store-app__h5__biz-ops.html.before.jpg",
+    "after": "changelog-assets/7349a78/store-app__h5__biz-ops.html.after.jpg",
+    "regions": 12,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-source-daily.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/biz-supplier-home.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/store-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "7349a78|store-app/h5/supplier-settle.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
   "788921b|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",

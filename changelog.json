@@ -1,10 +1,138 @@
 {
-  "latestSha": "ad9945b5c0ab9fc9c55e631efc41f4dfe82da9c5",
-  "total": 690,
+  "latestSha": "7349a78ac88056e00680a25bc914b34404e90b51",
+  "total": 691,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "7349a78",
+          "type": "fix",
+          "text": "对齐 App 数据中心指标与供应商结款展示",
+          "author": "u ｌ",
+          "time": "17:18",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "数据中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "佣金明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-operate.html",
+              "module": "",
+              "title": "运营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-ops.html",
+              "module": "",
+              "title": "经营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-source-daily.html",
+              "module": "",
+              "title": "来源每日数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "module": "",
+              "title": "数据中心 · 供应商"
+            },
+            {
+              "file": "store-app/h5/store-orders.html",
+              "module": "",
+              "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "门店数据中心: 客单价改为营业额÷交易人数"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "门店数据中心: 客单价改为营业额÷交易人数"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "text": "门店数据中心: 客单价改为营业额÷交易人数"
+            },
+            {
+              "file": null,
+              "text": "零现金有效订单按完成日计入订单数与交易人数"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "供应商数据中心: 售后率按完成售后件数÷支付件数"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "供应商数据中心: 售后率按完成售后件数÷支付件数"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "text": "供应商数据中心: 售后率按完成售后件数÷支付件数"
+            },
+            {
+              "file": null,
+              "text": "隐藏配送异常与高售后标签"
+            },
+            {
+              "file": null,
+              "text": "结款摘要拆分待结款与结款中"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "text": "供应商结款中心: 部分结款按已付与未付金额拆分汇总，结款异常未付计入结款中"
+            }
+          ]
+        },
         {
           "sha": "ad9945b",
           "type": "feat",
