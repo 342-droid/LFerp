@@ -206,12 +206,14 @@
       creditTime: at(-3, '22:00:00'),
       goods: [{ name: '福利尝鲜装', paid: 9.9, test: false }]
     },
-    /* 免费赠品 — 不计成交／购买 */
+    /* 免费赠品：零现金有效订单按完成日计订单与人数 */
     {
       id: 'R-1008',
       channel: 'mall',
       customerId: 'C06',
       payTime: at(0, '08:00:00'),
+      completionTime: at(0, '08:20:00'),
+      orderStatus: '已完成',
       goodsPaid: 0,
       freightPaid: 0,
       refundGoods: 0,
@@ -232,6 +234,8 @@
       channel: 'mall',
       customerId: 'C07',
       payTime: at(-1, '12:00:00'),
+      completionTime: at(-1, '12:30:00'),
+      orderStatus: '已完成',
       goodsPaid: 0,
       freightPaid: 0,
       refundGoods: 0,
@@ -247,7 +251,7 @@
       creditTime: '',
       goods: [{ name: '积分兑换毛巾', paid: 0, test: false }]
     },
-    /* 积分＋现金补差 — 首期不纳入正常成交／购买统计 */
+    /* 积分＋现金补差：现金实付计营业额 */
     {
       id: 'R-1014',
       channel: 'mall',
@@ -274,6 +278,8 @@
       channel: 'live',
       customerId: 'C08',
       payTime: at(-4, '19:00:00'),
+      completionTime: at(-4, '19:20:00'),
+      orderStatus: '已完成',
       goodsPaid: 0,
       freightPaid: 0,
       refundGoods: 0,
@@ -525,7 +531,6 @@
     else PROXY.push({id:r.id,payTime:r.pay,goodsPaid:r.paid,freightPaid:r.freight||0,goodsRefund:0,freightRefund:0,refundTime:'',orderStatus:'已完成',goods:[{name:r.name||'代采商品',paid:r.paid}]});
   });
   function effectiveGoodsPaid(o) {
-    if (o.freeGift || o.pointsOnly || o.zeroPromo || o.pointsCashMix) return 0;
     var sum = 0;
     var hasNormal = false;
     (o.goods || []).forEach(function (g) {
@@ -541,8 +546,13 @@
   }
 
   function isCountableRetail(o) {
-    if (!o || o.freeGift || o.pointsOnly || o.zeroPromo || o.pointsCashMix) return false;
-    return effectiveGoodsPaid(o) > 0;
+    if (!o) return false;
+    if (effectiveGoodsPaid(o) > 0) return !!o.payTime;
+    return !!((o.freeGift || o.pointsOnly || o.zeroPromo) && o.orderStatus === '已完成' && o.completionTime);
+  }
+
+  function retailTime(o) {
+    return effectiveGoodsPaid(o) > 0 ? o.payTime : o.completionTime;
   }
 
   function effectiveCommission(o) {
@@ -564,7 +574,7 @@
       return o.customerId === customerId && isCountableRetail(o);
     })
       .map(function (o) {
-        return dateKeyOf(o.payTime);
+        return dateKeyOf(retailTime(o));
       })
       .filter(Boolean)
       .sort();
@@ -667,7 +677,7 @@
     return RETAIL.filter(function (o) {
       if (!isCountableRetail(o)) return false;
       if (channel && channel !== 'all' && o.channel !== channel) return false;
-      return inBounds(o.payTime, bounds);
+      return inBounds(retailTime(o), bounds);
     });
   }
 
@@ -1051,8 +1061,8 @@
         var rows = RETAIL.filter(function (o) {
           if (!isCountableRetail(o)) return false;
           if (channel && channel !== 'all' && o.channel !== channel) return false;
-          if (dateKeyOf(o.payTime) !== dayKey) return false;
-          var hm = String(o.payTime || '').slice(11, 13);
+          if (dateKeyOf(retailTime(o)) !== dayKey) return false;
+          var hm = String(retailTime(o) || '').slice(11, 13);
           return Number(hm) === hour;
         });
         var v = 0;
@@ -1321,6 +1331,7 @@
     var mode = dim === 'settle' || dim === 'create' ? 'settle' : 'pay';
     return RETAIL.filter(function (o) {
       if (!isCountableRetail(o)) return false;
+      if (o.freeGift || o.pointsOnly || o.zeroPromo || o.pointsCashMix) return false;
       if (mode === 'pay') return inBounds(o.payTime, bounds);
       return o.settleStatus === '已结算' && o.creditTime && inBounds(o.creditTime, bounds);
     }).map(function (o) {
@@ -1409,9 +1420,9 @@
     listRetailOrders: function (bounds, channel, view) {
       return RETAIL.filter(function (o) {
         return isCountableRetail(o) && (!channel || channel === 'all' || o.channel === channel) &&
-          (inBounds(o.payTime, bounds) || (view === 'event' && Number(o.refundGoods) > 0 && inBounds(o.refundTime, bounds)));
+          (inBounds(retailTime(o), bounds) || (view === 'event' && Number(o.refundGoods) > 0 && inBounds(o.refundTime, bounds)));
       }).slice().sort(function (a, b) {
-        return b.payTime.localeCompare(a.payTime) || a.id.localeCompare(b.id);
+        return retailTime(b).localeCompare(retailTime(a)) || a.id.localeCompare(b.id);
       });
     },
     retailMetrics: retailMetrics,

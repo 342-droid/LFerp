@@ -46,9 +46,9 @@
       { id: 'MR3', store: 'S-CN', customer: 'C03', pay: at(0, '22:10:00'), channel: 'mall', role: 'bd', bd: ME, settle: '待结算', settleAt: '', lines: [{ name: '晚间牛奶', paid: 50, commission: 5 }] },
       { id: 'MR4', store: 'S-HP', customer: 'C01', pay: at(-1, '11:00:00'), channel: 'mall', role: 'bd', bd: ME, settle: '结算中', settleAt: at(0, '09:00:00'), lines: [{ name: '苹果', paid: 60, commission: 6 }] },
       { id: 'MR5', store: 'S-CN', customer: 'C04', pay: at(-1, '15:20:00'), channel: 'mall', role: 'bd', bd: ME, settle: '已结算', settleAt: at(-1, '16:00:00'), welfare: true, lines: [{ name: '福利鸡蛋', paid: 9.9, commission: 0.99 }] },
-      { id: 'MR6', store: 'S-CN', customer: 'C05', pay: at(0, '09:00:00'), channel: 'mall', role: 'bd', bd: ME, freeGift: true, lines: [{ name: '赠品青菜', paid: 0, commission: 0 }] },
-      { id: 'MR7', store: 'S-HP', customer: 'C06', pay: at(0, '09:30:00'), channel: 'mall', role: 'bd', bd: ME, pointsOnly: true, lines: [{ name: '积分兑换米', paid: 0, commission: 0 }] },
-      { id: 'MR8', store: 'S-CN', customer: 'C07', pay: at(0, '09:40:00'), channel: 'mall', role: 'bd', bd: ME, zeroPromo: true, lines: [{ name: '零元尝鲜', paid: 0, commission: 0 }] },
+      { id: 'MR6', store: 'S-CN', customer: 'C05', pay: at(0, '09:00:00'), completedAt: at(0, '09:20:00'), orderStatus: '已完成', channel: 'mall', role: 'bd', bd: ME, freeGift: true, lines: [{ name: '赠品青菜', paid: 0, commission: 0 }] },
+      { id: 'MR7', store: 'S-HP', customer: 'C06', pay: at(0, '09:30:00'), completedAt: at(0, '09:50:00'), orderStatus: '已完成', channel: 'mall', role: 'bd', bd: ME, pointsOnly: true, lines: [{ name: '积分兑换米', paid: 0, commission: 0 }] },
+      { id: 'MR8', store: 'S-CN', customer: 'C07', pay: at(0, '09:40:00'), completedAt: at(0, '10:00:00'), orderStatus: '已完成', channel: 'mall', role: 'bd', bd: ME, zeroPromo: true, lines: [{ name: '零元尝鲜', paid: 0, commission: 0 }] },
       { id: 'MR9', store: 'S-HP', customer: 'C08', pay: at(0, '09:50:00'), channel: 'mall', role: 'bd', bd: ME, pointsCashMix: true, lines: [{ name: '积分补差酸奶', paid: 10, commission: 1 }] },
       { id: 'MR10', store: 'S-CN', customer: 'C09', pay: at(0, '14:00:00'), channel: 'mall', role: 'bd', bd: 'BD-OTHER', settle: '待结算', settleAt: '', lines: [{ name: '牛肉', paid: 200, commission: 20 }] },
       { id: 'MR11', store: 'S-HP', customer: 'C02', pay: at(0, '16:00:00'), channel: 'mall', role: 'store_manager', bd: ME, settle: '已结算', settleAt: at(0, '17:00:00'), lines: [{ name: '酸奶', paid: 40, commission: 4 }] },
@@ -97,7 +97,6 @@
   function activeRetailLines(o) {
     return (o.lines || []).filter(function (l) {
       if (l.test || K().isTestName(l.name)) return false;
-      if (l.freeGift || l.pointsOnly || l.zeroPromo || l.pointsCashMix) return false;
       return true;
     });
   }
@@ -112,9 +111,13 @@
     var store = storeById(o.store);
     if (excludedStore(store) || store.scope !== 'current') return false;
     if (storeId && o.store !== storeId) return false;
-    if (blockedOrder(o)) return false;
-    if (retailPaid(o) <= 0) return false;
-    return K().inBounds(o.pay, bounds);
+    if (!activeRetailLines(o).length) return false;
+    if (retailPaid(o) <= 0 && !((o.freeGift || o.pointsOnly || o.zeroPromo) &&
+        o.orderStatus === '已完成' && o.completedAt)) return false;
+    return K().inBounds(retailTime(o), bounds);
+  }
+  function retailTime(o) {
+    return retailPaid(o) > 0 ? o.pay : o.completedAt;
   }
   function proxyValue(o) {
     if (blockedOrder(o)) return null;
@@ -184,8 +187,8 @@
   function retailIn(bounds, storeId, day, hour) {
     return retailOrders().filter(function (o) {
       if (!countableRetail(o, bounds, storeId)) return false;
-      if (day && K().dateKeyOf(o.pay) !== day) return false;
-      return hourMatch(o.pay, hour);
+      if (day && K().dateKeyOf(retailTime(o)) !== day) return false;
+      return hourMatch(retailTime(o), hour);
     });
   }
   function proxyIn(bounds, storeId, day, hour) {
@@ -204,7 +207,7 @@
     rows.forEach(function (o) {
       paid = K().add(paid, retailPaid(o));
       if (o.customer) users[o.customer] = true;
-      var day = K().dateKeyOf(o.pay);
+      var day = K().dateKeyOf(retailTime(o));
       if (day) {
         days[day] = true;
         if (!last || day > last) last = day;
