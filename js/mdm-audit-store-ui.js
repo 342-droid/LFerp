@@ -1200,7 +1200,40 @@
             rbfQuota: '80000.00',
             rbfTimes: '1',
             rbfDeposit: '是',
-            rbfVoucherName: '保证金缴纳凭证.pdf'
+            rbfVoucherName: '保证金缴纳凭证.pdf',
+            /* 原型验收：待审核门店内置疑似重复，详情／审核弹窗顶部展示 */
+            duplicateMatches: [
+                {
+                    name: '鲜丰水果文一西路店',
+                    code: 'MU20260315001',
+                    reasons: ['门店名称相似 92%', '门店地址相似 87%', '手机号相同 100%'],
+                    rank: 100
+                },
+                {
+                    name: '文一西路鲜丰店',
+                    code: 'MU20260509032',
+                    reasons: ['门店名称相似 83%', '手机号相同 100%'],
+                    rank: 100
+                },
+                {
+                    name: '鲜丰水果城西店',
+                    code: 'MU20260412018',
+                    reasons: ['门店名称相似 89%', '门店地址相似 86%'],
+                    rank: 89
+                },
+                {
+                    name: '鲜丰水果古墩店',
+                    code: 'MU20260618006',
+                    reasons: ['门店名称相似 86%'],
+                    rank: 86
+                },
+                {
+                    name: '鲜丰果园西溪店',
+                    code: 'MU20260702011',
+                    reasons: ['门店名称相似 81%'],
+                    rank: 81
+                }
+            ]
         },
         {
             id: 'WF-STORE-20260507002',
@@ -1262,7 +1295,22 @@
             rbfLevel: 'B',
             rbfQuota: '50000.00',
             rbfTimes: '2',
-            rbfDeposit: '否'
+            rbfDeposit: '否',
+            /* 原型验收：待总监审核门店内置少量命中 */
+            duplicateMatches: [
+                {
+                    name: '五角场社区体验店',
+                    code: 'MU20260428015',
+                    reasons: ['门店名称相似 78%', '门店地址相似 72%'],
+                    rank: 78
+                },
+                {
+                    name: '杨浦五角场生鲜店',
+                    code: 'MU20260321009',
+                    reasons: ['门店地址相似 65%'],
+                    rank: 65
+                }
+            ]
         },
         {
             id: 'WF-STORE-20260506001',
