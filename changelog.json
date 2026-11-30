@@ -1,10 +1,34 @@
 {
-  "latestSha": "831471418317b9ade13def2ca79c2641f26f964c",
-  "total": 685,
+  "latestSha": "e55eb43f24bb2bf3ee988b48f97fa972ff55985a",
+  "total": 686,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "e55eb43",
+          "type": "fix",
+          "text": "入驻审核演示数据补上疑似重复门店提示",
+          "author": "u ｌ",
+          "time": "15:15",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "「冷丰演示门店」「五角场体验店」详情与审核弹窗顶部可直接看到疑似重复提示"
+            },
+            {
+              "file": null,
+              "text": "补充审核中心正确入口说明，避免误写成双层 MDM 路径"
+            }
+          ]
+        },
         {
           "sha": "8314714",
           "type": "feat",
