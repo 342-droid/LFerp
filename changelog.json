@@ -1,10 +1,54 @@
 {
-  "latestSha": "6e377adc74bba91ccd4a6484cdf3a0fc3608bd1f",
-  "total": 688,
+  "latestSha": "9db3493a5238954a6eb9ec310dc9d848326c7176",
+  "total": 689,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "9db3493",
+          "type": "fix",
+          "text": "门店重复提示展示门店编码",
+          "author": "u ｌ",
+          "time": "16:03",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_merchants.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 商户模块"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/onboarding.html",
+              "module": "",
+              "title": "商户进件 · 丰银宝"
+            }
+          ]
+        },
         {
           "sha": "6e377ad",
           "type": "feat",
