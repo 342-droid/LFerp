@@ -696,7 +696,7 @@
       payUsers[o.customerId] = true;
     });
     var payUserCnt = Object.keys(payUsers).length;
-    var aov = orderCnt > 0 ? round2(paidAmt / orderCnt) : null;
+    var aov = payUserCnt > 0 ? round2(paidAmt / payUserCnt) : null;
 
     var refundAmt = 0;
     if (mode === 'pay') {
@@ -760,7 +760,7 @@
         paidAmount: amt,
         orderCount: rows.length,
         payUserCount: Object.keys(users).length,
-        aov: rows.length ? round2(amt / rows.length) : null
+        aov: Object.keys(users).length ? round2(amt / Object.keys(users).length) : null
       };
     }
 
