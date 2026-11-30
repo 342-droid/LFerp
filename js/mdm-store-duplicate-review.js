@@ -152,7 +152,8 @@
   function mountSwitch() {
     var bdCreate = document.body.getAttribute('data-bd-store-form') === '1' && global.location.hash === '#new';
     var shopRegister = document.body.getAttribute('data-shop-store-register') === '1';
-    if (!bdCreate && !shopRegister) {
+    var archiveStore = document.body.getAttribute('data-store-archive-page') === '1';
+    if (!bdCreate && !shopRegister && !archiveStore) {
       var old = document.getElementById('lfDuplicateAcceptance');
       if (old) old.remove();
       return;

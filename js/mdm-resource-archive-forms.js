@@ -760,6 +760,15 @@
     }
 
     function storeDuplicateMatches(refs, currentRow) {
+        if (window.MdmStoreDuplicateReview && typeof window.MdmStoreDuplicateReview.demoMode === 'function') {
+            var mode = window.MdmStoreDuplicateReview.demoMode();
+            if (mode === 'none') return [];
+            if (mode === 'hit' && typeof window.MdmStoreDuplicateReview.demoMatches === 'function') {
+                return window.MdmStoreDuplicateReview.demoMatches().map(function (match) {
+                    return { id: match.code, name: match.name, hits: match.reasons, score: 100 };
+                });
+            }
+        }
         var name = refs.nameInp && refs.nameInp.value;
         var region = refs.regionInp && refs.regionInp.value;
         var detail = refs.addressTa && refs.addressTa.value;
@@ -3115,20 +3124,6 @@
                 },
                 '门店'
             );
-            var editBackdrop = document.querySelector('.store-archive-modal-backdrop[data-mdm-archive-form="1"]');
-            var editFooter = editBackdrop && editBackdrop.querySelector('.erp-modal__footer, .modal-footer');
-            if (editFooter) {
-                var previewBtn = document.createElement('button');
-                previewBtn.type = 'button';
-                previewBtn.className = 'erp-btn';
-                previewBtn.textContent = '预览疑似重复提示';
-                previewBtn.addEventListener('click', function () {
-                    showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
-                        if (typeof showToast === 'function') showToast('示例预览不会保存资料', 'success');
-                    });
-                });
-                editFooter.insertBefore(previewBtn, editFooter.firstChild);
-            }
             if (new URLSearchParams(window.location.search).get('previewDuplicate') === '1') {
                 showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
                     if (typeof showToast === 'function') showToast('界面预览不会保存资料', 'success');
