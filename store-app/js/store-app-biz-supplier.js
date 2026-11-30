@@ -157,9 +157,6 @@
     } else if (stock <= (r.lowStockQty != null ? r.lowStockQty : 20)) {
       tags.push({ t: '低库存', c: 'warn' });
     }
-    if (Number(p.aftersaleRate) >= (r.highAftersaleRatePct != null ? r.highAftersaleRatePct : 8)) {
-      tags.push({ t: '高售后', c: 'danger' });
-    }
     return tags
       .map(function (x) {
         return '<span class="sa-sbiz-tag sa-sbiz-tag--' + x.c + '">' + esc(x.t) + '</span>';
@@ -237,6 +234,7 @@
       '<div class="sa-sbiz-grid">' +
       metricCell('应结货款(元)', o.duePayable) +
       metricCell('待结款(元)', o.pendingSettle) +
+      metricCell('结款中(元)', o.settling) +
       metricCell('已结款(元)', o.settled) +
       '</div></section>'
     );
@@ -293,7 +291,7 @@
           '／' +
           money(p.refundAmount) +
           '</td><td>' +
-          Number(p.aftersaleRate || 0).toFixed(1) + '%' +
+          (p.aftersaleRate == null ? '—' : Number(p.aftersaleRate).toFixed(1) + '%') +
           '</td></tr>'
         );
       })
@@ -408,9 +406,6 @@
       '</b></div>' +
       '<div class="sa-sbiz-cell"><span>缺货取消数</span><b>' +
       esc(f.stockoutCancel) +
-      '</b></div>' +
-      '<div class="sa-sbiz-cell"><span>配送异常数</span><b>' +
-      esc(f.deliveryAbnormal) +
       '</b></div></div></section>' +
       '<section class="sa-sbiz-card"><div class="sa-sbiz-card__hd"><h2>售后类型</h2>' +
       '<a class="sa-sbiz-link" href="' +
@@ -439,6 +434,9 @@
       '</b></div>' +
       '<div class="sa-sbiz-cell"><span>待结款(元)</span><b>' +
       money(s.pendingSettle) +
+      '</b></div>' +
+      '<div class="sa-sbiz-cell"><span>结款中(元)</span><b>' +
+      money(s.settling) +
       '</b></div>' +
       '<div class="sa-sbiz-cell"><span>已结款(元)</span><b>' +
       money(s.settled) +
@@ -484,11 +482,6 @@
   }
 
   function renderChrome() {
-    var asOf = document.getElementById('saSupBizAsOf');
-    if (asOf) {
-      var t = state.data && state.data.meta && state.data.meta.asOf;
-      asOf.textContent = '数据截至 ' + (t || '—');
-    }
     var ranges = document.getElementById('saSupBizRanges');
     if (ranges && api()) {
       ranges.innerHTML = (api().RANGE_OPTIONS || [])
