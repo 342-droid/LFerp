@@ -5,20 +5,21 @@
  * 只读引用本库商品，叠加积分属性后落入独立商品池，不会回写本库。
  */
 (function () {
-  var STORAGE_KEY = 'mdm_product_catalog_v5';
+  var STORAGE_KEY = 'mdm_product_catalog_v6_tag';
+  var PRODUCT_TAGS = ['冷丰溯源', '牛牛专用', '不走订货单', '爆款', '新品', ''];
 
   var SEED = [
-    { code: 'SPU00103', name: 'ss积分加现金', price: 10, channel: '电商直播、代采', saleChannels: ['live', 'proxy'], category: '新鲜蔬菜', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-leaf.svg' },
-    { code: 'SPU00102', name: 'ss苏打水商品', price: 0.12, channel: '电商直播', category: '时令水果', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-water.svg' },
-    { code: 'SPU00101', name: '豌豆', price: 0.01, channel: '电商直播', category: '新鲜蔬菜', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-egg.svg' },
-    { code: 'SPU00098', name: '茶叶', price: 10, channel: '电商直播', category: '新鲜蔬菜', status: 'pending_sale', audit: 'rejected', rejectReason: '商品主图不清晰，请重新上传符合规范的图片', img: '../user-app/assets/restock/product-tea.svg' },
-    { code: 'SPU00090', name: '东北大米 5kg', price: 32, channel: '电商直播', category: '粮油调味', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/category-icon-grain.svg' },
-    { code: 'SPU00088', name: '红壳黄心鲜鸡蛋', price: 28.9, channel: '电商直播', category: '肉禽蛋品', status: 'stopped', audit: 'passed', img: '../user-app/assets/restock/product-egg.svg' },
-    { code: 'SPU00085', name: '圆茄 优质', price: 3.5, channel: '电商直播', category: '新鲜蔬菜', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-eggplant-round.svg' },
-    { code: 'SPU00082', name: '可口可乐摩登罐', price: 52, channel: '电商直播', category: '酒水饮料', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-cola.svg' },
-    { code: 'SPU00080', name: '油麦菜【菜鲜】', price: 3.2, channel: '电商直播', category: '新鲜蔬菜', status: 'stopped', audit: 'passed', img: '../user-app/assets/restock/product-leaf.svg' },
-    { code: 'SPU00078', name: '长茄子 广茄', price: 4.2, channel: '电商直播', category: '新鲜蔬菜', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-eggplant-long.svg' },
-    { code: 'SPU00106', name: 'ss🤔', price: 10, channel: '代采', category: '新鲜蔬菜', status: 'pending_sale', audit: 'rejected', rejectReason: '1111', img: '../user-app/assets/restock/product-leaf.svg' }
+    { code: 'SPU00103', name: 'ss积分加现金', price: 10, channel: '电商直播、代采', saleChannels: ['live', 'proxy'], category: '新鲜蔬菜', tag: '冷丰溯源', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-leaf.svg' },
+    { code: 'SPU00102', name: 'ss苏打水商品', price: 0.12, channel: '电商直播', category: '时令水果', tag: '新品', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-water.svg' },
+    { code: 'SPU00101', name: '豌豆', price: 0.01, channel: '电商直播', category: '新鲜蔬菜', tag: '牛牛专用', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-egg.svg' },
+    { code: 'SPU00098', name: '茶叶', price: 10, channel: '电商直播', category: '新鲜蔬菜', tag: '爆款', status: 'pending_sale', audit: 'rejected', rejectReason: '商品主图不清晰，请重新上传符合规范的图片', img: '../user-app/assets/restock/product-tea.svg' },
+    { code: 'SPU00090', name: '东北大米 5kg', price: 32, channel: '电商直播', category: '粮油调味', tag: '冷丰溯源', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/category-icon-grain.svg' },
+    { code: 'SPU00088', name: '红壳黄心鲜鸡蛋', price: 28.9, channel: '电商直播', category: '肉禽蛋品', tag: '不走订货单', status: 'stopped', audit: 'passed', img: '../user-app/assets/restock/product-egg.svg' },
+    { code: 'SPU00085', name: '圆茄 优质', price: 3.5, channel: '电商直播', category: '新鲜蔬菜', tag: '牛牛专用', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-eggplant-round.svg' },
+    { code: 'SPU00082', name: '可口可乐摩登罐', price: 52, channel: '电商直播', category: '酒水饮料', tag: '新品', status: 'pending_sale', audit: 'pending', img: '../user-app/assets/restock/product-cola.svg' },
+    { code: 'SPU00080', name: '油麦菜【菜鲜】', price: 3.2, channel: '电商直播', category: '新鲜蔬菜', tag: '爆款', status: 'stopped', audit: 'passed', img: '../user-app/assets/restock/product-leaf.svg' },
+    { code: 'SPU00078', name: '长茄子 广茄', price: 4.2, channel: '电商直播', category: '新鲜蔬菜', tag: '冷丰溯源', status: 'selling', audit: 'passed', img: '../user-app/assets/restock/product-eggplant-long.svg' },
+    { code: 'SPU00106', name: 'ss🤔', price: 10, channel: '代采', category: '新鲜蔬菜', tag: '牛牛专用', status: 'pending_sale', audit: 'rejected', rejectReason: '1111', img: '../user-app/assets/restock/product-leaf.svg' }
   ];
 
   var IMGS = [
@@ -54,7 +55,7 @@
   }
 
   /** 待售卖 + 待审核；审核未通过时商品状态只能是待售卖 */
-  function normalizeItem(item) {
+  function normalizeItem(item, idx) {
     var copy = Object.assign({}, item);
     if (copy.audit === 'rejected') {
       copy.status = 'pending_sale';
@@ -72,11 +73,16 @@
     if (copy.status === 'selling' && !copy.audit) {
       copy.audit = 'passed';
     }
+    if (copy.tag == null || copy.tag === undefined) {
+      copy.tag = PRODUCT_TAGS[(typeof idx === 'number' ? idx : 0) % PRODUCT_TAGS.length] || '';
+    }
     return copy;
   }
 
   function normalizeCatalog(list) {
-    return (list || []).map(normalizeItem);
+    return (list || []).map(function (item, idx) {
+      return normalizeItem(item, idx);
+    });
   }
 
   function buildCatalogSeed() {
@@ -103,6 +109,7 @@
         channel: '电商直播',
         saleChannels: ['live'],
         category: CATEGORIES[i % CATEGORIES.length],
+        tag: PRODUCT_TAGS[list.length % PRODUCT_TAGS.length],
         status: productState.status,
         audit: productState.audit,
         rejectReason: productState.audit === 'rejected' ? defaultRejectReason(code) : undefined,

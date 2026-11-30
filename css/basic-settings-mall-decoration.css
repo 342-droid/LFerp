@@ -392,6 +392,13 @@
   color: #fff;
 }
 
+.mdm-deco-mode-hint {
+  margin: 0 0 10px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .mdm-deco-search-trigger {
   display: flex;
   align-items: center;

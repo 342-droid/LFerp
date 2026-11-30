@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰WMS - 标签管理</title>
+    <title>冷丰WMS - 商品标签</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
-    <link rel="stylesheet" href="../css/lf-product.css">
+    <link rel="stylesheet" href="../css/lf-product.css?v=20261130-org-tag2">
 </head>
 <body>
     <div id="sidebar-container"></div>
     <script src="../js/path-prefix.js"></script>
-    <script src="../js/product-sidebar.js"></script>
+    <script src="../js/product-sidebar.js?v=20261130-tag-name"></script>
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content">
@@ -24,6 +24,7 @@
                         <div class="product-toolbar product-toolbar--proxy">
                             <button type="button" class="product-toolbar__add" id="proxyTagAddBtn">+ 新增标签</button>
                         </div>
+                        <p class="product-tag-scope-tip">当前组织：南京马群枢纽供应商｜商品标签按组织隔离；下游仅维护本组织商品标签，不可见平台标签</p>
                         <div class="product-table-wrap">
                             <table class="product-table product-proxy-tag-table">
                                 <colgroup>
@@ -70,8 +71,8 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/product-page-tabs.js"></script>
-    <script src="../js/mdm-product-proxy-tag-store.js"></script>
-    <script src="../js/mdm-product-proxy-tag.js"></script>
+    <script src="../js/product-page-tabs.js?v=20261130-tag-name"></script>
+    <script src="../js/mdm-product-proxy-tag-store.js?v=20261130-org-tag"></script>
+    <script src="../js/mdm-product-proxy-tag.js?v=20261130-org-tag"></script>
 </body>
 </html>

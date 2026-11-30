@@ -1,6 +1,6 @@
 (function () {
   var wp = window.wmsPath || { page: function (f) { return f; } };
-  var STORAGE_KEY = 'mdm_mall_product_list_v1';
+  var STORAGE_KEY = 'mdm_mall_product_list_v2_org_tag';
 
   var SEED = [
     {
@@ -83,7 +83,7 @@
       code: 'SPU00114',
       name: '抹茶',
       img: '../user-app/assets/restock/product-tea.svg',
-      tag: '冷丰优选',
+      tag: '冷丰商城',
       category: '',
       spec: '2.5kg',
       specCount: 3,
@@ -282,16 +282,118 @@
   ];
 
   var CATEGORIES = ['新鲜蔬菜', '时令水果', '粮油调味', '肉禽蛋品', '酒水饮料'];
-  var TAGS = ['冷丰溯源', '牛牛专用', '爆款', '新品', ''];
+  /* 平台：平台标签 + 下游商品标签分列；下游组织：仅本组织商品标签 */
+  var PLATFORM_TAGS = ['冷丰溯源', '牛牛专用', '爆款', '新品', ''];
+  var ORG_TAGS = ['冷丰商城', '商城热销', '商城新品', ''];
+  var TAGS = ORG_TAGS;
   var NAMES = ['芒果-自提-马群', '石榴-快递-马群', '苏打水-自提', '香菜-快递', '西红柿-自提', '本地生菜-快递', '鲜鸡蛋-自提', '牛腩-快递'];
+  var ORG_VIEW_KEY = 'lf_mall_product_org_view_v1';
 
   var ALL_PRODUCTS = [];
   var state = {
     filtered: [],
     page: 1,
     pageSize: 20,
-    filters: { code: '', name: '', mallCategory: '', tag: '', status: '' }
+    filters: { code: '', name: '', mallCategory: '', platformTag: '', tag: '', status: '' }
   };
+
+  function orgView() {
+    try {
+      return localStorage.getItem(ORG_VIEW_KEY) === 'platform' ? 'platform' : 'mall';
+    } catch (e) {
+      return 'mall';
+    }
+  }
+
+  function isPlatformView() {
+    return orgView() === 'platform';
+  }
+
+  function dashOrText(value) {
+    return value || '<span class="product-proxy-dash">-</span>';
+  }
+
+  function normalizeProductTags(item, index) {
+    var i = typeof index === 'number' ? index : 0;
+    if (!item.platformTag) {
+      if (PLATFORM_TAGS.indexOf(item.tag) >= 0 && item.tag) item.platformTag = item.tag;
+      else item.platformTag = PLATFORM_TAGS[i % PLATFORM_TAGS.length] || '';
+    }
+    if (!item.tag || PLATFORM_TAGS.indexOf(item.tag) >= 0) {
+      item.tag = ORG_TAGS[i % ORG_TAGS.length] || ORG_TAGS[0];
+    }
+    return item;
+  }
+
+  function fillTagSelect(selectId, labelText, options, currentValue) {
+    var select = document.getElementById(selectId);
+    if (!select) return '';
+    var opts = (options || []).filter(Boolean);
+    select.innerHTML =
+      '<option value="">请选择' + labelText + '</option>' +
+      opts.map(function (name) {
+        return '<option value="' + name + '">' + name + '</option>';
+      }).join('');
+    if (opts.indexOf(currentValue) >= 0) {
+      select.value = currentValue;
+      return currentValue;
+    }
+    select.value = '';
+    return '';
+  }
+
+  function syncTagFilterUi() {
+    var platform = isPlatformView();
+    var platformFilter = document.getElementById('mallPlatformTagFilter');
+    var platformCol = document.getElementById('mallPlatformTagCol');
+    var platformTh = document.getElementById('mallPlatformTagTh');
+    if (platformFilter) platformFilter.hidden = !platform;
+    if (platformCol) platformCol.hidden = !platform;
+    if (platformTh) platformTh.hidden = !platform;
+
+    if (platform) {
+      state.filters.platformTag = fillTagSelect(
+        'qMallPlatformTag',
+        '平台标签',
+        PLATFORM_TAGS,
+        state.filters.platformTag || ''
+      );
+    } else {
+      state.filters.platformTag = '';
+      var platformSelect = document.getElementById('qMallPlatformTag');
+      if (platformSelect) platformSelect.value = '';
+    }
+
+    var tagLabel = document.querySelector('label[for="qMallTag"]');
+    if (tagLabel) tagLabel.textContent = '商品标签';
+    state.filters.tag = fillTagSelect('qMallTag', '商品标签', ORG_TAGS, state.filters.tag || '');
+
+    var productTh = document.querySelector('.product-proxy-table__th--tag');
+    if (productTh) productTh.textContent = '商品标签';
+  }
+
+  function mountOrgViewSwitch() {
+    if (document.getElementById('lfMallOrgViewSwitch')) return;
+    var panel = document.createElement('aside');
+    panel.id = 'lfMallOrgViewSwitch';
+    panel.className = 'product-org-view-demo';
+    panel.innerHTML =
+      '<strong>商品标签验收开关</strong>' +
+      '<label>组织视角<select aria-label="组织视角">' +
+      '<option value="mall">商城组织（仅商品标签）</option>' +
+      '<option value="platform">平台（平台标签 + 商品标签）</option>' +
+      '</select></label>' +
+      '<p>平台可看平台标签，也能看下游商品标签，分两列两筛选项；下游组织只看本组织商品标签。</p>' +
+      '<button type="button" data-org-apply>应用并刷新</button>';
+    panel.querySelector('select').value = orgView();
+    panel.querySelector('[data-org-apply]').onclick = function () {
+      try {
+        localStorage.setItem(ORG_VIEW_KEY, panel.querySelector('select').value);
+      } catch (e) {}
+      location.reload();
+    };
+    document.body.appendChild(panel);
+  }
 
   function formatMoney(num) {
     var n = Math.round(num * 100) / 100;
@@ -343,7 +445,7 @@
     if (item.saleTimeMode !== 'custom') item.saleTimeMode = 'follow_category';
     if (!item.saleTimeStart) item.saleTimeStart = '08:00';
     if (!item.saleTimeEnd) item.saleTimeEnd = '22:00';
-    return item;
+    return normalizeProductTags(item, idx);
   }
 
   function escapeHtml(str) {
@@ -691,7 +793,8 @@
         code: 'SPU00' + String(num).padStart(3, '0'),
         name: NAMES[i % NAMES.length] + (list.length > 20 ? ' ' + (list.length - 9) : ''),
         img: IMGS[i % IMGS.length],
-        tag: TAGS[i % TAGS.length],
+        platformTag: PLATFORM_TAGS[i % PLATFORM_TAGS.length],
+        tag: ORG_TAGS[i % ORG_TAGS.length],
         category: i % 3 === 0 ? CATEGORIES[i % CATEGORIES.length] : '',
         spec: i % 4 === 0 ? '500g' : i % 5 === 0 ? '12箱' : '1',
         specCount: 1,
@@ -719,7 +822,8 @@
       var paths = getProductCategoryPaths(item);
       if (paths.indexOf(f.mallCategory) < 0) return false;
     }
-    if (f.tag && item.tag !== f.tag) return false;
+    if (f.platformTag && (item.platformTag || '') !== f.platformTag) return false;
+    if (f.tag && (item.tag || '') !== f.tag) return false;
     if (f.status && item.status !== f.status) return false;
     return true;
   }
@@ -963,7 +1067,12 @@
             '<td class="product-proxy-table__td product-proxy-table__td--img">' +
             '  <img class="product-table__thumb" src="' + item.img + '" alt="">' +
             '</td>' +
-            '<td class="product-proxy-table__td product-proxy-table__td--tag">' + (item.tag || '<span class="product-proxy-dash">-</span>') + '</td>' +
+            (isPlatformView()
+              ? '<td class="product-proxy-table__td product-proxy-table__td--platform-tag">' +
+                dashOrText(item.platformTag) +
+                '</td>'
+              : '') +
+            '<td class="product-proxy-table__td product-proxy-table__td--tag">' + dashOrText(item.tag) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--category">' + renderCategoryCell(item) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--spec">' + (window.ProductStock ? (item.specCount > 1 ? window.ProductStock.renderSkuStack('mall', item, 'spec') : item.spec) : item.spec) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--sale">' + renderSalePrice(item) + '</td>' +
@@ -1033,7 +1142,10 @@
     state.filters.code = (document.getElementById('qMallCode') || {}).value.trim();
     state.filters.name = (document.getElementById('qMallName') || {}).value.trim();
     state.filters.mallCategory = (document.getElementById('qMallCategory') || {}).value;
-    state.filters.tag = (document.getElementById('qMallTag') || {}).value;
+    state.filters.platformTag = isPlatformView()
+      ? ((document.getElementById('qMallPlatformTag') || {}).value || '')
+      : '';
+    state.filters.tag = (document.getElementById('qMallTag') || {}).value || '';
     state.filters.status = (document.getElementById('qMallStatus') || {}).value;
   }
 
@@ -1046,7 +1158,14 @@
 
   /* 【759】列表筛选与页码保持：查看销量明细、进入编辑或刷新后回到列表，保留已查询的筛选条件、页码和每页条数（当前标签页内有效） */
   var LIST_STATE_KEY = 'lferp:mdm-product-list:mall';
-  var LIST_FILTER_FIELDS = { code: 'qMallCode', name: 'qMallName', mallCategory: 'qMallCategory', tag: 'qMallTag', status: 'qMallStatus' };
+  var LIST_FILTER_FIELDS = {
+    code: 'qMallCode',
+    name: 'qMallName',
+    mallCategory: 'qMallCategory',
+    platformTag: 'qMallPlatformTag',
+    tag: 'qMallTag',
+    status: 'qMallStatus'
+  };
 
   function saveListState() {
     try {
@@ -1232,8 +1351,11 @@
     if (window.MdmProductCatalog) window.MdmProductCatalog.reload();
     loadProducts();
     state.filtered = ALL_PRODUCTS.slice();
+    mountOrgViewSwitch();
+    syncTagFilterUi();
     populateCategoryFilter();
     if (restoreListState()) applyFilters();
+    syncTagFilterUi();
     bindEvents();
     if (window.MdmProductListBatch) {
       window.MdmProductListBatch.mount({
