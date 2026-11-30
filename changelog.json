@@ -1,10 +1,59 @@
 {
-  "latestSha": "e55eb43f24bb2bf3ee988b48f97fa972ff55985a",
-  "total": 686,
+  "latestSha": "9298f47645edebc4bb18d7da1f23c1e74bd0e264",
+  "total": 687,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "9298f47",
+          "type": "fix",
+          "text": "门店档案编辑补充疑似重复提示示例",
+          "author": "u ｌ",
+          "time": "15:52",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            }
+          ]
+        },
         {
           "sha": "e55eb43",
           "type": "fix",

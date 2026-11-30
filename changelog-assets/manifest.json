@@ -3605,6 +3605,48 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "9298f47|MDM/mdm_archive_carrier.html": {
+    "before": "changelog-assets/9298f47/MDM__mdm_archive_carrier.html.before.jpg",
+    "after": "changelog-assets/9298f47/MDM__mdm_archive_carrier.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_live_room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "9298f47|MDM/mdm_party_all.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
   "939dca5|MDM/mdm_audit_cash_redpack.html": {
     "regions": 0,
     "status": "diff",
