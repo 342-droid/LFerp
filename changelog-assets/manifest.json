@@ -2460,6 +2460,78 @@
     "status": "diff",
     "date": "2026-11-28"
   },
+  "6e377ad|MDM/mdm_archive_carrier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_live_room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_store.html": {
+    "before": "changelog-assets/6e377ad/MDM__mdm_archive_store.html.before.jpg",
+    "after": "changelog-assets/6e377ad/MDM__mdm_archive_store.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_audit_store_registration.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_bd_merchants.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_bd_store_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_bd_stores.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|MDM/mdm_party_all.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|shop-h5/h5/store/register.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
+  "6e377ad|store-app/h5/onboarding.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-11-30"
+  },
   "6e4d260|RBT/rbt_h5_provider.html": {
     "before": "changelog-assets/6e4d260/RBT__rbt_h5_provider.html.before.jpg",
     "after": "changelog-assets/6e4d260/RBT__rbt_h5_provider.html.after.jpg",
