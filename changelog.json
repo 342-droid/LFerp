@@ -1,10 +1,31 @@
 {
-  "latestSha": "cb49d72ec1966a6400e45da627a9ffd6ed618f97",
-  "total": 692,
+  "latestSha": "f2d0fb64cdb206d24f7292c1406d55271041c313",
+  "total": 693,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "f2d0fb6",
+          "type": "fix",
+          "text": "合同模板名称下拉不再出现「全部」",
+          "author": "sisi",
+          "time": "18:19",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "module": "冷丰WMS",
+              "title": "合同模板配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "text": "模板名称只保留具体模板，去掉「全部」选项"
+            }
+          ]
+        },
         {
           "sha": "cb49d72",
           "type": "feat",
