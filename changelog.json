@@ -1,10 +1,30 @@
 {
-  "latestSha": "7349a78ac88056e00680a25bc914b34404e90b51",
-  "total": 691,
+  "latestSha": "cb49d72ec1966a6400e45da627a9ffd6ed618f97",
+  "total": 692,
   "days": [
     {
       "date": "2026-11-30",
       "items": [
+        {
+          "sha": "cb49d72",
+          "type": "feat",
+          "text": "类目默认的保障天数可单独修改，移除不用先进编辑",
+          "author": "sisi",
+          "time": "18:06",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_guarantee.html",
+              "module": "冷丰售后",
+              "title": "售后保障期管理"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_aftersale_guarantee.html",
+              "text": "类目默认点修改只编辑保障天数，按钮改为取消和保存；操作列的移除可直接点，立即从列表去掉"
+            }
+          ]
+        },
         {
           "sha": "7349a78",
           "type": "fix",
