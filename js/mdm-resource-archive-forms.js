@@ -729,6 +729,38 @@
         return Math.round((1 - prev[b.length] / Math.max(a.length, b.length)) * 100);
     }
 
+    function storeDuplicateMatchesFromRecords(input, records, currentId) {
+        input = input || {};
+        var name = input.name;
+        var region = input.region;
+        var detail = input.detail;
+        var phone = String(input.phone || '').replace(/\D/g, '');
+        records = Array.isArray(records) ? records : [];
+        return records.map(function (record) {
+            if (!record || (currentId && String(record.id) === String(currentId))) return null;
+            var peerName = record.name || '';
+            var peerRegion = record.region || '';
+            var peerDetail = record.detail || record.address || '';
+            var nameScore = storeDuplicateSimilarity(name, peerName);
+            var addressScore = Math.max(
+                storeDuplicateSimilarity(String(region || '') + String(detail || ''), String(peerRegion) + String(peerDetail)),
+                storeDuplicateSimilarity(detail, peerDetail)
+            );
+            var peerPhone = String(record.phone || '').replace(/\D/g, '');
+            var phoneMatch = /^1\d{10}$/.test(phone) && phone === peerPhone;
+            var hits = [];
+            if (nameScore >= 60) hits.push('门店名称相似 ' + nameScore + '%');
+            if (addressScore >= 60) hits.push('门店地址相似 ' + addressScore + '%');
+            if (phoneMatch) hits.push('手机号相同 100%');
+            return hits.length ? {
+                id: record.id || '',
+                name: peerName,
+                hits: hits,
+                score: Math.max(nameScore, addressScore, phoneMatch ? 100 : 0)
+            } : null;
+        }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+    }
+
     function storeDuplicateMatches(refs, currentRow) {
         var name = refs.nameInp && refs.nameInp.value;
         var region = refs.regionInp && refs.regionInp.value;
@@ -740,24 +772,19 @@
         }) : [];
         var codeIndex = headings.indexOf('门店编码');
         var nameIndex = headings.indexOf('门店名称');
-        return Array.prototype.map.call(document.querySelectorAll('#tableBody tr'), function (row) {
+        var records = Array.prototype.map.call(document.querySelectorAll('#tableBody tr'), function (row) {
             if (row === currentRow) return null;
             var cells = row.querySelectorAll('td');
             if (codeIndex < 0 || nameIndex < 0 || cells.length <= Math.max(codeIndex, nameIndex)) return null;
-            var peerDetail = row.getAttribute('data-address') || '';
-            var nameScore = storeDuplicateSimilarity(name, cellPlainText(cells[nameIndex]));
-            var addressScore = Math.max(
-                storeDuplicateSimilarity(String(region || '') + String(detail || ''), String(row.getAttribute('data-region') || '') + peerDetail),
-                storeDuplicateSimilarity(detail, peerDetail)
-            );
-            var peerPhone = String(row.getAttribute('data-phone') || '').replace(/\D/g, '');
-            var phoneMatch = /^1\d{10}$/.test(phone) && phone === peerPhone;
-            var hits = [];
-            if (nameScore >= 60) hits.push('门店名称相似 ' + nameScore + '%');
-            if (addressScore >= 60) hits.push('门店地址相似 ' + addressScore + '%');
-            if (phoneMatch) hits.push('手机号相同 100%');
-            return hits.length ? { id: cellPlainText(cells[codeIndex]), name: cellPlainText(cells[nameIndex]), hits: hits, score: Math.max(nameScore, addressScore, phoneMatch ? 100 : 0) } : null;
-        }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+            return {
+                id: cellPlainText(cells[codeIndex]),
+                name: cellPlainText(cells[nameIndex]),
+                region: row.getAttribute('data-region') || '',
+                detail: row.getAttribute('data-address') || '',
+                phone: row.getAttribute('data-phone') || ''
+            };
+        }).filter(Boolean);
+        return storeDuplicateMatchesFromRecords({ name: name, region: region, detail: detail, phone: phone }, records);
     }
 
     function showStoreDuplicateConfirm(matches, onContinue) {
@@ -819,6 +846,16 @@
         dialog.appendChild(actions);
         backdrop.appendChild(dialog);
         document.body.appendChild(backdrop);
+    }
+
+    function demoStoreDuplicateMatches() {
+        return [
+            { id: 'MU20260315001', name: '鲜丰水果文一西路店', hits: ['门店名称相似 92%', '门店地址相似 87%', '手机号相同 100%'] },
+            { id: 'MU20260509032', name: '文一西路鲜丰店', hits: ['门店名称相似 83%', '手机号相同 100%'] },
+            { id: 'MU20260412018', name: '鲜丰水果城西店', hits: ['门店名称相似 89%', '门店地址相似 86%'] },
+            { id: 'MU20260618006', name: '鲜丰水果古墩店', hits: ['门店名称相似 86%'] },
+            { id: 'MU20260702011', name: '鲜丰果园西溪店', hits: ['门店名称相似 81%'] }
+        ];
     }
 
     /* 【857】演示用验证码 */
@@ -2773,18 +2810,30 @@
                 },
                 '门店'
             );
+            var editBackdrop = document.querySelector('.store-archive-modal-backdrop[data-mdm-archive-form="1"]');
+            var editFooter = editBackdrop && editBackdrop.querySelector('.erp-modal__footer, .modal-footer');
+            if (editFooter) {
+                var previewBtn = document.createElement('button');
+                previewBtn.type = 'button';
+                previewBtn.className = 'erp-btn';
+                previewBtn.textContent = '预览疑似重复提示';
+                previewBtn.addEventListener('click', function () {
+                    showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
+                        if (typeof showToast === 'function') showToast('示例预览不会保存资料', 'success');
+                    });
+                });
+                editFooter.insertBefore(previewBtn, editFooter.firstChild);
+            }
             if (new URLSearchParams(window.location.search).get('previewDuplicate') === '1') {
-                showStoreDuplicateConfirm([
-                    { id: 'MU20260315001', name: '鲜丰水果文一西路店', hits: ['门店名称相似 92%', '门店地址相似 87%', '手机号相同 100%'] },
-                    { id: 'MU20260509032', name: '文一西路鲜丰店', hits: ['门店名称相似 83%', '手机号相同 100%'] },
-                    { id: 'MU20260412018', name: '鲜丰水果城西店', hits: ['门店名称相似 89%', '门店地址相似 86%'] },
-                    { id: 'MU20260618006', name: '鲜丰水果古墩店', hits: ['门店名称相似 86%'] },
-                    { id: 'MU20260702011', name: '鲜丰果园西溪店', hits: ['门店名称相似 81%'] }
-                ], function () {
+                showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
                     if (typeof showToast === 'function') showToast('界面预览不会保存资料', 'success');
                 });
             }
         },
+        findStoreDuplicateMatches: function (input, records, currentId) {
+            return storeDuplicateMatchesFromRecords(input, records, currentId);
+        },
+        showStoreDuplicateConfirm: showStoreDuplicateConfirm,
         openTraderAdd: function (onSaved) {
             var bundle = createTraderFormBundle();
             attachWideModal('新增贸易商', bundle.body, function () {
