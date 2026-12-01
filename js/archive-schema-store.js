@@ -896,6 +896,11 @@
         if (!modal) return;
         var tpl = templateOf(sceneId);
         if (!tpl) return;
+        var titles = (tpl.steps || []).map(function (step) {
+            return step && step.title ? step.title : '未命名步骤';
+        });
+        if (!titles.length) titles = ['信息'];
+        if (typeof modal.__subjWizSyncSteps === 'function') modal.__subjWizSyncSteps(titles);
         var panels = modal.querySelectorAll('.subj-wiz__panel');
         if (!panels.length) return;
         var grids = [];
@@ -915,7 +920,6 @@
         stampWidgets(modal);
         var placed = {};
         var lastSection = {};
-        var noteDone = false;
         (tpl.placements || []).forEach(function (placement) {
             var step = placement.step || 0;
             if (step >= grids.length) step = grids.length - 1;
@@ -923,14 +927,6 @@
             var grid = grids[step];
             var field = fieldOf(placement.fieldId);
             if (!grid || !field) return;
-            if (!noteDone) {
-                var note = document.createElement('div');
-                note.className = 'mdm-biz-tip subj-wiz__span';
-                note.setAttribute('data-as-mounted', sceneId);
-                note.innerHTML = '本页字段、步骤和必填都来自<strong>基础设置 / 建档配置</strong>。系统原控件仍按原交互填写。';
-                grid.appendChild(note);
-                noteDone = true;
-            }
             if (placement.section && lastSection[step] !== placement.section) {
                 var sec = document.createElement('div');
                 sec.className = 'subj-wiz__sec';
@@ -994,7 +990,17 @@
         note.setAttribute('data-as-mounted', sceneId);
         note.innerHTML = '以下字段来自<strong>基础设置 / 建档配置</strong>，含本页原有字段。';
         form.appendChild(note);
+        var lastPeopleStep = -1;
         (tpl.placements || []).forEach(function (placement) {
+            var stepIndex = placement.step || 0;
+            if ((tpl.steps || []).length > 1 && stepIndex !== lastPeopleStep) {
+                lastPeopleStep = stepIndex;
+                var stepTitle = document.createElement('div');
+                stepTitle.className = 'subj-wiz__sec';
+                stepTitle.setAttribute('data-as-layout', '1');
+                stepTitle.textContent = (tpl.steps[stepIndex] && tpl.steps[stepIndex].title) || ('步骤 ' + (stepIndex + 1));
+                form.appendChild(stepTitle);
+            }
             var field = fieldOf(placement.fieldId);
             if (!field) return;
             var node = widgetNode(form, placement.fieldId);

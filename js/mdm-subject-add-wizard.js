@@ -607,8 +607,6 @@
         } else {
             form.appendChild(sink);
         }
-        layoutNow();
-
         var saveBtn = footer.querySelector('.btn-primary');
         var cancelBtn = footer.querySelector('.btn-secondary');
         if (cancelBtn) cancelBtn.classList.add('subj-wiz__cancel');
@@ -772,12 +770,55 @@
             return true;
         }
 
-        stepButtons.forEach(function (btn, i) {
+        function bindStepButton(btn, stepIndex) {
             btn.addEventListener('click', function () {
-                if (i >= index) return;
-                show(i);
+                if (stepIndex >= index) return;
+                show(stepIndex);
             });
-        });
+        }
+        /* 模板里的步骤数可以和页面原来的向导不一样。这里按模板增删步骤条，字段仍留在弹窗里，随后再按模板排进去。 */
+        function syncSteps(titles) {
+            var names = titles && titles.length ? titles : ['信息'];
+            var existing = Array.prototype.filter.call(scroll.children, function (node) {
+                return node.classList && node.classList.contains('subj-wiz__panel');
+            });
+            var dest;
+            var grid;
+            while (existing.length > names.length) {
+                var extra = existing.pop();
+                dest = existing[existing.length - 1].querySelector('.subj-wiz__grid');
+                grid = extra.querySelector('.subj-wiz__grid');
+                while (grid && grid.firstChild) dest.appendChild(grid.firstChild);
+                extra.remove();
+            }
+            while (existing.length < names.length) {
+                var panel = el('div', 'subj-wiz__panel');
+                grid = el('div', 'subj-wiz__grid');
+                panel.appendChild(grid);
+                scroll.appendChild(panel);
+                existing.push(panel);
+            }
+            panels.splice(0, panels.length);
+            existing.forEach(function (panel) { panels.push(panel); });
+            stepper.innerHTML = '';
+            stepButtons.splice(0, stepButtons.length);
+            names.forEach(function (title, stepIndex) {
+                if (stepIndex > 0) stepper.appendChild(el('span', 'subj-wiz__line'));
+                var btn = el('button', 'subj-wiz__step');
+                btn.type = 'button';
+                btn.appendChild(el('span', 'subj-wiz__num', String(stepIndex + 1)));
+                btn.appendChild(document.createTextNode(title || '未命名步骤'));
+                bindStepButton(btn, stepIndex);
+                stepper.appendChild(btn);
+                stepButtons.push(btn);
+            });
+            if (!stepper.parentNode) form.insertBefore(stepper, scroll);
+            if (index >= panels.length) index = panels.length - 1;
+            if (index < 0) index = 0;
+            show(index);
+        }
+        modal.__subjWizSyncSteps = syncSteps;
+        layoutNow();
         prev.addEventListener('click', function () {
             if (index > 0) show(index - 1);
         });
