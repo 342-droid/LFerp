@@ -99,9 +99,10 @@
     function settleRatioSection(item, performance) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.ensureDialogChrome === 'function') ratioApi.ensureDialogChrome();
-        var html = ratioApi && typeof ratioApi.tableHtml === 'function' ? ratioApi.tableHtml(item) : '';
+        var html = ratioApi && typeof ratioApi.rulesHtml === 'function' ? ratioApi.rulesHtml(item) : '';
+        if (!html && ratioApi && typeof ratioApi.tableHtml === 'function') html = ratioApi.tableHtml(item);
         if (!html) return '';
-        /* 付款详情只展示需求单上的当前比例。修改入口在需求单，不在这里。 */
+        /* 付款详情不提供修改入口。已生效和待生效仍在这里看。 */
         var edit = !performance && ratioApi && typeof ratioApi.canEdit === 'function' && ratioApi.canEdit(item)
             ? '<button type="button" class="rbt-demand-contract-link" data-rbt-ratio-edit>修改结算比例</button>'
             : '';

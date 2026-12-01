@@ -65,7 +65,7 @@
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.installmentName); } },
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
-                { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 140, align: 'left' },
+                { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 260, align: 'left' },
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
                 { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
                 { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
@@ -142,11 +142,19 @@
                 ratioApi.openEditor(item, { onSaved: afterRatioSaved });
             }
 
+            function pendingRatioText(row) {
+                var item = dataApi.get(row && row.code) || row;
+                var ratioApi = window.RbtSettleRatio;
+                return ratioApi && typeof ratioApi.pendingText === 'function' ? ratioApi.pendingText(item) : '';
+            }
+
             function openRatio(row) {
                 if (!hasRatio(row)) return;
                 var item = dataApi.get(row && row.code) || row;
                 var ratioApi = window.RbtSettleRatio;
-                var html = ratioApi && typeof ratioApi.tableHtml === 'function' ? ratioApi.tableHtml(item) : '';
+                if (ratioApi && typeof ratioApi.ensureDialogChrome === 'function') ratioApi.ensureDialogChrome();
+                var html = ratioApi && typeof ratioApi.rulesHtml === 'function' ? ratioApi.rulesHtml(item) : '';
+                if (!html && ratioApi && typeof ratioApi.tableHtml === 'function') html = ratioApi.tableHtml(item);
                 if (!html) return;
                 closeRatio();
                 var editable = canEditRatio(item);
@@ -156,18 +164,40 @@
                 mask.innerHTML =
                     '<div class="rbt-demand-contract rbt-ratio-dialog" role="dialog" aria-modal="true" aria-label="结算比例详情">' +
                     '<div class="rbt-demand-contract__head">' +
-                    '<div><div class="rbt-demand-contract__eyebrow">结算比例</div>' +
+                    '<div><div class="rbt-demand-contract__eyebrow" data-rbt-ratio-eyebrow>结算比例</div>' +
                     '<div class="rbt-demand-contract__title">' + esc(item.code) + '</div>' +
                     '<div class="rbt-demand-contract__meta">' + esc(item.storeName || '') + '</div></div>' +
                     '<button type="button" class="rbt-demand-contract__close" data-rbt-ratio-close aria-label="关闭">&times;</button></div>' +
                     '<div class="rbt-ratio-dialog__body">' + html + '</div>' +
+                    '<div class="rbt-review-foot rbt-ratio-foot">' +
+                    '<button type="button" class="rbt-demand-contract-link" data-rbt-ratio-history>查看历史比例</button>' +
                     (editable
-                        ? '<div class="rbt-review-foot"><button type="button" class="btn btn-primary" data-rbt-ratio-edit>修改结算比例</button></div>'
+                        ? '<button type="button" class="btn btn-primary" data-rbt-ratio-edit>修改结算比例</button>'
                         : '') +
-                    '</div>';
+                    '</div></div>';
                 document.body.appendChild(mask);
+                var showingHistory = false;
+                function paintRatio() {
+                    var body = mask.querySelector('.rbt-ratio-dialog__body');
+                    var eyebrow = mask.querySelector('[data-rbt-ratio-eyebrow]');
+                    var historyBtn = mask.querySelector('[data-rbt-ratio-history]');
+                    if (body) {
+                        body.innerHTML = showingHistory && typeof ratioApi.historyHtml === 'function'
+                            ? ratioApi.historyHtml(item)
+                            : html;
+                    }
+                    if (eyebrow) eyebrow.textContent = showingHistory ? '历史比例' : '结算比例';
+                    if (historyBtn) historyBtn.textContent = showingHistory ? '返回' : '查看历史比例';
+                    var editBtn = mask.querySelector('[data-rbt-ratio-edit]');
+                    if (editBtn) editBtn.hidden = showingHistory;
+                }
                 mask.addEventListener('click', function (event) {
                     if (event.target === mask) closeRatio();
+                    if (event.target.closest('[data-rbt-ratio-history]')) {
+                        showingHistory = !showingHistory;
+                        paintRatio();
+                        return;
+                    }
                     if (event.target.closest('[data-rbt-ratio-edit]')) openEditRatio(item);
                 });
                 mask.querySelector('[data-rbt-ratio-close]').addEventListener('click', closeRatio);
@@ -998,6 +1028,7 @@
                 if (ElMessage) ElMessage.success('需求已发布');
             }
 
+            window.addEventListener('rbt-demand-ratio-saved', refreshTable);
             document.addEventListener('visibilitychange', function () {
                 if (document.visibilityState === 'visible') refreshTable();
             });
@@ -1022,6 +1053,7 @@
                 requestRows: requestRows,
                 statusType: statusType,
                 hasRatio: hasRatio,
+                pendingRatioText: pendingRatioText,
                 canEditRatio: canEditRatio,
                 openRatio: openRatio,
                 openEditRatio: openEditRatio,

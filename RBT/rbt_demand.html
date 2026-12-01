@@ -44,6 +44,17 @@
             background: transparent;
             cursor: not-allowed;
         }
+        .rbt-ratio-pending {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 4px;
+            background: #fff7e6;
+            color: #d46b08;
+            font-size: 12px;
+            line-height: 22px;
+        }
         .rbt-store-log { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rbt-store-log th,
         .rbt-store-log td {
@@ -373,6 +384,7 @@
                     </template>
                     <template v-slot:[slots.repayperiod]="{row,elSize}">
                         <div v-if="hasRatio(row) || canEditRatio(row)" class="rbt-demand-ops">
+                            <span v-if="pendingRatioText(row)" class="rbt-ratio-pending">{{ pendingRatioText(row) }}</span>
                             <el-button v-if="hasRatio(row)" :size="elSize" text type="primary" @click="openRatio(row)">详情</el-button>
                             <el-button v-if="canEditRatio(row)" :size="elSize" text type="primary" @click="openEditRatio(row)">改比例</el-button>
                         </div>
@@ -532,14 +544,14 @@
     <script src="../js/mdm-product-catalog-store.js"></script>
     <script src="../js/business-tag-prototype-store.js"></script>
     <script src="rbt-store-data.js"></script>
-    <script src="rbt-settle-ratio.js?v=20261128-ratio-node"></script>
+    <script src="rbt-settle-ratio.js?v=20261201-ratio-edit-history2"></script>
     <script src="rbt-product-package.js"></script>
     <script src="rbt-installment.js"></script>
-    <script src="rbt-demand-data.js?v=20261128-rbt-auto"></script>
+    <script src="rbt-demand-data.js?v=20261201-ratio-history-mock"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261128-rbt-auto"></script>
+    <script src="rbt-demand-detail.js?v=20261201-ratio-date"></script>
     <script src="rbt-trade-detail.js"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
-    <script src="rbt-demand-list.js?v=20261128-rbt-auto"></script>
+    <script src="rbt-demand-list.js?v=20261201-ratio-history-mock"></script>
 </body>
 </html>
