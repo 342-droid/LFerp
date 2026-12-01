@@ -727,7 +727,48 @@
         return Math.round((1 - prev[b.length] / Math.max(a.length, b.length)) * 100);
     }
 
+    function storeDuplicateMatchesFromRecords(input, records, currentId) {
+        input = input || {};
+        var name = input.name;
+        var region = input.region;
+        var detail = input.detail;
+        var phone = String(input.phone || '').replace(/\D/g, '');
+        records = Array.isArray(records) ? records : [];
+        return records.map(function (record) {
+            if (!record || (currentId && String(record.id) === String(currentId))) return null;
+            var peerName = record.name || '';
+            var peerRegion = record.region || '';
+            var peerDetail = record.detail || record.address || '';
+            var nameScore = storeDuplicateSimilarity(name, peerName);
+            var addressScore = Math.max(
+                storeDuplicateSimilarity(String(region || '') + String(detail || ''), String(peerRegion) + String(peerDetail)),
+                storeDuplicateSimilarity(detail, peerDetail)
+            );
+            var peerPhone = String(record.phone || '').replace(/\D/g, '');
+            var phoneMatch = /^1\d{10}$/.test(phone) && phone === peerPhone;
+            var hits = [];
+            if (nameScore >= 60) hits.push('门店名称相似 ' + nameScore + '%');
+            if (addressScore >= 60) hits.push('门店地址相似 ' + addressScore + '%');
+            if (phoneMatch) hits.push('手机号相同 100%');
+            return hits.length ? {
+                id: record.id || '',
+                name: peerName,
+                hits: hits,
+                score: Math.max(nameScore, addressScore, phoneMatch ? 100 : 0)
+            } : null;
+        }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+    }
+
     function storeDuplicateMatches(refs, currentRow) {
+        if (window.MdmStoreDuplicateReview && typeof window.MdmStoreDuplicateReview.demoMode === 'function') {
+            var mode = window.MdmStoreDuplicateReview.demoMode();
+            if (mode === 'none') return [];
+            if (mode === 'hit' && typeof window.MdmStoreDuplicateReview.demoMatches === 'function') {
+                return window.MdmStoreDuplicateReview.demoMatches().map(function (match) {
+                    return { id: match.code, name: match.name, hits: match.reasons, score: 100 };
+                });
+            }
+        }
         var name = refs.nameInp && refs.nameInp.value;
         var region = refs.regionInp && refs.regionInp.value;
         var detail = refs.addressTa && refs.addressTa.value;
@@ -738,24 +779,19 @@
         }) : [];
         var codeIndex = headings.indexOf('门店编码');
         var nameIndex = headings.indexOf('门店名称');
-        return Array.prototype.map.call(document.querySelectorAll('#tableBody tr'), function (row) {
+        var records = Array.prototype.map.call(document.querySelectorAll('#tableBody tr'), function (row) {
             if (row === currentRow) return null;
             var cells = row.querySelectorAll('td');
             if (codeIndex < 0 || nameIndex < 0 || cells.length <= Math.max(codeIndex, nameIndex)) return null;
-            var peerDetail = row.getAttribute('data-address') || '';
-            var nameScore = storeDuplicateSimilarity(name, cellPlainText(cells[nameIndex]));
-            var addressScore = Math.max(
-                storeDuplicateSimilarity(String(region || '') + String(detail || ''), String(row.getAttribute('data-region') || '') + peerDetail),
-                storeDuplicateSimilarity(detail, peerDetail)
-            );
-            var peerPhone = String(row.getAttribute('data-phone') || '').replace(/\D/g, '');
-            var phoneMatch = /^1\d{10}$/.test(phone) && phone === peerPhone;
-            var hits = [];
-            if (nameScore >= 60) hits.push('门店名称相似 ' + nameScore + '%');
-            if (addressScore >= 60) hits.push('门店地址相似 ' + addressScore + '%');
-            if (phoneMatch) hits.push('手机号相同 100%');
-            return hits.length ? { id: cellPlainText(cells[codeIndex]), name: cellPlainText(cells[nameIndex]), hits: hits, score: Math.max(nameScore, addressScore, phoneMatch ? 100 : 0) } : null;
-        }).filter(Boolean).sort(function (a, b) { return b.score - a.score; });
+            return {
+                id: cellPlainText(cells[codeIndex]),
+                name: cellPlainText(cells[nameIndex]),
+                region: row.getAttribute('data-region') || '',
+                detail: row.getAttribute('data-address') || '',
+                phone: row.getAttribute('data-phone') || ''
+            };
+        }).filter(Boolean);
+        return storeDuplicateMatchesFromRecords({ name: name, region: region, detail: detail, phone: phone }, records);
     }
 
     function showStoreDuplicateConfirm(matches, onContinue) {
@@ -817,6 +853,16 @@
         dialog.appendChild(actions);
         backdrop.appendChild(dialog);
         document.body.appendChild(backdrop);
+    }
+
+    function demoStoreDuplicateMatches() {
+        return [
+            { id: 'MU20260315001', name: '鲜丰水果文一西路店', hits: ['门店名称相似 92%', '门店地址相似 87%', '手机号相同 100%'] },
+            { id: 'MU20260509032', name: '文一西路鲜丰店', hits: ['门店名称相似 83%', '手机号相同 100%'] },
+            { id: 'MU20260412018', name: '鲜丰水果城西店', hits: ['门店名称相似 89%', '门店地址相似 86%'] },
+            { id: 'MU20260618006', name: '鲜丰水果古墩店', hits: ['门店名称相似 86%'] },
+            { id: 'MU20260702011', name: '鲜丰果园西溪店', hits: ['门店名称相似 81%'] }
+        ];
     }
 
     /* 【857】演示用验证码 */
@@ -1589,12 +1635,6 @@
         refs.shortNameInp.setAttribute('data-supplier-alias', '1');
         refs.shortNameInp.setAttribute('data-required-msg', '请输入供应商别名');
         body.appendChild(formRow('供应商别名', true, refs.shortNameInp));
-        var aliasTip = document.createElement('div');
-        aliasTip.className = 'store-form__tip';
-        aliasTip.style.cssText = 'margin:-4px 0 12px 168px;font-size:12px;color:#999;line-height:1.5;';
-        aliasTip.textContent =
-            '必填，最多20个字符（10个汉字），汉字计2、英文/数字计1。由平台运营维护，用于 C 端供应商标题。存量未填列表显示「-」，编辑时若为空会按名称预填，提示「请填写对外简称」。';
-        body.appendChild(aliasTip);
         refs.typeSel = sel(
             [
                 { value: '', label: '请选择供应商类型' },
@@ -1674,6 +1714,21 @@
                 : platCfg;
         }
 
+        function lineEffective(cfg, line) {
+            var store = window.LFSettleCycleStore;
+            var procure = line === 'procure';
+            if (store && store.effectiveTrigger && store.effectiveCycle) {
+                return {
+                    trigger: store.effectiveTrigger(cfg, line),
+                    cycle: store.effectiveCycle(cfg, line)
+                };
+            }
+            return {
+                trigger: procure ? (cfg && cfg.procureTrigger) || 'aftersale' : (cfg && cfg.retailTrigger) || 'fulfill',
+                cycle: procure ? (cfg && cfg.procureCycle) || '7' : (cfg && cfg.retailCycle) || '1'
+            };
+        }
+
         function appendSettleLine(line) {
             var procure = line === 'procure';
             var strategyName = kind + '-' + line + '-settle-strategy';
@@ -1681,10 +1736,9 @@
             var triggerText = procure ? '代采起算节点' : '零售起算节点';
             var cycleText = procure ? '代采结算周期' : '零售结算周期';
             var inheritText = procure ? '跟随代采平台默认' : '跟随零售平台默认';
-            var platTrigger = procure
-                ? platCfg.procureTrigger || 'aftersale'
-                : platCfg.retailTrigger || 'fulfill';
-            var platCycle = procure ? platCfg.procureCycle || '7' : platCfg.retailCycle || '1';
+            var platLine = lineEffective(platCfg, line);
+            var platTrigger = platLine.trigger;
+            var platCycle = platLine.cycle;
             var strategyRow = radioGroup(
                 strategyText,
                 true,
@@ -1740,10 +1794,9 @@
                 var inherit = readMode() === 'inherit';
                 var cfg = currentPlatCfg();
                 if (inherit) {
-                    triggerSel.value = procure
-                        ? cfg.procureTrigger || 'aftersale'
-                        : cfg.retailTrigger || 'fulfill';
-                    cycleSel.value = procure ? cfg.procureCycle || '7' : cfg.retailCycle || '1';
+                    var live = lineEffective(cfg, line);
+                    triggerSel.value = live.trigger;
+                    cycleSel.value = live.cycle;
                 }
                 /* 隐藏时禁用，跳过必填校验 */
                 triggerSel.disabled = inherit;
@@ -1790,18 +1843,21 @@
             if (!shortName && tr.getAttribute('data-short-name')) {
                 shortName = String(tr.getAttribute('data-short-name') || '').trim();
             }
-            /* 历史空别名：预填供应商名称，提示填写对外简称 */
+            /* 历史空别名：预填供应商名称 */
             refs.shortNameInp.value = shortName || nameVal;
-            if (!shortName && nameVal) {
-                aliasTip.textContent = '请填写对外简称';
-            }
             refs.regionInp.value = cellPlainText(c[4]);
             if (refs.detailTa) refs.detailTa.value = cellPlainText(c[5]);
             var tmap = { 品牌商: 'brand', 代理商: 'agent', 个人: 'person' };
             refs.typeSel.value = tmap[cellPlainText(c[6])] || '';
             refs.contactInp.value = cellPlainText(c[7]);
-            if (refs.phoneInp) refs.phoneInp.value = cellPlainText(c[8]);
-            refs.verifyInp.value = '';
+            var phoneShown = cellPlainText(c[8]);
+            var demo = window.MdmEntryMaterials && window.MdmEntryMaterials.archiveBusinessDemo
+                ? window.MdmEntryMaterials.archiveBusinessDemo('supplier', nameVal)
+                : null;
+            if (refs.phoneInp) {
+                refs.phoneInp.value = /^1\d{10}$/.test(phoneShown) ? phoneShown : ((demo && demo.phone) || phoneShown);
+            }
+            refs.verifyInp.value = '123456';
             var sid = cellPlainText(c[0]);
             var sname = cellPlainText(c[2]);
             if (window.LFSettleCycleStore && window.LFSettleCycleStore.getSupplier) {
@@ -3069,17 +3125,15 @@
                 '门店'
             );
             if (new URLSearchParams(window.location.search).get('previewDuplicate') === '1') {
-                showStoreDuplicateConfirm([
-                    { id: 'MU20260315001', name: '鲜丰水果文一西路店', hits: ['门店名称相似 92%', '门店地址相似 87%', '手机号相同 100%'] },
-                    { id: 'MU20260509032', name: '文一西路鲜丰店', hits: ['门店名称相似 83%', '手机号相同 100%'] },
-                    { id: 'MU20260412018', name: '鲜丰水果城西店', hits: ['门店名称相似 89%', '门店地址相似 86%'] },
-                    { id: 'MU20260618006', name: '鲜丰水果古墩店', hits: ['门店名称相似 86%'] },
-                    { id: 'MU20260702011', name: '鲜丰果园西溪店', hits: ['门店名称相似 81%'] }
-                ], function () {
+                showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
                     if (typeof showToast === 'function') showToast('界面预览不会保存资料', 'success');
                 });
             }
         },
+        findStoreDuplicateMatches: function (input, records, currentId) {
+            return storeDuplicateMatchesFromRecords(input, records, currentId);
+        },
+        showStoreDuplicateConfirm: showStoreDuplicateConfirm,
         openTraderAdd: function (onSaved) {
             var bundle = createTraderFormBundle();
             attachWideModal('新增贸易商', bundle.body, function () {
@@ -3236,7 +3290,7 @@
             var cells = tr.querySelectorAll('td');
             var supplierId = cells[0] ? cellPlainText(cells[0]) : '';
             var supplierName = cells[2] ? cellPlainText(cells[2]) : '';
-            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName);
+            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName) || '沪南一号仓';
             var bundle = createSupplierFormBundle({
                 includeInboundWarehouse: true,
                 initialInboundWarehouse: inboundWarehouse

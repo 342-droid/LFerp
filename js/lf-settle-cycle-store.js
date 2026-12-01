@@ -88,7 +88,7 @@
     Object.keys(DEFAULT_CFG).forEach(function (k) {
       out[k] = saved[k] != null ? saved[k] : DEFAULT_CFG[k];
     });
-    /* 旧版只有一套起算/周期时，两业态都沿用，避免已保存的演示被默认值改掉 */
+    /* 更早只有一套起算/周期时，两业态都沿用，避免已保存的演示被默认值改掉 */
     if (saved.retailTrigger == null && saved.trigger != null) {
       out.retailTrigger = saved.trigger;
       out.retailCycle = saved.cycle != null ? saved.cycle : out.retailCycle;
@@ -106,6 +106,17 @@
     return out;
   }
 
+  /** 业态当前生效规则：零售、代采各自一套，不回退到通用配置 */
+  function effectiveTrigger(cfg, line) {
+    var c = cfg || loadConfig();
+    return line === 'procure' ? c.procureTrigger : c.retailTrigger;
+  }
+
+  function effectiveCycle(cfg, line) {
+    var c = cfg || loadConfig();
+    return line === 'procure' ? c.procureCycle : c.retailCycle;
+  }
+
   function saveConfig(partial) {
     var next = Object.assign({}, loadConfig(), partial || {});
     next.retailTrigger = normalizeTrigger(next.retailTrigger, 'fulfill');
@@ -114,6 +125,8 @@
     next.procureCycle = normalizeCycle(next.procureCycle, '7');
     next.trigger = next.retailTrigger;
     next.cycle = next.retailCycle;
+    delete next.retailSeparate;
+    delete next.procureSeparate;
     try {
       if (global.localStorage) global.localStorage.setItem(CFG_KEY, JSON.stringify(next));
     } catch (e) {}
@@ -179,12 +192,12 @@
       followRetail: true,
       followProcure: true,
       followPlatform: true,
-      retailTrigger: cfg.retailTrigger,
-      retailCycle: cfg.retailCycle,
-      procureTrigger: cfg.procureTrigger,
-      procureCycle: cfg.procureCycle,
-      trigger: cfg.retailTrigger,
-      cycle: cfg.retailCycle,
+      retailTrigger: effectiveTrigger(cfg, 'retail'),
+      retailCycle: effectiveCycle(cfg, 'retail'),
+      procureTrigger: effectiveTrigger(cfg, 'procure'),
+      procureCycle: effectiveCycle(cfg, 'procure'),
+      trigger: effectiveTrigger(cfg, 'retail'),
+      cycle: effectiveCycle(cfg, 'retail'),
       payMethod: 'goods_first'
     };
   }
@@ -197,18 +210,22 @@
     if (!row) return blankSupplier(key, cfg);
     var followRetail = followsRetail(row);
     var followProcure = followsProcure(row);
+    var retailBase = effectiveTrigger(cfg, 'retail');
+    var retailCycleBase = effectiveCycle(cfg, 'retail');
+    var procureBase = effectiveTrigger(cfg, 'procure');
+    var procureCycleBase = effectiveCycle(cfg, 'procure');
     var retailTrigger = followRetail
-      ? cfg.retailTrigger
-      : storedTrigger(row, 'retail', cfg.retailTrigger);
+      ? retailBase
+      : storedTrigger(row, 'retail', retailBase);
     var retailCycle = followRetail
-      ? cfg.retailCycle
-      : storedCycle(row, 'retail', cfg.retailCycle);
+      ? retailCycleBase
+      : storedCycle(row, 'retail', retailCycleBase);
     var procureTrigger = followProcure
-      ? cfg.procureTrigger
-      : storedTrigger(row, 'procure', cfg.procureTrigger);
+      ? procureBase
+      : storedTrigger(row, 'procure', procureBase);
     var procureCycle = followProcure
-      ? cfg.procureCycle
-      : storedCycle(row, 'procure', cfg.procureCycle);
+      ? procureCycleBase
+      : storedCycle(row, 'procure', procureCycleBase);
     return {
       key: key,
       followRetail: followRetail,
@@ -236,18 +253,22 @@
       (data.followPlatform != null || data.trigger != null || data.cycle != null);
     var followRetail = legacy ? data.followPlatform !== false : data.followRetail !== false;
     var followProcure = legacy ? data.followPlatform !== false : data.followProcure !== false;
+    var retailBase = effectiveTrigger(cfg, 'retail');
+    var procureBase = effectiveTrigger(cfg, 'procure');
+    var retailCycleBase = effectiveCycle(cfg, 'retail');
+    var procureCycleBase = effectiveCycle(cfg, 'procure');
     var retailTrigger = followRetail
-      ? cfg.retailTrigger
-      : normalizeTrigger(legacy ? data.trigger : data.retailTrigger, cfg.retailTrigger);
+      ? retailBase
+      : normalizeTrigger(legacy ? data.trigger : data.retailTrigger, retailBase);
     var procureTrigger = followProcure
-      ? cfg.procureTrigger
-      : normalizeTrigger(legacy ? data.trigger : data.procureTrigger, cfg.procureTrigger);
+      ? procureBase
+      : normalizeTrigger(legacy ? data.trigger : data.procureTrigger, procureBase);
     var retailCycle = followRetail
-      ? cfg.retailCycle
-      : normalizeCycle(legacy ? data.cycle : data.retailCycle, cfg.retailCycle);
+      ? retailCycleBase
+      : normalizeCycle(legacy ? data.cycle : data.retailCycle, retailCycleBase);
     var procureCycle = followProcure
-      ? cfg.procureCycle
-      : normalizeCycle(legacy ? data.cycle : data.procureCycle, cfg.procureCycle);
+      ? procureCycleBase
+      : normalizeCycle(legacy ? data.cycle : data.procureCycle, procureCycleBase);
     map[key] = {
       followRetail: followRetail,
       followProcure: followProcure,
@@ -274,27 +295,31 @@
       var row = map[key];
       if (!row) return;
       var touch = false;
+      var effRetailTrigger = effectiveTrigger(cfg, 'retail');
+      var effRetailCycle = effectiveCycle(cfg, 'retail');
+      var effProcureTrigger = effectiveTrigger(cfg, 'procure');
+      var effProcureCycle = effectiveCycle(cfg, 'procure');
       if (followsRetail(row)) {
         row.followRetail = true;
-        if (row.retailTrigger !== cfg.retailTrigger || String(row.retailCycle) !== String(cfg.retailCycle)) {
-          row.retailTrigger = cfg.retailTrigger;
-          row.retailCycle = cfg.retailCycle;
+        if (row.retailTrigger !== effRetailTrigger || String(row.retailCycle) !== String(effRetailCycle)) {
+          row.retailTrigger = effRetailTrigger;
+          row.retailCycle = effRetailCycle;
           touch = true;
         }
       }
       if (followsProcure(row)) {
         row.followProcure = true;
         if (
-          row.procureTrigger !== cfg.procureTrigger ||
-          String(row.procureCycle) !== String(cfg.procureCycle)
+          row.procureTrigger !== effProcureTrigger ||
+          String(row.procureCycle) !== String(effProcureCycle)
         ) {
-          row.procureTrigger = cfg.procureTrigger;
-          row.procureCycle = cfg.procureCycle;
+          row.procureTrigger = effProcureTrigger;
+          row.procureCycle = effProcureCycle;
           touch = true;
         }
       }
-      var retailTrigger = followsRetail(row) ? cfg.retailTrigger : row.retailTrigger || row.trigger;
-      var retailCycle = followsRetail(row) ? cfg.retailCycle : row.retailCycle || row.cycle;
+      var retailTrigger = followsRetail(row) ? effRetailTrigger : row.retailTrigger || row.trigger;
+      var retailCycle = followsRetail(row) ? effRetailCycle : row.retailCycle || row.cycle;
       if (row.trigger !== retailTrigger || String(row.cycle) !== String(retailCycle)) {
         row.trigger = retailTrigger;
         row.cycle = retailCycle;
@@ -386,6 +411,8 @@
     STRATEGY_LABELS: STRATEGY_LABELS,
     loadConfig: loadConfig,
     saveConfig: saveConfig,
+    effectiveTrigger: effectiveTrigger,
+    effectiveCycle: effectiveCycle,
     getSupplier: getSupplier,
     saveSupplier: saveSupplier,
     syncFollowers: syncFollowers,

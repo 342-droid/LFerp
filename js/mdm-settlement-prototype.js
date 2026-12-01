@@ -5,7 +5,7 @@
     var overlay = document.getElementById('settlement-overlay');
     if (!app) return;
     /* 异常单已并入清分台账 Tab；旧链接 ?view=exception 自动跳到清分台账·异常单 */
-    var names = {summary:'清分汇总', policy:'策略管理', ledger:'清分台账', supplier:'供应商结算', carrier:'承运商结算', commission:'佣金清算', compensation:'补偿结款'};
+    var names = {summary:'清分汇总', policy:'策略管理', ledger:'清分台账', supplier:'供应商结算', carrier:'承运商结算', commission:'佣金清算', compensation:'补偿结款', clawback:'结算后回退'};
     var params = new URLSearchParams(location.search);
     if (params.get('view') === 'exception') {
         params.set('view', 'ledger');
@@ -36,6 +36,8 @@
         policyMode: params.get('mode') || '',
         policyEditing: params.get('id') || '',
         policyDraft: null,
+        bizSettleEdit: '',
+        bizSettleSnap: null,
         ruleEditing: -1,
         multiOpen: '',
         exceptionPayee: '',
@@ -203,7 +205,14 @@
         {seq:182,id:'ST_358643444144418816',supplier:'南京马群枢纽供应商',payee:'上海冷丰科技有限公司',type:'平台',amount:'0.02',orders:'2',status:'待生成',posting:'',related:'ST_358643443066482688',created:'2026-09-17 00:01'},
         {seq:181,id:'ST_357556280904126464',supplier:'斯斯供应商商家',payee:'上海冷丰科技有限公司',type:'平台',amount:'0.24',orders:'1',status:'已结款',posting:'已到账',related:'ST_357556279620669440',created:'2026-09-14 00:01',time:'2026-09-14 10:20'},
         {seq:180,id:'ST_357556280438558720',supplier:'斯斯供应商商家',payee:'斯斯门店商家2',type:'门店',amount:'0.25',orders:'1',status:'已结款',posting:'已到账',related:'ST_357556279620669440',created:'2026-09-14 00:01',time:'2026-09-14 10:22'},
-        {seq:179,id:'ST_357200111222333444',supplier:'斯斯供应商商家',payee:'野子文化',type:'门店',amount:'0.18',orders:'1',status:'结款失败',posting:'入账失败',related:'ST_357556279620669440',created:'2026-09-13 00:01',time:'2026-09-13 11:05'}
+        {seq:179,id:'ST_357200111222333444',supplier:'斯斯供应商商家',payee:'野子文化',type:'门店',amount:'0.18',orders:'1',status:'结款失败',posting:'入账失败',related:'ST_357556279620669440',created:'2026-09-13 00:01',time:'2026-09-13 11:05'},
+        {seq:178,id:'ST_354567698031575041',supplier:'斯斯供应商商家',payee:'总部BDBD团队',type:'BD扶商',amount:'0.16',orders:'1',status:'已结款',posting:'已到账',related:'ST_354567698031575040',created:'2026-09-05 18:05',time:'2026-09-05 18:20'}
+    ];
+    /* 结算单已生成之后才转线下退款：供应商货款和各分佣方已结算的部分，按本次退款各记一行应回退。还没出结算单的不记。 */
+    var clawbacks = [
+        {seq:1,id:'RB_261124320201',refundNo:'RF-2611243201',orderNo:'ORD-261124320200',product:'芒果干',partyType:'供应商',party:'斯斯供应商商家',billView:'supplier',billId:'ST_354567698031575040',settled:'1.00',amount:'0.40',reason:'结算后转线下退款',time:'2026-11-29 16:20'},
+        {seq:2,id:'RB_261124320202',refundNo:'RF-2611243201',orderNo:'ORD-261124320200',product:'芒果干',partyType:'门店',party:'斯斯门店商家2',billView:'commission',billId:'ST_357556280438558720',settled:'0.25',amount:'0.10',reason:'结算后转线下退款',time:'2026-11-29 16:20'},
+        {seq:3,id:'RB_261124320203',refundNo:'RF-2611243201',orderNo:'ORD-261124320200',product:'芒果干',partyType:'BD扶商',party:'总部BDBD团队',billView:'commission',billId:'ST_354567698031575041',settled:'0.16',amount:'0.06',reason:'结算后转线下退款',time:'2026-11-29 16:20'}
     ];
     /* 清分汇总含佣金分佣方与承运商运费收款；承运商行对齐承运商结算单金额口径。 */
     var summaryDay = [
@@ -435,14 +444,19 @@
     }
     /* 清分台账：订单商品行级清分明细，对齐运营后台策略管理 · 清分台账列表。 */
     var LEDGER_CLEAR_STATUSES = ['待清分', '已清分', '清分异常'];
-    var LEDGER_SETTLE_STATUSES = ['待结算', '待结款', '结款中', '已结款', '结款失败'];
+    var LEDGER_SETTLE_STATUSES = ['待结算', '待结款', '结款中', '已结款', '结款失败', '结算关闭'];
     var LEDGER_AFTERSALE_STATUSES = ['无售后', '售后中', '售后完成', '售后关闭'];
     var LEDGER_ORDER_TYPES = ['零售', '代采'];
     var LEDGER_CHANNELS = ['商城', '直播', '代采'];
     var LEDGER_ORDER_STATUSES = ['待发货', '待收货', '交易成功', '交易关闭'];
     var LEDGER_POSTING_STATUSES = ['待入账', '已入账', '入账失败'];
     var LEDGER_PAYEE_TYPES = ['平台', '供应商', '门店', 'BD扶商', '直播运营商', '商户', '承运商'];
+    /* 结算前退款样例：净额 > 0 仍待结算；净额 = 0 结算关闭，不挂结款单。生成行下标仍只用前四个在途/完成态。 */
     var ledgerSeed = [
+        {id:'1801', orderNo:'ORD-261129900101', lineNo:'ORD-261129900101-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SPU00088', product:'芒果干', spec:'200g', qty:1, orderStatus:'交易成功', aftersaleStatus:'售后完成', reverseSettle:'否', purchase:'2.56', sales:'3.20', paid:'3.20', refund:'2.00', netPaid:'1.20', margin:'20.00%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'1.20', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-11-29 09:20:00', clearTime:'2026-11-29 09:28:00', settleTime:'—', postingTime:'—', remark:'结算前部分退款：实付 3.20 高于采购价 2.56，已退 2.00，净额 1.20，待结算', billKind:'non_commission', triggerNode:'订单履约确认后', guaranteeDays:'—', fulfillTime:'2026-11-29 09:26:00', settleReadyAt:'2026-11-29 09:26:00'},
+        {id:'1802', orderNo:'ORD-261129900102', lineNo:'ORD-261129900102-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'代采', channel:'代采', sku:'SPU00204', product:'低糖养乐多', spec:'低糖芒果味 / 箱', qty:1, orderStatus:'交易成功', aftersaleStatus:'售后完成', reverseSettle:'否', purchase:'14.00', sales:'12.00', paid:'10.00', refund:'4.00', netPaid:'6.00', margin:'-40.00%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'8.40', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-11-29 09:40:00', clearTime:'2026-11-29 09:48:00', settleTime:'—', postingTime:'—', remark:'结算前部分退款：实付 10.00 低于采购价 14.00，已退 4.00，剩余实付 6.00，补贴 2.40，净额 8.40，待结算', billKind:'non_commission', triggerNode:'订单履约确认后', guaranteeDays:'—', fulfillTime:'2026-11-29 09:46:00', settleReadyAt:'2026-11-29 09:46:00'},
+        {id:'1803', orderNo:'ORD-261129900103', lineNo:'ORD-261129900103-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SPU00088', product:'芒果干', spec:'200g', qty:1, orderStatus:'交易关闭', aftersaleStatus:'售后完成', reverseSettle:'否', purchase:'2.56', sales:'3.20', paid:'3.20', refund:'3.20', netPaid:'0.00', margin:'20.00%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'0.00', received:'—', clearStatus:'已清分', settleStatus:'结算关闭', postingStatus:'—', exceptionType:'—', orderTime:'2026-11-29 10:10:00', clearTime:'2026-11-29 10:18:00', settleTime:'—', postingTime:'—', remark:'结算前全额退款：实付 3.20 高于采购价 2.56，已退 3.20，净额 0，结算关闭，不生成结算单', billKind:'non_commission', triggerNode:'订单履约确认后', guaranteeDays:'—', fulfillTime:'2026-11-29 10:16:00', settleReadyAt:'—'},
+        {id:'1804', orderNo:'ORD-261129900104', lineNo:'ORD-261129900104-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'代采', channel:'代采', sku:'SPU00204', product:'低糖养乐多', spec:'低糖芒果味 / 箱', qty:1, orderStatus:'交易关闭', aftersaleStatus:'售后完成', reverseSettle:'否', purchase:'14.00', sales:'12.00', paid:'10.00', refund:'10.00', netPaid:'0.00', margin:'-40.00%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'0.00', received:'—', clearStatus:'已清分', settleStatus:'结算关闭', postingStatus:'—', exceptionType:'—', orderTime:'2026-11-29 10:30:00', clearTime:'2026-11-29 10:38:00', settleTime:'—', postingTime:'—', remark:'结算前全额退款：实付 10.00 低于采购价 14.00，已退 10.00，补贴不发放，净额 0，结算关闭，不生成结算单', billKind:'non_commission', triggerNode:'订单履约确认后', guaranteeDays:'—', fulfillTime:'2026-11-29 10:36:00', settleReadyAt:'—'},
         {id:'1720', orderNo:'ORD-2610312477895', lineNo:'—', storeId:'325279987563245056', storeName:'德清乾元天恩冷鲜超市', orderType:'代采', channel:'代采', sku:'SKU00217', product:'运费验收-快递常温2.5kg', spec:'2.5kg', qty:1, orderStatus:'交易成功', aftersaleStatus:'—', reverseSettle:'是', purchase:'0.01', sales:'1.00', paid:'2.40', netPaid:'2.40', margin:'99.58%', payee:'上海冷丰科技有限公司', payeeType:'平台', account:'6666000202016395', accountNo:'6666000202016395', commissionMode:'按实付金额分佣', strategy:'未命中策略 (系统默认)', commissionable:'是', receivable:'1.40', received:'—', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-10-31 18:17:16', clearTime:'—', settleTime:'—', postingTime:'—', remark:'—', billKind:'commission'},
         {id:'1721', orderNo:'ORD-2610312477895', lineNo:'—', storeId:'325279987563245056', storeName:'德清乾元天恩冷鲜超市', orderType:'代采', channel:'代采', sku:'SKU00217', product:'运费验收-快递常温2.5kg', spec:'2.5kg', qty:1, orderStatus:'交易成功', aftersaleStatus:'—', reverseSettle:'否', purchase:'0.01', sales:'1.00', paid:'2.40', netPaid:'2.40', margin:'99.58%', payee:'上海恒业智汇贸易有限公司', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'0.01', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-10-31 18:17:16', clearTime:'—', settleTime:'—', postingTime:'—', remark:'—', billKind:'non_commission'},
         {id:'1723', orderNo:'ORD-261124320200', lineNo:'ORD-261124320200-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SPU00088', product:'芒果干', spec:'200g', qty:1, orderStatus:'交易成功', aftersaleStatus:'售后完成', reverseSettle:'否', purchase:'2.56', sales:'3.20', paid:'3.20', refund:'2.00', netPaid:'1.20', margin:'20.00%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'1.20', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-11-24 11:20:00', clearTime:'2026-11-24 11:26:00', settleTime:'—', postingTime:'—', remark:'—', billKind:'non_commission'},
@@ -450,8 +464,8 @@
         /* 承运商运费清分：不参与商品分佣，平台结算账户 → 承运商基本账户 */
         {id:'1722', orderNo:'ORD-3212689201599201', lineNo:'—', storeId:'ONS303445581212', storeName:'德清乾元天恩冷丰店', orderType:'零售', channel:'商城', sku:'FREIGHT', product:'订单运费', spec:'快递', qty:1, orderStatus:'待提货', aftersaleStatus:'无售后', reverseSettle:'否', purchase:'0.00', sales:'6.00', paid:'6.00', netPaid:'6.00', margin:'—', payee:'顺丰速运', payeeType:'承运商', account:'6666000219001100', accountNo:'6666000219001100', commissionMode:'运费全额结算', strategy:'承运商运费结算', commissionable:'否', receivable:'6.00', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-08-07 15:21:00', clearTime:'2026-08-07 15:21:05', settleTime:'—', postingTime:'—', remark:'运费不参与分佣', billKind:'non_commission'},
         /* 起算=售后期结束：商品售后期 2/7 天，结算取 max=7，可结算时点一致；若起算=履约确认后则不读售后期 */
-        {id:'1719', orderNo:'ORD-2610312466502', lineNo:'ORD-2610312466502-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SKU00196', product:'火龙果', spec:'白心 / 袋', qty:2, orderStatus:'交易成功', aftersaleStatus:'—', reverseSettle:'否', purchase:'0.02', sales:'0.06', paid:'0.06', netPaid:'0.06', margin:'66.67%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'按实付金额分佣', strategy:'商城默认分佣策略', commissionable:'是', receivable:'0.04', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-10-31 13:58:02', clearTime:'2026-10-31 14:01:10', settleTime:'—', postingTime:'—', remark:'起算=售后期结束；商品售后期 2 天，结算保障 max=7', billKind:'commission', triggerNode:'售后期结束', guaranteeDays:'2', settleGuaranteeDays:'7', fulfillTime:'2026-10-31 14:00:00', settleReadyAt:'2026-11-07 14:00:00', poolStatus:'待入池'},
-        {id:'1718', orderNo:'ORD-2610312466502', lineNo:'ORD-2610312466502-2', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SKU00184', product:'白芭乐-快递-ss', spec:'100g / L', qty:1, orderStatus:'交易成功', aftersaleStatus:'售后中', reverseSettle:'是', purchase:'0.01', sales:'0.01', paid:'0.01', netPaid:'0.01', margin:'0.00%', payee:'上海冷丰科技有限公司', payeeType:'平台', account:'6666000202016395', accountNo:'6666000202016395', commissionMode:'按实付金额分佣', strategy:'商城默认分佣策略', commissionable:'是', receivable:'0.00', received:'0.00', clearStatus:'清分异常', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'结算金额异常', orderTime:'2026-10-31 13:58:02', clearTime:'—', settleTime:'—', postingTime:'—', remark:'起算=售后期结束；商品售后期 7 天，结算保障 max=7，与同行时点一致', billKind:'exception', triggerNode:'售后期结束', guaranteeDays:'7', settleGuaranteeDays:'7', fulfillTime:'2026-10-31 14:00:00', settleReadyAt:'2026-11-07 14:00:00', poolStatus:'待入池'},
+        {id:'1719', orderNo:'ORD-2610312466502', lineNo:'ORD-2610312466502-1', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SKU00196', product:'火龙果', spec:'白心 / 袋', qty:2, orderStatus:'交易成功', aftersaleStatus:'—', reverseSettle:'否', purchase:'0.02', sales:'0.06', paid:'0.06', netPaid:'0.06', margin:'66.67%', payee:'斯斯供应商商家', payeeType:'供应商', account:'6666000218008801', accountNo:'6666000218008801', commissionMode:'按实付金额分佣', strategy:'商城默认分佣策略', commissionable:'是', receivable:'0.04', received:'0.00', clearStatus:'已清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-10-31 13:58:02', clearTime:'2026-10-31 14:01:10', settleTime:'—', postingTime:'—', remark:'起算=售后期结束；商品售后期 2 天，结算保障 max=7', billKind:'commission', triggerNode:'售后期结束', guaranteeDays:'2', settleGuaranteeDays:'7', fulfillTime:'2026-10-31 14:00:00', settleReadyAt:'2026-11-07 14:00:00'},
+        {id:'1718', orderNo:'ORD-2610312466502', lineNo:'ORD-2610312466502-2', storeId:'330159456409100288', storeName:'斯斯门店商家2', orderType:'零售', channel:'商城', sku:'SKU00184', product:'白芭乐-快递-ss', spec:'100g / L', qty:1, orderStatus:'交易成功', aftersaleStatus:'售后中', reverseSettle:'是', purchase:'0.01', sales:'0.01', paid:'0.01', netPaid:'0.01', margin:'0.00%', payee:'上海冷丰科技有限公司', payeeType:'平台', account:'6666000202016395', accountNo:'6666000202016395', commissionMode:'按实付金额分佣', strategy:'商城默认分佣策略', commissionable:'是', receivable:'0.00', received:'0.00', clearStatus:'清分异常', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'结算金额异常', orderTime:'2026-10-31 13:58:02', clearTime:'—', settleTime:'—', postingTime:'—', remark:'起算=售后期结束；商品售后期 7 天，结算保障 max=7，与同行时点一致', billKind:'exception', triggerNode:'售后期结束', guaranteeDays:'7', settleGuaranteeDays:'7', fulfillTime:'2026-10-31 14:00:00', settleReadyAt:'2026-11-07 14:00:00'},
         {id:'1717', orderNo:'ORD-2610308891201', lineNo:'—', storeId:'328707092338712576', storeName:'野子文化', orderType:'零售', channel:'直播', sku:'SPU00142', product:'马群-莲藕-快递配送', spec:'粉糯莲藕 / 包', qty:1, orderStatus:'待收货', aftersaleStatus:'无售后', reverseSettle:'否', purchase:'0.02', sales:'0.10', paid:'0.10', netPaid:'0.10', margin:'80.00%', payee:'总部BDBD团队', payeeType:'BD扶商', account:'6666000219002201', accountNo:'6666000219002201', commissionMode:'按实付金额分佣', strategy:'直播默认结算策略', commissionable:'是', receivable:'0.02', received:'0.00', clearStatus:'待清分', settleStatus:'待结算', postingStatus:'待入账', exceptionType:'—', orderTime:'2026-10-30 21:16:44', clearTime:'—', settleTime:'—', postingTime:'—', remark:'—', billKind:'commission'},
         {id:'1716', orderNo:'ORD-2610307754308', lineNo:'ORD-2610307754308-1', storeId:'319838916817453056', storeName:'南京马群枢纽供应商店', orderType:'代采', channel:'代采', sku:'SPU00204', product:'低糖养乐多', spec:'低糖芒果味 / 箱', qty:3, orderStatus:'交易成功', aftersaleStatus:'—', reverseSettle:'否', purchase:'1.50', sales:'3.00', paid:'3.00', netPaid:'2.90', margin:'48.28%', payee:'南京马群枢纽供应商', payeeType:'供应商', account:'6666000219001108', accountNo:'6666000219001108', commissionMode:'—', strategy:'—', commissionable:'否', receivable:'1.50', received:'1.50', clearStatus:'已清分', settleStatus:'已结款', postingStatus:'已入账', exceptionType:'—', orderTime:'2026-10-30 18:05:11', clearTime:'2026-10-30 18:10:00', settleTime:'2026-10-31 09:20:00', postingTime:'2026-10-31 09:21:05', remark:'—', billKind:'non_commission'}
     ];
@@ -552,8 +566,7 @@
                 triggerNode: i % 5 === 0 ? '售后期结束' : '订单履约确认后',
                 guaranteeDays: i % 5 === 0 ? String(2 + (i % 5)) : '—',
                 fulfillTime: clearStatus === '待清分' ? '—' : orderTime,
-                settleReadyAt: clearStatus === '待清分' ? '—' : orderTime,
-                poolStatus: settleStatus === '待结算' && clearStatus !== '已清分' ? '待入池' : (settleStatus === '已结款' || settleStatus === '待结款' || settleStatus === '结款中' ? '已入池' : '待入池')
+                settleReadyAt: clearStatus === '待清分' ? '—' : orderTime
             });
         }
         var realSettleIds = supplierStatements.map(function (r) { return r.id; });
@@ -578,17 +591,22 @@
             if (row.guaranteeDays == null) row.guaranteeDays = row.triggerNode === '售后期结束' ? '7' : '—';
             if (!row.fulfillTime) row.fulfillTime = row.clearTime && row.clearTime !== '—' ? row.clearTime : (row.orderStatus === '交易成功' ? row.orderTime : '—');
             if (!row.settleReadyAt) row.settleReadyAt = row.fulfillTime;
-            if (!row.poolStatus) {
-                row.poolStatus = (row.settleStatus === '已结款' || row.settleStatus === '待结款' || row.settleStatus === '结款中')
-                    ? '已入池'
-                    : (row.clearStatus === '已清分' ? '已入池' : '待入池');
-            }
             if (row.payeeType === '供应商' && row.refund != null && Number(row.refund) > 0) {
                 var refundSplit = supplierAmountAfterRefund(row.paid, row.purchase, row.refund);
                 row.refund = refundSplit.refund;
                 row.netPaid = refundSplit.remain;
                 row.receivable = refundSplit.settle;
                 if (row.settleStatus === '已结款') row.received = refundSplit.settle;
+            }
+            /* 净额为 0、未出过结算单：结算路径关闭，不入账、不挂结款单 */
+            if (row.settleStatus === '结算关闭') {
+                row.received = '—';
+                row.postingStatus = '—';
+                row.settleTime = '—';
+                row.postingTime = '—';
+                row.relatedSettle = '—';
+                row.flowNo = '—';
+                row.settleReadyAt = '—';
             }
         });
         return list;
@@ -647,7 +665,7 @@
         state.ledgerPage = Math.min(Math.max(1, state.ledgerPage || 1), pages);
         var visible = rows.slice((state.ledgerPage - 1) * size, state.ledgerPage * size);
         /* 对账字段：收款账户名称/收款账户与收款方可不一致；发生转账后展示通道流水号并可溯源结款单 */
-        var head = ['序号', '编号', '主订单号', '子订单号', '门店ID', '门店名称', '订单类型', '订单渠道', '商品编码', '商品名称', '规格/单位', '商品数量', '订单状态', '售后状态', '是否反结算', '采购金额', '销售金额', '实付金额', '净实付金额', '毛利率', '收款方名称', '收款方类型', '收款账户名称', '收款账户', '分佣方式', '命中策略', '可分佣', '应收金额', '实收金额', '清分状态', '结算状态', '起算节点', '保障天数', '可结算时点', '入池状态', '入账状态', '通道流水号', '关联结款单', '异常类型', '下单时间', '清分时间', '结算时间', '入账时间', '备注'];
+        var head = ['序号', '编号', '主订单号', '子订单号', '门店ID', '门店名称', '订单类型', '订单渠道', '商品编码', '商品名称', '规格/单位', '商品数量', '订单状态', '售后状态', '是否反结算', '采购金额', '销售金额', '实付金额', '净实付金额', '毛利率', '收款方名称', '收款方类型', '收款账户名称', '收款账户', '分佣方式', '命中策略', '可分佣', '应收金额', '实收金额', '清分状态', '结算状态', '起算节点', '保障天数', '可结算时点', '入账状态', '通道流水号', '关联结款单', '异常类型', '下单时间', '清分时间', '结算时间', '入账时间', '备注'];
         var tr = visible.map(function (x) {
             return '<tr>' +
                 '<td class="settle-ledger-sticky settle-ledger-seq">' + h(x.seq) + '</td>' +
@@ -684,7 +702,6 @@
                 '<td>' + h(x.triggerNode || '—') + '</td>' +
                 '<td>' + h(x.guaranteeDays == null ? '—' : x.guaranteeDays) + '</td>' +
                 '<td>' + h(x.settleReadyAt || '—') + '</td>' +
-                '<td>' + h(x.poolStatus || '—') + '</td>' +
                 '<td>' + h(x.postingStatus) + '</td>' +
                 '<td title="' + h(x.flowNo || '—') + '">' + h(x.flowNo || '—') + '</td>' +
                 '<td>' + (x.relatedSettle && x.relatedSettle !== '—' && supplierStatements.some(function (s) { return s.id === x.relatedSettle; }) ? linkDoc(x.relatedSettle, 'supplier', x.relatedSettle) : (x.relatedSettle && x.relatedSettle !== '—' ? h(x.relatedSettle) : '—')) + '</td>' +
@@ -756,9 +773,9 @@
             '</tbody></table></div>' + footer + '</section>';
     }
     function exportLedger() {
-        var head = ['序号', '编号', '主订单号', '子订单号', '门店ID', '门店名称', '订单类型', '订单渠道', '商品编码', '商品名称', '规格/单位', '商品数量', '订单状态', '售后状态', '是否反结算', '采购金额', '销售金额', '实付金额', '净实付金额', '毛利率', '收款方名称', '收款方类型', '收款账户名称', '收款账户', '分佣方式', '命中策略', '可分佣', '应收金额', '实收金额', '清分状态', '结算状态', '起算节点', '保障天数', '可结算时点', '入池状态', '入账状态', '通道流水号', '关联结款单', '异常类型', '下单时间', '清分时间', '结算时间', '入账时间', '备注'];
+        var head = ['序号', '编号', '主订单号', '子订单号', '门店ID', '门店名称', '订单类型', '订单渠道', '商品编码', '商品名称', '规格/单位', '商品数量', '订单状态', '售后状态', '是否反结算', '采购金额', '销售金额', '实付金额', '净实付金额', '毛利率', '收款方名称', '收款方类型', '收款账户名称', '收款账户', '分佣方式', '命中策略', '可分佣', '应收金额', '实收金额', '清分状态', '结算状态', '起算节点', '保障天数', '可结算时点', '入账状态', '通道流水号', '关联结款单', '异常类型', '下单时间', '清分时间', '结算时间', '入账时间', '备注'];
         var data = [head].concat(ledgerRows().map(function (x) {
-            return [x.seq, x.id, x.orderNo, x.lineNo, x.storeId, x.storeName, x.orderType, x.channel, x.sku, x.product, x.spec, x.qty, x.orderStatus, x.aftersaleStatus, x.reverseSettle, x.purchase, x.sales, x.paid, x.netPaid, x.margin, x.payee, x.payeeType, x.accountName || '', x.accountNo || x.account, x.commissionMode, x.strategy, x.commissionable, x.receivable, x.received, x.clearStatus, x.settleStatus, x.triggerNode || '—', x.guaranteeDays == null ? '—' : x.guaranteeDays, x.settleReadyAt || '—', x.poolStatus || '—', x.postingStatus, x.flowNo || '—', x.relatedSettle || '—', x.exceptionType, x.orderTime, x.clearTime, x.settleTime, x.postingTime, x.remark];
+            return [x.seq, x.id, x.orderNo, x.lineNo, x.storeId, x.storeName, x.orderType, x.channel, x.sku, x.product, x.spec, x.qty, x.orderStatus, x.aftersaleStatus, x.reverseSettle, x.purchase, x.sales, x.paid, x.netPaid, x.margin, x.payee, x.payeeType, x.accountName || '', x.accountNo || x.account, x.commissionMode, x.strategy, x.commissionable, x.receivable, x.received, x.clearStatus, x.settleStatus, x.triggerNode || '—', x.guaranteeDays == null ? '—' : x.guaranteeDays, x.settleReadyAt || '—', x.postingStatus, x.flowNo || '—', x.relatedSettle || '—', x.exceptionType, x.orderTime, x.clearTime, x.settleTime, x.postingTime, x.remark];
         }));
         var csv = '\uFEFF' + data.map(function (row) {
             return row.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(',');
@@ -1216,6 +1233,26 @@
         return accountNote()+'<section class="settle-card">'+filters+'<div class="settle-toolbar">'+button('导出列表','export-compensation')+'</div>'+
             table(['序号','结款单号','补偿类型','关联异常单号','补偿金额（元）','付款方名称','付款账户名称','付款账户','收款方名称','收款方类型','收款账户名称','收款账户','创建时间','结款状态','完成时间','操作'],tr,'共 7 条')+'</section>';
     }
+    function renderClawback() {
+        var rows=clawbacks.filter(function(x){
+            var refund=(state.clawbackRefund||'').trim();
+            var order=(state.clawbackOrder||'').trim();
+            var party=(state.clawbackParty||'').trim();
+            return (!state.query||x.id.indexOf(state.query)>=0)&&(!refund||x.refundNo.indexOf(refund)>=0)&&(!order||x.orderNo.indexOf(order)>=0)&&(!party||x.party.indexOf(party)>=0)&&(!state.clawbackType||x.partyType===state.clawbackType);
+        });
+        var tr=rows.map(function(x){
+            return '<tr><td>'+h(x.seq)+'</td><td>'+button(x.id,'detail',x.id)+'</td><td>'+h(x.refundNo)+'</td><td>'+h(x.orderNo)+'</td><td>'+h(x.product)+'</td><td>'+h(x.partyType)+'</td><td>'+h(x.party)+'</td><td>'+linkDoc(x.billId,x.billView,x.billId)+'</td><td class="money">'+cash(x.settled)+'</td><td class="money">'+cash(x.amount)+'</td><td>'+h(x.reason)+'</td><td>'+h(x.time)+'</td><td>'+button('查看详情','detail',x.id)+'</td></tr>';
+        });
+        var filters='<div class="settle-card-body"><div class="settle-filter">'+
+            '<label class="settle-field"><span>回退记录号</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入回退记录号"></label>'+
+            '<label class="settle-field"><span>退款单号</span><input class="settle-input" id="clawback-refund" value="'+h(state.clawbackRefund||'')+'" placeholder="请输入退款单号"></label>'+
+            '<label class="settle-field"><span>订单号</span><input class="settle-input" id="clawback-order" value="'+h(state.clawbackOrder||'')+'" placeholder="请输入订单号"></label>'+
+            '<label class="settle-field"><span>回退方</span><input class="settle-input" id="clawback-party" value="'+h(state.clawbackParty||'')+'" placeholder="请输入回退方名称"></label>'+
+            '<label class="settle-field"><span>回退方类型</span><select class="settle-select" id="clawback-type"><option value="">全部</option>'+['供应商','门店','BD扶商','直播运营商','商户'].map(function(v){return '<option'+(state.clawbackType===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
+            '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
+        return '<div class="mdm-biz-tip" role="note">结算单已经生成之后，再<strong>转线下退款</strong>，供应商货款和各分佣方已结算的部分记在这里。应回退金额是该方原结算金额里属于本次退款的部分。还没生成结算单的不记；清分净额为 0 的行不出结算单。</div>'+
+            '<section class="settle-card">'+filters+table(['序号','回退记录号','退款单号','订单号','商品','回退方类型','回退方','关联结算单','原结算金额','应回退金额','原因','记录时间','操作'],tr,'共 '+rows.length+' 条')+'</section>';
+    }
     function renderPolicy() {
         if (!state.tab) state.tab='retail';
         if (state.tab==='config') return tabs([['retail','零售订单策略'],['procurement','代采订单策略'],['config','通用配置']]) + renderConfig();
@@ -1277,32 +1314,50 @@
             return '<label><input type="radio" name="roundMode" value="' + h(item[0]) + '" disabled' + (on ? ' checked' : '') + '> ' + h(item[1]) + '</label>';
         }).join('') + '</div>';
     }
-    var TRIGGER_HINT = '① 订单履约确认后：整单完成日（自提=全部核销；配送/直发=确认收货）+ 结算周期生成结算单；商品售后期只约束用户端售后，与结算互不影响。② 售后期结束：整单履约确认后，取本单各商品售后期的最大值（商品 > 类目 > 平台兜底）再加结算周期；同单各行可结算时点一致；用户端申请售后仍按各商品自己的售后期。';
+    function triggerHint(key) {
+        if (config[key] === 'aftersale') {
+            return '售后期结束：整单履约确认后，取本单各商品售后期的最大值（商品 > 类目 > 平台兜底）再加结算周期；同单各行可结算时点一致；用户端申请售后仍按各商品自己的售后期。';
+        }
+        return '订单履约确认后：整单完成日（自提=全部核销；配送/直发=确认收货）+ 结算周期生成结算单；商品售后期只约束用户端售后，与结算互不影响。';
+    }
     var CYCLE_OPTS = [['1','1天'],['2','2天'],['3','3天'],['5','5天'],['7','7天'],['15','15天'],['30','30天'],['month','自然月1日']];
-    function triggerCards(key) {
+    function triggerCards(key, locked) {
         var opts=[['fulfill','订单履约确认后'],['aftersale','售后期结束']];
         var current=config[key]==='aftersale'?'aftersale':'fulfill';
         return '<div class="settle-config-cards">'+opts.map(function(x){
-            return '<label class="settle-config-card'+(current===x[0]?' selected':'')+'"><input type="radio" name="settle-'+h(key)+'" data-config="'+h(key)+'" value="'+h(x[0])+'"'+(current===x[0]?' checked':'')+'>'+h(x[1])+'</label>';
+            return '<label class="settle-config-card'+(current===x[0]?' selected':'')+(locked?' is-locked':'')+'"><input type="radio" name="settle-'+h(key)+'" data-config="'+h(key)+'" value="'+h(x[0])+'"'+(current===x[0]?' checked':'')+(locked?' disabled':'')+'>'+h(x[1])+'</label>';
         }).join('')+'</div>';
     }
-    function cycleSelect(key) {
+    function cycleSelect(key, locked) {
         var current=String(config[key]||'1');
-        return '系统每 <select class="settle-select settle-config-short" data-config="'+h(key)+'">'+CYCLE_OPTS.map(function(x){return '<option value="'+x[0]+'"'+(current===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select> 结算并出账一次';
+        return '系统每 <select class="settle-select settle-config-short" data-config="'+h(key)+'"'+(locked?' disabled':'')+'>'+CYCLE_OPTS.map(function(x){return '<option value="'+x[0]+'"'+(current===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select> 结算并出账一次';
+    }
+    function bizSettleKeys(line) {
+        return line==='procure'
+            ? {trigger:'procureTrigger', cycle:'procureCycle'}
+            : {trigger:'retailTrigger', cycle:'retailCycle'};
+    }
+    function restoreBizSettle() {
+        if(state.bizSettleEdit && state.bizSettleSnap){
+            var keys=bizSettleKeys(state.bizSettleEdit);
+            config[keys.trigger]=state.bizSettleSnap.trigger;
+            config[keys.cycle]=state.bizSettleSnap.cycle;
+        }
+        state.bizSettleEdit='';
+        state.bizSettleSnap=null;
     }
     function renderBizSettle(line) {
-        var procure=line==='procure';
-        var triggerKey=procure?'procureTrigger':'retailTrigger';
-        var cycleKey=procure?'procureCycle':'retailCycle';
-        var title=procure?'代采结算规则':'零售结算规则';
-        var tip=procure
-            ? '<div class="mdm-biz-tip" role="note">代采订单单独一套平台默认，可与零售不同。供应商选择<strong>跟随代采平台默认</strong>时用这一套。已生成清分不变，新增清分按新配置。</div>'
-            : '<div class="mdm-biz-tip" role="note">零售订单的平台默认，本页全部分佣策略共用，不按单条策略分别设置。供应商选择<strong>跟随零售平台默认</strong>时用这一套。已生成清分不变，新增清分按新配置。</div>';
-        var body='<div class="settle-card-body">'+tip+'<div class="settle-config-grid">' +
-            configLine('结算起算节点',triggerCards(triggerKey),TRIGGER_HINT) +
-            configLine('结算周期',cycleSelect(cycleKey),'「N 天」自上次结算滚动；「自然月1日」每月固定 1 号结算。已生成清分不变，新增清分按新配置。') +
-            '</div><div class="settle-actions" style="margin-top:18px">' + button('保存','save-biz-settle',line,'primary') + '</div></div>';
-        return card(title, body);
+        var keys=bizSettleKeys(line);
+        var title='结算规则';
+        var editing=state.bizSettleEdit===line;
+        var actions=editing
+            ? button('取消','cancel-biz-settle',line,'plain')+button('保存','save-biz-settle',line,'primary')
+            : button('修改','edit-biz-settle',line,'plain');
+        var body='<div class="settle-card-body"><div class="settle-config-grid">' +
+            configLine('结算起算节点',triggerCards(keys.trigger, !editing),triggerHint(keys.trigger)) +
+            configLine('结算周期',cycleSelect(keys.cycle, !editing),'「N 天」自上次结算滚动；「自然月1日」每月固定 1 号结算。已生成清分不变，新增清分按新配置。') +
+            '</div></div>';
+        return card(title, body, actions);
     }
     function renderConfig() {
         var lockedCards=function(options,selected){return '<div class="settle-config-cards">'+options.map(function(x){return '<label class="settle-config-card is-locked'+(x===selected?' selected':'')+'"><input type="radio" disabled'+(x===selected?' checked':'')+'>'+h(x)+'</label>';}).join('')+'</div>';};
@@ -1410,11 +1465,20 @@
         if(state.view==='carrier') return '承运商结算单详情';
         if(state.view==='commission') return '佣金清算单详情';
         if(state.view==='compensation') return '补偿结款单详情';
+        if(state.view==='clawback') return '结算后回退详情';
         return '策略详情';
     }
     function renderDetail() {
         var id=state.detail;
         var back='<div class="settle-back">' + button('← 返回列表','back','','') + '</div>';
+        if(state.view==='clawback'){
+            var cb=clawbacks.find(function(x){return x.id===id;});
+            if(!cb){return back+note('未找到回退记录：'+h(id));}
+            return back+'<div class="settle-detail-header"><h2>结算后回退详情</h2></div>'+
+                card('回退信息',description([['回退记录号',h(cb.id)],['退款单号',h(cb.refundNo)],['订单号',h(cb.orderNo)],['商品',h(cb.product)],
+                    ['回退方类型',h(cb.partyType)],['回退方',h(cb.party)],['关联结算单',linkDoc(cb.billId,cb.billView,cb.billId)],
+                    ['原结算金额',cash(cb.settled)],['应回退金额',cash(cb.amount)],['原因',h(cb.reason)],['记录时间',h(cb.time)]]));
+        }
         if (state.view==='supplier') {
             var x=supplierPending.concat(supplierStatements).find(function(r){return r.id===id;});
             if(!x){return back+note('未找到供应商结算单：'+h(id));}
@@ -1566,7 +1630,7 @@
         if(state.view==='policy' && state.policyMode && !state.policyDraft){var p=policies.find(function(x){return x.id===state.policyEditing;});state.policyDraft={name:p?p.name:'',enabled:p?p.status==='已启用':true,description:'',orderType:p?p.kind:'零售订单',channel:p?p.channel:'直播',rules:p?[{name:p.name,method:'按实付金额分佣',summary:p.rule,dimension:'全部商品',tiers:[emptyTier()]}]:[]};}
         document.getElementById('settle-title').textContent='结算 / '+names[state.view]+(state.policyMode?' / '+(state.policyMode==='create'?'创建策略':state.policyMode==='edit'?'修改策略':'策略详情'):(state.detail?' / '+detailTitle():''));
         document.title='冷丰结算 - '+names[state.view];
-        app.innerHTML=state.view==='policy'&&state.policyMode?renderPolicyForm():state.detail?renderDetail():({summary:renderSummary,policy:renderPolicy,ledger:renderLedger,supplier:renderSupplier,carrier:renderCarrier,commission:renderCommission,compensation:renderCompensation}[state.view])();
+        app.innerHTML=state.view==='policy'&&state.policyMode?renderPolicyForm():state.detail?renderDetail():({summary:renderSummary,policy:renderPolicy,ledger:renderLedger,supplier:renderSupplier,carrier:renderCarrier,commission:renderCommission,compensation:renderCompensation,clawback:renderClawback}[state.view])();
     }
     function openModal(title,body,wide,footer) {
         overlay.innerHTML='<div class="settle-overlay" data-overlay="1"><div class="settle-dialog'+(wide?' wide':'')+'" role="dialog" aria-modal="true"><div class="settle-dialog-head"><strong>'+h(title)+'</strong>'+button('✕','close')+'</div><div class="settle-dialog-body">'+body+'</div><div class="settle-dialog-foot">'+(footer||button('关闭','close','',''))+'</div></div></div>';
@@ -1636,7 +1700,7 @@
             render();
             return;
         }
-        if(act==='tab'){state.tab=id;state.query='';state.status='';state.supplierSelection=[];state.supplierPage=1;state.carrierSelection=[];state.carrierPage=1;state.policyMenu='';if(state.view==='ledger'){state.ledgerPage=1;state.exceptionPage=1;state.exceptionPayee='';state.exceptionStatus='';}render();return;}
+        if(act==='tab'){if((state.bizSettleEdit==='retail'&&id!=='retail')||(state.bizSettleEdit==='procure'&&id!=='procurement'))restoreBizSettle();state.tab=id;state.query='';state.status='';state.supplierSelection=[];state.supplierPage=1;state.carrierSelection=[];state.carrierPage=1;state.policyMenu='';if(state.view==='ledger'){state.ledgerPage=1;state.exceptionPage=1;state.exceptionPayee='';state.exceptionStatus='';}render();return;}
         if(act==='goto-doc'){
             var target=resolveDocTarget(id);
             if(!target){openModal('关联单据',note('未找到关联单据：'+h(id)));return;}
@@ -1697,6 +1761,12 @@
                 state.compensationAccountNo=(document.getElementById('compensation-account-no')||{}).value||'';
                 state.compensationFlowNo=(document.getElementById('compensation-flow-no')||{}).value||'';
             }
+            if(state.view==='clawback'){
+                state.clawbackRefund=(document.getElementById('clawback-refund')||{}).value||'';
+                state.clawbackOrder=(document.getElementById('clawback-order')||{}).value||'';
+                state.clawbackParty=(document.getElementById('clawback-party')||{}).value||'';
+                state.clawbackType=(document.getElementById('clawback-type')||{}).value||'';
+            }
             if(state.view==='ledger'&&state.tab==='exception'){
                 state.exceptionPayee=(document.getElementById('exception-payee')||{}).value||'';
                 state.exceptionStatus=(document.getElementById('exception-status')||{}).value||'';
@@ -1715,6 +1785,7 @@
             state.policyType='';state.policyStore='';state.summaryType='';state.summaryFrom='';state.summaryTo='';
             state.commissionType='';state.commissionRelated='';state.commissionPayee='';state.commissionAccountName='';state.commissionAccountNo='';state.commissionFlowNo='';
             state.compensationRelated='';state.compensationPayee='';state.compensationType='';state.compensationAccountName='';state.compensationAccountNo='';state.compensationFlowNo='';
+            state.clawbackRefund='';state.clawbackOrder='';state.clawbackParty='';state.clawbackType='';
             state.exceptionPayee='';state.exceptionStatus='';state.exceptionAccountName='';state.exceptionAccountNo='';state.exceptionFlowNo='';state.exceptionPage=1;
             if(state.view==='ledger'&&state.tab!=='exception')resetLedgerFilters();
             render();
@@ -1774,11 +1845,20 @@
         if(act==='policy-log'){openLogs('policy',id);return;}
         if(act==='switch'){config[id]=!config[id];render();return;}
         if(act==='save-config'){readGeneralConfig();openModal('保存通用配置','确认保存佣金规则和出账执行？<br><br><span class="muted">零售、代采的起算节点和结算周期在各自策略页单独保存。</span>',false,button('取消','close','','')+button('确认保存','confirm-save','','primary'));return;}
+        if(act==='edit-biz-settle'){
+            var editLine=id==='procure'?'procure':'retail';
+            var editKeys=bizSettleKeys(editLine);
+            state.bizSettleEdit=editLine;
+            state.bizSettleSnap={trigger:config[editKeys.trigger], cycle:config[editKeys.cycle]};
+            render();
+            return;
+        }
+        if(act==='cancel-biz-settle'){restoreBizSettle();render();return;}
         if(act==='save-biz-settle'){
             readGeneralConfig();
             state.pendingBizLine=id==='procure'?'procure':'retail';
             var bizName=state.pendingBizLine==='procure'?'代采':'零售';
-            openModal('保存'+bizName+'结算规则','确认保存'+bizName+'订单的平台结算起算和周期？<br><br><span class="muted">已生成的清分不变。跟随'+bizName+'平台默认的供应商，新清分按这一套。另一业态不受影响。</span>',false,button('取消','close','','')+button('确认保存','confirm-save-biz','','primary'));
+            openModal('保存'+bizName+'结算规则','确认保存'+bizName+'订单的平台结算起算和周期？<br><br><span class="muted">已生成的清分不变。跟随'+bizName+'平台默认的供应商，新清分按这一套。</span>',false,button('取消','close','','')+button('确认保存','confirm-save-biz','','primary'));
             return;
         }
         if(act==='export-summary'){exportSummary();return;}
@@ -1999,6 +2079,8 @@
         if(act==='confirm-save-biz'){
             readGeneralConfig();
             if(window.LFSettleCycleStore) window.LFSettleCycleStore.saveConfig(config);
+            state.bizSettleEdit='';
+            state.bizSettleSnap=null;
             var savedLine=state.pendingBizLine==='procure'?'代采':'零售';
             overlay.innerHTML='';
             if(typeof showToast==='function') showToast(savedLine+'结算规则已保存；跟随'+savedLine+'平台默认的供应商已同步','success');
@@ -2011,12 +2093,8 @@
     app.addEventListener('change',function(e){
         if(e.target.dataset.config){
             config[e.target.dataset.config]=e.target.type==='checkbox'?e.target.checked:e.target.value;
-            if(e.target.type==='radio' && /Trigger$/.test(e.target.dataset.config||'')){
-                var radioName=e.target.name;
-                app.querySelectorAll('input[name="'+radioName+'"]').forEach(function(inp){
-                    var card=inp.closest('.settle-config-card');
-                    if(card) card.classList.toggle('selected', !!inp.checked);
-                });
+            if(e.target.type==='radio' && (/Trigger$/.test(e.target.dataset.config||'') || e.target.dataset.config==='trigger')){
+                render();
             }
         }
         if(e.target.dataset.selectSupplier){state.supplierSelection=e.target.checked?state.supplierSelection.concat(e.target.dataset.selectSupplier):state.supplierSelection.filter(function(id){return id!==e.target.dataset.selectSupplier;});render();}

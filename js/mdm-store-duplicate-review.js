@@ -128,13 +128,14 @@
     card.appendChild(note);
     var list = document.createElement('div');
     list.className = 'lf-duplicate-list';
+    var showCode = document.body.getAttribute('data-store-archive-page') === '1';
     matches.slice(0, 3).forEach(function (m, i) {
-      var item = itemNode(m, false);
+      var item = itemNode(m, showCode);
       item.setAttribute('data-sequence', String(i + 1).padStart(2, '0'));
       list.appendChild(item);
     });
     card.appendChild(list);
-    appendRemaining(card, matches, false);
+    appendRemaining(card, matches, showCode);
     var actions = document.createElement('div');
     actions.className = 'lf-duplicate-actions';
     var back = document.createElement('button');
@@ -152,7 +153,8 @@
   function mountSwitch() {
     var bdCreate = document.body.getAttribute('data-bd-store-form') === '1' && global.location.hash === '#new';
     var shopRegister = document.body.getAttribute('data-shop-store-register') === '1';
-    if (!bdCreate && !shopRegister) {
+    var archiveStore = document.body.getAttribute('data-store-archive-page') === '1';
+    if (!bdCreate && !shopRegister && !archiveStore) {
       var old = document.getElementById('lfDuplicateAcceptance');
       if (old) old.remove();
       return;

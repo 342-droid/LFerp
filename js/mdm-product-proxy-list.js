@@ -1,6 +1,6 @@
 (function () {
   var wp = window.wmsPath || { page: function (f) { return f; } };
-  var STORAGE_KEY = 'mdm_proxy_product_list_v1';
+  var STORAGE_KEY = 'mdm_proxy_product_list_v2_org_tag';
 
   var SEED = [
     {
@@ -224,16 +224,118 @@
   ];
 
   var CATEGORIES = ['新鲜蔬菜', '时令水果', '粮油调味', '肉禽蛋品', '酒水饮料'];
-  var TAGS = ['冷丰溯源', '牛牛专用', '爆款', '新品', ''];
+  /* 平台：平台标签 + 下游商品标签分列；代采组织：仅本组织商品标签 */
+  var PLATFORM_TAGS = ['冷丰溯源', '牛牛专用', '爆款', '新品', ''];
+  var ORG_TAGS = ['冷丰优选', '蔬菜水果', '优选商品', '天天平价', ''];
+  var TAGS = ORG_TAGS;
   var NAMES = ['精品西红柿', '本地生菜', '鲜鸡蛋托装', '娃哈哈纯净水', '康师傅冰红茶', '黄心土豆', '冷鲜牛腩', '鲜香菇'];
+  var ORG_VIEW_KEY = 'lf_proxy_product_org_view_v1';
 
   var ALL_PRODUCTS = [];
   var state = {
     filtered: [],
     page: 1,
     pageSize: 20,
-    filters: { code: '', name: '', mallCategory: '', tag: '', status: '', deliveryMode: '' }
+    filters: { code: '', name: '', mallCategory: '', platformTag: '', tag: '', status: '', deliveryMode: '' }
   };
+
+  function orgView() {
+    try {
+      return localStorage.getItem(ORG_VIEW_KEY) === 'platform' ? 'platform' : 'proxy';
+    } catch (e) {
+      return 'proxy';
+    }
+  }
+
+  function isPlatformView() {
+    return orgView() === 'platform';
+  }
+
+  function dashOrText(value) {
+    return value || '<span class="product-proxy-dash">-</span>';
+  }
+
+  function normalizeProductTags(item, index) {
+    var i = typeof index === 'number' ? index : 0;
+    if (!item.platformTag) {
+      if (PLATFORM_TAGS.indexOf(item.tag) >= 0 && item.tag) item.platformTag = item.tag;
+      else item.platformTag = PLATFORM_TAGS[i % PLATFORM_TAGS.length] || '';
+    }
+    if (!item.tag || PLATFORM_TAGS.indexOf(item.tag) >= 0) {
+      item.tag = ORG_TAGS[i % ORG_TAGS.length] || ORG_TAGS[0];
+    }
+    return item;
+  }
+
+  function fillTagSelect(selectId, labelText, options, currentValue) {
+    var select = document.getElementById(selectId);
+    if (!select) return '';
+    var opts = (options || []).filter(Boolean);
+    select.innerHTML =
+      '<option value="">请选择' + labelText + '</option>' +
+      opts.map(function (name) {
+        return '<option value="' + name + '">' + name + '</option>';
+      }).join('');
+    if (opts.indexOf(currentValue) >= 0) {
+      select.value = currentValue;
+      return currentValue;
+    }
+    select.value = '';
+    return '';
+  }
+
+  function syncTagFilterUi() {
+    var platform = isPlatformView();
+    var platformFilter = document.getElementById('proxyPlatformTagFilter');
+    var platformCol = document.getElementById('proxyPlatformTagCol');
+    var platformTh = document.getElementById('proxyPlatformTagTh');
+    if (platformFilter) platformFilter.hidden = !platform;
+    if (platformCol) platformCol.hidden = !platform;
+    if (platformTh) platformTh.hidden = !platform;
+
+    if (platform) {
+      state.filters.platformTag = fillTagSelect(
+        'qProxyPlatformTag',
+        '平台标签',
+        PLATFORM_TAGS,
+        state.filters.platformTag || ''
+      );
+    } else {
+      state.filters.platformTag = '';
+      var platformSelect = document.getElementById('qProxyPlatformTag');
+      if (platformSelect) platformSelect.value = '';
+    }
+
+    var tagLabel = document.querySelector('label[for="qProxyTag"]');
+    if (tagLabel) tagLabel.textContent = '商品标签';
+    state.filters.tag = fillTagSelect('qProxyTag', '商品标签', ORG_TAGS, state.filters.tag || '');
+    var productTh = document.querySelector('.product-proxy-table__th--tag');
+    if (productTh) productTh.textContent = '商品标签';
+  }
+
+  function mountOrgViewSwitch() {
+    if (document.getElementById('lfProxyOrgViewSwitch')) return;
+    var panel = document.createElement('aside');
+    panel.id = 'lfProxyOrgViewSwitch';
+    panel.className = 'product-org-view-demo';
+    panel.style.bottom = '180px';
+    panel.innerHTML =
+      '<strong>代采商品标签验收开关</strong>' +
+      '<label>组织视角<select aria-label="组织视角">' +
+      '<option value="proxy">代采组织（仅商品标签）</option>' +
+      '<option value="platform">平台（平台标签 + 商品标签）</option>' +
+      '</select></label>' +
+      '<p>平台可看平台标签，也能看下游商品标签；代采组织只看本组织商品标签。</p>' +
+      '<button type="button" data-org-apply>应用并刷新</button>';
+    panel.querySelector('select').value = orgView();
+    panel.querySelector('[data-org-apply]').onclick = function () {
+      try {
+        localStorage.setItem(ORG_VIEW_KEY, panel.querySelector('select').value);
+      } catch (e) {}
+      location.reload();
+    };
+    document.body.appendChild(panel);
+  }
 
   function formatMoney(num) {
     var n = Math.round(num * 100) / 100;
@@ -293,6 +395,7 @@
     if (item.saleTimeMode !== 'custom') item.saleTimeMode = 'follow_category';
     if (!item.saleTimeStart) item.saleTimeStart = '08:00';
     if (!item.saleTimeEnd) item.saleTimeEnd = '22:00';
+    normalizeProductTags(item, idx);
     if (item.saleScope !== 'all' && item.saleScope !== 'region' && item.saleScope !== 'store') {
       var demoScope = DEMO_SALE_SCOPE_BY_CODE[item.code];
       if (demoScope) {
@@ -653,7 +756,8 @@
         code: 'SPU00' + String(num).padStart(3, '0'),
         name: NAMES[i % NAMES.length] + (list.length > 20 ? ' ' + (list.length - 9) : ''),
         img: IMGS[i % IMGS.length],
-        tag: TAGS[i % TAGS.length],
+        platformTag: PLATFORM_TAGS[i % PLATFORM_TAGS.length],
+        tag: ORG_TAGS[i % ORG_TAGS.length],
         category: i % 3 === 0 ? CATEGORIES[i % CATEGORIES.length] : '',
         spec: i % 4 === 0 ? '500g' : i % 5 === 0 ? '12箱' : '1',
         specCount: 1,
@@ -681,7 +785,8 @@
       var paths = getProductCategoryPaths(item);
       if (paths.indexOf(f.mallCategory) < 0) return false;
     }
-    if (f.tag && item.tag !== f.tag) return false;
+    if (f.platformTag && (item.platformTag || '') !== f.platformTag) return false;
+    if (f.tag && (item.tag || '') !== f.tag) return false;
     if (f.status && item.status !== f.status) return false;
     if (f.deliveryMode && normalizeDeliveryMode(item.deliveryMode || item.fulfillmentMode) !== f.deliveryMode) {
       return false;
@@ -928,7 +1033,12 @@
             '<td class="product-proxy-table__td product-proxy-table__td--img">' +
             '  <img class="product-table__thumb" src="' + item.img + '" alt="">' +
             '</td>' +
-            '<td class="product-proxy-table__td product-proxy-table__td--tag">' + (item.tag || '<span class="product-proxy-dash">-</span>') + '</td>' +
+            (isPlatformView()
+              ? '<td class="product-proxy-table__td product-proxy-table__td--platform-tag">' +
+                dashOrText(item.platformTag) +
+                '</td>'
+              : '') +
+            '<td class="product-proxy-table__td product-proxy-table__td--tag">' + dashOrText(item.tag) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--category">' + renderCategoryCell(item) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--spec">' + (window.ProductStock ? (item.specCount > 1 ? window.ProductStock.renderSkuStack('proxy', item, 'spec') : item.spec) : item.spec) + '</td>' +
             '<td class="product-proxy-table__td product-proxy-table__td--sale">' + renderSalePrice(item) + '</td>' +
@@ -998,7 +1108,10 @@
     state.filters.code = (document.getElementById('qProxyCode') || {}).value.trim();
     state.filters.name = (document.getElementById('qProxyName') || {}).value.trim();
     state.filters.mallCategory = (document.getElementById('qProxyMallCategory') || {}).value;
-    state.filters.tag = (document.getElementById('qProxyTag') || {}).value;
+    state.filters.platformTag = isPlatformView()
+      ? ((document.getElementById('qProxyPlatformTag') || {}).value || '')
+      : '';
+    state.filters.tag = (document.getElementById('qProxyTag') || {}).value || '';
     state.filters.status = (document.getElementById('qProxyStatus') || {}).value;
     state.filters.deliveryMode = (document.getElementById('qProxyDelivery') || {}).value;
   }
@@ -1012,7 +1125,15 @@
 
   /* 【759】列表筛选与页码保持：查看销量明细、进入编辑或刷新后回到列表，保留已查询的筛选条件、页码和每页条数（当前标签页内有效） */
   var LIST_STATE_KEY = 'lferp:mdm-product-list:proxy';
-  var LIST_FILTER_FIELDS = { code: 'qProxyCode', name: 'qProxyName', mallCategory: 'qProxyMallCategory', tag: 'qProxyTag', status: 'qProxyStatus', deliveryMode: 'qProxyDelivery' };
+  var LIST_FILTER_FIELDS = {
+    code: 'qProxyCode',
+    name: 'qProxyName',
+    mallCategory: 'qProxyMallCategory',
+    platformTag: 'qProxyPlatformTag',
+    tag: 'qProxyTag',
+    status: 'qProxyStatus',
+    deliveryMode: 'qProxyDelivery'
+  };
 
   function saveListState() {
     try {
@@ -1198,8 +1319,11 @@
     if (window.MdmProductCatalog) window.MdmProductCatalog.reload();
     loadProducts();
     state.filtered = ALL_PRODUCTS.slice();
+    mountOrgViewSwitch();
+    syncTagFilterUi();
     populateCategoryFilter();
     if (restoreListState()) applyFilters();
+    syncTagFilterUi();
     bindEvents();
     if (window.MdmProductListBatch) {
       window.MdmProductListBatch.mount({

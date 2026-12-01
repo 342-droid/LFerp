@@ -2,51 +2,31 @@
  * 商城标签 — 共享数据层
  */
 (function () {
-  var STORAGE_KEY = 'mdm_mall_tag_list_v1';
+  var STORAGE_KEY = 'mdm_mall_tag_list_v2_org';
   var PRODUCT_LIST_KEY = 'mdm_mall_product_list_v1';
 
+  /* 本商城组织标签种子；不含平台/上游标签 */
   var SEED = [
     {
       id: '319738699568918528',
-      name: '冷丰溯源',
-      sort: 2,
+      name: '冷丰商城',
+      sort: 1,
       bind_count: 19,
       created_at: '2025-07-09 19:05'
     },
     {
       id: '319738699568918529',
-      name: '冷丰优选',
-      sort: 3,
+      name: '商城热销',
+      sort: 2,
       bind_count: 22,
       created_at: '2024-11-29 11:18'
     },
     {
       id: '319738699568918530',
-      name: '牛牛专用',
-      sort: 4,
+      name: '商城新品',
+      sort: 3,
       bind_count: 14,
       created_at: '2025-02-11 18:52'
-    },
-    {
-      id: '319738699568918531',
-      name: '蔬菜水果',
-      sort: 5,
-      bind_count: 9,
-      created_at: '2026-02-26 17:17'
-    },
-    {
-      id: '319738699568918532',
-      name: '优选商品',
-      sort: 6,
-      bind_count: 15,
-      created_at: '2025-03-04 11:52'
-    },
-    {
-      id: '319738699568918533',
-      name: '天天平价',
-      sort: 7,
-      bind_count: 29,
-      created_at: '2026-03-09 15:35'
     }
   ];
 

@@ -21,7 +21,7 @@
       items: [
         { href: 'mdm_product_mall.html', text: '商品列表' },
         { href: 'mdm_product_mall_category.html', text: '商城类目' },
-        { href: 'mdm_product_mall_tag.html', text: '商城标签' }
+        { href: 'mdm_product_mall_tag.html', text: '商品标签' }
       ]
     },
     {
@@ -29,7 +29,7 @@
       items: [
         { href: 'mdm_product_proxy_list.html', text: '商品列表' },
         { href: 'mdm_product_proxy_category.html', text: '类目管理' },
-        { href: 'mdm_product_proxy_tag.html', text: '标签管理' }
+        { href: 'mdm_product_proxy_tag.html', text: '商品标签' }
       ]
     }
   ];

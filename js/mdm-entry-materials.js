@@ -665,6 +665,9 @@
         name = String(name || '').trim();
         if (!name) return null;
         var own = load(kind, name);
+        if (own && String(own.licenseName || '').trim()) return own;
+        var preset = archiveBusinessDemo(kind, name);
+        if (preset) return demoRecord(preset, preset.name || name);
         if (own) return own;
         var sid = subjectIdForBusiness(kind, name);
         if (!sid) return null;
@@ -716,6 +719,22 @@
         'WH-SUB-002': { name: '合作仓-苏州', person: '孙杰', phone: '13300000000', code: '91320505MA2DEMO032', idNo: '320505198603174420', region: '江苏省 / 苏州市 / 虎丘区', addr: '苏州市虎丘区狮山路18号', bank: '中国建设银行', branch: '苏州狮山路支行', card: '6217001002000000010' },
         'WH-SUB-003': { name: '自建仓-杭州', person: '王敏', phone: '13800002210', code: '91330108MA2DEMO033', idNo: '330108199105286628', region: '浙江省 / 杭州市 / 余杭区', addr: '杭州市余杭区仓前街道文一西路1500号', bank: '浙商银行', branch: '杭州余杭支行', card: '6210190210002210011' }
     };
+
+    /** 供应商档案列表这三家打开编辑时，证照和收款账户按行上的名称、地址填满。 */
+    var ARCHIVE_BUSINESS_DEMOS = {
+        supplier: {
+            '超管创建仓库042402': { name: '小牛供应链', person: '王敏', phone: '13800002210', code: '91310115MA2SUP301', idNo: '310115198803151028', region: '上海市 / 市辖区 / 浦东新区', addr: '张江高科园区B座', bank: '中国工商银行', branch: '上海张江支行', card: '6222021002018830101' },
+            '小牛供应链': { name: '小牛供应链', person: '牛强', phone: '15900007788', code: '91320594MA2SUP302', idNo: '320506197911220018', region: '江苏省 / 苏州市 / 工业园区', addr: '工业园区星湖街328号', bank: '中国农业银行', branch: '苏州工业园区支行', card: '6228480322018830202' },
+            '珠宝集采中心': { name: '珠宝集采中心', person: '钱多多', phone: '17700009271', code: '91440303MA2SUP303', idNo: '440303198207074422', region: '广东省 / 深圳市 / 罗湖区', addr: '罗湖区水贝一路', bank: '中国银行', branch: '深圳水贝支行', card: '6216610212018830303' }
+        }
+    };
+
+    function archiveBusinessDemo(kind, name) {
+        kind = normalizeKind(kind);
+        name = String(name || '').trim();
+        var bucket = ARCHIVE_BUSINESS_DEMOS[kind];
+        return bucket && bucket[name] ? bucket[name] : null;
+    }
 
     function demoRecord(spec, name) {
         spec = spec || {};
@@ -885,6 +904,7 @@
         firstOf: firstOf,
         subjectIdForBusiness: subjectIdForBusiness,
         loadForArchive: loadForArchive,
+        archiveBusinessDemo: archiveBusinessDemo,
         saveForArchive: saveForArchive,
         mount: mount,
         viewPhoto: viewPhoto,

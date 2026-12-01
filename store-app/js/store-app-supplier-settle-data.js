@@ -3,36 +3,115 @@
  * 清分按本商家订单归集；字段对齐 PC 清分台账供应商侧可读信息。
  */
 (function (global) {
-  /* 有退款时：退款从延迟户划到平台基本户，剩余实付结算给供应商。
-     实付低于采购价时补贴并入清分净额；不低于采购价时净额就是剩余实付。 */
-  function settleAfterRefund(paid, purchase, refund) {
-    var paidN = Math.round(Number(paid) * 100) / 100;
-    var purchaseN = Math.round(Number(purchase) * 100) / 100;
-    var refundN = Math.round(Number(refund) * 100) / 100;
-    if (isNaN(paidN) || paidN < 0) paidN = 0;
-    if (isNaN(purchaseN) || purchaseN < 0) purchaseN = 0;
-    if (isNaN(refundN) || refundN < 0) refundN = 0;
-    if (paidN > 0 && refundN > paidN) refundN = paidN;
-    var remain = Math.round(Math.max(0, paidN - refundN) * 100) / 100;
-    var subsidy = 0;
-    if (purchaseN > paidN && paidN > 0) {
-      subsidy = Math.round(((1 - refundN / paidN) * purchaseN - remain) * 100) / 100;
-      if (subsidy < 0) subsidy = 0;
-    }
-    var settle = Math.round((remain + subsidy) * 100) / 100;
-    return {
-      paid: paidN.toFixed(2),
-      purchase: purchaseN.toFixed(2),
-      refund: refundN.toFixed(2),
-      net: settle.toFixed(2)
-    };
-  }
-
-  var overPay = settleAfterRefund(3.2, 2.56, 2);
-  var underPay = settleAfterRefund(10, 14, 4);
-  var fullRefund = settleAfterRefund(0.8, 0.64, 0.8);
-
   var LEDGER = [
+    {
+      id: '1801',
+      orderNo: 'ORD-261129900101',
+      lineNo: 'ORD-261129900101-1',
+      product: '芒果干',
+      sku: 'SPU00088',
+      spec: '200g',
+      qty: 1,
+      orderType: '零售',
+      channel: '商城',
+      storeName: '斯斯门店商家2',
+      paid: '3.20',
+      purchase: '2.56',
+      sales: '3.20',
+      receivable: '1.20',
+      refund: '2.00',
+      net: '1.20',
+      clearStatus: '已清分',
+      settleStatus: '待结算',
+      postingStatus: '待入账',
+      time: '2026-11-29 09:20',
+      clearTime: '2026-11-29 09:28',
+      settleTime: '—',
+      billId: '',
+      supplier: '斯斯供应商商家',
+      remark: '结算前部分退款：实付 3.20 高于采购价 2.56，已退 2.00，净额 1.20，待结算'
+    },
+    {
+      id: '1802',
+      orderNo: 'ORD-261129900102',
+      lineNo: 'ORD-261129900102-1',
+      product: '低糖养乐多',
+      sku: 'SPU00204',
+      spec: '低糖芒果味 / 箱',
+      qty: 1,
+      orderType: '代采',
+      channel: '代采',
+      storeName: '斯斯门店商家2',
+      paid: '10.00',
+      purchase: '14.00',
+      sales: '12.00',
+      receivable: '8.40',
+      refund: '4.00',
+      net: '8.40',
+      clearStatus: '已清分',
+      settleStatus: '待结算',
+      postingStatus: '待入账',
+      time: '2026-11-29 09:40',
+      clearTime: '2026-11-29 09:48',
+      settleTime: '—',
+      billId: '',
+      supplier: '斯斯供应商商家',
+      remark: '结算前部分退款：实付 10.00 低于采购价 14.00，已退 4.00，剩余实付 6.00，补贴 2.40，净额 8.40，待结算'
+    },
+    {
+      id: '1803',
+      orderNo: 'ORD-261129900103',
+      lineNo: 'ORD-261129900103-1',
+      product: '芒果干',
+      sku: 'SPU00088',
+      spec: '200g',
+      qty: 1,
+      orderType: '零售',
+      channel: '商城',
+      storeName: '斯斯门店商家2',
+      paid: '3.20',
+      purchase: '2.56',
+      sales: '3.20',
+      receivable: '0.00',
+      refund: '3.20',
+      net: '0.00',
+      clearStatus: '已清分',
+      settleStatus: '结算关闭',
+      postingStatus: '—',
+      time: '2026-11-29 10:10',
+      clearTime: '2026-11-29 10:18',
+      settleTime: '—',
+      billId: '',
+      supplier: '斯斯供应商商家',
+      remark: '结算前全额退款：实付 3.20 高于采购价 2.56，已退 3.20，净额 0，结算关闭，不生成结算单'
+    },
+    {
+      id: '1804',
+      orderNo: 'ORD-261129900104',
+      lineNo: 'ORD-261129900104-1',
+      product: '低糖养乐多',
+      sku: 'SPU00204',
+      spec: '低糖芒果味 / 箱',
+      qty: 1,
+      orderType: '代采',
+      channel: '代采',
+      storeName: '斯斯门店商家2',
+      paid: '10.00',
+      purchase: '14.00',
+      sales: '12.00',
+      receivable: '0.00',
+      refund: '10.00',
+      net: '0.00',
+      clearStatus: '已清分',
+      settleStatus: '结算关闭',
+      postingStatus: '—',
+      time: '2026-11-29 10:30',
+      clearTime: '2026-11-29 10:38',
+      settleTime: '—',
+      billId: '',
+      supplier: '斯斯供应商商家',
+      remark: '结算前全额退款：实付 10.00 低于采购价 14.00，已退 10.00，补贴不发放，净额 0，结算关闭，不生成结算单'
+    },
     {
       id: '1723',
       orderNo: 'ORD-261124320200',
@@ -44,12 +123,12 @@
       orderType: '零售',
       channel: '商城',
       storeName: '斯斯门店商家2',
-      paid: overPay.paid,
-      purchase: overPay.purchase,
+      paid: '3.20',
+      purchase: '2.56',
       sales: '3.20',
-      receivable: overPay.net,
-      refund: overPay.refund,
-      net: overPay.net,
+      receivable: '1.20',
+      refund: '2.00',
+      net: '1.20',
       clearStatus: '已清分',
       settleStatus: '待结算',
       postingStatus: '待入账',
@@ -71,12 +150,12 @@
       orderType: '代采',
       channel: '代采',
       storeName: '斯斯门店商家2',
-      paid: underPay.paid,
-      purchase: underPay.purchase,
+      paid: '10.00',
+      purchase: '14.00',
       sales: '12.00',
-      receivable: underPay.net,
-      refund: underPay.refund,
-      net: underPay.net,
+      receivable: '8.40',
+      refund: '4.00',
+      net: '8.40',
       clearStatus: '已清分',
       settleStatus: '待结算',
       postingStatus: '待入账',
@@ -150,12 +229,11 @@
       orderType: '零售',
       channel: '商城',
       storeName: '斯斯门店商家2',
-      paid: fullRefund.paid,
-      purchase: fullRefund.purchase,
+      purchase: '0.64',
       sales: '0.80',
-      receivable: fullRefund.net,
-      refund: fullRefund.refund,
-      net: fullRefund.net,
+      receivable: '0.64',
+      refund: '0.80',
+      net: '0.64',
       clearStatus: '已清分',
       settleStatus: '结款中',
       postingStatus: '待入账',
@@ -164,7 +242,7 @@
       settleTime: '—',
       billId: 'ST_2086759712106688514',
       supplier: '斯斯供应商商家',
-      remark: '—'
+      remark: '售后退款中，采购款仍按行清分'
     },
     {
       id: '1708',
@@ -369,11 +447,11 @@
     },
     {
       id: 'ST_2086759712106688514',
-      goods: fullRefund.net,
+      goods: '0.64',
       payable: '0.00',
-      net: fullRefund.net,
+      net: '0.64',
       paid: '0.00',
-      unpaid: fullRefund.net,
+      unpaid: '0.64',
       orders: 1,
       status: '结款中',
       created: '2026-08-10 18:21',
@@ -388,9 +466,9 @@
           ledgerId: '1705',
           product: '芒果干',
           qty: 2,
-          goods: fullRefund.net,
+          goods: '0.64',
           fee: '0.00',
-          net: fullRefund.net,
+          net: '0.64',
           status: '结款中'
         }
       ]

@@ -6,7 +6,7 @@
     filtered: [],
     page: 1,
     pageSize: 20,
-    filters: { code: '', name: '', category: '', status: '' }
+    filters: { code: '', name: '', category: '', tag: '', status: '' }
   };
 
   function formatPrice(num) {
@@ -37,6 +37,7 @@
       if (f.code && item.code.toLowerCase().indexOf(f.code.toLowerCase()) < 0) return false;
       if (f.name && item.name.indexOf(f.name) < 0) return false;
       if (f.category && item.category !== f.category) return false;
+      if (f.tag && (item.tag || '') !== f.tag) return false;
       if (!matchStatusFilter(item, f.status)) return false;
       return true;
     });
@@ -192,7 +193,8 @@
   }
 
   function renderMoreMenu(code, items) {
-    var menuHtml = items
+    var menuItems = items.concat([{ action: 'oplog', label: '操作日志' }]);
+    var menuHtml = menuItems
       .map(function (entry) {
         var cls = 'product-more__item';
         if (entry.danger) cls += ' product-more__item--danger';
@@ -277,6 +279,7 @@
             '<td class="product-table__td product-table__td--code">' + item.code + '</td>' +
             '<td class="product-table__td product-table__td--img"><img class="product-table__thumb" src="' + item.img + '" alt=""></td>' +
             '<td class="product-table__td product-table__td--name"><a href="javascript:void(0)" class="product-table__name" data-view="' + codeAttr + '">' + item.name + '</a></td>' +
+            '<td class="product-table__td product-table__td--tag">' + (item.tag || '<span class="product-proxy-dash">-</span>') + '</td>' +
             '<td class="product-table__td product-table__td--price">' + formatPrice(item.price) + '</td>' +
             '<td class="product-table__td product-table__td--channel">' + item.channel + '</td>' +
             '<td class="product-table__td product-table__td--category">' + item.category + '</td>' +
@@ -335,6 +338,7 @@
     state.filters.code = (document.getElementById('qProductCode') || {}).value.trim();
     state.filters.name = (document.getElementById('qProductName') || {}).value.trim();
     state.filters.category = (document.getElementById('qProductCategory') || {}).value;
+    state.filters.tag = (document.getElementById('qProductTag') || {}).value || '';
     state.filters.status = (document.getElementById('productStatusFilter') || {}).value;
   }
 
@@ -433,6 +437,20 @@
 
         if (action === 'edit') {
           goProductDetail(code);
+          return;
+        }
+
+        if (action === 'oplog') {
+          var product = window.MdmProductCatalog && typeof window.MdmProductCatalog.getByCode === 'function'
+            ? window.MdmProductCatalog.getByCode(code)
+            : null;
+          if (window.MdmOplog && typeof window.MdmOplog.open === 'function') {
+            window.MdmOplog.open('product', {
+              resourceId: code,
+              resourceName: product && product.name ? product.name : code,
+              productCode: code
+            });
+          }
           return;
         }
 

@@ -14,7 +14,16 @@
     return isNaN(n) ? '¥' + v : '¥' + n.toFixed(2);
   }
 
+  function displayStatus(value) {
+    return String(value || '')
+      .replace(/待结算/g, '待结款')
+      .replace(/结算中/g, '结款中')
+      .replace(/已结算/g, '已结款')
+      .replace(/结算失败/g, '结款失败');
+  }
+
   function tagClass(status) {
+    if (status === '结算关闭' || status === '—') return '';
     if (/已结款|已清分|已入账/.test(status) && !/部分|异常/.test(status)) return 'is-ok';
     if (/异常|失败/.test(status)) return 'is-bad';
     return 'is-wait';
@@ -44,7 +53,7 @@
     '</div><span class="sa-sup-tag ' +
     tagClass(row.settleStatus) +
     '">' +
-    row.settleStatus +
+    displayStatus(row.settleStatus) +
     '</span></div>' +
     '<div class="sa-sup-od-grid">' +
     kv(
@@ -80,9 +89,9 @@
     '<article class="sa-sup-card">' +
     '<h3 class="sa-sup-card__name">清分金额</h3>' +
     '<div class="sa-sup-od-grid">' +
-    (row.paid != null && row.paid !== '' ? kv('订单实付', money(row.paid)) : '') +
     kv('采购款', money(row.purchase)) +
     kv('销售价', money(row.sales)) +
+    kv('应收金额', money(row.receivable)) +
     kv('退款金额', money(row.refund)) +
     kv('清分净额', money(row.net)) +
     '</div></article>' +
@@ -94,8 +103,8 @@
       '<span class="sa-sup-tag ' + tagClass(row.clearStatus) + '">' + row.clearStatus + '</span>'
     ) +
     kv(
-      '结算状态',
-      '<span class="sa-sup-tag ' + tagClass(row.settleStatus) + '">' + row.settleStatus + '</span>'
+      '结款状态',
+      '<span class="sa-sup-tag ' + tagClass(row.settleStatus) + '">' + displayStatus(row.settleStatus) + '</span>'
     ) +
     kv(
       '入账状态',
