@@ -443,15 +443,28 @@
     }
 
     function syncNativeExtra() {
-        var formType = document.getElementById('asFormType').value;
+        var existing = qs('id') ? S.fieldOf(qs('id')) : null;
+        var system = !!(existing && existing.origin === 'system');
+        var formTypeSel = document.getElementById('asFormType');
+        Array.prototype.forEach.call(formTypeSel.options, function (opt) {
+            var locked = opt.value === 'select' || opt.value === 'upload' || opt.value === 'sms' || opt.value === 'widget';
+            opt.hidden = locked && !system;
+            opt.disabled = locked && !system;
+        });
+        var formType = formTypeSel.value;
         document.getElementById('asOptionsWrap').hidden = formType !== 'radio' && formType !== 'check';
         var dataType = document.getElementById('asDataType');
         Array.prototype.forEach.call(dataType.options, function (opt) {
-            if (formType === 'file') opt.disabled = opt.value !== 'string';
-            else if (formType === 'radio' || formType === 'check') opt.disabled = opt.value === 'date' || opt.value === 'time';
+            if (formType === 'file' || formType === 'radio' || formType === 'check') opt.disabled = opt.value !== 'string';
+            else if (formType === 'date') opt.disabled = opt.value !== 'date';
+            else if (formType === 'time') opt.disabled = opt.value !== 'time';
+            else if (formType === 'input') opt.disabled = opt.value === 'date' || opt.value === 'time';
             else opt.disabled = false;
         });
-        if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
+        if (formType === 'date') dataType.value = 'date';
+        else if (formType === 'time') dataType.value = 'time';
+        else if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
+        dataType.disabled = system || formType === 'date' || formType === 'time' || formType === 'file';
     }
 
     function checkedScopes() {
@@ -520,7 +533,10 @@
         };
         if (kind === 'native') {
             field.formType = document.getElementById('asFormType').value;
-            field.dataType = field.formType === 'file' ? 'string' : document.getElementById('asDataType').value;
+            if (field.formType === 'date') field.dataType = 'date';
+            else if (field.formType === 'time') field.dataType = 'time';
+            else if (field.formType === 'file') field.dataType = 'string';
+            else field.dataType = document.getElementById('asDataType').value;
             if (field.formType === 'radio' || field.formType === 'check') {
                 field.options = document.getElementById('asOptions').value.split(/\n+/).map(function (item) {
                     return item.trim();
@@ -712,7 +728,7 @@
             var field = S.fieldOf(row.fieldId);
             if (!field) return;
             var host = list.querySelector('[data-step-rows="' + (row.step || 0) + '"]') || list.querySelector('[data-step-rows]');
-            if (host) host.insertAdjacentHTML('beforeend', placeRow(field, row.section, row.required));
+            if (host) host.insertAdjacentHTML('beforeend', placeRow(field, row.section, row.required, row.step || 0));
         });
         function refill() {
             var used = {};
@@ -733,7 +749,7 @@
             if (!field) { toast('请选择要挂上的字段', 'error'); return; }
             var host = list.querySelector('[data-step-rows="' + pickStep.value + '"]');
             if (!host) return;
-            host.insertAdjacentHTML('beforeend', placeRow(field, section.value, field.origin === 'system' ? null : false));
+            host.insertAdjacentHTML('beforeend', placeRow(field, section.value, field.origin === 'system' ? null : false, pickStep.value));
             refill();
             renderPreview();
         });
@@ -756,8 +772,19 @@
                 renderPreview();
             }
         });
-        list.addEventListener('change', renderPreview);
-        list.addEventListener('input', renderPreview);
+        list.addEventListener('change', function (event) {
+            var stepSel = event.target.closest && event.target.closest('[data-place-step]');
+            if (stepSel) {
+                var moving = stepSel.closest('[data-place-id]');
+                var host = list.querySelector('[data-step-rows="' + stepSel.value + '"]');
+                if (moving && host && moving.parentNode !== host) host.appendChild(moving);
+            }
+            renderPreview();
+        });
+        list.addEventListener('input', function (event) {
+            if (event.target && event.target.hasAttribute('data-step-title')) refreshStepNames();
+            renderPreview();
+        });
         renderPreview();
         document.getElementById('asSave').addEventListener('click', function () {
             var steps = Array.prototype.map.call(list.querySelectorAll('[data-step-title]'), function (input) {
@@ -779,13 +806,63 @@
             var metrics = Array.prototype.map.call(metricBox.querySelectorAll('input:checked'), function (node) {
                 return node.value;
             });
+            var gaps = sourceGaps(placements);
+            if (gaps.length) {
+                toast(gaps[0] + (gaps.length > 1 ? '；等 ' + gaps.length + ' 处来源没有挂在这个入口' : '，请先挂上来源字段'), 'error');
+                return;
+            }
             S.saveTemplate({ id: scene.id, steps: steps, placements: placements, metrics: metrics });
             toast('已保存建档模板');
             window.location.href = 'basic_settings_archive_template.html';
         });
     }
 
-    function placeRow(field, section, required) {
+    function stepOptions(selected) {
+        var html = '';
+        document.querySelectorAll('[data-step-card]').forEach(function (card) {
+            var index = card.getAttribute('data-step-card');
+            var title = (card.querySelector('[data-step-title]') || {}).value || '';
+            html += '<option value="' + index + '"' + (String(index) === String(selected) ? ' selected' : '') + '>步骤 ' + (Number(index) + 1) + ' ' + esc(title) + '</option>';
+        });
+        return html;
+    }
+
+    function refreshStepNames() {
+        document.querySelectorAll('[data-place-step]').forEach(function (sel) {
+            var current = sel.value;
+            sel.innerHTML = stepOptions(current);
+        });
+        var pick = document.getElementById('asPickStep');
+        if (!pick) return;
+        var currentPick = pick.value;
+        pick.innerHTML = stepOptions(currentPick);
+    }
+
+    function sourceGaps(placements) {
+        var ids = {};
+        placements.forEach(function (row) { ids[row.fieldId] = true; });
+        var gaps = [];
+        placements.forEach(function (row) {
+            var field = S.fieldOf(row.fieldId);
+            if (!field || !field.rule) return;
+            var need = [];
+            if (field.rule.type === 'math') {
+                (field.rule.math || []).forEach(function (step) { if (step.fieldId) need.push(step.fieldId); });
+            } else if (field.rule.type === 'map' && field.rule.sourceId) need.push(field.rule.sourceId);
+            else if (field.rule.type === 'api') {
+                if (field.rule.field1) need.push(field.rule.field1);
+                if (field.rule.field2) need.push(field.rule.field2);
+            }
+            need.forEach(function (id) {
+                if (ids[id]) return;
+                var src = S.fieldOf(id);
+                gaps.push('「' + field.label + '」缺少来源「' + (src ? src.label : id) + '」');
+            });
+        });
+        return gaps;
+    }
+
+    function placeRow(field, section, required, stepIndex) {
         var scene = S.sceneOf(qs('id'));
         var options = (scene ? scene.sections : []).map(function (name) {
             return '<option value="' + esc(name) + '"' + (name === section ? ' selected' : '') + '>' + esc(name) + '</option>';
@@ -802,6 +879,7 @@
             '<div class="pts-rule-field__label">' + esc(field.label) + '</div>' +
             '<div class="pts-rule-field__control as-place-line">' +
             '<span class="as-place-tag">' + esc(tag) + '</span>' +
+            '<select class="erp-select" data-place-step>' + stepOptions(stepIndex) + '</select>' +
             '<select class="erp-select" data-place-section>' + options + '</select>' +
             requiredSelect +
             '<button type="button" class="erp-btn" data-place-up>上移</button>' +

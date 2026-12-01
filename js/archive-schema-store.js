@@ -1,8 +1,8 @@
 /* 基础设置 · 建档配置
-   字段库：可复用的原生字段和衍生字段。
-   指标库：保存后才计算的监测值，不进填报表单。
+   字段库：可复用的原生字段和衍生字段。系统字段只改显示名，控件沿用新增页上的原控件。
+   指标库：新增提交后计算，详情只读展示，不进填报表单。
    建档模板：把字段和指标挂到主体、商家档案、人员的新增入口。
-   各新增页原有系统字段不在这里重做。 */
+   系统控件第一次按原标签对上后，把字段编号写在控件上，之后只认编号。 */
 (function (global) {
     var KEY = 'lf_archive_schema_v2';
     var GROUPS = ['主体', '档案', '人员'];
@@ -36,7 +36,65 @@
             res: [{ id: 'exists', name: '是否已存在' }]
         }
     ];
-    var FORM_LABEL = { input: '输入', radio: '单选', check: '多选', file: '文件', widget: '原控件' };
+    var FORM_LABEL = {
+        input: '输入',
+        date: '日期选择',
+        time: '时间选择',
+        radio: '单选',
+        check: '多选',
+        file: '文件',
+        select: '下拉',
+        upload: '上传',
+        sms: '验证码',
+        widget: '整块原控件'
+    };
+    /* 系统字段的控件种类只作说明。页面上仍是原来的下拉、上传、验证码和整块控件，不能在字段库里改成别的控件。 */
+    var SYSTEM_CONTROL = {
+        '验证码': 'sms',
+        '绑定BD': 'select',
+        '门店合作类型': 'select',
+        '门店类型': 'select',
+        '事业线': 'select',
+        '品牌名称': 'select',
+        '业务线': 'select',
+        '是否申请RBF联营': 'select',
+        'RBF等级': 'select',
+        '保证金是否缴纳': 'select',
+        '缴纳凭证': 'upload',
+        '配送仓库': 'select',
+        '有无冷藏柜': 'select',
+        '冷藏柜照片': 'upload',
+        '有无冷冻柜': 'select',
+        '冷冻柜照片': 'upload',
+        '门头/场地照': 'upload',
+        '店门口口述视频': 'upload',
+        '店内口述视频': 'upload',
+        '供应商类型': 'select',
+        '结款方式': 'select',
+        '结算类型': 'select',
+        '零售结算策略': 'select',
+        '零售起算节点': 'select',
+        '零售结算周期': 'select',
+        '代采结算策略': 'select',
+        '代采起算节点': 'select',
+        '代采结算周期': 'select',
+        '入库仓库': 'select',
+        '仓库类型': 'select',
+        '仓库级别': 'select',
+        '仓库管理员': 'select',
+        '主体类型': 'select',
+        '牌照类型': 'select',
+        '业务范围': 'select',
+        '贸易商状态': 'select',
+        '绑定服务商': 'select',
+        '服务商类型': 'select',
+        '服务商状态': 'select',
+        'BD分类': 'select',
+        'BD身份': 'select',
+        'BD上级': 'select'
+    };
+    var NAME_LABELS = ['主体名称', '门店名称', '供应商名称', '仓库名称', '贸易商名称', '服务商名称', 'BD姓名', '采购员姓名', '姓名'];
+    var SNAP_KEY = 'lf_archive_metric_snap_v1';
     var ALIAS = { '联系手机号': '手机号码', '店长手机号': '手机号码' };
     /* 现有新增流程。label 对应页面上已经有的控件；fieldId 是后加的自定义字段。 */
     var FLOW = {
@@ -217,7 +275,7 @@
                             kind: 'native',
                             label: label,
                             code: 'sys_' + label,
-                            formType: widget ? 'widget' : 'input',
+                            formType: widget ? 'widget' : (SYSTEM_CONTROL[label] || 'input'),
                             dataType: 'string',
                             options: [],
                             desc: '现有新增页上的字段。显示名在字段库改；出现在哪一步、是否必填，在建档模板改。',
@@ -275,7 +333,7 @@
                     kind: 'native',
                     label: '证照到期日',
                     code: 'basic_license_end',
-                    formType: 'input',
+                    formType: 'date',
                     dataType: 'date',
                     options: [],
                     desc: '营业执照或许可证到期日，供临期判断使用。',
@@ -386,6 +444,15 @@
                 old.placements = Array.isArray(old.placements) ? old.placements : [];
                 old.metrics = Array.isArray(old.metrics) ? old.metrics : [];
                 return old;
+            });
+            var catalog = {};
+            systemFields().forEach(function (field) { catalog[field.id] = field; });
+            data.fields.forEach(function (field) {
+                if (field.origin === 'system' && catalog[field.id]) field.formType = catalog[field.id].formType;
+                if (field.origin !== 'system' && field.kind === 'native') {
+                    if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
+                    if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
+                }
             });
             return data;
         } catch (e) {
@@ -541,11 +608,18 @@
         });
     }
 
+    function derivedPlaceholder(field) {
+        var type = field.rule && field.rule.type;
+        if (type === 'map') return '按映射自动生成，不用填写';
+        if (type === 'api') return '已配置，离开来源字段后给出示例结果';
+        return '按规则自动生成，不用填写';
+    }
+
     function controlHtml(field, required, name) {
         var req = required ? ' data-as-required="1"' : '';
-        var ph = '请输入' + field.label;
+        var ph = (field.formType === 'date' || field.formType === 'time' ? '请选择' : '请输入') + field.label;
         if (field.kind === 'derived') {
-            return '<input class="erp-input" data-as-derived="' + esc(field.id) + '" value="" placeholder="按规则自动生成，不用填写" disabled>';
+            return '<input class="erp-input" data-as-derived="' + esc(field.id) + '" value="" placeholder="' + esc(derivedPlaceholder(field)) + '" disabled>';
         }
         if (field.formType === 'file') {
             return '<input type="file" data-as-file="1"' + req + '>';
@@ -557,7 +631,10 @@
                     return '<label><input type="' + type + '" name="' + esc(name) + '" value="' + esc(opt) + '"> ' + esc(opt) + '</label>';
                 }).join('') + '</div>';
         }
-        var inputType = field.dataType === 'number' ? 'number' : field.dataType === 'date' ? 'date' : field.dataType === 'time' ? 'time' : 'text';
+        var inputType = 'text';
+        if (field.formType === 'date' || field.dataType === 'date') inputType = 'date';
+        else if (field.formType === 'time' || field.dataType === 'time') inputType = 'time';
+        else if (field.dataType === 'number') inputType = 'number';
         return '<input class="erp-input" type="' + inputType + '" placeholder="' + esc(ph) + '" data-as-input="' + esc(field.id) + '"' + req + '>';
     }
 
@@ -590,37 +667,123 @@
         return html;
     }
 
-    function bindLive(root) {
-        function num(id) {
-            var input = root.querySelector('[data-as-input="' + id + '"]');
-            if (!input) return null;
-            var value = Number(input.value);
-            return isFinite(value) ? value : null;
+    function byAttr(root, name, value) {
+        var list = root.querySelectorAll('[' + name + ']');
+        var i;
+        for (i = 0; i < list.length; i++) {
+            if (list[i].getAttribute(name) === value) return list[i];
         }
-        function refresh() {
+        return null;
+    }
+
+    function widgetValue(node) {
+        if (!node) return '';
+        var sel = node.querySelector('select');
+        if (sel) return sel.value || '';
+        var checks = node.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked');
+        if (checks.length) {
+            return Array.prototype.map.call(checks, function (input) {
+                return input.value || (input.parentNode ? input.parentNode.textContent : '');
+            }).join(',').trim();
+        }
+        var file = node.querySelector('input[type="file"]');
+        if (file) return file.files && file.files.length ? file.files[0].name : '';
+        var input = null;
+        node.querySelectorAll('input, textarea').forEach(function (item) {
+            if (!input && item.type !== 'hidden' && item.type !== 'file' && item.type !== 'radio' && item.type !== 'checkbox') input = item;
+        });
+        return input ? String(input.value || '') : '';
+    }
+
+    function readControlValue(root, fieldId) {
+        var input = byAttr(root, 'data-as-input', fieldId);
+        if (input) return String(input.value || '');
+        var derived = byAttr(root, 'data-as-derived', fieldId);
+        if (derived) return String(derived.value || '');
+        var picked = [];
+        root.querySelectorAll('input[name="as_' + fieldId + '"]:checked').forEach(function (node) {
+            picked.push(node.value);
+        });
+        if (picked.length) return picked.join(',');
+        return widgetValue(findWidget(root, fieldId));
+    }
+
+    function numOf(root, fieldId) {
+        var text = String(readControlValue(root, fieldId) || '').replace(/,/g, '').replace(/^¥/, '');
+        if (!text.trim()) return null;
+        var value = Number(text);
+        return isFinite(value) ? value : null;
+    }
+
+    function mapResult(rule, raw) {
+        var text = String(raw || '').trim();
+        var rows = (rule && rule.rows) || [];
+        var i;
+        for (i = 0; i < rows.length; i++) {
+            var row = rows[i];
+            var match = row.match;
+            var sample = String(row.value || '');
+            var ok = false;
+            if (match === '为空') ok = !text;
+            else if (match === '不为空') ok = !!text;
+            else if (match === '等于') ok = text === sample;
+            else if (match === '不等于') ok = text !== sample;
+            else if (match === '包含') ok = sample ? text.indexOf(sample) >= 0 : false;
+            else if (match === '不包含') ok = sample ? text.indexOf(sample) < 0 : false;
+            else ok = text === match;
+            if (ok) return row.result || '';
+        }
+        return '';
+    }
+
+    function apiSample(rule, root) {
+        if (!rule) return '';
+        var first = String(readControlValue(root, rule.field1) || '').trim();
+        var second = rule.field2 ? String(readControlValue(root, rule.field2) || '').trim() : '1';
+        if (!first || !second) return '';
+        if (rule.apiId === 'license_check' && rule.resParam === 'company_name') return '示例商户（' + first + '）';
+        if (rule.apiId === 'license_check') return '核验通过';
+        if (rule.apiId === 'subject_dup') return '未重复';
+        return '示例结果';
+    }
+
+    function bindLive(root) {
+        function fillDerived(reason) {
             root.querySelectorAll('[data-as-derived]').forEach(function (box) {
                 var field = fieldOf(box.getAttribute('data-as-derived'));
-                if (!field || !field.rule || field.rule.type !== 'math') return;
-                var acc = null;
-                var ok = true;
-                (field.rule.math || []).forEach(function (step, index) {
-                    var value = num(step.fieldId);
-                    if (value == null) { ok = false; return; }
-                    if (index === 0) acc = value;
-                    else if (step.op === '+') acc += value;
-                    else if (step.op === '-') acc -= value;
-                    else if (step.op === '*') acc *= value;
-                    else if (step.op === '/' && value) acc = acc / value;
-                    else ok = false;
-                });
-                box.value = ok && acc != null ? String(Math.round(acc * 100) / 100) : '';
+                if (!field || !field.rule) return;
+                if (field.rule.type === 'math') {
+                    var acc = null;
+                    var ok = true;
+                    (field.rule.math || []).forEach(function (step, index) {
+                        var value = numOf(root, step.fieldId);
+                        if (value == null) { ok = false; return; }
+                        if (index === 0) acc = value;
+                        else if (step.op === '+') acc += value;
+                        else if (step.op === '-') acc -= value;
+                        else if (step.op === '*') acc *= value;
+                        else if (step.op === '/' && value) acc = acc / value;
+                        else ok = false;
+                    });
+                    box.value = ok && acc != null ? String(Math.round(acc * 100) / 100) : '';
+                    return;
+                }
+                if (field.rule.type === 'map') {
+                    box.value = mapResult(field.rule, readControlValue(root, field.rule.sourceId));
+                    return;
+                }
+                if (field.rule.type === 'api') {
+                    box.value = reason === 'blur' ? apiSample(field.rule, root) : '';
+                }
             });
         }
         if (!root.getAttribute('data-as-live')) {
             root.setAttribute('data-as-live', '1');
-            root.addEventListener('input', refresh);
+            root.addEventListener('input', function () { fillDerived('input'); });
+            root.addEventListener('change', function () { fillDerived('input'); });
+            root.addEventListener('focusout', function () { fillDerived('blur'); });
         }
-        refresh();
+        fillDerived('input');
     }
 
     function labelText(node) {
@@ -634,6 +797,7 @@
         return lab.textContent.replace(/\*/g, '').replace(/\s+/g, '').trim();
     }
 
+    /* 第一次用页面上的原标签对上系统字段，把字段编号写在控件上。显示名改过之后，再次套模板只认这个编号。 */
     function stampWidgets(root) {
         root.querySelectorAll('[data-entry-materials]').forEach(function (node) {
             if (!node.getAttribute('data-as-widget')) node.setAttribute('data-as-widget', 'sys:证照材料');
@@ -867,7 +1031,9 @@
                 if (!validateHost(form)) {
                     event.preventDefault();
                     event.stopPropagation();
+                    return;
                 }
+                capture(form, sceneId);
             }, true);
         }
     }
@@ -935,6 +1101,202 @@
         return ok;
     }
 
+    function dayText(date) {
+        function p(n) { return n < 10 ? '0' + n : String(n); }
+        return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate());
+    }
+
+    function dueText(dateText, days) {
+        if (!dateText) return '未填写';
+        var end = new Date(String(dateText).slice(0, 10) + 'T00:00:00');
+        if (isNaN(end.getTime())) return '未填写';
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var diff = Math.round((end.getTime() - today.getTime()) / 86400000);
+        if (diff < 0) return '已过期';
+        if (diff <= Number(days || 0)) return '临期';
+        return '未临期';
+    }
+
+    function mathText(left, op, right) {
+        var a = Number(left);
+        var b = Number(right);
+        if (!isFinite(a) || !isFinite(b)) return null;
+        var value = null;
+        if (op === '+') value = a + b;
+        else if (op === '-') value = a - b;
+        else if (op === '*') value = a * b;
+        else if (op === '/' && b) value = a / b;
+        else return null;
+        return String(Math.round(value * 100) / 100);
+    }
+
+    function evalMetric(metric, values, ready) {
+        var rule = metric.rule || {};
+        if (metric.via === 'metric') {
+            var left = ready[rule.left];
+            var right = ready[rule.right];
+            if (!left || !right) return null;
+            var text = mathText(left.text, rule.op, right.text);
+            return text == null ? '无法计算' : text;
+        }
+        if (rule.type === 'due') return dueText(values[rule.fieldId], rule.days);
+        if (rule.type === 'empty') return String(values[rule.fieldId] || '').trim() ? '已填写' : '为空';
+        if (rule.type === 'math') {
+            var math = mathText(values[rule.left], rule.op, values[rule.right]);
+            return math == null ? '无法计算' : math;
+        }
+        return '无法计算';
+    }
+
+    function evaluateMetrics(ids, values) {
+        var ready = {};
+        var pending = (ids || []).slice();
+        var guard = 0;
+        while (pending.length && guard < 20) {
+            guard += 1;
+            var next = [];
+            pending.forEach(function (id) {
+                var metric = metricOf(id);
+                if (!metric) return;
+                var text = evalMetric(metric, values, ready);
+                if (text == null) next.push(id);
+                else ready[id] = { id: id, label: metric.label, text: text };
+            });
+            if (next.length === pending.length) {
+                next.forEach(function (id) {
+                    var metric = metricOf(id);
+                    ready[id] = { id: id, label: metric ? metric.label : id, text: '无法计算' };
+                });
+                break;
+            }
+            pending = next;
+        }
+        return (ids || []).map(function (id) { return ready[id]; }).filter(Boolean);
+    }
+
+    function snaps() {
+        try {
+            var data = JSON.parse(global.localStorage.getItem(SNAP_KEY) || '{}');
+            return data && typeof data === 'object' ? data : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function recordName(root, values) {
+        var i;
+        for (i = 0; i < NAME_LABELS.length; i++) {
+            var fromValue = values['sys:' + NAME_LABELS[i]];
+            if (fromValue && String(fromValue).trim()) return String(fromValue).trim();
+        }
+        if (!root) return '';
+        var nodes = root.querySelectorAll('.store-form__row, .modal-form-group');
+        for (i = 0; i < nodes.length; i++) {
+            var lab = labelText(nodes[i]);
+            if (NAME_LABELS.indexOf(lab) < 0 && lab.indexOf('姓名') < 0 && lab.indexOf('名称') < 0) continue;
+            var input = nodes[i].querySelector('input, select, textarea');
+            if (input && String(input.value || '').trim()) return String(input.value).trim();
+        }
+        return '';
+    }
+
+    function capture(root, sceneId) {
+        if (!root || !sceneId) return;
+        var tpl = templateOf(sceneId);
+        var values = {};
+        root.querySelectorAll('[data-as-input], [data-as-derived]').forEach(function (node) {
+            var id = node.getAttribute('data-as-input') || node.getAttribute('data-as-derived');
+            if (id) values[id] = String(node.value || '');
+        });
+        root.querySelectorAll('[data-as-widget]').forEach(function (node) {
+            var id = node.getAttribute('data-as-widget');
+            if (id) values[id] = widgetValue(node);
+        });
+        var name = recordName(root, values);
+        var rec = {
+            sceneId: sceneId,
+            name: name,
+            at: nowText(),
+            values: values,
+            metrics: evaluateMetrics(tpl && tpl.metrics, values)
+        };
+        var all = snaps();
+        if (name) all[sceneId + '|' + name] = rec;
+        all[sceneId + '|__latest'] = rec;
+        global.localStorage.setItem(SNAP_KEY, JSON.stringify(all));
+    }
+
+    function snapOf(sceneId, name) {
+        var all = snaps();
+        if (name && all[sceneId + '|' + name]) return all[sceneId + '|' + name];
+        return null;
+    }
+
+    function ensureMetricStyle() {
+        if (global.document.getElementById('as-metric-style')) return;
+        var style = global.document.createElement('style');
+        style.id = 'as-metric-style';
+        style.textContent = '.as-metric-block{margin-top:16px;padding-top:8px;border-top:1px solid #eee;}' +
+            '.as-metric-block__title{margin:0 0 8px;font-size:14px;font-weight:600;color:#333;}' +
+            '.as-metric-row{display:flex;gap:12px;padding:6px 0;border-top:1px solid #f2f2f2;font-size:13px;line-height:22px;}' +
+            '.as-metric-row span{flex:0 0 140px;color:#666;text-align:right;}' +
+            '.as-metric-row strong{font-weight:600;color:#333;}' +
+            '.as-metric-block .pts-rule-tip{margin:8px 0 0;color:#888;font-size:12px;}';
+        global.document.head.appendChild(style);
+    }
+
+    function metricBlock(sceneId, name) {
+        var tpl = templateOf(sceneId);
+        if (!tpl || !(tpl.metrics || []).length) return null;
+        ensureMetricStyle();
+        var snap = snapOf(sceneId, name);
+        var wrap = global.document.createElement('div');
+        wrap.className = 'as-metric-block';
+        wrap.setAttribute('data-as-metrics', '1');
+        var title = global.document.createElement('div');
+        title.className = 'as-metric-block__title';
+        title.textContent = '指标';
+        wrap.appendChild(title);
+        tpl.metrics.forEach(function (id) {
+            var metric = metricOf(id);
+            if (!metric) return;
+            var saved = null;
+            (snap && snap.metrics || []).some(function (item) {
+                if (item.id === id) saved = item;
+                return !!saved;
+            });
+            var row = global.document.createElement('div');
+            row.className = 'as-metric-row';
+            row.innerHTML = '<span>' + esc(metric.label) + '</span><strong>' + esc(saved ? saved.text : '新增提交后计算') + '</strong>';
+            wrap.appendChild(row);
+        });
+        var tip = global.document.createElement('p');
+        tip.className = 'pts-rule-tip';
+        tip.textContent = snap
+            ? ('按 ' + (snap.at || '') + ' 这次新增提交计算，只读。')
+            : '这个入口已挂指标。用相同名称完成一次新增提交后，这里显示计算结果。';
+        wrap.appendChild(tip);
+        return wrap;
+    }
+
+    function mountPeopleMetrics(modal, isDetail) {
+        if (!modal) return;
+        var old = modal.querySelector('[data-as-metrics]');
+        if (old) old.remove();
+        if (!isDetail) return;
+        var path = String(global.location.pathname || '');
+        var sceneId = '';
+        if (path.indexOf('mdm_people_bd') >= 0) sceneId = 'people.bd';
+        else if (path.indexOf('mdm_people_purchaser') >= 0) sceneId = 'people.purchaser';
+        else if (path.indexOf('mdm_people_driver') >= 0) sceneId = 'people.driver';
+        else if (path.indexOf('mdm_people_anchor') >= 0) sceneId = 'people.anchor';
+        if (!sceneId) return;
+        var block = metricBlock(sceneId, recordName(modal, {}));
+        var form = modal.querySelector('.modal-form');
+        if (block && form) form.appendChild(block);
+    }
+
     global.LfArchiveSchema = {
         groups: GROUPS,
         scenes: SCENES,
@@ -958,6 +1320,9 @@
         layoutWizard: layoutWizard,
         layoutPeople: layoutPeople,
         validateHost: validateHost,
+        capture: capture,
+        metricBlock: metricBlock,
+        mountPeopleMetrics: mountPeopleMetrics,
         reset: function () {
             write(decorateSeed(seed()));
         }

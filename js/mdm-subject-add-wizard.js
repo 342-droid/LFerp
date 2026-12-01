@@ -788,6 +788,9 @@
                 return;
             }
             if (!validateAll()) return;
+            if (global.LfArchiveSchema && typeof global.LfArchiveSchema.capture === 'function') {
+                global.LfArchiveSchema.capture(modal, sceneIdFor(kind, opts));
+            }
             if (saveBtn) saveBtn.click();
         });
         if (partnerSel) {

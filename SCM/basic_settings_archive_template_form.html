@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-tpl2">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-archive6">
 </head>
 <body data-as-page="template-form">
     <div id="sidebar-container"></div>
@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤数量与现有新增流程一致，可改步骤名。字段可调整落在哪一步、哪个分组、是否必填；移出流程后新增页不再出现。同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段只读。指标挂在模板上，详情页暂不展示。
+                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤数量与现有新增流程一致，可改步骤名。字段可直接换步骤、改分组、改必填；移出流程后新增页不再出现。同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段的来源必须挂在同一个入口。指标在新增提交后，于详情只读展示。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">挂接字段</div>
@@ -69,7 +69,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261201-flow3"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-tpl"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-archive6"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-archive6"></script>
 </body>
 </html>
