@@ -1,10 +1,149 @@
 {
-  "latestSha": "7f18e954e1434cec6f319709e8cf7b6e31c651e9",
-  "total": 697,
+  "latestSha": "2bdbe2eb9f1374c2f6dbc4d8e12cb377786cafb7",
+  "total": 698,
   "days": [
     {
       "date": "2026-12-02",
       "items": [
+        {
+          "sha": "2bdbe2e",
+          "type": "feat",
+          "text": "建档模板可增删步骤，新增页按保存的步骤数显示",
+          "author": "sisi",
+          "time": "01:22",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "可增加步骤、删除步骤；删除时字段挪到相邻步骤，至少保留一步"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "新增向导按模板步骤数显示；去掉「字段和步骤来自建档配置」的提示"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": null,
+              "text": "使用手册改为步骤可增删"
+            }
+          ]
+        },
         {
           "sha": "7f18e95",
           "type": "feat",
