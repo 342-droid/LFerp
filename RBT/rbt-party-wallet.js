@@ -1,10 +1,12 @@
 /* 贸易商、服务商钱包与结款总览。
    钱包只保留余额账户：可充值、可提现，没有保证金账户，也没有货款账户。
-   已到账结款记入余额。贸易商合同全部签完后，按商品金额划转给冷丰供应链。 */
+   已到账结款记入余额。余额含冻结，可提现要扣掉冻结。在途未到账，不进余额。
+   贸易商合同全部签完后，按商品金额划转给冷丰供应链。 */
 (function (global) {
     var KEY = 'rbt_party_wallet_v1';
     var OPENING = {
-        '杭州鲜达贸易有限公司': 100000,
+        /* 原期初 100000 不含待签署冻结。加上 XQ00030 商品金额 60480，余额才能盖住这笔冻结。 */
+        '杭州鲜达贸易有限公司': 160480,
         '上海冷链融资租赁有限公司': 200000
     };
     /* 充值限额与门店钱包一致：支付宝、微信走单笔 5000、单日 50000；银行卡用该卡自己的限额。 */
@@ -295,11 +297,53 @@
 
     function snapshot(role, name) {
         var balance = balanceOf(role, name);
+        var held = holdings(role, name);
+        var locked = role === 'trader' ? held.frozen : 0;
         return {
             balance: balance,
-            withdrawable: balance > 0 ? balance : 0,
+            withdrawable: round2(Math.max(0, balance - locked)),
+            frozen: held.frozen,
+            inflight: held.inflight,
             ledger: ledgerOf(role, name)
         };
+    }
+
+    /* 冻结：贸易商确认签约后、合同签完划走前，按商品金额占用。
+       在途：贸易商是门店日结已产生、尚未到账的分成；服务商是已绑定、尚未随划转入账的服务费。 */
+    function holdings(role, name) {
+        var frozen = 0;
+        var inflight = 0;
+        var demands = global.RbtDemandData;
+        var daily = global.RbtDailyFulfill;
+        var rows = demands && typeof demands.list === 'function' ? demands.list() : [];
+        if (role === 'trader') {
+            rows.forEach(function (item) {
+                if (!item || item.traderName !== name) return;
+                if (item.status === '待签署') frozen += Number(item.amount || 0);
+                if (!daily || typeof daily.daysOf !== 'function' || typeof daily.payeeSplit !== 'function') return;
+                if (item.status !== '门店付款中' && item.status !== '还款中' && item.status !== '已完成') return;
+                var days = daily.daysOf(item) || [];
+                var shares = daily.payeeSplit(item) || [];
+                days.forEach(function (day, index) {
+                    if (!day || day.kind === 'manual') return;
+                    var amount = Number((shares[index] && shares[index].trader) || 0);
+                    if (!(amount > 0)) return;
+                    if (day.fundStatus === 'frozen' || day.fundStatus === 'pending_freeze') frozen += amount;
+                    else if (day.fundStatus === 'inflight' || day.fundStatus === 'missing') inflight += amount;
+                });
+            });
+        } else {
+            rows.forEach(function (item) {
+                if (!item || item.providerName !== name) return;
+                var paying = item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成';
+                if (paying && item.paidAt) return;
+                if (item.status !== '待签署' && item.status !== '发货中' && item.status !== '门店付款中' && item.status !== '还款中') return;
+                var pack = typeof demands.deductSettlement === 'function' ? demands.deductSettlement(item) : null;
+                var fee = pack ? Number(pack.provider || 0) : 0;
+                if (fee > 0) inflight += fee;
+            });
+        }
+        return { frozen: round2(frozen), inflight: round2(inflight) };
     }
 
     function editAmount(current, key) {
@@ -499,8 +543,8 @@
     function withdraw(role, name, amount) {
         var value = round2(amount);
         if (!(value > 0)) return { ok: false, message: '请填写大于 0 的提现金额' };
-        var balance = balanceOf(role, name);
-        if (value > balance + 0.001) return { ok: false, message: '超过可提现余额 ¥' + comma(balance) };
+        var cash = snapshot(role, name).withdrawable;
+        if (value > cash + 0.001) return { ok: false, message: '超过可提现余额 ¥' + comma(cash) };
         var bag = bagOf(name);
         bag.withdraw.push({ id: 'withdraw:' + Date.now(), amount: value, time: nowText() });
         saveBag(name, bag);
@@ -933,6 +977,7 @@
         dateInRange: inRange,
         balanceOf: balanceOf,
         snapshot: snapshot,
+        holdings: holdings,
         editAmount: editAmount,
         rechargeMethod: rechargeMethod,
         rechargeIssue: rechargeIssue,
