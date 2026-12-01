@@ -1031,6 +1031,11 @@
             grid.appendChild(cell);
         });
         body.appendChild(grid);
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.metricBlock === 'function') {
+            var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+            var subjectMetrics = subjectScene ? window.LfArchiveSchema.metricBlock(subjectScene, info.shortName) : null;
+            if (subjectMetrics) body.appendChild(subjectMetrics);
+        }
 
         var materialsRoot = null;
         if (hasMaterials && materials && typeof materials.mount === 'function') {

@@ -765,12 +765,77 @@
     }
 
     /* 工单按付款单记。本机提交过的用本机记录；没有提交过的，用原型里预置的历史。 */
+    var syncingReopen = false;
+
     function handleHistory(id) {
+        if (!syncingReopen) syncReturnedDemands();
+        return readHandleHistory(id);
+    }
+
+    function readHandleHistory(id) {
         var saved = handles()[id];
         if (Array.isArray(saved)) return saved.map(ticketOf);
         if (saved && saved.status) return [ticketOf(saved)];
         var demo = DEMO_HANDLES[id];
         return demo ? demo.map(ticketOf) : [];
+    }
+
+    function ticketDay(at) {
+        if (!at) return '';
+        var parsed = new Date(at);
+        if (!isNaN(parsed.getTime())) {
+            function p(n) { return n < 10 ? '0' + n : String(n); }
+            return parsed.getFullYear() + '-' + p(parsed.getMonth() + 1) + '-' + p(parsed.getDate());
+        }
+        return String(at).slice(0, 10);
+    }
+
+    /* 关闭之后又回到过正常，现在再次不是正常：自动补一张待处置，旧工单保留。仍处在同一次异常里时，关闭保持已关闭。 */
+    function returnedAfterClose(item, rows, ticket) {
+        var closedDay = ticketDay(ticket && ticket.at);
+        if (!closedDay) return false;
+        var dates = watchDates(item, rows);
+        var base = receivableOf(item);
+        var total = item && item.amount;
+        var sawNormal = false;
+        dates.forEach(function (date) {
+            if (date <= closedDay) return;
+            var fact = assessDays(rows, base, total, item, date);
+            if ((fact.grade || '正常') === '正常') sawNormal = true;
+        });
+        return sawNormal;
+    }
+
+    function syncReturnedDemands() {
+        if (syncingReopen) return;
+        var daily = global.RbtDailyFulfill;
+        if (!daily || typeof daily.daysOf !== 'function') return;
+        syncingReopen = true;
+        try {
+            activeDemands().forEach(function (item) {
+                var rows = daily.daysOf(item);
+                var fact = assessDays(rows, receivableOf(item), item.amount, item);
+                if (!fact || fact.grade === '正常' || fact.grade === '—') return;
+                var id = paymentHandleId(item.code);
+                var list = readHandleHistory(id);
+                var latest = list.length ? list[list.length - 1] : null;
+                if (!latest || latest.status !== '已关闭') return;
+                if (!returnedAfterClose(item, rows, latest)) return;
+                saveHandle(id, {
+                    status: '待处置',
+                    note: '等级恢复正常后又再次异常，自动回到待处置',
+                    measure: '',
+                    result: '',
+                    handler: '',
+                    pauseNew: false,
+                    grade: fact.grade,
+                    streak: fact.streak,
+                    gap: fact.gap
+                });
+            });
+        } finally {
+            syncingReopen = false;
+        }
     }
 
     function paymentHandleId(demandCode) {
@@ -786,7 +851,7 @@
     function saveHandle(id, patch) {
         if (!id) return null;
         var all = handles();
-        var list = handleHistory(id);
+        var list = readHandleHistory(id);
         var now = new Date();
         function p(n, width) {
             var text = String(n);

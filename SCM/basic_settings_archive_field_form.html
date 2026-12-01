@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-math-row">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-archive6">
 </head>
 <body data-as-page="field-form">
     <div id="sidebar-container"></div>
@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">字段库</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                原生字段供经办人填写。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明，控件与字段名保持原样。
+                原生字段供经办人填写。日期、时间单独选「日期选择」「时间选择」，不再放在输入下面。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明；下拉、上传、验证码、整块原控件只作说明，不能改成别的控件。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">字段信息</div>
@@ -67,9 +67,15 @@
                         <div class="pts-rule-field__control">
                             <select class="erp-select" id="asFormType">
                                 <option value="input">输入</option>
+                                <option value="date">日期选择</option>
+                                <option value="time">时间选择</option>
                                 <option value="radio">单选</option>
                                 <option value="check">多选</option>
                                 <option value="file">文件</option>
+                                <option value="select">下拉</option>
+                                <option value="upload">上传</option>
+                                <option value="sms">验证码</option>
+                                <option value="widget">整块原控件</option>
                             </select>
                         </div>
                     </div>
@@ -131,7 +137,7 @@
                             <div class="pts-rule-field__label">接口</div>
                             <div class="pts-rule-field__control">
                                 <select class="erp-select" id="asApi"></select>
-                                <p class="pts-rule-tip">接口目录只读，由平台提供。这里只做字段和参数的关联。</p>
+                                <p class="pts-rule-tip">接口目录只读，由平台提供。新增页在来源字段失焦后给出预置示例，不连接真实接口。</p>
                             </div>
                         </div>
                         <div class="pts-rule-field">
@@ -164,7 +170,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261201-flow3"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-math-row"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-archive6"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-archive6"></script>
 </body>
 </html>
