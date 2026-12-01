@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 建档模板配置</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
+    <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-tpl2">
+</head>
+<body data-as-page="template-form">
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/basic-settings-sidebar.js"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content mdm-edit-page">
+            <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
+            <hr class="content-divider">
+            <div class="mdm-biz-tip" role="note">
+                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤数量与现有新增流程一致，可改步骤名。字段可调整落在哪一步、哪个分组、是否必填；移出流程后新增页不再出现。同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段只读。指标挂在模板上，详情页暂不展示。
+            </div>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">挂接字段</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">挂到步骤</div>
+                        <div class="pts-rule-field__control"><select class="erp-select" id="asPickStep"></select></div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">分组</div>
+                        <div class="pts-rule-field__control"><select class="erp-select" id="asSection"></select></div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">字段</div>
+                        <div class="pts-rule-field__control"><select class="erp-select" id="asPickField"></select></div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"></div>
+                        <div class="pts-rule-field__control"><button type="button" class="erp-btn erp-btn--primary" id="asAddPlace">挂到模板</button></div>
+                    </div>
+                    <div id="asPlaceList"></div>
+                </div>
+            </section>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">保存后展示的指标</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">指标</div>
+                        <div class="pts-rule-field__control" id="asMetricPicks"></div>
+                    </div>
+                </div>
+            </section>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">新增页预览</div>
+                <div class="pts-rule-card__body">
+                    <div class="as-preview" id="asPreview"></div>
+                </div>
+            </section>
+            <div class="mdm-edit-page__footer">
+                <a class="erp-btn" href="basic_settings_archive_template.html">取消</a>
+                <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
+            </div>
+        </main>
+    </div>
+    <script src="../js/common.js"></script>
+    <script src="../js/archive-schema-store.js?v=20261201-flow3"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-tpl"></script>
+</body>
+</html>

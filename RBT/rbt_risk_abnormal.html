@@ -49,6 +49,12 @@
         .rbt-handle__field .erp-select { width: 100%; height: 36px; box-sizing: border-box; }
         .rbt-handle__field textarea.erp-input { height: auto; min-height: 88px; padding: 8px 10px; line-height: 1.5; }
         .rbt-handle__foot { display: flex; gap: 10px; padding: 12px 16px; border-top: 1px solid #eee; }
+        .rbt-handle__sec { margin: 4px 0 8px; font-size: 14px; font-weight: 600; color: #303133; }
+        .rbt-handle__tip { margin: 0 0 12px; color: #909399; font-size: 12px; line-height: 1.5; }
+        .rbt-handle__ticket { border: 1px solid #e5e7eb; border-radius: 4px; padding: 10px 12px; margin: 0 0 10px; background: #fafafa; }
+        .rbt-handle__ticket h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #303133; }
+        .rbt-handle__ticket p { margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: #303133; }
+        .rbt-handle__ticket p span { color: #909399; }
     </style>
 </head>
 <body>
@@ -99,6 +105,9 @@
                 <table class="rbt-handle__fact">
                     <tbody id="rbtHandleFact"></tbody>
                 </table>
+                <div class="rbt-handle__sec">历史工单</div>
+                <div id="rbtHandleHistory"></div>
+                <div class="rbt-handle__sec">记一条新工单</div>
                 <div class="rbt-handle__field">
                     <label for="rbtHandleStatus">工单状态</label>
                     <select class="erp-select" id="rbtHandleStatus"></select>
@@ -126,7 +135,7 @@
                 </div>
             </div>
             <div class="rbt-handle__foot">
-                <button type="button" class="btn btn-primary" id="rbtHandleSave">保存</button>
+                <button type="button" class="btn btn-primary" id="rbtHandleSave">提交工单</button>
                 <button type="button" class="btn btn-secondary" id="rbtHandleCancel">取消</button>
             </div>
         </aside>
@@ -140,9 +149,9 @@
     <script src="rbt-store-data.js"></script>
     <script src="rbt-settle-ratio.js"></script>
     <script src="rbt-demand-data.js"></script>
-    <script src="rbt-demand-detail.js?v=20261128-rbt-auto"></script>
+    <script src="rbt-demand-detail.js?v=20261202-merge"></script>
     <script src="rbt-daily-fulfill.js?v=20261128-ratio-node"></script>
-    <script src="rbt-risk.js?v=20261128-occurred-days"></script>
-    <script src="rbt-risk-abnormal.js?v=20261128-blank-fix"></script>
+    <script src="rbt-risk.js?v=20261202-ticket-count"></script>
+    <script src="rbt-risk-abnormal.js?v=20261202-ticket-count"></script>
 </body>
 </html>

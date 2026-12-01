@@ -442,6 +442,9 @@ class PageManager {
         for (const rule of validations) {
             const el = document.getElementById(rule.id);
             if (!el) continue;
+            const group = el.closest && el.closest('.modal-form-group, .store-form__row');
+            if (group && (group.getAttribute('data-as-off') === '1' || group.style.display === 'none')) continue;
+            if (group && group.getAttribute('data-as-required-flag') === '0' && rule.required) continue;
 
             const value = el.value.trim();
             

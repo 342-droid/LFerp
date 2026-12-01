@@ -1,0 +1,852 @@
+/* 建档配置三个列表和三个编辑页 */
+(function () {
+    var S = window.LfArchiveSchema;
+    if (!S) return;
+
+    function esc(text) {
+        return String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    }
+
+    function toast(message, type) {
+        if (typeof showToast === 'function') showToast(message, type || 'success');
+    }
+
+    function qs(name) {
+        return new URLSearchParams(window.location.search).get(name) || '';
+    }
+
+    function fieldLink(id) {
+        return 'basic_settings_archive_field_form.html' + (id ? '?id=' + encodeURIComponent(id) : '');
+    }
+
+    function metricLink(id) {
+        return 'basic_settings_archive_metric_form.html' + (id ? '?id=' + encodeURIComponent(id) : '');
+    }
+
+    function templateLink(id) {
+        return 'basic_settings_archive_template_form.html?id=' + encodeURIComponent(id);
+    }
+
+    function ruleText(field) {
+        if (!field || field.kind !== 'derived' || !field.rule) return '—';
+        if (field.rule.type === 'math') return '四则运算';
+        if (field.rule.type === 'map') return '关系映射';
+        if (field.rule.type === 'api') return '关联接口';
+        return '—';
+    }
+
+    function confirmDelete(title, content) {
+        return window.confirm(title + '\n\n' + content);
+    }
+
+    function blank(value) {
+        return value == null || String(value).trim() === '';
+    }
+
+    function paginate(rows, params) {
+        var page = Math.max(1, Number(params && params.page) || 1);
+        var size = Math.max(1, Number(params && params.pageSize) || 20);
+        var start = (page - 1) * size;
+        return { list: rows.slice(start, start + size), total: rows.length };
+    }
+
+    function reloadTable(table) {
+        var vm = table.value;
+        if (!vm) return;
+        if (typeof vm.reload === 'function') vm.reload();
+        else if (typeof vm.fetchData === 'function') vm.fetchData();
+    }
+
+    function mountList(selector, setup) {
+        var host = window.OctopusPrototype;
+        if (!host || typeof host.mount !== 'function') return;
+        host.mount({ setup: setup }, selector, {
+            services: {},
+            warehouse: { warehouseId: 'demo', warehouseCode: 'DEMO', warehouseName: '演示仓库' },
+            permissions: [],
+            layoutDensity: 'default'
+        });
+    }
+
+    function kindText(field) {
+        if (field.origin === 'system') return '系统字段';
+        return field.kind === 'derived' ? '衍生字段' : '原生字段';
+    }
+
+    function mountFieldList() {
+        var Vue = window.OctopusPrototype.Vue;
+        mountList('#asFieldApp', function () {
+            var table = Vue.ref(null);
+            var columns = [
+                { dataIndex: 'keyword', title: '字段', hideInTable: true, search: { control: 'input', placeholder: '显示名或字段名' } },
+                { dataIndex: 'label', title: '字段显示名', minWidth: 140, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'code', title: '字段名', minWidth: 160, showOverflowTooltip: true },
+                {
+                    dataIndex: 'kind',
+                    title: '分类',
+                    minWidth: 110,
+                    search: {
+                        control: 'select',
+                        placeholder: '请选择',
+                        options: [
+                            { label: '系统字段', value: 'system' },
+                            { label: '原生字段', value: 'native' },
+                            { label: '衍生字段', value: 'derived' }
+                        ]
+                    }
+                },
+                { dataIndex: 'formText', title: '表单 / 规则', minWidth: 140 },
+                { dataIndex: 'dataTypeText', title: '数据类型', minWidth: 100 },
+                {
+                    dataIndex: 'scope',
+                    title: '适用',
+                    hideInTable: true,
+                    search: {
+                        control: 'select',
+                        placeholder: '请选择',
+                        options: S.groups.map(function (group) { return { label: group, value: group }; })
+                    }
+                },
+                { dataIndex: 'scopesText', title: '适用入口', minWidth: 140 }
+            ];
+            function requestRows(params) {
+                var keyword = String(params.keyword || '').trim();
+                var rows = S.read().fields.filter(function (field) {
+                    if (params.kind === 'system' && field.origin !== 'system') return false;
+                    if (params.kind && params.kind !== 'system' && (field.origin === 'system' || field.kind !== params.kind)) return false;
+                    if (!blank(params.scope) && (field.scopes || []).indexOf(params.scope) < 0) return false;
+                    if (keyword && field.label.indexOf(keyword) < 0 && field.code.indexOf(keyword) < 0) return false;
+                    return true;
+                }).map(function (field) {
+                    return {
+                        id: field.id,
+                        label: field.label,
+                        code: field.code,
+                        kind: kindText(field),
+                        formText: field.kind === 'derived' ? ruleText(field) : (S.formLabel[field.formType] || '—'),
+                        dataTypeText: S.typeLabel[field.dataType] || field.dataType || '—',
+                        scopesText: (field.scopes || []).join('、') || '—'
+                    };
+                });
+                return Promise.resolve(paginate(rows, params));
+            }
+            return {
+                table: table,
+                columns: columns,
+                requestRows: requestRows,
+                openCreate: function () { window.location.href = fieldLink(); },
+                openEdit: function (row) { window.location.href = fieldLink(row.id); },
+                removeRow: function (row) {
+                    if (!confirmDelete('是否确认删除字段', '删除后将无法恢复此字段的相关记录。如果已经被衍生字段、指标或建档模板调用，将无法删除。')) return;
+                    var err = S.removeField(row.id);
+                    if (err) { toast(err, 'error'); return; }
+                    toast('已删除字段');
+                    reloadTable(table);
+                }
+            };
+        });
+    }
+
+    function mountMetricList() {
+        var Vue = window.OctopusPrototype.Vue;
+        mountList('#asMetricApp', function () {
+            var table = Vue.ref(null);
+            var columns = [
+                { dataIndex: 'keyword', title: '指标', hideInTable: true, search: { control: 'input', placeholder: '显示名或指标名' } },
+                { dataIndex: 'label', title: '指标显示名', minWidth: 160, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'code', title: '指标名', minWidth: 160, showOverflowTooltip: true },
+                { dataIndex: 'viaText', title: '计算来源', minWidth: 120 },
+                { dataIndex: 'dataTypeText', title: '结果类型', minWidth: 120 }
+            ];
+            function requestRows(params) {
+                var keyword = String(params.keyword || '').trim();
+                var rows = S.read().metrics.filter(function (metric) {
+                    return !keyword || metric.label.indexOf(keyword) >= 0 || metric.code.indexOf(keyword) >= 0;
+                }).map(function (metric) {
+                    return {
+                        id: metric.id,
+                        label: metric.label,
+                        code: metric.code,
+                        viaText: metric.via === 'metric' ? '根据指标' : '根据字段',
+                        dataTypeText: S.typeLabel[metric.dataType] || metric.dataType || '—'
+                    };
+                });
+                return Promise.resolve(paginate(rows, params));
+            }
+            return {
+                table: table,
+                columns: columns,
+                requestRows: requestRows,
+                openCreate: function () { window.location.href = metricLink(); },
+                openEdit: function (row) { window.location.href = metricLink(row.id); },
+                removeRow: function (row) {
+                    if (!confirmDelete('是否确认删除指标', '删除后将无法恢复此指标。如果已经被其他指标或建档模板调用，将无法删除。')) return;
+                    var err = S.removeMetric(row.id);
+                    if (err) { toast(err, 'error'); return; }
+                    toast('已删除指标');
+                    reloadTable(table);
+                }
+            };
+        });
+    }
+
+    function mountTemplateList() {
+        mountList('#asTemplateApp', function () {
+            var columns = [
+                {
+                    dataIndex: 'group',
+                    title: '分类',
+                    minWidth: 100,
+                    search: {
+                        control: 'select',
+                        placeholder: '请选择',
+                        options: [
+                            { label: '主体', value: '主体' },
+                            { label: '档案', value: '档案' },
+                            { label: '人员', value: '人员' }
+                        ]
+                    }
+                },
+                { dataIndex: 'name', title: '模板', minWidth: 140, align: 'left' },
+                { dataIndex: 'entry', title: '对应新增入口', minWidth: 220, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'fieldCount', title: '已挂字段', minWidth: 100 },
+                { dataIndex: 'metricCount', title: '已挂指标', minWidth: 100 }
+            ];
+            function requestRows(params) {
+                var rows = S.scenes.filter(function (scene) {
+                    return blank(params.group) || scene.group === params.group;
+                }).map(function (scene) {
+                    var tpl = S.templateOf(scene.id) || { placements: [], metrics: [] };
+                    return {
+                        id: scene.id,
+                        group: scene.group,
+                        name: scene.name,
+                        entry: scene.entry,
+                        fieldCount: tpl.placements.length,
+                        metricCount: tpl.metrics.length
+                    };
+                });
+                return Promise.resolve(paginate(rows, params));
+            }
+            return {
+                columns: columns,
+                requestRows: requestRows,
+                openEdit: function (row) { window.location.href = templateLink(row.id); }
+            };
+        });
+    }
+
+    function numberFields(exceptId) {
+        return S.read().fields.filter(function (field) {
+            return field.id !== exceptId && field.dataType === 'number';
+        });
+    }
+
+    function scopeChecks(selected) {
+        return S.groups.map(function (group) {
+            var on = (selected || []).indexOf(group) >= 0 ? ' checked' : '';
+            return '<label class="pts-rule-check-label"><input type="checkbox" name="asScope" value="' + group + '"' + on + '> ' + group + '</label>';
+        }).join('');
+    }
+
+    function fieldOptions(list, selected, placeholder) {
+        var html = '<option value="">' + esc(placeholder || '请选择') + '</option>';
+        list.forEach(function (field) {
+            html += '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(field.label) + '</option>';
+        });
+        return html;
+    }
+
+    function setKindPanels(kind) {
+        document.querySelectorAll('[data-as-kind]').forEach(function (node) {
+            node.hidden = node.getAttribute('data-as-kind') !== kind;
+        });
+        var prefix = document.getElementById('asPrefix');
+        if (prefix) prefix.textContent = kind === 'derived' ? 'complex_' : 'basic_';
+    }
+
+    function setRulePanels(type) {
+        document.querySelectorAll('[data-as-rule]').forEach(function (node) {
+            node.hidden = node.getAttribute('data-as-rule') !== type;
+        });
+    }
+
+    function renderMath(math) {
+        var box = document.getElementById('asMathRows');
+        if (!box) return;
+        var rows = math && math.length ? math : [{ fieldId: '', op: '' }];
+        var fields = numberFields(qs('id'));
+        box.innerHTML = rows.map(function (row, index) {
+            var op = index === 0 ? '' : '<select class="erp-select as-math-op" data-math-op>' +
+                ['+', '-', '*', '/'].map(function (item) {
+                    return '<option value="' + item + '"' + (row.op === item ? ' selected' : '') + '>' + item + '</option>';
+                }).join('') + '</select>';
+            return '<div class="as-math-row">' + op +
+                '<select class="erp-select" data-math-field>' + fieldOptions(fields, row.fieldId, '选择数值字段') + '</select>' +
+                (index ? '<button type="button" class="erp-btn" data-math-remove>移除</button>' : '') +
+                '</div>';
+        }).join('');
+    }
+
+    function readMath() {
+        var box = document.getElementById('asMathRows');
+        if (!box) return [];
+        return Array.prototype.map.call(box.querySelectorAll('.as-math-row'), function (row, index) {
+            var op = row.querySelector('[data-math-op]');
+            return {
+                fieldId: (row.querySelector('[data-math-field]') || {}).value || '',
+                op: index === 0 ? '' : ((op && op.value) || '+')
+            };
+        });
+    }
+
+    function renderMap(rule) {
+        var source = document.getElementById('asMapSource');
+        var box = document.getElementById('asMapRows');
+        if (!source || !box) return;
+        var fields = S.read().fields.filter(function (field) { return field.kind === 'native' && field.id !== qs('id'); });
+        var selected = rule && rule.sourceId || source.value;
+        source.innerHTML = fieldOptions(fields, selected, '选择原生字段');
+        var src = S.fieldOf(source.value);
+        var rows = (rule && rule.rows) || [{ match: '', value: '', result: '' }];
+        var selectLike = src && (src.formType === 'radio' || src.formType === 'check');
+        box.innerHTML = rows.map(function (row) {
+            var left = selectLike
+                ? '<select class="erp-select" data-map-match>' + fieldOptions((src.options || []).map(function (opt) { return { id: opt, label: opt }; }), row.match, '选项') + '</select>'
+                : '<select class="erp-select" data-map-match>' + S.matches.map(function (item) {
+                    return '<option' + (row.match === item ? ' selected' : '') + '>' + item + '</option>';
+                }).join('') + '</select>' +
+                '<input class="erp-input" data-map-value placeholder="比较值" value="' + esc(row.value || '') + '">';
+            return '<div class="as-math-row">' + left +
+                '<input class="erp-input" data-map-result placeholder="映射结果" value="' + esc(row.result || '') + '">' +
+                '<button type="button" class="erp-btn" data-map-remove>移除</button></div>';
+        }).join('');
+    }
+
+    function readMap() {
+        var source = document.getElementById('asMapSource');
+        var src = S.fieldOf(source && source.value);
+        var selectLike = src && (src.formType === 'radio' || src.formType === 'check');
+        var rows = Array.prototype.map.call(document.querySelectorAll('#asMapRows .as-math-row'), function (row) {
+            return {
+                match: (row.querySelector('[data-map-match]') || {}).value || '',
+                value: selectLike ? '' : ((row.querySelector('[data-map-value]') || {}).value || ''),
+                result: (row.querySelector('[data-map-result]') || {}).value || ''
+            };
+        });
+        return { sourceId: source ? source.value : '', rows: rows };
+    }
+
+    function fillApi(rule) {
+        var apiSel = document.getElementById('asApi');
+        if (!apiSel) return;
+        rule = rule || {};
+        apiSel.innerHTML = S.apis.map(function (api) {
+            return '<option value="' + api.id + '"' + (rule.apiId === api.id ? ' selected' : '') + '>' + esc(api.name) + '</option>';
+        }).join('');
+        var api = S.apis.filter(function (item) { return item.id === apiSel.value; })[0] || S.apis[0];
+        var natives = S.read().fields.filter(function (field) { return field.kind === 'native'; });
+        function paramOptions(list, selected) {
+            return list.map(function (item) {
+                return '<option value="' + esc(item.id) + '"' + (item.id === selected ? ' selected' : '') + '>' + esc(item.name) + '</option>';
+            }).join('');
+        }
+        document.getElementById('asApiField1').innerHTML = fieldOptions(natives, rule.field1, '选择原生字段');
+        document.getElementById('asApiParam1').innerHTML = paramOptions(api.req, rule.param1);
+        document.getElementById('asApiField2').innerHTML = fieldOptions(natives, rule.field2, '可不选');
+        document.getElementById('asApiParam2').innerHTML = '<option value="">可不选</option>' + paramOptions(api.req, rule.param2);
+        document.getElementById('asApiRes').innerHTML = paramOptions(api.res, rule.resParam);
+    }
+
+    function bootFieldForm() {
+        var id = qs('id');
+        var current = id ? S.fieldOf(id) : null;
+        if (id && !current) { toast('字段不存在', 'error'); return; }
+        var kind = current ? current.kind : 'native';
+        document.getElementById('asKindNative').checked = kind === 'native';
+        document.getElementById('asKindDerived').checked = kind === 'derived';
+        document.getElementById('asLabel').value = current ? current.label : '';
+        document.getElementById('asCode').value = current
+            ? (current.origin === 'system' ? current.code : current.code.replace(/^basic_|^complex_/, ''))
+            : '';
+        document.getElementById('asDesc').value = current ? (current.desc || '') : '';
+        document.getElementById('asScopes').innerHTML = scopeChecks(current ? current.scopes : ['主体']);
+        document.getElementById('asFormType').value = current && current.formType ? current.formType : 'input';
+        document.getElementById('asDataType').value = current && current.dataType ? current.dataType : 'string';
+        document.getElementById('asOptions').value = current && current.options ? current.options.join('\n') : '';
+        setKindPanels(kind);
+        var ruleType = current && current.rule ? current.rule.type : 'math';
+        document.getElementById('asRuleType').value = ruleType;
+        setRulePanels(ruleType);
+        renderMath(current && current.rule && current.rule.math);
+        renderMap(current && current.rule && current.rule.type === 'map' ? current.rule : null);
+        fillApi(current && current.rule && current.rule.type === 'api' ? current.rule : null);
+        syncNativeExtra();
+
+        document.querySelectorAll('input[name="asKind"]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                setKindPanels(input.value);
+            });
+        });
+        document.getElementById('asRuleType').addEventListener('change', function () {
+            setRulePanels(this.value);
+        });
+        document.getElementById('asFormType').addEventListener('change', syncNativeExtra);
+        document.getElementById('asAddMath').addEventListener('click', function () {
+            var rows = readMath();
+            rows.push({ fieldId: '', op: '+' });
+            renderMath(rows);
+        });
+        document.getElementById('asMathRows').addEventListener('click', function (event) {
+            if (!event.target.closest('[data-math-remove]')) return;
+            var rows = readMath();
+            var index = Array.prototype.indexOf.call(document.querySelectorAll('#asMathRows .as-math-row'), event.target.closest('.as-math-row'));
+            rows.splice(index, 1);
+            renderMath(rows);
+        });
+        document.getElementById('asMapSource').addEventListener('change', function () {
+            renderMap({ sourceId: this.value, rows: readMap().rows });
+        });
+        document.getElementById('asAddMap').addEventListener('click', function () {
+            var map = readMap();
+            map.rows.push({ match: '', value: '', result: '' });
+            renderMap(map);
+        });
+        document.getElementById('asMapRows').addEventListener('click', function (event) {
+            if (!event.target.closest('[data-map-remove]')) return;
+            var map = readMap();
+            var index = Array.prototype.indexOf.call(document.querySelectorAll('#asMapRows .as-math-row'), event.target.closest('.as-math-row'));
+            map.rows.splice(index, 1);
+            renderMap(map);
+        });
+        document.getElementById('asApi').addEventListener('change', function () {
+            var prev = {
+                apiId: this.value,
+                field1: document.getElementById('asApiField1').value,
+                field2: document.getElementById('asApiField2').value
+            };
+            fillApi(prev);
+        });
+        document.getElementById('asSave').addEventListener('click', saveFieldForm);
+        if (current && current.origin === 'system') {
+            document.querySelectorAll('input[name="asKind"]').forEach(function (node) { node.disabled = true; });
+            ['asCode', 'asFormType', 'asDataType'].forEach(function (id) {
+                var node = document.getElementById(id);
+                if (node) node.disabled = true;
+            });
+            document.querySelectorAll('input[name="asScope"]').forEach(function (node) { node.disabled = true; });
+            var prefix = document.getElementById('asPrefix');
+            if (prefix) prefix.textContent = '系统字段';
+        }
+    }
+
+    function syncNativeExtra() {
+        var formType = document.getElementById('asFormType').value;
+        document.getElementById('asOptionsWrap').hidden = formType !== 'radio' && formType !== 'check';
+        var dataType = document.getElementById('asDataType');
+        Array.prototype.forEach.call(dataType.options, function (opt) {
+            if (formType === 'file') opt.disabled = opt.value !== 'string';
+            else if (formType === 'radio' || formType === 'check') opt.disabled = opt.value === 'date' || opt.value === 'time';
+            else opt.disabled = false;
+        });
+        if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
+    }
+
+    function checkedScopes() {
+        return Array.prototype.map.call(document.querySelectorAll('input[name="asScope"]:checked'), function (node) {
+            return node.value;
+        });
+    }
+
+    function saveFieldForm() {
+        var existing = qs('id') ? S.fieldOf(qs('id')) : null;
+        if (existing && existing.origin === 'system') {
+            var systemLabel = document.getElementById('asLabel').value.trim();
+            if (!systemLabel || systemLabel.length > 20) {
+                toast('字段显示名不能为空，最多 20 个字符', 'error');
+                return;
+            }
+            existing.label = systemLabel;
+            existing.desc = document.getElementById('asDesc').value.trim();
+            S.saveField(existing);
+            toast('已更新系统字段');
+            window.location.href = 'basic_settings_archive_field.html';
+            return;
+        }
+        var kind = document.querySelector('input[name="asKind"]:checked').value;
+        var label = document.getElementById('asLabel').value.trim();
+        var suffix = document.getElementById('asCode').value.trim();
+        var prefix = kind === 'derived' ? 'complex_' : 'basic_';
+        var code = prefix + suffix;
+        var scopes = checkedScopes();
+        var desc = document.getElementById('asDesc').value.trim();
+        if (!/^[\u4e00-\u9fffA-Za-z0-9]{1,20}$/.test(label)) {
+            toast('字段显示名只支持中文、英文、数字，最多 20 个字符', 'error');
+            return;
+        }
+        if (!/^[A-Za-z][A-Za-z0-9_]{0,13}$/.test(suffix) || code.length > 20) {
+            toast('字段名只支持英文、数字、下划线，含前缀最多 20 个字符', 'error');
+            return;
+        }
+        if (!scopes.length) {
+            toast('请选择字段适用的新增入口', 'error');
+            return;
+        }
+        if (desc.length > 200) {
+            toast('字段描述最多 200 个字符', 'error');
+            return;
+        }
+        var dup = S.read().fields.some(function (field) {
+            return field.code === code && field.id !== qs('id');
+        });
+        if (dup) {
+            toast('字段名已存在，不能重复', 'error');
+            return;
+        }
+        var field = {
+            id: qs('id') || ('f_' + Date.now()),
+            origin: 'custom',
+            kind: kind,
+            label: label,
+            code: code,
+            desc: desc,
+            scopes: scopes,
+            options: [],
+            formType: '',
+            dataType: 'string',
+            rule: null
+        };
+        if (kind === 'native') {
+            field.formType = document.getElementById('asFormType').value;
+            field.dataType = field.formType === 'file' ? 'string' : document.getElementById('asDataType').value;
+            if (field.formType === 'radio' || field.formType === 'check') {
+                field.options = document.getElementById('asOptions').value.split(/\n+/).map(function (item) {
+                    return item.trim();
+                }).filter(Boolean);
+                if (field.options.length < 2) {
+                    toast('单选和多选至少填写两个选项', 'error');
+                    return;
+                }
+            }
+        } else {
+            var ruleType = document.getElementById('asRuleType').value;
+            if (ruleType === 'math') {
+                var math = readMath().filter(function (row) { return row.fieldId; });
+                if (math.length < 2) {
+                    toast('四则运算至少选择两个数值字段', 'error');
+                    return;
+                }
+                field.dataType = 'number';
+                field.rule = { type: 'math', math: math };
+            } else if (ruleType === 'map') {
+                var map = readMap();
+                if (!map.sourceId || !map.rows.length || map.rows.some(function (row) { return !row.match || !row.result; })) {
+                    toast('请把关系映射的来源、条件和结果填完整', 'error');
+                    return;
+                }
+                field.dataType = 'string';
+                field.rule = { type: 'map', sourceId: map.sourceId, rows: map.rows };
+            } else {
+                var apiField1 = document.getElementById('asApiField1').value;
+                var apiParam1 = document.getElementById('asApiParam1').value;
+                var apiField2 = document.getElementById('asApiField2').value;
+                var apiParam2 = document.getElementById('asApiParam2').value;
+                var apiRes = document.getElementById('asApiRes').value;
+                if (!apiField1 || !apiParam1 || !apiRes) {
+                    toast('请选择接口、请求字段和返回参数', 'error');
+                    return;
+                }
+                if (apiField2 && (apiField2 === apiField1 || apiParam2 === apiParam1)) {
+                    toast('联合查询不能重复选择同一个字段或请求参数', 'error');
+                    return;
+                }
+                field.dataType = 'string';
+                field.rule = {
+                    type: 'api',
+                    apiId: document.getElementById('asApi').value,
+                    field1: apiField1,
+                    param1: apiParam1,
+                    field2: apiField2,
+                    param2: apiParam2,
+                    resParam: apiRes
+                };
+            }
+        }
+        S.saveField(field);
+        toast('已保存字段');
+        window.location.href = 'basic_settings_archive_field.html';
+    }
+
+    function bootMetricForm() {
+        var id = qs('id');
+        var current = id ? S.metricOf(id) : null;
+        if (id && !current) { toast('指标不存在', 'error'); return; }
+        document.getElementById('asLabel').value = current ? current.label : '';
+        document.getElementById('asCode').value = current ? current.code.replace(/^metric_/, '') : '';
+        document.getElementById('asDesc').value = current ? (current.desc || '') : '';
+        document.getElementById('asVia').value = current && current.via === 'metric' ? 'metric' : 'field';
+        document.getElementById('asDueDays').value = current && current.rule && current.rule.days ? current.rule.days : 30;
+        fillMetricSources(current);
+        document.getElementById('asVia').addEventListener('change', function () { fillMetricSources(null); });
+        document.getElementById('asMetricRule').addEventListener('change', function () {
+            var picked = this.value;
+            fillMetricSources({ rule: { type: picked } });
+        });
+        document.getElementById('asSave').addEventListener('click', saveMetricForm);
+        syncMetricRule();
+    }
+
+    function fillMetricSources(current) {
+        var via = document.getElementById('asVia').value;
+        var rule = document.getElementById('asMetricRule');
+        var source = document.getElementById('asMetricSource');
+        var right = document.getElementById('asMetricRight');
+        if (via === 'metric') {
+            rule.innerHTML = '<option value="math">四则运算</option>';
+            var metrics = S.read().metrics.filter(function (metric) { return metric.id !== qs('id'); });
+            source.innerHTML = fieldOptions(metrics.map(function (metric) { return { id: metric.id, label: metric.label }; }), current && current.rule && current.rule.left, '选择指标');
+            right.innerHTML = fieldOptions(metrics.map(function (metric) { return { id: metric.id, label: metric.label }; }), current && current.rule && current.rule.right, '选择指标');
+        } else {
+            rule.innerHTML = '<option value="due">日期临期</option><option value="empty">是否为空</option><option value="math">四则运算</option>';
+            if (current && current.rule && current.rule.type) rule.value = current.rule.type;
+            var dates = S.read().fields.filter(function (field) { return field.dataType === 'date'; });
+            var numbers = numberFields('');
+            var pool = S.read().fields;
+            if (rule.value === 'math') pool = numbers;
+            else if (rule.value === 'due') pool = dates;
+            source.innerHTML = fieldOptions(pool, current && current.rule && (current.rule.fieldId || current.rule.left), '选择字段');
+            right.innerHTML = fieldOptions(numbers, current && current.rule && current.rule.right, '选择数值字段');
+        }
+        syncMetricRule();
+    }
+
+    function syncMetricRule() {
+        var type = document.getElementById('asMetricRule').value;
+        document.getElementById('asDueWrap').hidden = type !== 'due';
+        document.getElementById('asRightWrap').hidden = type !== 'math';
+        document.getElementById('asOpWrap').hidden = type !== 'math';
+    }
+
+    function saveMetricForm() {
+        var label = document.getElementById('asLabel').value.trim();
+        var suffix = document.getElementById('asCode').value.trim();
+        var code = 'metric_' + suffix;
+        if (!/^[\u4e00-\u9fffA-Za-z0-9]{1,20}$/.test(label)) {
+            toast('指标显示名只支持中文、英文、数字，最多 20 个字符', 'error');
+            return;
+        }
+        if (!/^[A-Za-z][A-Za-z0-9_]{0,12}$/.test(suffix) || code.length > 20) {
+            toast('指标名只支持英文、数字、下划线，含前缀最多 20 个字符', 'error');
+            return;
+        }
+        var dup = S.read().metrics.some(function (metric) {
+            return metric.code === code && metric.id !== qs('id');
+        });
+        if (dup) {
+            toast('指标名已存在，不能重复', 'error');
+            return;
+        }
+        var via = document.getElementById('asVia').value;
+        var type = document.getElementById('asMetricRule').value;
+        var left = document.getElementById('asMetricSource').value;
+        if (!left) {
+            toast('请选择计算来源', 'error');
+            return;
+        }
+        var rule = { type: type };
+        var dataType = 'string';
+        if (type === 'due') {
+            rule.fieldId = left;
+            rule.days = Math.max(1, Number(document.getElementById('asDueDays').value) || 30);
+        } else if (type === 'empty') {
+            rule.fieldId = left;
+        } else {
+            rule.left = left;
+            rule.op = document.getElementById('asMetricOp').value;
+            rule.right = document.getElementById('asMetricRight').value;
+            if (!rule.right || rule.right === rule.left) {
+                toast('四则运算需要两个不同的来源', 'error');
+                return;
+            }
+            dataType = 'number';
+        }
+        S.saveMetric({
+            id: qs('id') || ('m_' + Date.now()),
+            label: label,
+            code: code,
+            via: via,
+            dataType: dataType,
+            desc: document.getElementById('asDesc').value.trim(),
+            rule: rule
+        });
+        toast('已保存指标');
+        window.location.href = 'basic_settings_archive_metric.html';
+    }
+
+    function bootTemplateForm() {
+        var scene = S.sceneOf(qs('id'));
+        var tpl = S.templateOf(qs('id'));
+        if (!scene || !tpl) { toast('建档入口不存在', 'error'); return; }
+        document.getElementById('asSceneName').textContent = scene.group + ' / ' + scene.name;
+        document.getElementById('asSceneEntry').textContent = scene.entry;
+        var stepTitles = (tpl.steps && tpl.steps.length ? tpl.steps : (scene.steps || []).map(function (title) { return { title: title }; }));
+        var section = document.getElementById('asSection');
+        section.innerHTML = (scene.sections || []).map(function (name) {
+            return '<option value="' + esc(name) + '">' + esc(name) + '</option>';
+        }).join('');
+        var pickStep = document.getElementById('asPickStep');
+        pickStep.innerHTML = stepTitles.map(function (step, index) {
+            return '<option value="' + index + '">步骤 ' + (index + 1) + ' ' + esc(step.title) + '</option>';
+        }).join('');
+        var picker = document.getElementById('asPickField');
+        var list = document.getElementById('asPlaceList');
+        list.innerHTML = stepTitles.map(function (step, index) {
+            return '<section class="as-step" data-step-card="' + index + '">' +
+                '<div class="pts-rule-field"><div class="pts-rule-field__label">步骤 ' + (index + 1) + '</div>' +
+                '<div class="pts-rule-field__control"><input class="erp-input" data-step-title value="' + esc(step.title) + '"></div></div>' +
+                '<div data-step-rows="' + index + '"></div></section>';
+        }).join('');
+        (tpl.placements || []).forEach(function (row) {
+            var field = S.fieldOf(row.fieldId);
+            if (!field) return;
+            var host = list.querySelector('[data-step-rows="' + (row.step || 0) + '"]') || list.querySelector('[data-step-rows]');
+            if (host) host.insertAdjacentHTML('beforeend', placeRow(field, row.section, row.required));
+        });
+        function refill() {
+            var used = {};
+            document.querySelectorAll('[data-place-id]').forEach(function (row) { used[row.getAttribute('data-place-id')] = true; });
+            var fields = S.read().fields.filter(function (field) {
+                return !used[field.id] && (field.scopes || []).indexOf(scene.group) >= 0;
+            });
+            picker.innerHTML = fieldOptions(fields, '', '选择字段');
+        }
+        var metricBox = document.getElementById('asMetricPicks');
+        metricBox.innerHTML = S.read().metrics.map(function (metric) {
+            var on = (tpl.metrics || []).indexOf(metric.id) >= 0 ? ' checked' : '';
+            return '<label class="pts-rule-check-label"><input type="checkbox" value="' + esc(metric.id) + '"' + on + '> ' + esc(metric.label) + '</label>';
+        }).join('') || '<span style="color:#999;">还没有指标</span>';
+        refill();
+        document.getElementById('asAddPlace').addEventListener('click', function () {
+            var field = S.fieldOf(picker.value);
+            if (!field) { toast('请选择要挂上的字段', 'error'); return; }
+            var host = list.querySelector('[data-step-rows="' + pickStep.value + '"]');
+            if (!host) return;
+            host.insertAdjacentHTML('beforeend', placeRow(field, section.value, field.origin === 'system' ? null : false));
+            refill();
+            renderPreview();
+        });
+        list.addEventListener('click', function (event) {
+            var row = event.target.closest('[data-place-id]');
+            if (!row) return;
+            if (event.target.getAttribute('data-place-remove') != null) {
+                row.remove();
+                refill();
+                renderPreview();
+                return;
+            }
+            var box = row.parentNode;
+            if (event.target.getAttribute('data-place-up') != null && row.previousElementSibling) {
+                box.insertBefore(row, row.previousElementSibling);
+                renderPreview();
+            }
+            if (event.target.getAttribute('data-place-down') != null && row.nextElementSibling) {
+                box.insertBefore(row.nextElementSibling, row);
+                renderPreview();
+            }
+        });
+        list.addEventListener('change', renderPreview);
+        list.addEventListener('input', renderPreview);
+        renderPreview();
+        document.getElementById('asSave').addEventListener('click', function () {
+            var steps = Array.prototype.map.call(list.querySelectorAll('[data-step-title]'), function (input) {
+                return { title: input.value.trim() || '未命名步骤' };
+            });
+            var placements = [];
+            list.querySelectorAll('[data-step-card]').forEach(function (card) {
+                var stepIndex = Number(card.getAttribute('data-step-card'));
+                card.querySelectorAll('[data-place-id]').forEach(function (row) {
+                    var mode = row.querySelector('[data-place-required]').value;
+                    placements.push({
+                        fieldId: row.getAttribute('data-place-id'),
+                        step: stepIndex,
+                        section: row.querySelector('[data-place-section]').value,
+                        required: mode === 'on' ? true : mode === 'off' ? false : null
+                    });
+                });
+            });
+            var metrics = Array.prototype.map.call(metricBox.querySelectorAll('input:checked'), function (node) {
+                return node.value;
+            });
+            S.saveTemplate({ id: scene.id, steps: steps, placements: placements, metrics: metrics });
+            toast('已保存建档模板');
+            window.location.href = 'basic_settings_archive_template.html';
+        });
+    }
+
+    function placeRow(field, section, required) {
+        var scene = S.sceneOf(qs('id'));
+        var options = (scene ? scene.sections : []).map(function (name) {
+            return '<option value="' + esc(name) + '"' + (name === section ? ' selected' : '') + '>' + esc(name) + '</option>';
+        }).join('');
+        var mode = required === true ? 'on' : required === false ? 'off' : 'keep';
+        var requiredSelect = field.kind === 'derived'
+            ? '<select class="erp-select" data-place-required disabled><option value="off">自动生成</option></select>'
+            : '<select class="erp-select" data-place-required>' +
+                '<option value="keep"' + (mode === 'keep' ? ' selected' : '') + '>沿用原页面</option>' +
+                '<option value="on"' + (mode === 'on' ? ' selected' : '') + '>必填</option>' +
+                '<option value="off"' + (mode === 'off' ? ' selected' : '') + '>选填</option></select>';
+        var tag = field.origin === 'system' ? '系统' : (field.kind === 'derived' ? '衍生' : '自定义');
+        return '<div class="pts-rule-field as-place" data-place-id="' + esc(field.id) + '">' +
+            '<div class="pts-rule-field__label">' + esc(field.label) + '</div>' +
+            '<div class="pts-rule-field__control as-place-line">' +
+            '<span class="as-place-tag">' + esc(tag) + '</span>' +
+            '<select class="erp-select" data-place-section>' + options + '</select>' +
+            requiredSelect +
+            '<button type="button" class="erp-btn" data-place-up>上移</button>' +
+            '<button type="button" class="erp-btn" data-place-down>下移</button>' +
+            '<button type="button" class="erp-btn" data-place-remove>移出流程</button></div></div>';
+    }
+
+    function renderPreview() {
+        var box = document.getElementById('asPreview');
+        if (!box) return;
+        var scene = S.sceneOf(qs('id'));
+        var html = '';
+        document.querySelectorAll('[data-step-card]').forEach(function (card, index) {
+            var title = card.querySelector('[data-step-title]').value || scene.steps[index];
+            html += '<div class="as-preview-sec">步骤 ' + (index + 1) + ' ' + esc(title) + '</div>';
+            var rows = card.querySelectorAll('[data-place-id]');
+            if (!rows.length) {
+                html += '<div class="as-preview-row"><span>这一步没有字段</span><em></em></div>';
+                return;
+            }
+            var last = '';
+            Array.prototype.forEach.call(rows, function (row) {
+                var field = S.fieldOf(row.getAttribute('data-place-id'));
+                if (!field) return;
+                var sectionName = row.querySelector('[data-place-section]').value;
+                if (sectionName !== last) {
+                    last = sectionName;
+                    html += '<div class="as-preview-row"><span>' + esc(sectionName) + '</span><em>分组</em></div>';
+                }
+                var mode = row.querySelector('[data-place-required]').value;
+                var mark = mode === 'on' ? '<i>*</i>' : '';
+                var how = mode === 'on' ? '必填' : mode === 'off' ? '选填' : (field.origin === 'system' ? '沿用原页面' : '选填');
+                html += '<div class="as-preview-row"><span>' + mark + esc(field.label) + '</span><em>' + how + '</em></div>';
+            });
+        });
+        box.innerHTML = html || '<p class="as-muted">还没有步骤。</p>';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var page = document.body.getAttribute('data-as-page');
+        if (page === 'field') mountFieldList();
+        if (page === 'metric') mountMetricList();
+        if (page === 'template') mountTemplateList();
+        if (page === 'field-form') bootFieldForm();
+        if (page === 'metric-form') bootMetricForm();
+        if (page === 'template-form') bootTemplateForm();
+    });
+})();
