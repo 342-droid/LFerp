@@ -1,10 +1,220 @@
 {
-  "latestSha": "a3190d1808a9d590eb81e1c7ebce1d39d3877488",
-  "total": 696,
+  "latestSha": "7f18e954e1434cec6f319709e8cf7b6e31c651e9",
+  "total": 697,
   "days": [
     {
       "date": "2026-12-02",
       "items": [
+        {
+          "sha": "7f18e95",
+          "type": "feat",
+          "text": "建档配置能回填并在详情看指标，关闭后再次异常回到待处置",
+          "author": "sisi",
+          "time": "01:13",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "系统字段标出下拉、上传、验证码和整块原控件；日期和时间单独作为选择控件"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "已挂字段可直接换步骤；来源没挂在本入口时不能保存"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "改过显示名后再打开新增仍对得上；提交后同名详情只读展示指标"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "已关闭后若恢复正常又再次异常，自动再记一张待处置，旧工单保留"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情里的处理工单同步变成这张待处置"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "这类单重新出现在异常待处理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开付款详情时看到同一张待处置工单"
+            },
+            {
+              "file": null,
+              "text": "建档配置手册改为映射回填、接口示例和详情展示指标"
+            }
+          ]
+        },
         {
           "sha": "a3190d1",
           "type": "feat",
