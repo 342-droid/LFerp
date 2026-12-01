@@ -3409,6 +3409,14 @@
 
         var form = modal.querySelector('.modal-form');
         if (form) form.classList.add('mdm-people-modal-form');
+        if (form && titleText.indexOf('添加') === 0 && window.LfArchiveSchema && typeof window.LfArchiveSchema.mountPeople === 'function') {
+            var peopleScene = '';
+            if (titleText.indexOf('BD') >= 0) peopleScene = 'people.bd';
+            else if (titleText.indexOf('采购员') >= 0) peopleScene = 'people.purchaser';
+            else if (titleText.indexOf('司机') >= 0) peopleScene = 'people.driver';
+            else if (titleText.indexOf('主播') >= 0) peopleScene = 'people.anchor';
+            if (peopleScene) window.LfArchiveSchema.mountPeople(form, peopleScene);
+        }
 
         var footer = modal.querySelector('.modal-footer');
         if (footer) footer.classList.add('mdm-people-modal__footer');
@@ -3491,9 +3499,22 @@
         return String(cells[2].textContent || '').replace(/\D/g, '');
     }
 
+    function peopleFieldMode(inputId) {
+        var el = document.getElementById(inputId);
+        if (!el) return '';
+        var group = el.closest && el.closest('.modal-form-group');
+        if (!group) return '';
+        if (group.getAttribute('data-as-off') === '1' || group.style.display === 'none') return 'skip';
+        if (group.getAttribute('data-as-required-flag') === '0') return 'optional';
+        return '';
+    }
+
     function validatePeoplePhone(phoneInputId, phoneLabel) {
         var label = phoneLabel || '手机';
-        var raw = (document.getElementById(phoneInputId).value || '').replace(/\D/g, '');
+        var el = document.getElementById(phoneInputId);
+        var raw = (el && el.value || '').replace(/\D/g, '');
+        var mode = peopleFieldMode(phoneInputId);
+        if (mode === 'skip' || (mode === 'optional' && !raw)) return '';
         if (raw.length !== 11) {
             showToast('请输入11位' + label, 'error');
             return false;
@@ -3503,10 +3524,12 @@
 
     function validatePeoplePhoneAndSms(phoneInputId, smsInputId, phoneLabel) {
         var raw = validatePeoplePhone(phoneInputId, phoneLabel);
-        if (!raw) return false;
+        if (raw === false) return false;
         var smsEl = document.getElementById(smsInputId);
         if (!smsEl) return raw;
         var smsCode = (smsEl.value || '').replace(/\D/g, '');
+        var smsMode = peopleFieldMode(smsInputId);
+        if (smsMode === 'skip' || (smsMode === 'optional' && !smsCode)) return raw;
         if (smsCode.length !== 6) {
             showToast('请输入6位数字验证码', 'error');
             return false;
@@ -3788,7 +3811,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('bdAddPhone', 'bdSmsCode', 'BD手机');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'BD-PROMO-' + String(Date.now()).slice(-6);
                     var masked = maskBdPhoneForCell(raw);
                     var superiorVal = document.getElementById('bdSuperior').value.trim();
@@ -3876,7 +3899,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validateBdPhoneAndSms('editBdPhone', 'editBdSmsCode');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     var superiorVal = document.getElementById('editBdSuperior').value.trim();
                     pm.updateTableRow(row, {
@@ -4069,7 +4092,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('purAddPhone', 'purSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'PUR-' + String(Date.now()).slice(-6);
                     var masked = maskBdPhoneForCell(raw);
                     var linkedOrg = getCurrentLinkedOrgName();
@@ -4121,7 +4144,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editPurPhone', 'editPurSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editPurName').value.trim(),
@@ -4244,7 +4267,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('drvAddPhone', 'drvSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'DRV' + String(Date.now()).slice(-8);
                     var masked = maskBdPhoneForCell(raw);
                     var newRow = pm.addTableRow({
@@ -4298,7 +4321,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editDrvPhone', 'editDrvSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editDname').value.trim(),
@@ -4392,7 +4415,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('ancAddPhone', 'ancSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'ANC' + String(Date.now()).slice(-8);
                     var masked = maskBdPhoneForCell(raw);
                     var newRow = pm.addTableRow({
@@ -4446,7 +4469,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editAncPhone', 'editAncSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editAname').value.trim(),

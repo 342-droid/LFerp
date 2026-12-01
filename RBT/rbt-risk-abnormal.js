@@ -94,6 +94,7 @@
                 { dataIndex: 'grade', title: '付款风险等级', minWidth: 120, search: { control: 'select', options: gradeOptions, placeholder: '请选择' } },
                 { dataIndex: 'source', title: '数据来源', minWidth: 140, search: { control: 'select', options: sourceOptions, placeholder: '请选择' } },
                 { dataIndex: 'handleStatus', title: '工单状态', minWidth: 120, search: { control: 'select', options: handleOptions, placeholder: '请选择' } },
+                { dataIndex: 'handleCount', title: '工单条数', minWidth: 90, formatter: function (row) { return (row.handleCount || 0) + ' 条'; } },
                 { dataIndex: 'handleHandler', title: '处理人', minWidth: 100 }
             ];
 
@@ -156,6 +157,46 @@
                 }
             }
 
+            function clock(value) {
+                if (!value) return '—';
+                return String(value).replace('T', ' ').slice(0, 19);
+            }
+
+            function paintHistory(id) {
+                var box = document.getElementById('rbtHandleHistory');
+                var list = (api.handleHistory ? api.handleHistory(id) : []).slice().reverse();
+                if (!list.length) {
+                    box.innerHTML = '<p class="rbt-handle__tip">还没有工单。</p>';
+                    return;
+                }
+                box.innerHTML = list.map(function (ticket) {
+                    var lines = [
+                        ['工单状态', ticket.status],
+                        ['当时等级', ticket.grade || '—'],
+                        ['连续未付款天数', ticket.streak === '' ? '—' : ticket.streak],
+                        ['剩余应付金额', ticket.gap === '' ? '—' : yuan(ticket.gap)],
+                        ['处置措施', ticket.measure || '—'],
+                        ['处置结果', ticket.result || '—'],
+                        ['处理人', ticket.handler || '—'],
+                        ['建议暂停新需求', ticket.pauseNew ? '是' : '否'],
+                        ['说明', ticket.note || '—']
+                    ];
+                    return '<article class="rbt-handle__ticket"><h3>' + esc(ticket.no || '工单') + ' · ' + esc(clock(ticket.at)) + '</h3>' +
+                        lines.map(function (pair) {
+                            return '<p><span>' + esc(pair[0]) + '</span> ' + esc(pair[1]) + '</p>';
+                        }).join('') + '</article>';
+                }).join('');
+            }
+
+            function resetTicketForm(status) {
+                document.getElementById('rbtHandleStatus').value = status || '待处置';
+                document.getElementById('rbtHandleMeasure').value = '';
+                document.getElementById('rbtHandleResult').value = '';
+                document.getElementById('rbtHandleNote').value = '';
+                document.getElementById('rbtHandleHandler').value = '';
+                document.getElementById('rbtHandlePause').checked = false;
+            }
+
             function openHandle(row) {
                 current = row;
                 var fact = [
@@ -183,12 +224,8 @@
                 select.innerHTML = api.handleStatuses.map(function (status) {
                     return '<option value="' + esc(status) + '">' + esc(status) + '</option>';
                 }).join('');
-                select.value = row.handleStatus || '待处置';
-                document.getElementById('rbtHandleMeasure').value = row.handleMeasure || '';
-                document.getElementById('rbtHandleResult').value = row.handleResult || '';
-                document.getElementById('rbtHandleNote').value = row.handleNote || '';
-                document.getElementById('rbtHandleHandler').value = row.handleHandler || '';
-                document.getElementById('rbtHandlePause').checked = !!row.handlePause;
+                resetTicketForm(row.handleStatus || '待处置');
+                paintHistory(row.handleId || row.id);
                 document.getElementById('rbtHandle').hidden = false;
             }
 
@@ -197,17 +234,23 @@
             document.getElementById('rbtHandleCancel').addEventListener('click', closeHandle);
             document.getElementById('rbtHandleSave').addEventListener('click', function () {
                 if (!current) return;
-                api.saveHandle(current.id, {
+                var saved = api.saveHandle(current.handleId || current.id, {
                     status: document.getElementById('rbtHandleStatus').value,
                     measure: document.getElementById('rbtHandleMeasure').value,
                     result: document.getElementById('rbtHandleResult').value,
                     note: document.getElementById('rbtHandleNote').value,
                     handler: document.getElementById('rbtHandleHandler').value,
-                    pauseNew: document.getElementById('rbtHandlePause').checked
+                    pauseNew: document.getElementById('rbtHandlePause').checked,
+                    grade: current.grade,
+                    streak: current.streak,
+                    gap: current.gap
                 });
-                closeHandle();
+                current.handleStatus = saved ? saved.status : current.handleStatus;
+                current.handleCount = (api.handleHistory(current.handleId || current.id) || []).length;
+                paintHistory(current.handleId || current.id);
+                resetTicketForm(current.handleStatus);
                 refreshTable();
-                if (typeof window.showToast === 'function') window.showToast('已记录处置', 'success');
+                if (typeof window.showToast === 'function') window.showToast('已记下一条工单', 'success');
             });
             onMounted(function () {
                 if (!preset) return;

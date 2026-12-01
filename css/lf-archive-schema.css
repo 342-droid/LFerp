@@ -1,0 +1,150 @@
+[data-as-kind][hidden],
+[data-as-rule][hidden],
+.pts-rule-field[hidden] {
+  display: none !important;
+}
+.as-code {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  overflow: hidden;
+}
+.as-code span {
+  flex: 0 0 auto;
+  padding: 0 10px;
+  line-height: 34px;
+  background: #fafafa;
+  color: #666;
+  border-right: 1px solid #eee;
+}
+.as-code input {
+  flex: 1;
+  height: 34px;
+  border: 0;
+  padding: 0 10px;
+  outline: none;
+}
+.as-step {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #eee;
+}
+.as-place-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.pts-rule-field__control .as-place-line .erp-select {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 36px;
+}
+.as-place-line > .erp-btn,
+.pts-rule-field__control > #asAddPlace {
+  flex: 0 0 auto;
+  height: 36px;
+  min-width: 0;
+}
+.as-place-tag {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fafafa;
+  color: #666;
+  font-size: 12px;
+  line-height: 20px;
+}
+/* 加工规则里的计算、映射：和上面的加工方式同一套 36px 下拉，字段铺满这一列。 */
+.as-math-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pts-rule-field__control .as-math-row .erp-select,
+.pts-rule-field__control .as-math-row .erp-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 36px;
+}
+.pts-rule-field__control .as-math-row .as-math-op {
+  flex: 0 0 88px;
+  width: 88px;
+  min-width: 88px;
+}
+.pts-rule-field__control .as-math-row .erp-btn,
+.pts-rule-field__control > .as-inline-add {
+  flex: 0 0 auto;
+  height: 36px;
+  min-width: 0;
+}
+.subj-wiz__sec {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-weight: 600;
+  color: #333;
+}
+.as-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  min-height: 36px;
+  align-items: center;
+}
+.as-options label,
+.pts-rule-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 16px;
+  line-height: 36px;
+}
+.as-preview {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.5;
+}
+.as-preview-sec {
+  margin: 16px 0 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+.as-preview-sec:first-child { margin-top: 0; }
+.as-preview-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 13px;
+  line-height: 22px;
+}
+.as-preview-row em {
+  font-style: normal;
+  color: #888;
+}
+.as-preview-row i {
+  color: #ff4d4f;
+  font-style: normal;
+  margin-right: 2px;
+}
+.as-muted { color: #888; margin: 0 0 8px; }
+.mdm-people-control .subj-wiz__err,
+.store-form__control .subj-wiz__err {
+  margin-top: 4px;
+  color: #ff4d4f;
+  font-size: 12px;
+  line-height: 1.4;
+}

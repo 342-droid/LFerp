@@ -44,6 +44,24 @@
         text: '文件中心'
     };
 
+    const archiveSchemaItems = [
+        {
+            href: 'basic_settings_archive_field.html',
+            text: '字段库',
+            match: ['basic_settings_archive_field_form.html']
+        },
+        {
+            href: 'basic_settings_archive_metric.html',
+            text: '指标库',
+            match: ['basic_settings_archive_metric_form.html']
+        },
+        {
+            href: 'basic_settings_archive_template.html',
+            text: '建档模板',
+            match: ['basic_settings_archive_template_form.html']
+        }
+    ];
+
     function pageMatches(href) {
         return currentPage === String(href || '').toLowerCase();
     }
@@ -61,6 +79,7 @@
     const isAgreementSection = groupHasActive(agreementItems);
     const isMaterialSection = groupHasActive(materialItems);
     const isContractSection = groupHasActive(contractItems);
+    const isArchiveSchemaSection = groupHasActive(archiveSchemaItems);
 
     function renderCollapsibleGroup(label, iconRel, items, sectionActive) {
         const submenuHtml = items.map(function (item) {
@@ -112,6 +131,7 @@
         renderCollapsibleGroup('素材管理', '基础信息', materialItems, isMaterialSection) +
         renderTopLevelItem(fileCenterItem) +
         renderTopLevelItem(topLevelItems[3]) +
+        renderCollapsibleGroup('建档配置', null, archiveSchemaItems, isArchiveSchemaSection) +
         renderTopLevelItem(topLevelItems[4]) +
         renderCollapsibleGroup('合同管理', null, contractItems, isContractSection) +
         renderTopLevelItem(topLevelItems[5]) +

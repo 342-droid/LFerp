@@ -3,6 +3,16 @@
     var GRADES = ['正常', '关注', '预警', '异常'];
     var CONFIG_KEY = 'rbt_risk_config_v3';
     var HANDLE_KEY = 'rbt_risk_handle_v1';
+    /* 原型工单挂在付款单上。同一付款单的当前台账和样例行共用这批工单，列表条数与处置、付款详情一致。没列在这里的付款单就是 0 条。 */
+    var DEMO_HANDLES = {
+        'ledger:XQ00023': [
+            { no: 'GD20261108101500', status: '待处置', measure: '已联系门店核对流水', result: '', handler: '张敏', note: '门店反馈周末流水未入账', pauseNew: false, at: '2026-11-08T10:15:00', grade: '预警', streak: 1, gap: '60416.53' },
+            { no: 'GD20261118143000', status: '处置中', measure: '已要求贸易商复核结算比例', result: '贸易商复核中', handler: '李强', note: '', pauseNew: false, at: '2026-11-18T14:30:00', grade: '异常', streak: 8, gap: '60104.77' }
+        ],
+        'ledger:XQ00024': [
+            { no: 'GD20251222110000', status: '待处置', measure: '已电话提醒门店补报营业流水', result: '', handler: '王丽', note: '连续多日未付款，先由门店核对', pauseNew: false, at: '2025-12-22T11:00:00', grade: '异常', streak: 11, gap: '59909.72' }
+        ]
+    };
     var HANDLE_STATUSES = ['待处置', '处置中', '已关闭'];
     var STATUS_ALIAS = { '待处理': '待处置', '已核对': '处置中', '已暂停新需求': '已关闭' };
     /* 样例只用来试算规则，不回写每日付款的实际付款。 */
@@ -530,9 +540,12 @@
         return row && (row.fundStatus === 'inflight' || row.fundStatus === 'frozen' || row.fundStatus === 'missing' || row.fundStatus === 'pending_freeze');
     }
 
-    /* 从第一笔营收观察到结束日。没有流水的日子按 0 元计入。在途、缺报、已冻结整天跳过，不当成 0 元未付款。提前支付只进分子。 */
-    function assessDays(days, receivable, totalAmount, item) {
-        var sorted = (days || []).slice().sort(function (a, b) {
+    /* 从第一笔营收观察到结束日。没有流水的日子按 0 元计入。在途、缺报、已冻结整天跳过，不当成 0 元未付款。提前支付只进分子。asOf 用来回放某一天当时的等级，观察停在这一天。 */
+    function assessDays(days, receivable, totalAmount, item, asOf) {
+        var cap = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : '';
+        var sorted = (days || []).filter(function (row) {
+            return !cap || !row || !row.date || row.date <= cap;
+        }).sort(function (a, b) {
             return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         });
         var due = 0;
@@ -553,6 +566,7 @@
             actual += paid;
         });
         var dates = watchDates(item, sorted);
+        if (cap) dates = dates.filter(function (date) { return date <= cap; });
         dates.forEach(function (date) {
             if (byDate[date] == null) byDate[date] = 0;
         });
@@ -728,37 +742,112 @@
         }
     }
 
-    function handleOf(id) {
-        var saved = handles()[id] || {};
-        var status = saved.status;
+    function handleStatus(status) {
         if (STATUS_ALIAS[status]) status = STATUS_ALIAS[status];
+        return HANDLE_STATUSES.indexOf(status) >= 0 ? status : '待处置';
+    }
+
+    function ticketOf(raw) {
+        raw = raw || {};
         return {
-            status: HANDLE_STATUSES.indexOf(status) >= 0 ? status : '待处置',
-            note: saved.note || '',
-            measure: saved.measure || '',
-            result: saved.result || '',
-            handler: saved.handler || '',
-            pauseNew: !!saved.pauseNew,
-            at: saved.at || ''
+            no: raw.no || '',
+            status: handleStatus(raw.status),
+            note: raw.note || '',
+            measure: raw.measure || '',
+            result: raw.result || '',
+            handler: raw.handler || '',
+            pauseNew: !!raw.pauseNew,
+            at: raw.at || '',
+            grade: raw.grade || '',
+            streak: raw.streak == null ? '' : raw.streak,
+            gap: raw.gap == null ? '' : raw.gap
         };
     }
 
+    /* 工单按付款单记。本机提交过的用本机记录；没有提交过的，用原型里预置的历史。 */
+    function handleHistory(id) {
+        var saved = handles()[id];
+        if (Array.isArray(saved)) return saved.map(ticketOf);
+        if (saved && saved.status) return [ticketOf(saved)];
+        var demo = DEMO_HANDLES[id];
+        return demo ? demo.map(ticketOf) : [];
+    }
+
+    function paymentHandleId(demandCode) {
+        return demandCode ? ('ledger:' + demandCode) : '';
+    }
+
+    function handleOf(id) {
+        var list = handleHistory(id);
+        if (!list.length) return ticketOf({ status: '待处置' });
+        return list[list.length - 1];
+    }
+
     function saveHandle(id, patch) {
-        if (!id) return;
+        if (!id) return null;
         var all = handles();
-        var status = patch && patch.status;
-        if (STATUS_ALIAS[status]) status = STATUS_ALIAS[status];
-        if (HANDLE_STATUSES.indexOf(status) < 0) status = '待处置';
-        all[id] = {
-            status: status,
+        var list = handleHistory(id);
+        var now = new Date();
+        function p(n, width) {
+            var text = String(n);
+            while (text.length < (width || 2)) text = '0' + text;
+            return text;
+        }
+        var no = 'GD' + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + p(now.getHours()) + p(now.getMinutes()) + p(now.getSeconds());
+        var ticket = ticketOf({
+            no: no,
+            status: patch && patch.status,
             note: patch && patch.note ? String(patch.note).trim() : '',
             measure: patch && patch.measure ? String(patch.measure).trim() : '',
             result: patch && patch.result ? String(patch.result).trim() : '',
             handler: patch && patch.handler ? String(patch.handler).trim() : '',
             pauseNew: !!(patch && patch.pauseNew),
-            at: new Date().toISOString()
-        };
+            at: now.toISOString(),
+            grade: patch && patch.grade ? String(patch.grade) : '',
+            streak: patch && patch.streak != null ? patch.streak : '',
+            gap: patch && patch.gap != null ? String(patch.gap) : ''
+        });
+        ticket.no = no;
+        list.push(ticket);
+        all[id] = list;
         global.localStorage.setItem(HANDLE_KEY, JSON.stringify(all));
+        return ticket;
+    }
+
+    /* 付款单上的历史预警：按每日付款逐日回放。连续几天同一等级并成一段，等级变了或回到正常就断开。 */
+    function alertHistory(item) {
+        var daily = global.RbtDailyFulfill;
+        var rows = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
+        var dates = watchDates(item, rows);
+        var base = receivableOf(item);
+        var total = item && item.amount;
+        var episodes = [];
+        var current = null;
+        dates.forEach(function (date) {
+            var fact = assessDays(rows, base, total, item, date);
+            var grade = fact.grade || '正常';
+            if (grade === '正常') {
+                current = null;
+                return;
+            }
+            if (current && current.grade === grade) {
+                current.end = date;
+                current.streak = fact.streak;
+                current.progress = fact.progress;
+                current.gap = fact.gap;
+                return;
+            }
+            current = {
+                start: date,
+                end: date,
+                grade: grade,
+                streak: fact.streak,
+                progress: fact.progress,
+                gap: fact.gap
+            };
+            episodes.push(current);
+        });
+        return episodes.reverse();
     }
 
     function latestDate(item) {
@@ -774,7 +863,9 @@
             var row = scenario(script);
             var item = row.item || demands[script.demandIndex] || demands[0] || null;
             var id = 'sample:' + (item && item.code ? item.code : 'none') + ':' + index;
-            var handle = handleOf(id);
+            var handleId = paymentHandleId(item && item.code);
+            var handle = handleOf(handleId);
+            var history = handleHistory(handleId);
             return {
                 id: id,
                 storeName: item && item.storeName ? item.storeName : '—',
@@ -792,21 +883,24 @@
                 alert: row.alert,
                 source: '持续未付款样例',
                 scene: script.name,
+                handleId: handleId,
                 handleStatus: handle.status,
                 handleNote: handle.note,
                 handleMeasure: handle.measure,
                 handleResult: handle.result,
                 handleHandler: handle.handler,
                 handlePause: handle.pauseNew,
-                handleAt: handle.at
+                handleAt: handle.at,
+                handleCount: history.length
             };
         }).filter(function (row) { return row.grade !== '正常'; });
     }
 
     function ledgerRows() {
         return liveRows().filter(function (row) { return row.grade !== '正常'; }).map(function (row) {
-            var id = 'ledger:' + row.demandCode;
+            var id = paymentHandleId(row.demandCode);
             var handle = handleOf(id);
+            var history = handleHistory(id);
             return {
                 id: id,
                 storeName: row.storeName,
@@ -824,13 +918,15 @@
                 alert: row.alert,
                 source: '当前台账',
                 scene: '当前台账',
+                handleId: id,
                 handleStatus: handle.status,
                 handleNote: handle.note,
                 handleMeasure: handle.measure,
                 handleResult: handle.result,
                 handleHandler: handle.handler,
                 handlePause: handle.pauseNew,
-                handleAt: handle.at
+                handleAt: handle.at,
+                handleCount: history.length
             };
         });
     }
@@ -913,6 +1009,8 @@
         liveRows: liveRows,
         exceptionRows: exceptionRows,
         saveHandle: saveHandle,
+        handleHistory: handleHistory,
+        alertHistory: alertHistory,
         scenarios: scenarios,
         rules: rules,
         assessDays: assessDays,

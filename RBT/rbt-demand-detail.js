@@ -154,7 +154,14 @@
             '.rbt-daily-flow{display:inline-flex;align-items:center;gap:4px;max-width:100%;}' +
             '.rbt-daily-flow__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
             '.rbt-daily-flow__copy{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;padding:0;border:0;background:transparent;color:#909399;cursor:pointer;}' +
-            '.rbt-daily-flow__copy:hover{color:#155bd4;}';
+            '.rbt-daily-flow__copy:hover{color:#155bd4;}' +
+            '.rbt-risk-record-tip{margin:0 0 10px;color:#909399;font-size:12px;line-height:1.5;}' +
+            '.rbt-demand-table td.rbt-cell-wrap{white-space:normal;min-width:160px;max-width:280px;}' +
+            '.rbt-risk-tag{display:inline-block;padding:0 8px;border-radius:4px;line-height:22px;font-size:12px;}' +
+            '.rbt-risk-tag.is-正常{color:#389e0d;background:#f6ffed;}' +
+            '.rbt-risk-tag.is-关注{color:#d48806;background:#fffbe6;}' +
+            '.rbt-risk-tag.is-预警{color:#d46b08;background:#fff7e6;}' +
+            '.rbt-risk-tag.is-异常{color:#cf1322;background:#fff1f0;}';
         if (document.getElementById('rbtAmountGroupStyle')) {
             document.getElementById('rbtAmountGroupStyle').textContent = node.textContent;
             return;
@@ -873,6 +880,69 @@
             '</thead><tbody>' + body + '</tbody></table></div>';
     }
 
+    function gradeTag(grade) {
+        var grades = { '正常': 1, '关注': 1, '预警': 1, '异常': 1 };
+        if (!grades[grade]) return esc(grade || '—');
+        return '<span class="rbt-risk-tag is-' + grade + '">' + esc(grade) + '</span>';
+    }
+
+    function ticketClock(value) {
+        if (!value) return '—';
+        return String(value).replace('T', ' ').slice(0, 19);
+    }
+
+    /* 付款单上的风险记录：历史预警按每日付款回放，处理工单与异常付款数据里提交的是同一批。 */
+    function riskPanel(item) {
+        var risk = window.RbtRisk;
+        var daily = window.RbtDailyFulfill;
+        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
+        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
+        var now = risk && typeof risk.assessDays === 'function'
+            ? risk.assessDays(days, base, item && item.amount, item)
+            : { grade: '—' };
+        if (daily && typeof daily.performanceFact === 'function') now = daily.performanceFact(item, now);
+        var episodes = risk && typeof risk.alertHistory === 'function' ? risk.alertHistory(item) : [];
+        var tickets = risk && typeof risk.handleHistory === 'function'
+            ? risk.handleHistory('ledger:' + (item && item.code ? item.code : '')).slice().reverse()
+            : [];
+        var episodeRows = episodes.length
+            ? episodes.map(function (row) {
+                return '<tr><td>' + esc(row.start) + '</td><td>' + esc(row.end) + '</td><td>' + gradeTag(row.grade) +
+                    '</td><td>' + esc(row.streak) + '</td><td>' + esc(row.progress || '—') +
+                    '</td><td class="is-money">' + esc(money(row.gap)) + '</td></tr>';
+            }).join('')
+            : '<tr><td class="is-empty" colspan="6">还没有出现过关注、预警或异常。</td></tr>';
+        var ticketRows = tickets.length
+            ? tickets.map(function (ticket) {
+                return '<tr><td>' + esc(ticket.no || '—') + '</td><td>' + esc(ticketClock(ticket.at)) +
+                    '</td><td>' + esc(ticket.status || '—') + '</td><td>' + gradeTag(ticket.grade) +
+                    '</td><td>' + esc(ticket.streak === '' || ticket.streak == null ? '—' : ticket.streak) +
+                    '</td><td class="is-money">' + esc(money(ticket.gap)) +
+                    '</td><td class="rbt-cell-wrap">' + esc(ticket.measure || '—') +
+                    '</td><td class="rbt-cell-wrap">' + esc(ticket.result || '—') +
+                    '</td><td>' + esc(ticket.handler || '—') +
+                    '</td><td class="rbt-cell-wrap">' + esc(ticket.note || '—') + '</td></tr>';
+            }).join('')
+            : '<tr><td class="is-empty" colspan="10">还没有处理工单。</td></tr>';
+        var currentText = now.grade && now.grade !== '—'
+            ? ('当前付款风险等级 ' + gradeTag(now.grade) + '。')
+            : '这笔付款已结束，不再评级。';
+        ensureAmountGroupStyle();
+        return '<div class="supplier-detail-tab">' +
+            '<div class="supplier-detail-section-title">历史预警</div>' +
+            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。' +
+            currentText + '</p>' +
+            '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
+            '<th>开始日期</th><th>结束日期</th><th>付款风险等级</th><th>连续未付款天数</th><th>日均付款额</th><th class="is-money">剩余应付</th>' +
+            '</tr></thead><tbody>' + episodeRows + '</tbody></table></div>' +
+            '<div class="supplier-detail-section-title">处理工单</div>' +
+            '<p class="rbt-risk-record-tip">在异常付款数据里提交的工单记在这张付款单上。等级恢复正常、异常列表里看不到这条之后，这里仍可回看。</p>' +
+            '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
+            '<th>工单号</th><th>提交时间</th><th>工单状态</th><th>当时等级</th><th>连续未付款天数</th><th class="is-money">剩余应付</th>' +
+            '<th>处置措施</th><th>处置结果</th><th>处理人</th><th>说明</th>' +
+            '</tr></thead><tbody>' + ticketRows + '</tbody></table></div></div>';
+    }
+
     function plainCents(value) {
         var num = Number(String(value == null ? '' : value).replace(/[¥,\s]/g, ''));
         if (!isFinite(num)) return 0;
@@ -1503,6 +1573,7 @@
             '<div class="store-drawer__tabs store-drawer__tabs--sticky" id="rbtDemandTabs">' +
             '<button type="button" class="store-drawer__tab is-active" data-tab="base">基础信息</button>' +
             (performance ? '<button type="button" class="store-drawer__tab" data-tab="daily">每日付款</button>' : '') +
+            (performance ? '<button type="button" class="store-drawer__tab" data-tab="risk">风险记录</button>' : '') +
             (performance ? '' : '<button type="button" class="store-drawer__tab" data-tab="logs">操作记录</button>') +
             '</div>' +
             '<div class="store-drawer__body" id="rbtDemandBody"></div>' +
@@ -1520,6 +1591,7 @@
             });
             if (id === 'logs') body.innerHTML = logPanel(item);
             else if (id === 'daily') body.innerHTML = dailyPanel(item);
+            else if (id === 'risk') body.innerHTML = riskPanel(item);
             else {
                 body.innerHTML = basePanel(item, performance, manage);
                 bindBaseEvents(drawer, item, options);
