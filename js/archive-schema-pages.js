@@ -719,10 +719,7 @@
         var picker = document.getElementById('asPickField');
         var list = document.getElementById('asPlaceList');
         list.innerHTML = stepTitles.map(function (step, index) {
-            return '<section class="as-step" data-step-card="' + index + '">' +
-                '<div class="pts-rule-field"><div class="pts-rule-field__label">步骤 ' + (index + 1) + '</div>' +
-                '<div class="pts-rule-field__control"><input class="erp-input" data-step-title value="' + esc(step.title) + '"></div></div>' +
-                '<div data-step-rows="' + index + '"></div></section>';
+            return stepCard(index, step.title);
         }).join('');
         (tpl.placements || []).forEach(function (row) {
             var field = S.fieldOf(row.fieldId);
@@ -753,7 +750,29 @@
             refill();
             renderPreview();
         });
+        document.getElementById('asAddStep').addEventListener('click', function () {
+            var count = list.querySelectorAll('[data-step-card]').length;
+            if (count >= 12) { toast('最多 12 步', 'error'); return; }
+            list.insertAdjacentHTML('beforeend', stepCard(count, '新步骤'));
+            reindexSteps();
+        });
         list.addEventListener('click', function (event) {
+            if (event.target.getAttribute('data-step-remove') != null) {
+                var cards = list.querySelectorAll('[data-step-card]');
+                if (cards.length <= 1) { toast('至少保留一步', 'error'); return; }
+                var card = event.target.closest('[data-step-card]');
+                var index = Array.prototype.indexOf.call(cards, card);
+                var neighbor = cards[index === 0 ? 1 : index - 1];
+                var host = neighbor.querySelector('[data-step-rows]');
+                var moved = card.querySelectorAll('[data-place-id]').length;
+                card.querySelectorAll('[data-place-id]').forEach(function (row) {
+                    host.appendChild(row);
+                });
+                card.remove();
+                reindexSteps();
+                if (moved) toast('这一步里的字段已挪到相邻步骤');
+                return;
+            }
             var row = event.target.closest('[data-place-id]');
             if (!row) return;
             if (event.target.getAttribute('data-place-remove') != null) {
@@ -817,6 +836,29 @@
         });
     }
 
+    function stepCard(index, title) {
+        return '<section class="as-step" data-step-card="' + index + '">' +
+            '<div class="pts-rule-field"><div class="pts-rule-field__label" data-step-name>步骤 ' + (index + 1) + '</div>' +
+            '<div class="pts-rule-field__control as-place-line as-step-line">' +
+            '<input class="erp-input" data-step-title value="' + esc(title || '') + '">' +
+            '<button type="button" class="erp-btn" data-step-remove>删除步骤</button></div></div>' +
+            '<div data-step-rows="' + index + '"></div></section>';
+    }
+
+    function reindexSteps() {
+        var list = document.getElementById('asPlaceList');
+        if (!list) return;
+        list.querySelectorAll('[data-step-card]').forEach(function (card, index) {
+            card.setAttribute('data-step-card', String(index));
+            var rows = card.querySelector('[data-step-rows]');
+            if (rows) rows.setAttribute('data-step-rows', String(index));
+            var name = card.querySelector('[data-step-name]');
+            if (name) name.textContent = '步骤 ' + (index + 1);
+        });
+        refreshStepNames();
+        renderPreview();
+    }
+
     function stepOptions(selected) {
         var html = '';
         document.querySelectorAll('[data-step-card]').forEach(function (card) {
@@ -828,13 +870,16 @@
     }
 
     function refreshStepNames() {
+        var count = document.querySelectorAll('[data-step-card]').length;
         document.querySelectorAll('[data-place-step]').forEach(function (sel) {
-            var current = sel.value;
+            var card = sel.closest('[data-step-card]');
+            var current = card ? card.getAttribute('data-step-card') : sel.value;
             sel.innerHTML = stepOptions(current);
         });
         var pick = document.getElementById('asPickStep');
         if (!pick) return;
         var currentPick = pick.value;
+        if (Number(currentPick) >= count) currentPick = String(Math.max(0, count - 1));
         pick.innerHTML = stepOptions(currentPick);
     }
 
