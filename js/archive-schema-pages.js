@@ -430,6 +430,16 @@
             fillApi(prev);
         });
         document.getElementById('asSave').addEventListener('click', saveFieldForm);
+        document.getElementById('asDependField').addEventListener('change', function () {
+            renderDepend({ fieldId: this.value, all: this.value ? [{ fieldId: this.value, values: [] }] : null });
+        });
+        document.getElementById('asDependOptOn').addEventListener('change', function () {
+            renderDependOptMap(readDepend() || {});
+        });
+        document.getElementById('asOptions').addEventListener('input', function () {
+            renderDependOptMap(readDepend() || {});
+        });
+        renderDepend(current && current.depend);
         if (current && current.origin === 'system') {
             document.querySelectorAll('input[name="asKind"]').forEach(function (node) { node.disabled = true; });
             ['asCode', 'asFormType', 'asDataType'].forEach(function (id) {
@@ -440,6 +450,103 @@
             var prefix = document.getElementById('asPrefix');
             if (prefix) prefix.textContent = '系统字段';
         }
+    }
+
+    function dependSource() {
+        return S.fieldOf(document.getElementById('asDependField').value);
+    }
+
+    function renderDepend(depend) {
+        var sel = document.getElementById('asDependField');
+        var showWrap = document.getElementById('asDependShowWrap');
+        var optWrap = document.getElementById('asDependOptWrap');
+        var sysTip = document.getElementById('asDependSysTip');
+        var existing = qs('id') ? S.fieldOf(qs('id')) : null;
+        var system = !!(existing && existing.origin === 'system');
+        if (!sel) return;
+        depend = depend || (existing && existing.depend) || {};
+        var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || sel.value || '';
+        var sources = S.enumFields(qs('id'));
+        sel.innerHTML = '<option value="">不联动，始终显示</option>' + sources.map(function (field) {
+            return '<option value="' + esc(field.id) + '"' + (field.id === parentId ? ' selected' : '') + '>' + esc(field.label) + (field.origin === 'system' ? '（系统）' : '') + '</option>';
+        }).join('');
+        sel.disabled = system;
+        if (sysTip) sysTip.hidden = !system || !depend.all;
+        if (system && depend.all && depend.all[0]) {
+            sel.value = depend.all[0].fieldId || '';
+        }
+        var parent = S.fieldOf(sel.value);
+        var values = (depend.all && depend.all[0] && depend.all[0].values) || depend.values || [];
+        var box = document.getElementById('asDependValues');
+        if (showWrap) showWrap.hidden = !parent || system;
+        if (box && parent) {
+            var opts = S.enumOptionsOf(parent);
+            box.innerHTML = opts.length
+                ? opts.map(function (opt) {
+                    var on = !values.length || values.indexOf(opt) >= 0 ? ' checked' : '';
+                    /* 有 values 才按勾选；空 values 表示选了上游任意值都显示，这里全勾仅作展示 */
+                    if (values.length) on = values.indexOf(opt) >= 0 ? ' checked' : '';
+                    return '<label class="pts-rule-check-label"><input type="checkbox" data-depend-val value="' + esc(opt) + '"' + on + '> ' + esc(opt) + '</label>';
+                }).join('')
+                : '<p class="pts-rule-tip">该上游没有可勾选的枚举，显示条件按它是否已填写判断。</p>';
+            if (!values.length && opts.length) {
+                box.querySelectorAll('input').forEach(function (input) { input.checked = true; });
+            }
+        }
+        var formType = document.getElementById('asFormType').value;
+        var canOpt = !system && !!parent && (formType === 'radio' || formType === 'check');
+        if (optWrap) optWrap.hidden = !canOpt;
+        var optOn = document.getElementById('asDependOptOn');
+        if (optOn) {
+            optOn.checked = !!(depend.optionsBy && Object.keys(depend.optionsBy).length);
+            optOn.disabled = system;
+        }
+        renderDependOptMap(depend);
+    }
+
+    function renderDependOptMap(depend) {
+        var mapBox = document.getElementById('asDependOptMap');
+        var optOn = document.getElementById('asDependOptOn');
+        if (!mapBox) return;
+        if (!optOn || !optOn.checked) {
+            mapBox.innerHTML = '';
+            mapBox.hidden = true;
+            return;
+        }
+        mapBox.hidden = false;
+        var parent = dependSource();
+        var mine = document.getElementById('asOptions').value.split(/\n+/).map(function (item) { return item.trim(); }).filter(Boolean);
+        var saved = (depend && depend.optionsBy) || {};
+        mapBox.innerHTML = S.enumOptionsOf(parent).map(function (up) {
+            var picked = saved[up] || mine;
+            return '<div class="as-depend-map__row" data-depend-up="' + esc(up) + '"><strong>当上游为「' + esc(up) + '」</strong>' +
+                mine.map(function (opt) {
+                    var on = picked.indexOf(opt) >= 0 ? ' checked' : '';
+                    return '<label class="pts-rule-check-label"><input type="checkbox" data-depend-opt value="' + esc(opt) + '"' + on + '> ' + esc(opt) + '</label>';
+                }).join('') + '</div>';
+        }).join('') || '<p class="pts-rule-tip">请先给本字段填写选项，并选择有枚举的上游。</p>';
+    }
+
+    function readDepend() {
+        var fieldId = document.getElementById('asDependField').value;
+        if (!fieldId) return null;
+        var values = Array.prototype.map.call(document.querySelectorAll('#asDependValues [data-depend-val]:checked'), function (node) {
+            return node.value;
+        });
+        var parentOpts = S.enumOptionsOf(S.fieldOf(fieldId));
+        if (parentOpts.length && values.length === parentOpts.length) values = parentOpts.slice();
+        var depend = { all: [{ fieldId: fieldId, values: values }], fieldId: fieldId, values: values };
+        var optOn = document.getElementById('asDependOptOn');
+        if (optOn && optOn.checked) {
+            var optionsBy = {};
+            document.querySelectorAll('#asDependOptMap [data-depend-up]').forEach(function (row) {
+                optionsBy[row.getAttribute('data-depend-up')] = Array.prototype.map.call(row.querySelectorAll('[data-depend-opt]:checked'), function (node) {
+                    return node.value;
+                });
+            });
+            depend.optionsBy = optionsBy;
+        }
+        return depend;
     }
 
     function syncNativeExtra() {
@@ -465,6 +572,7 @@
         else if (formType === 'time') dataType.value = 'time';
         else if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
         dataType.disabled = system || formType === 'date' || formType === 'time' || formType === 'file';
+        renderDepend();
     }
 
     function checkedScopes() {
@@ -545,6 +653,11 @@
                     toast('单选和多选至少填写两个选项', 'error');
                     return;
                 }
+            }
+            field.depend = readDepend();
+            if (field.depend && field.depend.fieldId === field.id) {
+                toast('不能把字段联动到自己', 'error');
+                return;
             }
         } else {
             var ruleType = document.getElementById('asRuleType').value;

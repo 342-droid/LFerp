@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-surface">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-depend">
 </head>
 <body data-as-page="field-form">
     <div id="sidebar-container"></div>
@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">字段库</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                原生字段供经办人填写。日期、时间单独选「日期选择」「时间选择」，不再放在输入下面。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明；下拉、上传、验证码、整块原控件只作说明，不能改成别的控件。
+                原生字段供经办人填写。日期、时间单独选「日期选择」「时间选择」，不再放在输入下面。可指定<strong>联动上游</strong>：按上游枚举值决定本字段是否出现、出现哪些选项，规则与业务伙伴现有字段（RBF、合作类型、结算策略、事业线带品牌）相同。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明，联动沿用新增页原交互。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">字段信息</div>
@@ -96,6 +96,29 @@
                             <textarea class="erp-input" id="asOptions" rows="4" placeholder="每行一个选项" style="height:auto;padding:8px 10px;"></textarea>
                         </div>
                     </div>
+                    <div class="pts-rule-field" id="asDependWrap">
+                        <div class="pts-rule-field__label">联动上游</div>
+                        <div class="pts-rule-field__control">
+                            <select class="erp-select" id="asDependField"></select>
+                            <p class="pts-rule-tip">选一个单选、多选或下拉字段。它的枚举值决定本字段是否出现、出现哪些选项。业务伙伴里「是否申请RBF联营」「门店合作类型」「结算策略」「事业线」就是这样。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asDependShowWrap" hidden>
+                        <div class="pts-rule-field__label">何时显示</div>
+                        <div class="pts-rule-field__control">
+                            <div id="asDependValues" class="as-depend-opts"></div>
+                            <p class="pts-rule-tip">勾选上游枚举后才带出本字段。一个都不勾表示只要选了上游就显示。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asDependOptWrap" hidden>
+                        <div class="pts-rule-field__label">选项随上游</div>
+                        <div class="pts-rule-field__control">
+                            <label class="pts-rule-check-label"><input type="checkbox" id="asDependOptOn"> 按上游枚举带出本字段选项</label>
+                            <div id="asDependOptMap" class="as-depend-map"></div>
+                            <p class="pts-rule-tip">每个上游值勾选本字段要出现的选项。未勾的选项不带出。</p>
+                        </div>
+                    </div>
+                    <p class="pts-rule-tip" id="asDependSysTip" hidden>系统字段沿用新增页原来的联动，不能在这里改。</p>
                 </div>
             </section>
             <section class="pts-rule-card" data-as-kind="derived">
@@ -170,7 +193,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261202-noticenew"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-noticenew"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-depend"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-depend"></script>
 </body>
 </html>

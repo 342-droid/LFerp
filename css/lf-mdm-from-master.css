@@ -170,6 +170,20 @@
   cursor: pointer;
 }
 
+a.erp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+a.erp-btn:hover {
+  text-decoration: none;
+}
+
 .erp-btn:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);

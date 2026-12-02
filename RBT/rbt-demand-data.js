@@ -634,6 +634,23 @@
         };
     }
 
+    /* 商品包金额：商品金额 ÷ 冷丰系数（1 + 门店系数 − 贸易商系数），四舍五入到分。 */
+    function packageAmountOf(item) {
+        if (item && item.packageAmount != null && String(item.packageAmount).trim() !== '') {
+            return item.packageAmount;
+        }
+        var rates = productRates(item && item.installmentCode);
+        if (!rates) return '';
+        var storePts = ratePoints(rates.store);
+        var traderPts = ratePoints(rates.trader);
+        if (storePts == null || traderPts == null) return '';
+        var multPts = 100 + storePts - traderPts;
+        if (multPts <= 0) return '';
+        var goods = centsOf(item && item.goodsAmount);
+        if (!isFinite(goods) || goods < 0) return '';
+        return fromCents(Math.round(goods * 100 / multPts));
+    }
+
     function deductQuote(goodsYuan, storeRate, traderRate, providerRate) {
         var goods = Math.round(Number(goodsYuan) * 100);
         if (!isFinite(goods) || goods < 0) return null;
@@ -2174,6 +2191,7 @@
         deductSettlement: deductSettlement,
         deductQuote: deductQuote,
         packageQuote: packageQuote,
+        packageAmountOf: packageAmountOf,
         markupOf: markupOf,
         settlementRates: settlementRates,
         shipCatalog: function () { return SHIP_CATALOG.slice(); },
