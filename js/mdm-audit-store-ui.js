@@ -242,6 +242,7 @@
               ];
         var i;
         for (i = 0; i < checks.length; i++) {
+            if (!Object.prototype.hasOwnProperty.call(p, checks[i].key)) continue;
             var v = String(p[checks[i].key] != null ? p[checks[i].key] : '').trim();
             if (!v) {
                 if (typeof showToast === 'function') showToast(checks[i].msg, 'error');
@@ -249,10 +250,12 @@
             }
         }
         if (isSupplierAuditRow(merged)) return true;
-        var code = String(p.verifyCode != null ? p.verifyCode : '').trim();
-        if (!code || code.length < 4) {
-            if (typeof showToast === 'function') showToast('请填写验证码', 'error');
-            return false;
+        if (Object.prototype.hasOwnProperty.call(p, 'verifyCode')) {
+            var code = String(p.verifyCode != null ? p.verifyCode : '').trim();
+            if (!code || code.length < 4) {
+                if (typeof showToast === 'function') showToast('请填写验证码', 'error');
+                return false;
+            }
         }
         if (!hasFacadePhoto(merged)) {
             if (typeof showToast === 'function') showToast('请上传门头/场地照', 'error');
@@ -308,6 +311,7 @@
 
     function detailRow(label, value, fieldKey, dataRow) {
         var rowEl = el('div', 'audit-detail-row');
+        rowEl.setAttribute('data-as-bind', String(label || '').replace(/\s/g, ''));
         var labelEl = el('span', 'audit-detail-row__label');
         if (fieldKey && dataRow && isAuditDisplayRequired(fieldKey, dataRow)) {
             labelEl.appendChild(el('span', 'audit-req', '*'));
@@ -996,6 +1000,7 @@
 
     function editRow(label, control, fieldKey, dataRow) {
         var rowEl = el('div', 'audit-detail-row');
+        rowEl.setAttribute('data-as-bind', String(label || '').replace(/\s/g, ''));
         var labelEl = el('span', 'audit-detail-row__label');
         if (fieldKey && dataRow && isAuditFieldRequired(fieldKey, dataRow)) {
             labelEl.appendChild(el('span', 'audit-req', '*'));
@@ -1548,6 +1553,18 @@
         if (banner) body.appendChild(banner);
     }
 
+    function auditSceneId(row) {
+        if (isSupplierAuditRow(row)) return 'subject.supplier';
+        if (isTraderAuditRow(row)) return 'subject.trader';
+        if (row && row.subjectType === '服务商') return 'subject.provider';
+        return 'subject.store';
+    }
+
+    function applyArchiveSurface(body, row, mode) {
+        if (!window.LfArchiveSchema || typeof window.LfArchiveSchema.syncSurface !== 'function') return;
+        window.LfArchiveSchema.syncSurface(body, auditSceneId(row), { mode: mode, record: row });
+    }
+
     function openAuditDetail(row) {
         closeAuditModals();
         var backdrop = el('div', 'erp-modal-backdrop');
@@ -1568,6 +1585,7 @@
         var body = el('div', 'erp-modal__body');
         appendStoreDuplicateReview(body, row);
         appendRegistrationFields(body, row);
+        applyArchiveSurface(body, row, 'detail');
         body.appendChild(el('div', 'supplier-detail-section-title', '状态信息'));
         body.appendChild(detailRow('审核状态', row.auditStatus));
         body.appendChild(detailRow('MDM状态', row.mdmStatus));
@@ -1593,6 +1611,7 @@
     function readEditableFromBody(body) {
         var out = {};
         body.querySelectorAll('[data-audit-field]').forEach(function (inp) {
+            if (inp.closest('[data-as-off="1"]')) return;
             var k = inp.getAttribute('data-audit-field');
             if (k) out[k] = inp.value;
         });
@@ -1696,6 +1715,7 @@
             body.appendChild(detailRow('当前环节', phaseLabel));
             body.appendChild(detailRow('审核状态', row.auditStatus));
             appendRegistrationFields(body, row);
+            applyArchiveSurface(body, row, 'detail');
             appendAuditLogTable(body, row.auditLogs);
             if (row.auditStatus === '待审核' || row.auditStatus === '待总监审核') {
                 appendOpinionBox(body);
@@ -1797,9 +1817,11 @@
                     body.removeChild(body.lastElementChild);
                 }
                 appendEditableFields(body, row, { onPartnerChange: partnerChangeHandler });
+                applyArchiveSurface(body, row, 'edit');
             }
 
             appendEditableFields(body, row, { onPartnerChange: partnerChangeHandler });
+            applyArchiveSurface(body, row, 'edit');
 
             var cancel = mkBtn('取消', false);
             cancel.addEventListener('click', function () {
@@ -1813,6 +1835,13 @@
                     showToast(entryErr, 'error');
                     return;
                 }
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.readSurfaceExtras === 'function') {
+                    var extraErr = window.LfArchiveSchema.readSurfaceExtras(body, row);
+                    if (extraErr) {
+                        showToast(extraErr, 'error');
+                        return;
+                    }
+                }
                 var vals = readEditableFromBody(body);
                 if (!validateAuditEdit(vals, row)) return;
                 applyEditableToRow(row, vals);
@@ -1823,6 +1852,13 @@
             });
             var submit = mkBtn('保存并提交', true);
             submit.addEventListener('click', function () {
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.readSurfaceExtras === 'function') {
+                    var extraErr = window.LfArchiveSchema.readSurfaceExtras(body, row);
+                    if (extraErr) {
+                        showToast(extraErr, 'error');
+                        return;
+                    }
+                }
                 var vals = readEditableFromBody(body);
                 if (!validateAuditEdit(vals, row)) return;
                 applyEditableToRow(row, vals);

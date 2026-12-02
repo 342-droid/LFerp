@@ -873,6 +873,17 @@
 
       root.innerHTML = html;
 
+      if (window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
+        var form = root.querySelector('.h5-form-root') || root;
+        window.LfArchiveSchema.syncSurface(form, 'subject.store', { mode: 'form' });
+        var hero = form.querySelector('.h5-hero-card');
+        var tips = form.querySelector('[data-as-surface="tips"]');
+        if (tips && hero) hero.insertAdjacentElement('afterend', tips);
+        var footer = form.querySelector('.h5-footer-bar');
+        form.querySelectorAll('[data-as-surface="fields"]').forEach(function (node) {
+          if (footer) form.insertBefore(node, footer);
+        });
+      }
       bindFormEvents();
       if (window.MdmEntryMaterials) {
         var entrySaved = st.entryMaterials || window.MdmEntryMaterials.load('store', st.name);
@@ -1369,7 +1380,9 @@
 
     function field(lab, req, inner, hint) {
       return (
-        '<div class="h5-field"><div class="h5-labrow"><label class="h5-lab">' +
+        '<div class="h5-field" data-as-bind="' +
+        esc(String(lab).replace(/\s/g, '')) +
+        '"><div class="h5-labrow"><label class="h5-lab">' +
         (req ? '<span class="req">*</span>' : '') +
         esc(lab) +
         '</label>' +
@@ -1397,6 +1410,12 @@
       if (el('f_region')) st.regionCascade = el('f_region').value;
       if (el('f_detail')) st.detailAddress = el('f_detail').value;
       if (el('f_phone')) st.contactPhone = el('f_phone').value;
+      st.archiveExtra = st.archiveExtra || {};
+      document.querySelectorAll('[data-as-extra]').forEach(function (node) {
+        var input = node.querySelector('[data-as-extra-input]');
+        if (!input) return;
+        st.archiveExtra[node.getAttribute('data-as-extra')] = input.value;
+      });
       if (el('f_code')) st.verifyCode = el('f_code').value;
       if (el('f_cname')) st.contactName = el('f_cname').value;
       if (window.MdmEntryMaterials) {

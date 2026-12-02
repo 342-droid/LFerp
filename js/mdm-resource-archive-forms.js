@@ -2431,6 +2431,7 @@
     }
 
     function firstArchiveBanner(kind) {
+        if (window.LfArchiveSchema) return null;
         var tip = document.createElement('div');
         tip.className = 'mdm-biz-tip';
         tip.setAttribute('role', 'note');
@@ -2686,7 +2687,8 @@
             ? ['主体名称', '供应商别名', '手机号码', '验证码', '联系人']
             : ['主体名称', '联系人', '手机号码', '验证码', '绑定BD'];
         hideLabeledRows(bundle.body, hide);
-        bundle.body.insertBefore(firstArchiveBanner(kind), bundle.body.firstChild);
+        var firstBanner = firstArchiveBanner(kind);
+        if (firstBanner) bundle.body.insertBefore(firstBanner, bundle.body.firstChild);
         bundle.kind = kind;
         return bundle;
     }

@@ -318,14 +318,47 @@
                 id: scene.id,
                 steps: flow.map(function (step) { return { title: step.title }; }),
                 placements: placements,
+                notices: defaultNotices(scene.id),
                 metrics: []
             };
         });
     }
 
+    function seedTips() {
+        return [
+            {
+                id: 'tip_contract',
+                text: '所填信息为合同签约的控件填充字段，请谨慎填写！',
+                strong: '请谨慎填写',
+                createdAt: '2026-11-30 10:00'
+            },
+            {
+                id: 'tip_first_store',
+                text: '以下为首个门店，和主体一起提交。这里只填这家实际业务自己的信息，创建后只在门店档案查看和编辑。联系人、手机取上方主体信息。营业执照、法人身份证、法人实名电话、整套结算信息写在下方主体资料里，保存后可在主体详情修改，并默认同步到这一家。',
+                strong: '首个门店',
+                createdAt: '2026-11-30 10:00'
+            },
+            {
+                id: 'tip_first_supplier',
+                text: '以下为首个供应商，和主体一起提交。这里只填这家实际业务自己的信息，创建后只在供应商档案查看和编辑。联系人、手机取上方主体信息。营业执照、法人身份证、法人实名电话、整套结算信息写在下方主体资料里，保存后可在主体详情修改，并默认同步到这一家。',
+                strong: '首个供应商',
+                createdAt: '2026-11-30 10:00'
+            }
+        ];
+    }
+
+    function defaultNotices(sceneId) {
+        if (String(sceneId || '').indexOf('subject.') !== 0) return [];
+        var list = [{ tipId: 'tip_contract', step: 0, hidden: false }];
+        if (sceneId === 'subject.store') list.push({ tipId: 'tip_first_store', step: 1, hidden: false });
+        if (sceneId === 'subject.supplier') list.push({ tipId: 'tip_first_supplier', step: 1, hidden: false });
+        return list;
+    }
+
     function seed() {
         return {
             version: 2,
+            tips: seedTips(),
             fields: systemFields().concat([
                 {
                     id: 'f_license_end',
@@ -453,6 +486,10 @@
                     if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
                     if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
                 }
+            });
+            if (!Array.isArray(data.tips)) data.tips = seedTips();
+            data.templates.forEach(function (tpl) {
+                if (!Array.isArray(tpl.notices)) tpl.notices = defaultNotices(tpl.id);
             });
             return data;
         } catch (e) {
@@ -584,6 +621,7 @@
         var i;
         for (i = 0; i < data.templates.length; i++) {
             if (data.templates[i].id === tpl.id) {
+                if (!Array.isArray(tpl.notices)) tpl.notices = data.templates[i].notices || [];
                 data.templates[i] = tpl;
                 write(data);
                 return;
@@ -911,10 +949,13 @@
         grids.forEach(function (grid) {
             if (!grid) return;
             Array.prototype.slice.call(grid.children).forEach(function (child) {
-                if (child.classList && child.classList.contains('mdm-biz-tip') && !child.hasAttribute('data-as-mounted')) keeps.push(child);
+                if (child.classList && child.classList.contains('mdm-biz-tip') && !child.hasAttribute('data-as-mounted')) {
+                    if (managedTip(child)) child.remove();
+                    else keeps.push(child);
+                }
             });
         });
-        modal.querySelectorAll('[data-as-row], [data-as-layout], [data-as-mounted], .subj-wiz__sec').forEach(function (node) {
+        modal.querySelectorAll('[data-as-row], [data-as-layout], [data-as-mounted], [data-as-tip], .subj-wiz__sec').forEach(function (node) {
             node.remove();
         });
         stampWidgets(modal);
@@ -974,6 +1015,7 @@
         if (keeps.length && grids[0]) {
             keeps.forEach(function (node) { grids[0].insertBefore(node, grids[0].firstChild); });
         }
+        grids.forEach(function (grid, stepIndex) { paintStepNotices(grid, sceneId, stepIndex); });
         paintStepTitles(modal, tpl);
         bindLive(modal);
     }
@@ -982,8 +1024,9 @@
         if (!form) return;
         var tpl = templateOf(sceneId);
         if (!tpl) return;
-        form.querySelectorAll('[data-as-row], [data-as-layout], [data-as-mounted]').forEach(function (node) { node.remove(); });
+        form.querySelectorAll('[data-as-row], [data-as-layout], [data-as-mounted], [data-as-tip]').forEach(function (node) { node.remove(); });
         stampWidgets(form);
+        form.insertAdjacentHTML('beforeend', noticesHtml(sceneId));
         var placed = {};
         var note = document.createElement('div');
         note.className = 'mdm-biz-tip';
@@ -1303,6 +1346,223 @@
         if (block && form) form.appendChild(block);
     }
 
+    function tipOf(id) {
+        var data = read();
+        var i;
+        for (i = 0; i < (data.tips || []).length; i++) if (data.tips[i].id === id) return data.tips[i];
+        return null;
+    }
+
+    function tipInner(tip) {
+        var text = String((tip && tip.text) || '');
+        var mark = String((tip && tip.strong) || '');
+        if (mark && text.indexOf(mark) >= 0) {
+            var at = text.indexOf(mark);
+            return esc(text.slice(0, at)) + '<strong>' + esc(mark) + '</strong>' + esc(text.slice(at + mark.length));
+        }
+        return esc(text);
+    }
+
+    function tipMarkup(tip) {
+        if (!tip) return '';
+        return '<div class="mdm-biz-tip" role="note" data-as-tip="' + esc(tip.id) + '">' + tipInner(tip) + '</div>';
+    }
+
+    function noticesHtml(sceneId, stepIndex) {
+        var tpl = templateOf(sceneId);
+        if (!tpl) return '';
+        var html = '';
+        (tpl.notices || []).forEach(function (notice) {
+            if (!notice || notice.hidden) return;
+            if (stepIndex != null && (notice.step || 0) !== stepIndex) return;
+            html += tipMarkup(tipOf(notice.tipId));
+        });
+        return html;
+    }
+
+    function paintStepNotices(grid, sceneId, stepIndex) {
+        var html = noticesHtml(sceneId, stepIndex);
+        if (grid && html) grid.insertAdjacentHTML('afterbegin', html);
+    }
+
+    function managedTip(node) {
+        var text = node && node.textContent ? node.textContent : '';
+        return text.indexOf('合同签约的控件填充字段') >= 0 || text.indexOf('以下为首个') >= 0 || text.indexOf('这里只填这家') >= 0;
+    }
+
+    function tipUsages(tipId) {
+        var data = read();
+        var hits = [];
+        data.templates.forEach(function (tpl) {
+            var scene = sceneOf(tpl.id);
+            (tpl.notices || []).forEach(function (notice) {
+                if (notice.tipId !== tipId) return;
+                hits.push({
+                    sceneId: tpl.id,
+                    sceneName: scene ? scene.name : tpl.id,
+                    step: notice.step || 0,
+                    hidden: !!notice.hidden
+                });
+            });
+        });
+        return hits;
+    }
+
+    function saveTip(tip, usages) {
+        var data = read();
+        var found = false;
+        var i;
+        data.tips = Array.isArray(data.tips) ? data.tips : [];
+        for (i = 0; i < data.tips.length; i++) {
+            if (data.tips[i].id === tip.id) {
+                tip.createdAt = data.tips[i].createdAt;
+                data.tips[i] = tip;
+                found = true;
+            }
+        }
+        if (!found) {
+            if (!tip.createdAt) tip.createdAt = nowText();
+            data.tips.unshift(tip);
+        }
+        var useMap = {};
+        (usages || []).forEach(function (row) {
+            if (!row || !row.sceneId) return;
+            useMap[row.sceneId] = { tipId: tip.id, step: Number(row.step) || 0, hidden: !!row.hidden };
+        });
+        data.templates.forEach(function (tpl) {
+            tpl.notices = (tpl.notices || []).filter(function (notice) { return notice.tipId !== tip.id; });
+            if (useMap[tpl.id]) tpl.notices.push(useMap[tpl.id]);
+        });
+        write(data);
+    }
+
+    function removeTip(id) {
+        var data = read();
+        data.tips = (data.tips || []).filter(function (tip) { return tip.id !== id; });
+        data.templates.forEach(function (tpl) {
+            tpl.notices = (tpl.notices || []).filter(function (notice) { return notice.tipId !== id; });
+        });
+        write(data);
+    }
+
+    function surfacesOf(sceneId) {
+        return {
+            'subject.store': ['BD端门店进件', 'H5门店注册', '入驻审核（门店）', '进件审核（门店）'],
+            'subject.supplier': ['入驻审核（供应商）', '进件审核（供应商）'],
+            'subject.trader': ['入驻审核（贸易商）'],
+            'subject.provider': ['入驻审核（服务商）']
+        }[sceneId] || [];
+    }
+
+    var SURFACE_ALIAS = {
+        '门店主体': '主体名称',
+        '绑定BD': '绑定BD',
+        '入驻方名称': '门店名称',
+        '老板/联系人姓名': '联系人',
+        '老板/负责人联系电话': '手机号码',
+        '短信验证码': '验证码'
+    };
+
+    function canonLabel(text) {
+        return String(text || '').replace(/\s/g, '').replace(/\*/g, '');
+    }
+
+    function writeSurfaceLabel(node, text, required) {
+        var lab = node.querySelector('.h5-lab, .audit-detail-row__label, .shop-h5-field-hd span');
+        if (!lab) return;
+        if (lab.closest('.shop-h5-field-hd')) {
+            lab.textContent = text;
+            if (required === true) lab.classList.add('shop-h5-req');
+            if (required === false) lab.classList.remove('shop-h5-req');
+            return;
+        }
+        var star = lab.querySelector('.req, .audit-req');
+        var showStar = required === true || (required == null && !!star);
+        lab.textContent = '';
+        if (showStar) {
+            var mark = global.document.createElement('span');
+            mark.className = lab.classList.contains('audit-detail-row__label') ? 'audit-req' : 'req';
+            mark.textContent = '*';
+            lab.appendChild(mark);
+        }
+        lab.appendChild(global.document.createTextNode(text));
+    }
+
+    function syncSurface(root, sceneId, opts) {
+        if (!root) return;
+        var tpl = templateOf(sceneId);
+        if (!tpl) return;
+        opts = opts || {};
+        var placed = {};
+        (tpl.placements || []).forEach(function (row) { placed[row.fieldId] = row; });
+        root.querySelectorAll('[data-as-surface]').forEach(function (node) { node.remove(); });
+        root.querySelectorAll('[data-entry-materials]').forEach(function (node) {
+            var host = node.closest('[data-as-bind]') || node;
+            if (!host.getAttribute('data-as-bind')) host.setAttribute('data-as-bind', '证照材料');
+        });
+        root.querySelectorAll('[data-as-bind]').forEach(function (node) {
+            var bind = canonLabel(node.getAttribute('data-as-bind'));
+            var name = SURFACE_ALIAS[bind] || bind;
+            var field = fieldOf('sys:' + name);
+            if (!field) return;
+            var place = placed[field.id];
+            if (!place) {
+                node.setAttribute('data-as-off', '1');
+                node.style.display = 'none';
+                return;
+            }
+            node.style.display = '';
+            node.removeAttribute('data-as-off');
+            if (node.hasAttribute('data-entry-materials') || node.querySelector('[data-entry-materials]')) return;
+            writeSurfaceLabel(node, field.label, place.required);
+        });
+        var tipHtml = opts.step == null ? noticesHtml(sceneId) : noticesHtml(sceneId, opts.step);
+        if (tipHtml) {
+            var tipBox = global.document.createElement('div');
+            tipBox.setAttribute('data-as-surface', 'tips');
+            tipBox.innerHTML = tipHtml;
+            root.insertBefore(tipBox, root.firstChild);
+        }
+        var extraHtml = '';
+        (tpl.placements || []).forEach(function (place) {
+            var field = fieldOf(place.fieldId);
+            if (!field || field.origin === 'system') return;
+            var value = opts.record && opts.record.archiveExtra ? opts.record.archiveExtra[field.id] : '';
+            var required = place.required === true;
+            var control = opts.mode === 'detail'
+                ? esc(value || '—')
+                : '<input class="erp-input h5-input shop-h5-input" data-as-extra-input value="' + esc(value || '') + '">';
+            extraHtml += '<div class="audit-detail-row h5-field shop-h5-field" data-as-extra="' + esc(field.id) + '"' +
+                (required ? ' data-as-required="1"' : '') + '>' +
+                '<span class="audit-detail-row__label h5-lab">' + (required ? '<span class="audit-req">*</span>' : '') + esc(field.label) + '</span>' +
+                '<span class="audit-detail-row__value">' + control + '</span></div>';
+        });
+        if (extraHtml) {
+            var extraBox = global.document.createElement('div');
+            extraBox.setAttribute('data-as-surface', 'fields');
+            extraBox.innerHTML = extraHtml;
+            root.appendChild(extraBox);
+        }
+    }
+
+    function readSurfaceExtras(root, record) {
+        if (!root || !record) return '';
+        var extra = record.archiveExtra || {};
+        var missing = '';
+        root.querySelectorAll('[data-as-extra]').forEach(function (node) {
+            var input = node.querySelector('[data-as-extra-input]');
+            if (!input) return;
+            var value = String(input.value || '').trim();
+            if (!value && node.getAttribute('data-as-required') === '1') {
+                var lab = node.querySelector('.audit-detail-row__label, .h5-lab');
+                missing = missing || ('请填写' + (lab ? lab.textContent.replace(/\*/g, '').trim() : ''));
+            }
+            extra[node.getAttribute('data-as-extra')] = value;
+        });
+        record.archiveExtra = extra;
+        return missing;
+    }
+
     global.LfArchiveSchema = {
         groups: GROUPS,
         scenes: SCENES,
@@ -1315,6 +1575,13 @@
         fieldOf: fieldOf,
         metricOf: metricOf,
         templateOf: templateOf,
+        tipOf: tipOf,
+        saveTip: saveTip,
+        removeTip: removeTip,
+        tipUsages: tipUsages,
+        surfacesOf: surfacesOf,
+        syncSurface: syncSurface,
+        readSurfaceExtras: readSurfaceExtras,
         saveField: saveField,
         removeField: removeField,
         saveMetric: saveMetric,
