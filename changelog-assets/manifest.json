@@ -902,6 +902,96 @@
     "status": "diff",
     "date": "2026-12-02"
   },
+  "2c8fcfa|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_party_all.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_people_anchor.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_people_bd.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_people_driver.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|MDM/mdm_people_purchaser.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_field.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_field_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_metric.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_metric_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_template.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_template_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_tip.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "2c8fcfa|SCM/basic_settings_archive_tip_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
   "32d75a3|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",

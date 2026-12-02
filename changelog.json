@@ -1,10 +1,115 @@
 {
-  "latestSha": "bd981b21fbd25cf33c82a4a572ac162d5e418434",
-  "total": 705,
+  "latestSha": "2c8fcfa0e73b6928214c74c9f12e08ee4c912f09",
+  "total": 706,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "2c8fcfa",
+          "type": "feat",
+          "text": "建档加工规则改回建档配置的字段排版",
+          "author": "sisi",
+          "time": "00:25",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "关系映射按选项列出枚举和映射值，数据类型各选项共用；关联接口的原生字段、请求参数和返回参数改回与其他字段同一套标签和字号"
+            }
+          ]
+        },
         {
           "sha": "bd981b2",
           "type": "feat",
