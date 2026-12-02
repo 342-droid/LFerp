@@ -82,8 +82,10 @@
 }
 .as-palette__item {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   min-height: 40px;
   padding: 8px 6px;
   border: 1px dashed #dcdfe6;
@@ -93,6 +95,16 @@
   color: #606266;
   cursor: grab;
   text-align: center;
+}
+.as-palette__mark,
+.as-canvas-field__ctl em {
+  display: block;
+  max-width: 100%;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 16px;
+  color: #909399;
+  word-break: break-all;
 }
 .as-palette__item:hover {
   border-color: #ff7019;

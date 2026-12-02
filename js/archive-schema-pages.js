@@ -398,9 +398,6 @@
             setRulePanels(this.value);
         });
         document.getElementById('asFormType').addEventListener('change', syncNativeExtra);
-        document.getElementById('asScopes').addEventListener('change', function () {
-            renderBringMap();
-        });
         document.getElementById('asAddMath').addEventListener('click', function () {
             var rows = readMath();
             rows.push({ fieldId: '', op: '+' });
@@ -445,7 +442,6 @@
         });
         document.getElementById('asOptions').addEventListener('input', function () {
             renderDependOptMap(readDepend() || {});
-            renderBringMap();
         });
         renderDepend(current && current.depend);
         if (current && current.origin === 'system') {
@@ -583,7 +579,6 @@
         else if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
         dataType.disabled = system || formType === 'date' || formType === 'time' || formType === 'datetime' || formType === 'file';
         renderDepend();
-        renderBringMap();
     }
 
     function nativeOptions() {
@@ -592,98 +587,15 @@
         }).filter(Boolean);
     }
 
-    function dependParentId(field) {
-        var depend = field && field.depend;
-        if (!depend) return '';
-        return depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
-    }
-
-    function dependValuesOf(field) {
-        var depend = field && field.depend;
-        if (!depend) return [];
-        return (depend.all && depend.all[0] && depend.all[0].values) || depend.values || [];
-    }
-
-    function bringCandidates() {
-        var selfId = qs('id');
-        var scopes = checkedScopes();
-        return S.read().fields.filter(function (field) {
-            if (field.id === selfId || field.origin === 'system') return false;
-            if (!scopes.length) return true;
-            return (field.scopes || []).some(function (scope) { return scopes.indexOf(scope) >= 0; });
-        });
-    }
-
-    function renderBringMap() {
-        var wrap = document.getElementById('asBringWrap');
-        var box = document.getElementById('asBringMap');
-        if (!wrap || !box) return;
-        var existing = qs('id') ? S.fieldOf(qs('id')) : null;
-        var system = !!(existing && existing.origin === 'system');
-        var formType = document.getElementById('asFormType').value;
-        var opts = nativeOptions();
-        wrap.hidden = system || (formType !== 'radio' && formType !== 'check');
-        if (wrap.hidden) {
-            box.innerHTML = '';
-            return;
-        }
-        if (opts.length < 2) {
-            box.innerHTML = '<p class="pts-rule-tip">先在上方填至少两个选项，再按选项勾下游字段。</p>';
-            return;
-        }
-        var parentId = qs('id');
-        var targets = bringCandidates();
-        if (!targets.length) {
-            box.innerHTML = '<p class="pts-rule-tip">还没有可带出的下游字段。先在字段库加其他字段，或勾相同的适用入口。</p>';
-            return;
-        }
-        box.innerHTML = opts.map(function (opt) {
-            return '<div class="as-depend-map__row" data-bring-opt="' + esc(opt) + '"><strong>当选项为「' + esc(opt) + '」</strong>' +
-                targets.map(function (field) {
-                    var values = parentId ? dependValuesOf(field) : [];
-                    var linked = !!(parentId && dependParentId(field) === parentId);
-                    var on = linked && (!values.length || values.indexOf(opt) >= 0) ? ' checked' : '';
-                    return '<label class="pts-rule-check-label"><input type="checkbox" data-bring-field value="' + esc(field.id) + '"' + on + '> ' + esc(field.label) + '</label>';
-                }).join('') + '</div>';
-        }).join('');
-    }
-
-    function readBringMap() {
-        var map = {};
-        document.querySelectorAll('#asBringMap [data-bring-opt]').forEach(function (row) {
-            map[row.getAttribute('data-bring-opt')] = Array.prototype.map.call(row.querySelectorAll('[data-bring-field]:checked'), function (node) {
-                return node.value;
-            });
-        });
-        return map;
-    }
-
-    function applyBring(parentId, map) {
-        if (!parentId) return;
-        S.read().fields.forEach(function (field) {
-            if (field.id === parentId || field.origin === 'system') return;
-            var listed = [];
-            Object.keys(map).forEach(function (opt) {
-                if ((map[opt] || []).indexOf(field.id) >= 0) listed.push(opt);
-            });
-            var linked = dependParentId(field) === parentId;
-            if (!listed.length) {
-                if (linked) {
-                    field.depend = null;
-                    S.saveField(field);
-                }
-                return;
-            }
-            var keepOpt = linked && field.depend && field.depend.optionsBy ? field.depend.optionsBy : null;
-            field.depend = { all: [{ fieldId: parentId, values: listed }], fieldId: parentId, values: listed };
-            if (keepOpt) field.depend.optionsBy = keepOpt;
-            S.saveField(field);
-        });
-    }
-
     function checkedScopes() {
         return Array.prototype.map.call(document.querySelectorAll('input[name="asScope"]:checked'), function (node) {
             return node.value;
+        });
+    }
+
+    function labelTaken(label, exceptId) {
+        return S.read().fields.some(function (field) {
+            return field.id !== exceptId && field.label === label;
         });
     }
 
@@ -693,6 +605,10 @@
             var systemLabel = document.getElementById('asLabel').value.trim();
             if (!systemLabel || systemLabel.length > 20) {
                 toast('字段显示名不能为空，最多 20 个字符', 'error');
+                return;
+            }
+            if (labelTaken(systemLabel, existing.id)) {
+                toast('字段显示名已存在，不能重复', 'error');
                 return;
             }
             existing.label = systemLabel;
@@ -711,6 +627,10 @@
         var desc = document.getElementById('asDesc').value.trim();
         if (!/^[\u4e00-\u9fffA-Za-z0-9]{1,20}$/.test(label)) {
             toast('字段显示名只支持中文、英文、数字，最多 20 个字符', 'error');
+            return;
+        }
+        if (labelTaken(label, qs('id'))) {
+            toast('字段显示名已存在，不能重复', 'error');
             return;
         }
         if (!/^[A-Za-z][A-Za-z0-9_]{0,13}$/.test(suffix) || code.length > 20) {
@@ -809,9 +729,6 @@
             }
         }
         S.saveField(field);
-        if (kind === 'native' && (field.formType === 'radio' || field.formType === 'check')) {
-            applyBring(field.id, readBringMap());
-        }
         toast('已保存字段');
         window.location.href = 'basic_settings_archive_field.html';
     }
