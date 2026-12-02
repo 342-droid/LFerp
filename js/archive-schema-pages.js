@@ -320,8 +320,9 @@
         }).join('');
     }
 
-    function resultTypeOptions(selected) {
+    function mapTypeOptions(selected) {
         var types = [
+            { id: '', label: '选择数据类型' },
             { id: 'string', label: '字符串string' },
             { id: 'int', label: '整数数值int' },
             { id: 'float', label: '小数数值float' }
@@ -356,25 +357,28 @@
         } else {
             rows = src ? [{ match: '等于', value: '', result: '' }] : [];
         }
-        var resultType = rule.resultType || 'string';
+        var resultType = rule.resultType === 'string' || rule.resultType === 'int' || rule.resultType === 'float' ? rule.resultType : '';
         box.innerHTML = rows.map(function (row, index) {
-            var left = selectLike
-                ? '<span class="as-map-idx">选项' + (index + 1) + '</span><input class="erp-input as-map-enum" data-map-match value="' + esc(row.match || '') + '" readonly>'
+            var controls = selectLike
+                ? '<input class="erp-input as-map-enum" data-map-match value="' + esc(row.match || '') + '" readonly>'
                 : '<select class="erp-select as-map-op" data-map-match>' + S.matches.map(function (item) {
                     return '<option value="' + item + '"' + (row.match === item ? ' selected' : '') + '>' + item + '</option>';
                 }).join('') + '</select>' +
-                '<input class="erp-input" data-map-value placeholder="输入值" value="' + esc(row.value || '') + '"' +
+                '<input class="erp-input as-map-value" data-map-value placeholder="输入值" value="' + esc(row.value || '') + '"' +
                 (row.match === '为空' || row.match === '不为空' ? ' hidden' : '') + '>';
-            var type = selectLike && index === 0
-                ? '<select class="erp-select as-map-type" id="asMapResultType">' + resultTypeOptions(resultType) + '</select>'
+            var type = selectLike
+                ? '<select class="erp-select as-map-type" data-map-type>' + mapTypeOptions(resultType) + '</select>'
                 : '';
             var remove = !selectLike && rows.length > 1
                 ? '<button type="button" class="erp-btn" data-map-remove>移除</button>'
                 : '';
-            return '<div class="as-math-row">' + left +
+            var label = selectLike ? ('选项' + (index + 1)) : (index ? '' : '条件');
+            return '<div class="pts-rule-field">' +
+                '<div class="pts-rule-field__label">' + label + '</div>' +
+                '<div class="pts-rule-field__control"><div class="as-math-row">' + controls +
                 '<span class="as-map-then">则 衍生字段=</span>' +
-                '<input class="erp-input" data-map-result value="' + esc(row.result || '') + '">' +
-                type + remove + '</div>';
+                '<input class="erp-input as-map-result" data-map-result value="' + esc(row.result || '') + '">' +
+                type + remove + '</div></div></div>';
         }).join('');
         if (!src) box.innerHTML = '';
         else if (selectLike && !rows.length) box.innerHTML = '<p class="pts-rule-tip">这个选择字段还没有可列出的枚举。</p>';
@@ -382,8 +386,8 @@
         if (tip) {
             tip.textContent = !src ? '先选择来源字段。选择类会列出枚举；输入类按匹配规则映射。'
                 : (selectLike
-                    ? '选择类：每个枚举填一条映射结果。结果类型可选字符串、整数或小数。'
-                    : '输入类：等于是记录值与输入值相同；不等于是不同；包含是记录值里含有输入值；不包含是记录值里不能有输入值；为空、不为空不用填输入值。结果是字符串。');
+                    ? '每个枚举填一条映射值。各选项写入同一个衍生字段，数据类型选一次，每一行都会一起变。'
+                    : '等于是记录值与输入值相同；不等于是不同；包含是记录值里含有输入值；不包含是记录值里不能有输入值；为空、不为空不用填输入值。结果是字符串。');
         }
     }
 
@@ -391,7 +395,7 @@
         var source = document.getElementById('asMapSource');
         var src = S.fieldOf(source && source.value);
         var selectLike = isSelectField(src);
-        var typeNode = document.getElementById('asMapResultType');
+        var typeNode = document.querySelector('#asMapRows [data-map-type]');
         var rows = Array.prototype.map.call(document.querySelectorAll('#asMapRows .as-math-row'), function (row) {
             var matchNode = row.querySelector('[data-map-match]');
             return {
@@ -520,6 +524,13 @@
             renderMap(map);
         });
         document.getElementById('asMapRows').addEventListener('change', function (event) {
+            var type = event.target.closest('[data-map-type]');
+            if (type) {
+                document.querySelectorAll('#asMapRows [data-map-type]').forEach(function (node) {
+                    node.value = type.value;
+                });
+                return;
+            }
             var match = event.target.closest('[data-map-match]');
             if (!match || match.tagName !== 'SELECT') return;
             var value = match.parentNode.querySelector('[data-map-value]');
@@ -816,7 +827,11 @@
                     toast('请把关系映射的条件和结果填完整', 'error');
                     return;
                 }
-                var mapType = mapSelect ? (map.resultType || 'string') : 'string';
+                if (mapSelect && !map.resultType) {
+                    toast('请选择数据类型', 'error');
+                    return;
+                }
+                var mapType = mapSelect ? map.resultType : 'string';
                 if (mapType === 'int' && map.rows.some(function (row) { return !/^-?\d+$/.test(String(row.result).trim()); })) {
                     toast('整数映射结果只能填整数', 'error');
                     return;
