@@ -240,7 +240,7 @@
 
     function numberFields(exceptId) {
         return S.read().fields.filter(function (field) {
-            return field.id !== exceptId && field.dataType === 'number';
+            return field.id !== exceptId && S.isNumericType(field.dataType);
         });
     }
 
@@ -284,7 +284,7 @@
                     return '<option value="' + item + '"' + (row.op === item ? ' selected' : '') + '>' + item + '</option>';
                 }).join('') + '</select>';
             return '<div class="as-math-row">' + op +
-                '<select class="erp-select" data-math-field>' + fieldOptions(fields, row.fieldId, '选择数值字段') + '</select>' +
+                '<select class="erp-select" data-math-field>' + fieldOptions(fields, row.fieldId, '选择整数或小数字段') + '</select>' +
                 (index ? '<button type="button" class="erp-btn" data-math-remove>移除</button>' : '') +
                 '</div>';
         }).join('');
@@ -374,7 +374,11 @@
         document.getElementById('asDesc').value = current ? (current.desc || '') : '';
         document.getElementById('asScopes').innerHTML = scopeChecks(current ? current.scopes : ['主体']);
         document.getElementById('asFormType').value = current && current.formType ? current.formType : 'input';
-        document.getElementById('asDataType').value = current && current.dataType ? current.dataType : 'string';
+        var dataTypeVal = current && current.dataType ? current.dataType : 'string';
+        if (dataTypeVal === 'number') dataTypeVal = 'float';
+        document.getElementById('asDataType').value = dataTypeVal;
+        var mathResult = document.getElementById('asMathResult');
+        if (mathResult) mathResult.value = current && current.kind === 'derived' && current.dataType === 'int' ? 'int' : 'float';
         document.getElementById('asOptions').value = current && current.options ? current.options.join('\n') : '';
         setKindPanels(kind);
         var ruleType = current && current.rule ? current.rule.type : 'math';
@@ -565,7 +569,7 @@
             if (formType === 'file' || formType === 'radio' || formType === 'check') opt.disabled = opt.value !== 'string';
             else if (formType === 'date') opt.disabled = opt.value !== 'date';
             else if (formType === 'time') opt.disabled = opt.value !== 'time';
-            else if (formType === 'input') opt.disabled = opt.value === 'date' || opt.value === 'time';
+            else if (formType === 'input') opt.disabled = opt.value !== 'string' && opt.value !== 'int' && opt.value !== 'float';
             else opt.disabled = false;
         });
         if (formType === 'date') dataType.value = 'date';
@@ -664,10 +668,10 @@
             if (ruleType === 'math') {
                 var math = readMath().filter(function (row) { return row.fieldId; });
                 if (math.length < 2) {
-                    toast('四则运算至少选择两个数值字段', 'error');
+                    toast('四则运算至少选择两个整数或小数字段', 'error');
                     return;
                 }
-                field.dataType = 'number';
+                field.dataType = document.getElementById('asMathResult').value === 'int' ? 'int' : 'float';
                 field.rule = { type: 'math', math: math };
             } else if (ruleType === 'map') {
                 var map = readMap();
@@ -746,7 +750,7 @@
             if (rule.value === 'math') pool = numbers;
             else if (rule.value === 'due') pool = dates;
             source.innerHTML = fieldOptions(pool, current && current.rule && (current.rule.fieldId || current.rule.left), '选择字段');
-            right.innerHTML = fieldOptions(numbers, current && current.rule && current.rule.right, '选择数值字段');
+            right.innerHTML = fieldOptions(numbers, current && current.rule && current.rule.right, '选择整数或小数字段');
         }
         syncMetricRule();
     }
@@ -799,7 +803,7 @@
                 toast('四则运算需要两个不同的来源', 'error');
                 return;
             }
-            dataType = 'number';
+            dataType = 'float';
         }
         S.saveMetric({
             id: qs('id') || ('m_' + Date.now()),
