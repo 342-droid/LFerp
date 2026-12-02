@@ -1,10 +1,60 @@
 {
-  "latestSha": "2c8fcfa0e73b6928214c74c9f12e08ee4c912f09",
-  "total": 706,
+  "latestSha": "3792827b119dea56873b225b3d331aee1921ec27",
+  "total": 707,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "3792827",
+          "type": "feat",
+          "text": "关系映射无枚举提示跟到来源字段下方",
+          "author": "sisi",
+          "time": "00:29",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "选择类来源还没有枚举时，「这个选择字段还没有可列出的枚举」改到「来源字段」下拉正下方，与控件左对齐"
+            }
+          ]
+        },
         {
           "sha": "2c8fcfa",
           "type": "feat",
