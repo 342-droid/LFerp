@@ -164,10 +164,11 @@
                             <div class="pts-rule-field__label"><span class="erp-req">*</span>来源字段</div>
                             <div class="pts-rule-field__control">
                                 <select class="erp-select" id="asMapSource"></select>
+                                <p class="pts-rule-tip" id="asMapEmpty" hidden>这个选择字段还没有可列出的枚举。</p>
                             </div>
                         </div>
                         <div id="asMapRows"></div>
-                        <div class="pts-rule-field">
+                        <div class="pts-rule-field" id="asMapExtra">
                             <div class="pts-rule-field__label"></div>
                             <div class="pts-rule-field__control">
                                 <button type="button" class="erp-btn as-inline-add" id="asAddMap">+ 增加</button>
@@ -224,6 +225,6 @@
     </div>
     <script src="../js/common.js"></script>
     <script src="../js/archive-schema-store.js?v=20261202-api"></script>
-    <script src="../js/archive-schema-pages.js?v=20261203-rule"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-empty"></script>
 </body>
 </html>

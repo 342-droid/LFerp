@@ -336,7 +336,9 @@
         var source = document.getElementById('asMapSource');
         var box = document.getElementById('asMapRows');
         var add = document.getElementById('asAddMap');
+        var extra = document.getElementById('asMapExtra');
         var tip = document.getElementById('asMapTip');
+        var empty = document.getElementById('asMapEmpty');
         if (!source || !box) return;
         rule = rule || {};
         var selected = rule.sourceId || source.value || '';
@@ -380,9 +382,11 @@
                 '<input class="erp-input as-map-result" data-map-result value="' + esc(row.result || '') + '">' +
                 type + remove + '</div></div></div>';
         }).join('');
-        if (!src) box.innerHTML = '';
-        else if (selectLike && !rows.length) box.innerHTML = '<p class="pts-rule-tip">这个选择字段还没有可列出的枚举。</p>';
+        var noEnum = !!(src && selectLike && !rows.length);
+        if (!src || noEnum) box.innerHTML = '';
+        if (empty) empty.hidden = !noEnum;
         if (add) add.hidden = !src || selectLike;
+        if (extra) extra.hidden = noEnum;
         if (tip) {
             tip.textContent = !src ? '先选择来源字段。选择类会列出枚举；输入类按匹配规则映射。'
                 : (selectLike
