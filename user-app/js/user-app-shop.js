@@ -4740,6 +4740,9 @@
     if (global.UaSeckill && typeof global.UaSeckill.mountDemoPanel === 'function') {
       global.UaSeckill.mountDemoPanel({ className: 'ua-sk-demo--cart' });
     }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--cart');
+    }
     layoutLiveRoomLeftDemos();
     scheduleLiveRoomLeftDemos();
     setTimeout(layoutLiveRoomLeftDemos, 300);
@@ -5216,6 +5219,9 @@
         className: 'ua-sale-time-demo--confirm',
         variant: 'checkout'
       });
+    }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--confirm');
     }
 
     renderConfirmBody();

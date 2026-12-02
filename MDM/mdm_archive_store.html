@@ -331,8 +331,8 @@
                         <label>门店状态</label>
                         <select id="qStoreStatus" style="height:36px;min-width:120px;border:1px solid #ddd;border-radius:3px;padding:0 8px;">
                             <option value="">全部</option>
-                            <option value="normal">已启用</option>
-                            <option value="stopped">已停用</option>
+                            <option value="normal">营业中</option>
+                            <option value="stopped">暂停营业</option>
                         </select>
                     </div>
                     <div class="form-group" hidden aria-hidden="true"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
@@ -396,7 +396,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">营业中</span></td>
                                 <td>2026-08-01 09:00:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -423,7 +423,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">营业中</span></td>
                                 <td>2026-08-18 16:20:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -449,7 +449,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">已停用</span></td>
+                                <td><span class="status inactive">暂停营业</span></td>
                                 <td>2026-04-29T22:53:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -476,7 +476,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">营业中</span></td>
                                 <td>2026-04-20 10:22:11</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -503,7 +503,7 @@
                                 <td>进件中</td>
                                 <td>未提交</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">营业中</span></td>
                                 <td>2026-04-19 15:01:44</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -529,7 +529,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">已停用</span></td>
+                                <td><span class="status inactive">暂停营业</span></td>
                                 <td>2026-04-18 09:33:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -544,7 +544,7 @@
     <script src="../js/pagination.js"></script>
     <script src="../js/form-utils.js"></script>
     <script src="../js/modal-manager.js"></script>
-    <script src="../js/mdm-archive-enable-disable.js?v=20261124-archive"></script>
+    <script src="../js/mdm-archive-enable-disable.js?v=20261130-demo0"></script>
     <script src="../js/page-manager.js?v=store-freeze-states"></script>
     <script src="../js/mdm-onboard-address.js?v=20260826-name-tip-wrap"></script>
     <script src="../js/mdm-store-region-cascader.js?v=20260909-store-code"></script>
@@ -568,7 +568,7 @@
     <script src="../js/basic-settings-contract.js?v=20261117-entry-audit"></script>
     <script src="../js/mdm-archive-detail-drawer.js?v=20261118-no-peer"></script>
     <script src="../js/mdm-system-default-store.js?v=20260827-sys-default"></script>
-    <script src="../js/mdm-erp-lists.js?v=20261124-archive"></script>
+    <script src="../js/mdm-erp-lists.js?v=20261130-pause"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         MdmErpLists.initArchiveStore();

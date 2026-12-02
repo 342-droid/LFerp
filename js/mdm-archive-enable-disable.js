@@ -1,7 +1,9 @@
 /**
- * 门店档案 / 仓库档案 · 停启用预检弹窗（原型）
+ * 门店档案 / 仓库档案 · 启停预检弹窗（原型）
+ * 门店：暂停营业 / 重新营业（软暂停：已付履约继续，禁新下单）
+ * 仓库：停用 / 启用（未处理内容硬阻断）
  * 共享状态：
- * - lferp_store_disabled_v1：供 C 端选店拦截
+ * - lferp_store_disabled_v1：供 C 端选店拦截（disabled=暂停营业）
  * - lferp_warehouse_disabled_v1：业务伙伴仓库档案权威启停，仓储侧履约副本同步读取
  */
 (function (global) {
@@ -188,70 +190,80 @@
   function buildStorePrecheck(tr) {
     var blocksRaw = tr.getAttribute('data-disable-blocks') || '';
     var warnsRaw = tr.getAttribute('data-disable-warns') || '';
-    /* 默认演示：有在途则硬阻断；干净行可设 data-disable-blocks="" */
+    /* 软暂停：已付履约/代采/售后/提现不硬阻断；默认演示写入影响提示 */
     if (!tr.hasAttribute('data-disable-blocks')) {
-      blocksRaw = 'retail:1,proxy:0,aftersale:0,withdraw:0';
+      blocksRaw = '';
     }
     if (!tr.hasAttribute('data-disable-warns')) {
-      warnsRaw = 'pendingPay:1,bind:36,balance:128.5';
+      warnsRaw = 'pendingPay:1,fulfill:1,proxy:0,aftersale:0,withdraw:0,bind:36,balance:128.5';
     }
     var blocks = parseCountMap(blocksRaw);
     var warns = parseCountMap(warnsRaw);
     var hardBlocks = [];
     var warnings = [];
-    if (blocks.retail > 0) {
-      hardBlocks.push({
-        code: 'H1',
-        message: '仍有 ' + blocks.retail + ' 笔依赖本店作业的未完结零售订单，无法停用',
-        count: blocks.retail,
-        jumpHint: '零售订单'
-      });
-    }
-    if (blocks.proxy > 0) {
-      hardBlocks.push({
-        code: 'H1b',
-        message: '仍有 ' + blocks.proxy + ' 笔未完结进货单（代采），无法停用',
-        count: blocks.proxy,
-        jumpHint: '代采订单'
-      });
-    }
-    if (blocks.aftersale > 0) {
-      hardBlocks.push({
-        code: 'H2',
-        message: '仍有 ' + blocks.aftersale + ' 笔未完结售后，无法停用',
-        count: blocks.aftersale,
-        jumpHint: '售后单'
-      });
-    }
-    if (blocks.withdraw > 0) {
-      hardBlocks.push({
-        code: 'H5',
-        message: '仍有 ' + blocks.withdraw + ' 笔处理中提现，无法停用',
-        count: blocks.withdraw,
-        jumpHint: '提现记录'
-      });
-    }
+    /* 兼容旧演示属性：retail/proxy 等改作影响提示，不再硬阻断 */
+    var fulfill = Number(warns.fulfill || blocks.retail || 0);
+    var proxy = Number(warns.proxy || blocks.proxy || 0);
+    var aftersale = Number(warns.aftersale || blocks.aftersale || 0);
+    var withdraw = Number(warns.withdraw || blocks.withdraw || 0);
     if (warns.pendingPay > 0) {
       warnings.push({
         code: 'W-pay',
-        message: '存在 ' + warns.pendingPay + ' 笔待支付订单：自提系统关闭并释放占用，原链路有效的快递到家订单可继续支付'
+        message:
+          '存在 ' +
+          warns.pendingPay +
+          ' 笔待支付订单：暂停成功后自提单系统关闭并告知用户；原链路有效的快递到家订单可继续支付'
+      });
+    }
+    if (fulfill > 0) {
+      warnings.push({
+        code: 'W-fulfill',
+        message:
+          '仍有 ' +
+          fulfill +
+          ' 笔已付未完结零售（待接单及之后）：暂停后继续履约，不阻断暂停营业'
+      });
+    }
+    if (proxy > 0) {
+      warnings.push({
+        code: 'W-proxy',
+        message: '仍有 ' + proxy + ' 笔未完结代采：暂停后可继续处理'
+      });
+    }
+    if (aftersale > 0) {
+      warnings.push({
+        code: 'W-as',
+        message: '仍有 ' + aftersale + ' 笔未完结售后：暂停后可继续处理'
+      });
+    }
+    if (withdraw > 0) {
+      warnings.push({
+        code: 'W-wd',
+        message: '仍有 ' + withdraw + ' 笔处理中提现：暂停后可继续'
       });
     }
     if (warns.bind > 0) {
       warnings.push({
         code: 'W-bind',
-        message: '仍有 ' + warns.bind + ' 名绑定客户；按首次绑定时间自动切换其他启用门店，无其他有效门店则切至系统默认门店'
+        message:
+          '仍有 ' +
+          warns.bind +
+          ' 名绑定客户；暂停后引导用户自选其他已绑定营业中门店，无可选门店时切至系统默认门店并告知'
       });
     }
     if (warns.balance > 0) {
       warnings.push({
         code: 'W-bal',
-        message: '钱包可用余额 ¥' + warns.balance + '：停用后可提现，不可充值/余额支付'
+        message: '钱包可用余额 ¥' + warns.balance + '：暂停后可充值、提现与余额支付；用户不可再经本店新下单'
       });
     }
     warnings.push({
+      code: 'W-biz',
+      message: '暂停后禁止新零售/代采/直播下单及扫码进店；工作台不可开直播、不可进货；履约/核销/充值/提现保留'
+    });
+    warnings.push({
       code: 'W-wh',
-      message: '关联仓库不会因本店停用而关闭'
+      message: '关联仓库不会因本店暂停营业而关闭'
     });
     return {
       canDisable: hardBlocks.length === 0,
@@ -279,17 +291,33 @@
         return s.trim();
       })
       .filter(Boolean);
-    if (blocks.refStores > 0) {
+    /* 引用门店：仅「营业中」计入阻断；均已暂停营业或已改绑则不阻断 */
+    var activeRefNames = refNames.filter(function (n) {
+      return !isStoreDisabledByMeta({ name: n });
+    });
+    var activeRefCount = refNames.length ? activeRefNames.length : Number(blocks.refStores || 0);
+    if (activeRefCount > 0) {
       hardBlocks.push({
         code: 'W-H0',
         message:
           '仍有 ' +
-          blocks.refStores +
-          ' 家启用门店使用该仓库' +
-          (refNames.length ? '（' + refNames.slice(0, 3).join('、') + (refNames.length > 3 ? '…' : '') + '）' : '') +
-          '，请先停用相关门店或调整履约仓后再停用仓库',
-        count: blocks.refStores,
+          activeRefCount +
+          ' 家营业中门店引用该仓库' +
+          (activeRefNames.length
+            ? '（' + activeRefNames.slice(0, 3).join('、') + (activeRefNames.length > 3 ? '…' : '') + '）'
+            : '') +
+          '，请先暂停相关门店或改绑履约仓后再停用仓库',
+        count: activeRefCount,
         jumpHint: '门店档案'
+      });
+    } else if (refNames.length && refNames.length > activeRefNames.length) {
+      warnings.push({
+        code: 'W-ref-paused',
+        message:
+          '引用门店均已暂停营业（' +
+          refNames.slice(0, 3).join('、') +
+          (refNames.length > 3 ? '…' : '') +
+          '），不阻断停仓；停店不会自动停仓'
       });
     }
     if (blocks.outbound > 0) {
@@ -354,7 +382,7 @@
         '<div id="mdmArchEdWarn" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid #ffe58f;background:#fffbe6;border-radius:6px"></div>' +
         '<div id="mdmArchEdForm" style="display:none">' +
         '<div class="form-group" style="margin-bottom:12px">' +
-        '<label style="display:block;margin-bottom:6px;font-size:13px">停用原因 <span style="color:#f5222d">*</span></label>' +
+        '<label style="display:block;margin-bottom:6px;font-size:13px"><span id="mdmArchEdReasonLabel">停用原因</span> <span style="color:#f5222d">*</span></label>' +
         '<select id="mdmArchEdReason" style="width:100%;height:36px;border:1px solid #ddd;border-radius:4px;padding:0 8px"></select>' +
         '</div>' +
         '<div class="form-group" id="mdmArchEdReasonOtherWrap" style="display:none;margin-bottom:12px">' +
@@ -363,7 +391,7 @@
         '</div>' +
         '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;font-size:13px;cursor:pointer">' +
         '<input type="checkbox" id="mdmArchEdAck" style="margin-top:3px">' +
-        '<span>我已知晓停用影响，并确认已评估上述风险</span>' +
+        '<span id="mdmArchEdAckText">我已知晓停用影响，并确认已评估上述风险</span>' +
         '</label>' +
         '<div class="form-group" style="margin-bottom:0">' +
         '<label style="display:block;margin-bottom:6px;font-size:13px">输入名称确认 <span style="color:#f5222d">*</span></label>' +
@@ -450,26 +478,41 @@
     var reasonOther = document.getElementById('mdmArchEdReasonOther');
     var entityName = String(opts.entityName || '').trim();
     var isDisable = opts.mode !== 'enable';
+    var isStore = opts.entityType === 'store';
+    var pauseVerb = isStore ? '暂停营业' : '停用';
+    var resumeVerb = isStore ? '重新营业' : '启用';
     document.getElementById('mdmArchEdCancel').style.display = '';
     var precheck = opts.precheck || { canDisable: true, hardBlocks: [], warnings: [] };
+    var reasonLabel = document.getElementById('mdmArchEdReasonLabel');
+    var ackText = document.getElementById('mdmArchEdAckText');
+    if (reasonLabel) reasonLabel.textContent = isStore ? '暂停原因' : '停用原因';
+    if (ackText) {
+      ackText.textContent = isStore
+        ? '我已知晓暂停营业影响，并确认已评估上述风险'
+        : '我已知晓停用影响，并确认已评估上述风险';
+    }
 
     titleEl.textContent = isDisable
       ? opts.entityType === 'warehouse'
         ? '停用仓库'
-        : '停用门店'
+        : '暂停营业'
       : opts.entityType === 'warehouse'
         ? '启用仓库'
-        : '启用门店';
+        : '重新营业';
 
     if (!isDisable) {
-      leadEl.textContent = opts.lead || '确认启用「' + entityName + '」？启用后恢复经营/作业能力。';
+      leadEl.textContent =
+        opts.lead ||
+        (isStore
+          ? '确认「' + entityName + '」重新营业？恢复后用户可再次通过本店下单；不会自动把已切走的用户切回。'
+          : '确认启用「' + entityName + '」？启用后恢复经营/作业能力。');
       hardEl.style.display = 'none';
       warnEl.style.display = 'none';
       formEl.style.display = 'none';
       enableBody.style.display = 'block';
       enableBody.textContent = '';
       okBtn.disabled = false;
-      okBtn.textContent = '确认启用';
+      okBtn.textContent = '确认' + resumeVerb;
       okBtn.onclick = function () {
         modal.style.display = 'none';
         if (typeof opts.onConfirm === 'function') opts.onConfirm({ mode: 'enable' });
@@ -481,10 +524,10 @@
     leadEl.textContent =
       opts.lead ||
       (opts.entityType === 'warehouse'
-        ? '停用后该仓不再承接新的分配/出入库；仓储侧履约仓库同步为停用；关联门店状态不会自动变更。'
-        : '停用后用户 APP 不可再选择该门店；不可新下零售/代采单；可提现，不可充值与余额支付；关联仓库不联动停用。');
+        ? '停用后该仓不再承接新的分配/出入库；仓储侧履约仓库同步为停用；仅当无营业中门店引用（引用门店均已暂停或已改绑）且无未处理内容时可停仓。'
+        : '暂停营业后用户不可再经本店新下单；已付订单继续履约；可充值/提现/余额支付；待支付自提单系统关闭并告知用户；关联仓库不联动停用。');
 
-    hardEl.innerHTML = listHtml('无法停用，请先处理：', precheck.hardBlocks, 'hard');
+    hardEl.innerHTML = listHtml('无法' + pauseVerb + '，请先处理：', precheck.hardBlocks, 'hard');
     hardEl.style.display = precheck.hardBlocks.length ? 'block' : 'none';
     warnEl.innerHTML = listHtml('请确认以下影响：', precheck.warnings, 'warn');
     warnEl.style.display = precheck.warnings.length ? 'block' : 'none';
@@ -493,7 +536,7 @@
     var blocked = !precheck.canDisable;
     if (blocked) { warnEl.style.display = 'none'; document.getElementById('mdmArchEdCancel').style.display = 'none'; }
     formEl.style.display = blocked ? 'none' : 'block';
-    okBtn.textContent = blocked ? '关闭' : '确认停用';
+    okBtn.textContent = blocked ? '关闭' : '确认' + pauseVerb;
     okBtn.disabled = false;
     if (blocked) {
       okBtn.onclick = function () {
@@ -512,7 +555,7 @@
     nameInput.placeholder = '请输入 ' + entityName;
     okBtn.onclick = function () {
       if (!ack.checked) {
-        if (typeof showToast === 'function') showToast('请勾选已知晓停用影响', 'error');
+        if (typeof showToast === 'function') showToast('请勾选已知晓' + pauseVerb + '影响', 'error');
         return;
       }
       if (String(nameInput.value || '').trim() !== entityName) {
@@ -523,7 +566,7 @@
       if (reason === '其他') {
         var other = String(reasonOther.value || '').trim();
         if (!other) {
-          if (typeof showToast === 'function') showToast('请补充停用说明', 'error');
+          if (typeof showToast === 'function') showToast('请补充' + pauseVerb + '说明', 'error');
           return;
         }
         reason = '其他：' + other;
@@ -544,26 +587,35 @@
     modal.style.display = 'block';
   }
 
-  /** 面向 C 端用户的可读文案 */
+  /** 面向 C 端用户的可读文案（不展示暂停原因） */
   function userFacingDisabledCopy(storeName) {
     var name = String(storeName || '该门店').trim() || '该门店';
     return {
-      title: '暂时无法进入该门店',
+      title: '门店已暂停营业',
       scan:
         '「' +
         name +
-        '」暂时无法进入，请选择其他门店继续购物。',
+        '」已暂停营业，暂时无法进入。请选择其他门店继续购物。',
       switch:
         '「' +
         name +
-        '」已停用，无法切换到这家店。请选择其他门店。',
+        '」已暂停营业，无法切换到这家店。请选择其他门店。',
       current:
         '您当前所在的「' +
         name +
-        '」已停用。请先切换到其他门店，再继续购物。',
+        '」已暂停营业。请选择其他已绑定门店继续购物。',
+      choose:
+        '「' +
+        name +
+        '」已暂停营业。请选择其他已绑定门店下单。',
+      fallbackDefault:
+        '「' +
+        name +
+        '」已暂停营业，暂无其他可选门店，已为您切换至默认门店。',
+      retryLater: '暂时无法完成切店，请稍后重试。',
       staffBanner:
-        '本门店已停用，新增业务已暂停；提现、资料维护、历史订单及售后仍可按原权限操作。',
-      bdBanner: '当前切入的门店已停用。用户无法进入该店；请切换到其他启用中的门店开展业务。'
+        '本门店已暂停营业：不可开直播、不可进货；履约/核销/充值/提现仍可操作；用户端不可经本店新下单。',
+      bdBanner: '当前切入的门店已暂停营业。用户无法进入该店；请切换到其他营业中的门店开展业务。'
     };
   }
 
@@ -576,17 +628,43 @@
     var message = opts.message || copy.scan;
     var primaryText = opts.primaryText || '我知道了';
     var secondaryText = opts.secondaryText || '';
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<div id="lferpStoreDisabledNotice" style="position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">' +
-        '<div role="dialog" aria-modal="true" style="width:100%;max-width:320px;background:#fff;border-radius:14px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18)">' +
-        '<div style="font-size:17px;font-weight:600;color:#1f1f1f;text-align:center;margin-bottom:10px">' +
-        escapeHtml(title) +
-        '</div>' +
-        '<div style="font-size:14px;line-height:1.65;color:#595959;text-align:center;margin-bottom:18px">' +
-        escapeHtml(message) +
-        '</div>' +
-        '<div style="display:flex;gap:10px">' +
+    var storeOptions = Array.isArray(opts.storeOptions) ? opts.storeOptions : [];
+    var requireStorePick = !!opts.requireStorePick && storeOptions.length > 0;
+    var listHtml =
+      storeOptions.length > 0
+        ? '<div id="lferpStoreDisabledNoticeList" style="margin:0 0 4px;max-height:220px;overflow:auto;border:1px solid #f0f0f0;border-radius:10px">' +
+          storeOptions
+            .map(function (s, idx) {
+              var sid = escapeHtml(s && s.id);
+              var sname = escapeHtml((s && (s.homeName || s.name)) || '门店');
+              var saddr = escapeHtml((s && s.addr) || '');
+              var tag =
+                s && s.isSystemDefault
+                  ? '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;background:#fff7e6;color:#d46b08;font-size:11px;font-weight:600;vertical-align:middle;line-height:16px">默认</span>'
+                  : '';
+              return (
+                '<button type="button" class="lferp-store-pick" data-store-id="' +
+                sid +
+                '" style="display:block;width:100%;text-align:left;padding:12px 12px;border:none;border-bottom:' +
+                (idx === storeOptions.length - 1 ? 'none' : '1px solid #f5f5f5') +
+                ';background:#fff;cursor:pointer">' +
+                '<div style="font-size:14px;font-weight:600;color:#1f1f1f;line-height:1.4">' +
+                sname +
+                tag +
+                '</div>' +
+                (saddr
+                  ? '<div style="margin-top:4px;font-size:12px;color:#8c8c8c;line-height:1.4">' + saddr + '</div>'
+                  : '') +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '';
+    /* 强制选店：不展示「稍后再说 / 我知道了」，只能点门店列表 */
+    var footerHtml = requireStorePick
+      ? ''
+      : '<div style="display:flex;gap:10px;margin-top:14px">' +
         (secondaryText
           ? '<button type="button" id="lferpStoreDisabledNoticeSec" style="flex:1;height:40px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;color:#595959;font-size:15px">' +
             escapeHtml(secondaryText) +
@@ -595,7 +673,22 @@
         '<button type="button" id="lferpStoreDisabledNoticeOk" style="flex:1;height:40px;border:none;border-radius:8px;background:#ff7019;color:#fff;font-size:15px;font-weight:600">' +
         escapeHtml(primaryText) +
         '</button>' +
-        '</div></div></div>'
+        '</div>';
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div id="lferpStoreDisabledNotice" style="position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">' +
+        '<div role="dialog" aria-modal="true" style="width:100%;max-width:320px;background:#fff;border-radius:14px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.18)">' +
+        '<div style="font-size:17px;font-weight:600;color:#1f1f1f;text-align:center;margin-bottom:10px">' +
+        escapeHtml(title) +
+        '</div>' +
+        '<div style="font-size:14px;line-height:1.65;color:#595959;text-align:center;margin-bottom:' +
+        (storeOptions.length ? '12' : '18') +
+        'px">' +
+        escapeHtml(message) +
+        '</div>' +
+        listHtml +
+        footerHtml +
+        '</div></div>'
     );
     var root = document.getElementById('lferpStoreDisabledNotice');
     function close() {
@@ -615,8 +708,16 @@
         if (typeof opts.onSecondary === 'function') opts.onSecondary();
       });
     }
+    root.querySelectorAll('.lferp-store-pick').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-store-id');
+        close();
+        if (typeof opts.onSelectStore === 'function') opts.onSelectStore(id);
+      });
+    });
     root.addEventListener('click', function (e) {
-      if (e.target === root) close();
+      /* 必须选店时点遮罩不可关闭 */
+      if (e.target === root && !requireStorePick) close();
     });
   }
 

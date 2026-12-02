@@ -584,7 +584,7 @@
                 '未进件',
                 '未提交',
                 '—',
-                { value: '已启用', isStatus: true },
+                { value: '营业中', isStatus: true },
                 archiveStorePage.getCurrentTimeStr()
             ]
         });
@@ -1358,8 +1358,12 @@
             var serviceOff = window.MdmArchiveEnableDisable && window.MdmArchiveEnableDisable.isStoreDisabledByMeta({id:code,name:sn});
             if (qService === 'off' && !serviceOff) ok = false;
             if (qService === 'on' && serviceOff) ok = false;
-            /* 门店状态统一为启用/停用：筛选同时覆盖档案状态与业务停用 */
-            var statusOff = serviceOff || stTxt === '已停用' || stTxt === '已冻结';
+            /* 门店状态统一为营业中/暂停营业：筛选同时覆盖档案状态与业务暂停 */
+            var statusOff =
+                serviceOff ||
+                stTxt === '暂停营业' ||
+                stTxt === '已停用' ||
+                stTxt === '已冻结';
             if (qSt === 'normal' && statusOff) ok = false;
             if (qSt === 'stopped' && !statusOff) ok = false;
             tr.style.display = ok ? '' : 'none';
@@ -1541,8 +1545,10 @@
     }
 
     function normalizeStoreArchiveStatus(status) {
-        if (['冻结', '已冻结', '已禁用', '停用', '禁用', '已停用'].indexOf(status) !== -1) return '已停用';
-        if (['正常', '启用', '已启用'].indexOf(status) !== -1) return '已启用';
+        if (['冻结', '已冻结', '已禁用', '停用', '禁用', '已停用', '暂停营业'].indexOf(status) !== -1) {
+            return '暂停营业';
+        }
+        if (['正常', '启用', '已启用', '营业中'].indexOf(status) !== -1) return '营业中';
         return status;
     }
 
@@ -1603,24 +1609,26 @@
             }
             if (window.MdmArchiveEnableDisable) {
                 var serviceOff = window.MdmArchiveEnableDisable.isStoreDisabledByMeta({id: meta.storeId, name: meta.name});
-                var statusOff = serviceOff || meta.storeStatus === '已停用';
+                var statusOff = serviceOff || meta.storeStatus === '暂停营业';
                 html += isDefault && !statusOff
-                    ? ' <a href="#" class="mdm-store-service-toggle is-locked" title="系统默认门店不允许停用">停用</a>'
-                    : ' <a href="#" class="mdm-store-service-toggle">' + (statusOff ? '启用' : '停用') + '</a>';
+                    ? ' <a href="#" class="mdm-store-service-toggle is-locked" title="系统默认门店不允许暂停营业，请先更换默认门店">暂停营业</a>'
+                    : ' <a href="#" class="mdm-store-service-toggle">' +
+                      (statusOff ? '重新营业' : '暂停营业') +
+                      '</a>';
                 var statusTd = tr.querySelectorAll('td')[STORE_COL.status];
                 var statusSpan = statusTd && statusTd.querySelector('.status');
                 if (statusSpan) {
-                    statusSpan.textContent = statusOff ? '已停用' : '已启用';
+                    statusSpan.textContent = statusOff ? '暂停营业' : '营业中';
                     statusSpan.className = 'status ' + (statusOff ? 'inactive' : 'active');
                 }
                 var badge = tr.querySelector('.mdm-service-status');
                 if (badge) badge.remove();
-            } else if (meta.storeStatus === '已停用') {
-                html += '<a href="#" class="mdm-store-disable">启用</a>';
-            } else if (meta.storeStatus === '已启用') {
+            } else if (meta.storeStatus === '暂停营业') {
+                html += '<a href="#" class="mdm-store-disable">重新营业</a>';
+            } else if (meta.storeStatus === '营业中') {
                 html += isDefault
-                    ? '<a href="#" class="mdm-store-disable is-locked" title="系统默认门店不允许停用">停用</a>'
-                    : '<a href="#" class="mdm-store-disable">停用</a>';
+                    ? '<a href="#" class="mdm-store-disable is-locked" title="系统默认门店不允许暂停营业，请先更换默认门店">暂停营业</a>'
+                    : '<a href="#" class="mdm-store-disable">暂停营业</a>';
             }
             actionTd.innerHTML = html.replace(/\s+$/, '');
         });
@@ -1635,7 +1643,7 @@
         }
         if (!canRowSetAsDefault(meta)) {
             if (typeof showToast === 'function') {
-                showToast('仅进件成功、余额支付已开通、分账服务已开通且门店已启用时可设为系统默认门店', 'error');
+                showToast('仅进件成功、余额支付已开通、分账服务已开通且门店营业中时可设为系统默认门店', 'error');
             }
             return;
         }
@@ -1662,17 +1670,17 @@
     function toggleStoreDisable(tr, pm) {
         var meta = storeRowMeta(tr);
         var cur = normalizeStoreArchiveStatus(meta && meta.storeStatus);
-        if (!meta || ['已启用', '已停用'].indexOf(cur) === -1) return;
-        var disabling = cur === '已启用';
-        var verb = disabling ? '停用' : '启用';
-        var next = disabling ? '已停用' : '已启用';
+        if (!meta || ['营业中', '暂停营业'].indexOf(cur) === -1) return;
+        var disabling = cur === '营业中';
+        var verb = disabling ? '暂停营业' : '重新营业';
+        var next = disabling ? '暂停营业' : '营业中';
         var source = tr.dataset.storeStatusSource || meta.storeStatus;
         function canChange() {
             var current = readSystemDefaultStore();
             if (disabling && current && current.storeId === meta.storeId) {
                 window.MdmSubjectLf.showLfWarmConfirm(
-                    '门店「' + meta.name + '」（' + meta.storeId + '）是系统默认门店。请先切换系统默认门店，再重试。',
-                    null, false, '无法停用门店');
+                    '门店「' + meta.name + '」（' + meta.storeId + '）是系统默认门店。请先更换系统默认门店，再重试。',
+                    null, false, '无法暂停营业');
                 return false;
             }
             if (archiveStatus('store', meta.storeId, source) !== source) {
@@ -1682,8 +1690,10 @@
             return true;
         }
         if (!canChange()) return;
-        var message = verb + '门店「' + meta.name + '」（' + meta.storeId + '）？';
-        if (disabling) message += '\n停用后停止新下单和支付，存量履约、售后及结算继续按原单据处理。';
+        var message = verb + '「' + meta.name + '」（' + meta.storeId + '）？';
+        if (disabling) {
+            message += '\n暂停后停止新下单；已付订单继续履约；可充值/提现；待支付自提单系统关闭并告知用户。';
+        }
         window.MdmSubjectLf.showLfWarmConfirm(message, function (reason) {
             // 沿用原禁用值，保留钱包对禁用记录的保证金解冻口径。
             var storedStatus = disabling ? '已禁用' : '已启用';
@@ -1691,10 +1701,10 @@
             tr.dataset.storeStatusSource = storedStatus;
             updateArchiveStatus(pm, tr, STORE_COL.status, next);
             if (window.MdmOperationLog) window.MdmOperationLog.record('store', meta.storeId,
-                verb + '门店', { '状态': meta.storeStatus }, { '状态': next, '原因': reason });
+                verb, { '状态': meta.storeStatus }, { '状态': next, '原因': reason });
             refreshStoreArchiveActions();
             storeArchiveFilter(pm);
-            showToast(disabling ? '门店已停用' : '门店已启用', 'success');
+            showToast(disabling ? '门店已暂停营业' : '门店已重新营业', 'success');
         }, true);
     }
 
@@ -1703,15 +1713,25 @@
         var meta = storeRowMeta(tr);
         if (!api || !meta) return;
         if (tr.querySelector('.mdm-store-service-toggle.is-locked')) {
-            return showToast('系统默认门店不允许停用', 'error');
+            return showToast('系统默认门店不允许暂停营业，请先更换默认门店', 'error');
         }
         var off = api.isStoreDisabledByMeta({id: meta.storeId, name: meta.name}) ||
-            normalizeStoreArchiveStatus(meta.storeStatus) === '已停用';
+            normalizeStoreArchiveStatus(meta.storeStatus) === '暂停营业';
         function precheck() {
-            if (!tr.hasAttribute('data-disable-blocks')) tr.setAttribute('data-disable-blocks', meta.storeId === 'HGH00002' ? 'retail:2,proxy:1' : '');
+            if (!tr.hasAttribute('data-disable-blocks')) tr.setAttribute('data-disable-blocks', '');
+            if (!tr.hasAttribute('data-disable-warns')) {
+                tr.setAttribute(
+                    'data-disable-warns',
+                    meta.storeId === 'HGH00002'
+                        ? 'pendingPay:2,fulfill:2,proxy:1,aftersale:1,bind:36,balance:128.5'
+                        : 'pendingPay:1,fulfill:1,bind:36,balance:128.5'
+                );
+            }
             var result = api.buildStorePrecheck(tr);
             var def = readSystemDefaultStore();
-            if (def && String(def.storeId) === meta.storeId) result.hardBlocks.unshift({message:'系统默认门店不允许停用'});
+            if (def && String(def.storeId) === meta.storeId) {
+                result.hardBlocks.unshift({ message: '系统默认门店不允许暂停营业，请先更换默认门店' });
+            }
             result.canDisable = result.hardBlocks.length === 0;
             return result;
         }
@@ -1725,18 +1745,26 @@
         if (off && !enableAllowed()) return showToast('配送仓库不可用，请先启用仓库或更换有效配送仓', 'error');
         api.openDialog({mode:off?'enable':'disable', entityType:'store',entityName:meta.name,
             precheck:precheck(), recheck:precheck, onConfirm:function(payload) {
-                if (off && !enableAllowed()) return showToast('配送仓库状态已变化，无法启用门店','error');
+                if (off && !enableAllowed()) return showToast('配送仓库状态已变化，无法重新营业','error');
                 if (!off && !precheck().canDisable) return showToast('业务状态已变化，请重新预检','error');
                 api.setStoreDisabled({id:meta.storeId,name:meta.name,disabled:!off});
-                /* 档案状态与业务停启用统一：停用写已禁用，兼容钱包保证金解冻口径 */
+                /* 档案状态与业务启停统一：暂停写已禁用，兼容钱包保证金解冻口径 */
                 var storedStatus = off ? '已启用' : '已禁用';
                 saveArchiveStatus('store', meta.storeId, storedStatus);
                 tr.dataset.storeStatusSource = storedStatus;
-                updateArchiveStatus(pm, tr, STORE_COL.status, off ? '已启用' : '已停用');
-                if (window.MdmOperationLog) window.MdmOperationLog.record('store', meta.storeId, off?'启用门店':'停用门店', {'状态':off?'停用':'启用'}, {'状态':off?'启用':'停用','原因':payload.reason||''});
+                updateArchiveStatus(pm, tr, STORE_COL.status, off ? '营业中' : '暂停营业');
+                if (window.MdmOperationLog) {
+                    window.MdmOperationLog.record(
+                        'store',
+                        meta.storeId,
+                        off ? '重新营业' : '暂停营业',
+                        { '状态': off ? '暂停营业' : '营业中' },
+                        { '状态': off ? '营业中' : '暂停营业', '原因': payload.reason || '' }
+                    );
+                }
                 refreshStoreArchiveActions();
                 storeArchiveFilter(pm);
-                showToast(off?'门店已启用':'门店已停用','success');
+                showToast(off ? '门店已重新营业' : '门店已暂停营业', 'success');
             }});
     }
 
@@ -1767,8 +1795,8 @@
                 required: true,
                 editDisabled: true,
                 options: [
-                    { value: '已启用', text: '已启用' },
-                    { value: '已停用', text: '已停用' }
+                    { value: '营业中', text: '营业中' },
+                    { value: '暂停营业', text: '暂停营业' }
                 ]
             }
         ];
@@ -1883,7 +1911,7 @@
                         editAddressText: row.getAttribute('data-address') || '',
                         editStoreOpStatus: c[STORE_COL.status].querySelector('.status')
                             ? c[STORE_COL.status].querySelector('.status').textContent.trim()
-                            : '已启用'
+                            : '营业中'
                     };
                 },
                 onSave: function () {
@@ -2848,8 +2876,22 @@
                 var api = window.MdmArchiveEnableDisable;
                 if (!api) return showBlocked('预检服务未就绪，请刷新重试。');
                 function warehousePrecheck() {
-                    if (!row.hasAttribute('data-disable-blocks')) row.setAttribute('data-disable-blocks', id === 'WH001' ? 'refStores:1' : id === 'WH304550231884821504' ? 'inbound:1,task:1' : '');
-                    if (!row.hasAttribute('data-disable-warns')) row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
+                    if (!row.hasAttribute('data-disable-blocks')) {
+                        row.setAttribute(
+                            'data-disable-blocks',
+                            id === 'WH001'
+                                ? 'refStores:1'
+                                : id === 'WH304550231884821504'
+                                  ? 'inbound:1,task:1'
+                                  : ''
+                        );
+                    }
+                    if (!row.hasAttribute('data-ref-stores') && id === 'WH001') {
+                        row.setAttribute('data-ref-stores', '中心店01');
+                    }
+                    if (!row.hasAttribute('data-disable-warns')) {
+                        row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
+                    }
                     return api.buildWarehousePrecheck(row);
                 }
                 check(function () {

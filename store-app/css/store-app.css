@@ -693,6 +693,13 @@ body[data-fyb-role='supplier'] #moreBizCenter,
 }
 
 /* 数据中心 · RBT 验收：贴右侧，避开底栏 */
+.sa-lp-demo--pause {
+  left: 8px;
+  right: auto;
+  bottom: 72px;
+  z-index: 3400;
+}
+
 .sa-lp-demo--rbt {
   left: auto;
   right: 8px;
