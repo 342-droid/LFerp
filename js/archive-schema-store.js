@@ -360,8 +360,18 @@
         });
     }
     syncSceneMeta();
-    var TYPE_LABEL = { string: '字符串', number: '数值', date: '日期', time: '时间' };
+    var TYPE_LABEL = { string: '字符串', int: '整数', float: '小数', number: '小数', date: '日期', time: '时间' };
     var MATCHES = ['等于', '不等于', '包含', '不包含', '为空', '不为空'];
+
+    function isNumericType(type) {
+        return type === 'int' || type === 'float' || type === 'number';
+    }
+
+    function formatNumeric(value, dataType) {
+        if (value == null || !isFinite(value)) return '';
+        if (dataType === 'int') return String(Math.round(value));
+        return String(Math.round(value * 100) / 100);
+    }
 
     function nowText() {
         var d = new Date();
@@ -608,7 +618,7 @@
                     label: '月租金',
                     code: 'basic_rent',
                     formType: 'input',
-                    dataType: 'number',
+                    dataType: 'float',
                     options: [],
                     desc: '',
                     scopes: ['档案'],
@@ -622,7 +632,7 @@
                     label: '合同面积',
                     code: 'basic_contract_area',
                     formType: 'input',
-                    dataType: 'number',
+                    dataType: 'float',
                     options: [],
                     desc: '',
                     scopes: ['档案'],
@@ -650,7 +660,7 @@
                     label: '租金坪效',
                     code: 'complex_rent_sqm',
                     formType: '',
-                    dataType: 'number',
+                    dataType: 'float',
                     options: [],
                     desc: '月租金 ÷ 合同面积，从左到右计算。',
                     scopes: ['档案'],
@@ -706,13 +716,24 @@
                 return old;
             });
             var catalog = {};
+            var repaired = false;
             systemFields().forEach(function (field) { catalog[field.id] = field; });
             data.fields.forEach(function (field) {
                 if (field.origin === 'system' && catalog[field.id]) field.formType = catalog[field.id].formType;
                 if (field.origin === 'system' && SYSTEM_DEPEND[field.id]) field.depend = SYSTEM_DEPEND[field.id];
+                if (field.dataType === 'number') {
+                    field.dataType = 'float';
+                    repaired = true;
+                }
                 if (field.origin !== 'system' && field.kind === 'native') {
                     if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
                     if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
+                }
+            });
+            (data.metrics || []).forEach(function (metric) {
+                if (metric.dataType === 'number') {
+                    metric.dataType = 'float';
+                    repaired = true;
                 }
             });
             if (!Array.isArray(data.tips)) data.tips = seedTips();
@@ -720,7 +741,6 @@
             (data.tips || []).concat(seedTips()).forEach(function (tip) {
                 if (tip && tip.id) tipCatalog[tip.id] = tip;
             });
-            var repaired = false;
             data.templates.forEach(function (tpl) {
                 if (!Array.isArray(tpl.notices)) tpl.notices = defaultNotices(tpl.id);
                 var beforeNotice = JSON.stringify(tpl.notices || []);
@@ -916,10 +936,14 @@
                 }).join('') + '</div>';
         }
         var inputType = 'text';
+        var extra = '';
         if (field.formType === 'date' || field.dataType === 'date') inputType = 'date';
         else if (field.formType === 'time' || field.dataType === 'time') inputType = 'time';
-        else if (field.dataType === 'number') inputType = 'number';
-        return '<input class="erp-input" type="' + inputType + '" placeholder="' + esc(ph) + '" data-as-input="' + esc(field.id) + '"' + req + '>';
+        else if (isNumericType(field.dataType)) {
+            inputType = 'number';
+            extra = field.dataType === 'int' ? ' step="1" data-as-int="1"' : ' step="0.01" data-as-float="1"';
+        }
+        return '<input class="erp-input" type="' + inputType + '" placeholder="' + esc(ph) + '" data-as-input="' + esc(field.id) + '"' + req + extra + '>';
     }
 
     function rowHtml(item, mode) {
@@ -1213,7 +1237,7 @@
                         else if (step.op === '/' && value) acc = acc / value;
                         else ok = false;
                     });
-                    box.value = ok && acc != null ? String(Math.round(acc * 100) / 100) : '';
+                    box.value = ok && acc != null ? formatNumeric(acc, field.dataType) : '';
                     return;
                 }
                 if (field.rule.type === 'map') {
@@ -1566,6 +1590,24 @@
             tip.className = 'subj-wiz__err';
             tip.setAttribute('data-as-err', '1');
             tip.textContent = '请填写' + ((row && row.querySelector('label, .store-form__label') || {}).textContent || '').replace(/\*/g, '').trim();
+            var host = (row && row.querySelector('.mdm-people-control, .store-form__control')) || row || root;
+            host.appendChild(tip);
+        });
+        root.querySelectorAll('[data-as-int="1"], [data-as-float="1"]').forEach(function (node) {
+            var row = node.closest('[data-as-row]') || node.parentNode;
+            if (row && row.style && row.style.display === 'none') return;
+            if (row && row.getAttribute('data-as-depend-hide') === '1') return;
+            var raw = String(node.value || '').trim();
+            if (!raw) return;
+            var intOnly = node.getAttribute('data-as-int') === '1';
+            var bad = intOnly ? !/^-?\d+$/.test(raw) : !isFinite(Number(raw));
+            if (!bad) return;
+            ok = false;
+            if (row) row.classList.add('is-error');
+            var tip = document.createElement('div');
+            tip.className = 'subj-wiz__err';
+            tip.setAttribute('data-as-err', '1');
+            tip.textContent = intOnly ? '请填写整数，不要带小数' : '请填写数字';
             var host = (row && row.querySelector('.mdm-people-control, .store-form__control')) || row || root;
             host.appendChild(tip);
         });
@@ -2135,6 +2177,7 @@
         matches: MATCHES,
         formLabel: FORM_LABEL,
         typeLabel: TYPE_LABEL,
+        isNumericType: isNumericType,
         read: read,
         sceneOf: sceneOf,
         fieldOf: fieldOf,
