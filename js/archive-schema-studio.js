@@ -413,10 +413,17 @@
                     var g = groupOf(row.groupId);
                     return '<option value="' + index + '"' + (g && g.step === index ? ' selected' : '') + '>步骤 ' + (index + 1) + ' ' + esc(step.title) + '</option>';
                 }).join('');
+                var depend = field.depend || {};
+                var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
+                var parentField = parentId ? S.fieldOf(parentId) : null;
+                var dependHint = parentField
+                    ? '<p class="as-settings-empty">随「' + esc(parentField.label) + '」的枚举值带出字段或选项，规则在字段库配置。</p>'
+                    : '';
                 html = '<div class="pts-rule-field"><div class="pts-rule-field__label">字段</div><div class="pts-rule-field__control">' + esc(field.label) + '</div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">必填</div><div class="pts-rule-field__control">' + req + '</div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">所在步骤</div><div class="pts-rule-field__control"><select class="erp-select" id="asSetStep">' + stepOpts + '</select></div></div>' +
-                    '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetRemove">移出流程</button></div></div>';
+                    '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetRemove">移出流程</button></div></div>' +
+                    dependHint;
             }
         } else if (ui.tab === 'form' && sel && sel.type === 'group') {
             var g = groupOf(sel.id);

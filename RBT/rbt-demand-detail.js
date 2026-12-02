@@ -178,6 +178,12 @@
         return cents;
     }
 
+    function packageAmountOf(item) {
+        var api = window.RbtDemandData;
+        if (api && typeof api.packageAmountOf === 'function') return api.packageAmountOf(item);
+        return '';
+    }
+
     function amountTable(item, performance, manage) {
         var settled = performance ? settledOf(item) : null;
         var roles = [
@@ -185,15 +191,17 @@
             ['冷丰', 'lengfeng'],
             ['服务商', 'provider']
         ];
+        var feeLabel = performance ? '贸易商收益' : '服务费';
         var cells = [
             money(item && item.goodsAmount),
             money(plainYuan(shippedCents(item))),
             money(item && item.serviceFee),
             money(item && item.amount)
         ];
+        if (performance) cells.unshift(money(packageAmountOf(item)));
         /* 需求单管理进入的详情不展示实付和三方应收。其他入口仍保留。 */
         if (manage && !settled) {
-            var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">服务费</th><th class="is-money">总金额</th></tr>';
+            var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">' + feeLabel + '</th><th class="is-money">总金额</th></tr>';
             var briefBody = '<tr>' + cells.map(function (value) {
                 return '<td class="is-money">' + esc(value) + '</td>';
             }).join('') + '</tr>';
@@ -201,12 +209,15 @@
         }
         cells.push(money(receivableOf(item, 'traderPaid')));
         var head;
+        var packHead = performance ? '<th class="is-money" rowspan="2">商品包金额</th>' : '';
+        var packHeadFlat = performance ? '<th class="is-money">商品包金额</th>' : '';
         if (settled) {
             ensureAmountGroupStyle();
             head = '<tr>' +
+                packHead +
                 '<th class="is-money" rowspan="2">商品金额</th>' +
                 '<th class="is-money" rowspan="2">已发货金额</th>' +
-                '<th class="is-money" rowspan="2">服务费</th>' +
+                '<th class="is-money" rowspan="2">' + feeLabel + '</th>' +
                 '<th class="is-money" rowspan="2">总金额</th>' +
                 '<th class="is-money" rowspan="2">贸易商实付</th>' +
                 roles.map(function (role) {
@@ -222,7 +233,8 @@
                 cells.push(money(settled[role[1]]));
             });
         } else {
-            head = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">服务费</th><th class="is-money">总金额</th>' +
+            head = '<tr>' + packHeadFlat +
+                '<th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">' + feeLabel + '</th><th class="is-money">总金额</th>' +
                 '<th class="is-money">贸易商实付</th><th class="is-money">贸易商应收</th><th class="is-money">冷丰应收</th><th class="is-money">服务商应收</th></tr>';
             roles.forEach(function (role) {
                 cells.push(money(receivableOf(item, role[1])));

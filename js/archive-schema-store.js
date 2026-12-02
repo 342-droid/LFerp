@@ -181,6 +181,28 @@
         'BD身份': 'select',
         'BD上级': 'select'
     };
+    /* 业务伙伴现有：上游枚举决定下游是否出现。模板排版后仍按这张表带出。 */
+    var SYSTEM_ENUM = {
+        'sys:是否申请RBF联营': ['是', '否'],
+        'sys:保证金是否缴纳': ['是', '否'],
+        'sys:门店合作类型': ['加盟店', '联营店', '直营店'],
+        'sys:零售结算策略': ['跟随平台', '独立配置'],
+        'sys:代采结算策略': ['跟随平台', '独立配置']
+    };
+    function dependWhen(fieldId, values) {
+        return { all: [{ fieldId: fieldId, values: values }] };
+    }
+    var SYSTEM_DEPEND = {};
+    ['RBF等级', '门店额度', '需求发布次数', '保证金是否缴纳', '缴纳凭证'].forEach(function (name) {
+        SYSTEM_DEPEND['sys:' + name] = dependWhen('sys:是否申请RBF联营', ['是']);
+    });
+    ['门店面积', '门店楼层', '店门口口述视频', '店内口述视频', '门店经营与认知', '特殊情况说明'].forEach(function (name) {
+        SYSTEM_DEPEND['sys:' + name] = dependWhen('sys:门店合作类型', ['franchise', 'joint', 'direct', '加盟店', '联营店', '直营店']);
+    });
+    SYSTEM_DEPEND['sys:零售起算节点'] = dependWhen('sys:零售结算策略', ['override', '独立配置']);
+    SYSTEM_DEPEND['sys:零售结算周期'] = dependWhen('sys:零售结算策略', ['override', '独立配置']);
+    SYSTEM_DEPEND['sys:代采起算节点'] = dependWhen('sys:代采结算策略', ['override', '独立配置']);
+    SYSTEM_DEPEND['sys:代采结算周期'] = dependWhen('sys:代采结算策略', ['override', '独立配置']);
     var NAME_LABELS = ['主体名称', '门店名称', '供应商名称', '仓库名称', '贸易商名称', '服务商名称', 'BD姓名', '采购员姓名', '姓名'];
     var SNAP_KEY = 'lf_archive_metric_snap_v1';
     var ALIAS = { '联系手机号': '手机号码', '店长手机号': '手机号码' };
@@ -687,6 +709,7 @@
             systemFields().forEach(function (field) { catalog[field.id] = field; });
             data.fields.forEach(function (field) {
                 if (field.origin === 'system' && catalog[field.id]) field.formType = catalog[field.id].formType;
+                if (field.origin === 'system' && SYSTEM_DEPEND[field.id]) field.depend = SYSTEM_DEPEND[field.id];
                 if (field.origin !== 'system' && field.kind === 'native') {
                     if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
                     if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
@@ -754,9 +777,9 @@
         var data = read();
         var hits = [];
         data.fields.forEach(function (field) {
-            if (!field.rule || field.id === fieldId) return;
-            var text = JSON.stringify(field.rule);
-            if (text.indexOf(fieldId) >= 0) hits.push('衍生字段「' + field.label + '」');
+            if (field.id === fieldId) return;
+            if (field.rule && JSON.stringify(field.rule).indexOf(fieldId) >= 0) hits.push('衍生字段「' + field.label + '」');
+            if (field.depend && JSON.stringify(field.depend).indexOf(fieldId) >= 0) hits.push('字段「' + field.label + '」的联动');
         });
         data.metrics.forEach(function (metric) {
             if (JSON.stringify(metric.rule || {}).indexOf(fieldId) >= 0) hits.push('指标「' + metric.label + '」');
@@ -889,7 +912,7 @@
             var type = field.formType === 'radio' ? 'radio' : 'checkbox';
             return '<div class="as-options"' + (required ? ' data-as-required="1"' : '') + '>' +
                 (field.options || []).map(function (opt) {
-                    return '<label><input type="' + type + '" name="' + esc(name) + '" value="' + esc(opt) + '"> ' + esc(opt) + '</label>';
+                    return '<label data-as-opt="' + esc(opt) + '"><input type="' + type + '" name="' + esc(name) + '" value="' + esc(opt) + '"> ' + esc(opt) + '</label>';
                 }).join('') + '</div>';
         }
         var inputType = 'text';
@@ -904,11 +927,11 @@
         var star = item.required && field.kind !== 'derived' ? '<span class="store-form__req">*</span>' : '';
         var control = controlHtml(field, item.required && field.kind !== 'derived', 'as_' + field.id);
         if (mode === 'people') {
-            return '<div class="modal-form-group" style="width:100%" data-as-row="1" data-as-section="' + esc(item.section) + '">' +
+            return '<div class="modal-form-group" style="width:100%" data-as-row="1" data-as-field="' + esc(field.id) + '" data-as-section="' + esc(item.section) + '">' +
                 '<label>' + star + esc(field.label) + '</label>' +
                 '<div class="mdm-people-control">' + control + '</div></div>';
         }
-        return '<div class="store-form__row subj-wiz__span" data-as-row="1" data-as-section="' + esc(item.section) + '">' +
+        return '<div class="store-form__row subj-wiz__span" data-as-row="1" data-as-field="' + esc(field.id) + '" data-as-section="' + esc(item.section) + '">' +
             '<div class="store-form__label">' + star + esc(field.label) + '</div>' +
             '<div class="store-form__control">' + control + '</div></div>';
     }
@@ -1008,6 +1031,170 @@
         return '示例结果';
     }
 
+    function cssAttr(value) {
+        return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    }
+
+    function fieldRow(root, fieldId) {
+        if (!root || !fieldId) return null;
+        var widget = findWidget(root, fieldId);
+        if (widget) return widget;
+        return root.querySelector('[data-as-field="' + cssAttr(fieldId) + '"]') ||
+            root.querySelector('[data-as-extra="' + cssAttr(fieldId) + '"]');
+    }
+
+    function uniqueTexts(list) {
+        var out = [];
+        (list || []).forEach(function (item) {
+            var text = String(item || '').trim();
+            if (text && out.indexOf(text) < 0) out.push(text);
+        });
+        return out;
+    }
+
+    function enumOptionsOf(field) {
+        if (!field) return [];
+        if (field.options && field.options.length) return field.options.slice();
+        if (SYSTEM_ENUM[field.id]) return SYSTEM_ENUM[field.id].slice();
+        if (field.id === 'sys:事业线' && global.StoreBizStructure && typeof global.StoreBizStructure.lines === 'function') {
+            return global.StoreBizStructure.lines();
+        }
+        return [];
+    }
+
+    function enumFields(exceptId) {
+        return read().fields.filter(function (field) {
+            if (field.id === exceptId || field.kind === 'derived') return false;
+            return (field.formType === 'radio' || field.formType === 'check' || field.formType === 'select') ||
+                !!SYSTEM_ENUM[field.id] || field.id === 'sys:事业线';
+        });
+    }
+
+    function valueTokens(root, fieldId) {
+        var tokens = [];
+        String(readControlValue(root, fieldId) || '').split(/[,，]/).forEach(function (part) {
+            if (String(part || '').trim()) tokens.push(String(part).trim());
+        });
+        var row = fieldRow(root, fieldId);
+        if (row) {
+            var sel = row.querySelector('select');
+            if (sel) {
+                tokens.push(String(sel.value || '').trim());
+                if (sel.selectedOptions && sel.selectedOptions[0]) tokens.push(String(sel.selectedOptions[0].textContent || '').trim());
+            }
+            row.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked').forEach(function (input) {
+                tokens.push(String(input.value || '').trim());
+                var host = input.parentNode;
+                if (host) tokens.push(String(host.textContent || '').replace(/\s+/g, ' ').trim());
+            });
+        }
+        return uniqueTexts(tokens);
+    }
+
+    function rowIsOff(row) {
+        if (!row) return true;
+        if (row.getAttribute('data-as-off') === '1') return true;
+        if (row.closest && row.closest('.subj-wiz__sink')) return true;
+        return false;
+    }
+
+    function dependOf(field) {
+        return field && field.depend && typeof field.depend === 'object' ? field.depend : null;
+    }
+
+    function clauseHit(root, clause) {
+        if (!clause || !clause.fieldId) return false;
+        var parent = fieldRow(root, clause.fieldId);
+        if (parent && (rowIsOff(parent) || parent.getAttribute('data-as-depend-hide') === '1')) return false;
+        var want = clause.values || [];
+        var tokens = valueTokens(root, clause.fieldId);
+        if (!want.length) return tokens.length > 0;
+        var i;
+        for (i = 0; i < want.length; i++) {
+            if (tokens.indexOf(String(want[i])) >= 0) return true;
+        }
+        return false;
+    }
+
+    function dependVisible(root, field) {
+        var depend = dependOf(field);
+        var rules = depend && Array.isArray(depend.all) ? depend.all : [];
+        if (!rules.length && depend && depend.fieldId) rules = [{ fieldId: depend.fieldId, values: depend.values || [] }];
+        if (!rules.length) return true;
+        var i;
+        for (i = 0; i < rules.length; i++) {
+            if (!clauseHit(root, rules[i])) return false;
+        }
+        return true;
+    }
+
+    function parentKey(tokens, optionsBy) {
+        var keys = Object.keys(optionsBy || {});
+        var i;
+        for (i = 0; i < tokens.length; i++) {
+            if (keys.indexOf(tokens[i]) >= 0) return tokens[i];
+        }
+        return '';
+    }
+
+    function applyFieldOptions(row, field, root) {
+        var depend = dependOf(field);
+        var optionsBy = depend && depend.optionsBy;
+        if (!optionsBy || !row) return;
+        var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
+        if (!parentId) return;
+        var key = parentKey(valueTokens(root, parentId), optionsBy);
+        var allow = key && optionsBy[key] ? optionsBy[key] : [];
+        row.querySelectorAll('[data-as-opt]').forEach(function (lab) {
+            var opt = lab.getAttribute('data-as-opt');
+            var on = allow.indexOf(opt) >= 0;
+            lab.style.display = on ? '' : 'none';
+            if (!on) {
+                lab.querySelectorAll('input').forEach(function (input) { input.checked = false; });
+            }
+        });
+        var sel = row.querySelector('select');
+        if (sel && field.origin !== 'system') {
+            Array.prototype.forEach.call(sel.options, function (opt) {
+                if (!opt.value) return;
+                opt.hidden = allow.indexOf(opt.value) < 0 && allow.indexOf(opt.textContent.trim()) < 0;
+            });
+            if (sel.value && sel.selectedOptions[0] && sel.selectedOptions[0].hidden) sel.value = '';
+        }
+    }
+
+    function applyDepends(root) {
+        if (!root) return;
+        var pass;
+        for (pass = 0; pass < 8; pass++) {
+            var changed = false;
+            read().fields.forEach(function (field) {
+                var row = fieldRow(root, field.id);
+                if (!row || rowIsOff(row)) return;
+                var depend = dependOf(field);
+                if (!depend) return;
+                if (!depend.all && !depend.fieldId) {
+                    if (depend.optionsBy) applyFieldOptions(row, field, root);
+                    return;
+                }
+                var show = dependVisible(root, field);
+                if (show) {
+                    if (row.getAttribute('data-as-depend-hide') === '1' || row.style.display === 'none') {
+                        row.style.display = '';
+                        row.removeAttribute('data-as-depend-hide');
+                        changed = true;
+                    }
+                    applyFieldOptions(row, field, root);
+                } else if (row.style.display !== 'none') {
+                    row.style.display = 'none';
+                    row.setAttribute('data-as-depend-hide', '1');
+                    changed = true;
+                }
+            });
+            if (!changed) break;
+        }
+    }
+
     function bindLive(root) {
         function fillDerived(reason) {
             root.querySelectorAll('[data-as-derived]').forEach(function (box) {
@@ -1040,10 +1227,17 @@
         }
         if (!root.getAttribute('data-as-live')) {
             root.setAttribute('data-as-live', '1');
-            root.addEventListener('input', function () { fillDerived('input'); });
-            root.addEventListener('change', function () { fillDerived('input'); });
+            root.addEventListener('input', function () {
+                applyDepends(root);
+                fillDerived('input');
+            });
+            root.addEventListener('change', function () {
+                applyDepends(root);
+                fillDerived('input');
+            });
             root.addEventListener('focusout', function () { fillDerived('blur'); });
         }
+        applyDepends(root);
         fillDerived('input');
     }
 
@@ -1202,8 +1396,10 @@
             var node = widgetNode(modal, placement.fieldId);
             if (node) {
                 applyLabelAndRequired(node, field, placement);
+                node.setAttribute('data-as-field', placement.fieldId);
                 node.style.display = '';
                 node.removeAttribute('data-as-off');
+                node.removeAttribute('data-as-depend-hide');
                 grid.appendChild(node);
                 placed[placement.fieldId] = true;
             } else if (field.origin !== 'system') {
@@ -1272,8 +1468,10 @@
             var node = widgetNode(form, placement.fieldId);
             if (node) {
                 applyLabelAndRequired(node, field, placement);
+                node.setAttribute('data-as-field', placement.fieldId);
                 node.style.display = '';
                 node.removeAttribute('data-as-off');
+                node.removeAttribute('data-as-depend-hide');
                 form.appendChild(node);
                 placed[placement.fieldId] = true;
             } else if (field.origin !== 'system') {
@@ -1338,6 +1536,7 @@
             if (row.getAttribute('data-as-row') === '1') return;
             if (row.style && row.style.display === 'none') return;
             if (row.getAttribute('data-as-off') === '1') return;
+            if (row.getAttribute('data-as-depend-hide') === '1') return;
             var input = null;
             row.querySelectorAll('input, select, textarea').forEach(function (node) {
                 if (!input && node.type !== 'hidden' && !node.disabled) input = node;
@@ -1355,6 +1554,7 @@
         root.querySelectorAll('[data-as-required="1"]').forEach(function (node) {
             var row = node.closest('[data-as-row]') || node.parentNode;
             if (row && row.style && row.style.display === 'none') return;
+            if (row && row.getAttribute('data-as-depend-hide') === '1') return;
             var empty = false;
             if (node.getAttribute('data-as-file') === '1' || node.type === 'file') empty = !node.files || !node.files.length;
             else if (node.classList && node.classList.contains('as-options')) empty = !node.querySelector('input:checked');
@@ -1738,8 +1938,10 @@
                 node.style.display = 'none';
                 return;
             }
+            node.setAttribute('data-as-field', field.id);
             node.style.display = '';
             node.removeAttribute('data-as-off');
+            node.removeAttribute('data-as-depend-hide');
             if (node.hasAttribute('data-entry-materials') || node.querySelector('[data-entry-materials]')) return;
             writeSurfaceLabel(node, field.label, place.required);
         });
@@ -1758,8 +1960,10 @@
             var required = place.required === true;
             var control = opts.mode === 'detail'
                 ? esc(value || '—')
-                : '<input class="erp-input h5-input shop-h5-input" data-as-extra-input value="' + esc(value || '') + '">';
-            extraHtml += '<div class="audit-detail-row h5-field shop-h5-field" data-as-extra="' + esc(field.id) + '"' +
+                : (field.formType === 'radio' || field.formType === 'check'
+                    ? controlHtml(field, required, 'as_' + field.id)
+                    : '<input class="erp-input h5-input shop-h5-input" data-as-extra-input data-as-input="' + esc(field.id) + '" value="' + esc(value || '') + '">');
+            extraHtml += '<div class="audit-detail-row h5-field shop-h5-field" data-as-extra="' + esc(field.id) + '" data-as-field="' + esc(field.id) + '"' +
                 (required ? ' data-as-required="1"' : '') + '>' +
                 '<span class="audit-detail-row__label h5-lab">' + (required ? '<span class="audit-req">*</span>' : '') + esc(field.label) + '</span>' +
                 '<span class="audit-detail-row__value">' + control + '</span></div>';
@@ -1770,6 +1974,7 @@
             extraBox.innerHTML = extraHtml;
             root.appendChild(extraBox);
         }
+        bindLive(root);
     }
 
     function readSurfaceExtras(root, record) {
@@ -1777,14 +1982,18 @@
         var extra = record.archiveExtra || {};
         var missing = '';
         root.querySelectorAll('[data-as-extra]').forEach(function (node) {
-            var input = node.querySelector('[data-as-extra-input]');
-            if (!input) return;
-            var value = String(input.value || '').trim();
+            if (node.style.display === 'none' || node.getAttribute('data-as-depend-hide') === '1') return;
+            var id = node.getAttribute('data-as-extra');
+            var value = readControlValue(root, id);
+            if (!value) {
+                var input = node.querySelector('[data-as-extra-input], [data-as-input]');
+                if (input) value = String(input.value || '').trim();
+            }
             if (!value && node.getAttribute('data-as-required') === '1') {
                 var lab = node.querySelector('.audit-detail-row__label, .h5-lab');
                 missing = missing || ('请填写' + (lab ? lab.textContent.replace(/\*/g, '').trim() : ''));
             }
-            extra[node.getAttribute('data-as-extra')] = value;
+            extra[id] = value;
         });
         record.archiveExtra = extra;
         return missing;
@@ -1952,6 +2161,8 @@
         applyExtraListFilters: applyExtraListFilters,
         clearExtraListFilters: clearExtraListFilters,
         fieldsForScene: fieldsForScene,
+        enumFields: enumFields,
+        enumOptionsOf: enumOptionsOf,
         mountWizard: mountWizard,
         mountPeople: mountPeople,
         layoutWizard: layoutWizard,
