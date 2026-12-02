@@ -324,156 +324,6 @@
     "status": "diff",
     "date": "2026-12-02"
   },
-  "056350e|MDM/mdm_archive_carrier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_live_room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_provider.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_store.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_supplier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_trader.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_archive_warehouse.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_audit_store_registration.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_member_c.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_party_all.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_people_anchor.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_people_bd.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_people_driver.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_people_purchaser.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "056350e|MDM/mdm_super_admin_accounts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_carrier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_live_room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_provider.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_store.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_supplier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_trader.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_archive_warehouse.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_audit_store_registration.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_member_c.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_party_all.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_people_anchor.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_people_bd.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_people_driver.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_people_purchaser.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "0787f9e|MDM/mdm_super_admin_accounts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
   "10c21a3|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,
     "status": "diff",
@@ -4912,6 +4762,111 @@
     "status": "diff",
     "date": "2026-11-23"
   },
+  "bd981b2|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_audit_store_registration.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_bd_store_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_party_all.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_people_anchor.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_people_bd.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_people_driver.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|MDM/mdm_people_purchaser.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_field.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_field_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_metric.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_metric_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_template.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_template_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_tip.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|SCM/basic_settings_archive_tip_form.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
+  "bd981b2|shop-h5/h5/store/register.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
   "beef444|RBT/rbt_h5_trader.html": {
     "regions": 0,
     "status": "diff",
@@ -5223,273 +5178,6 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-11-25"
-  },
-  "cabf7f4|MDM/mdm_archive_carrier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_archive_live_room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_archive_store.html": {
-    "before": "changelog-assets/cabf7f4/MDM__mdm_archive_store.html.before.jpg",
-    "after": "changelog-assets/cabf7f4/MDM__mdm_archive_store.html.after.jpg",
-    "regions": 2,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_archive_supplier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_archive_trader.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_archive_warehouse.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_audit_store_registration.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_bd_stores.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_live_session_detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_live_session_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_marketing_newcomer_zone.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_marketing_newcomer_zone_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_marketing_points_mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_marketing_points_mall_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_marketing_seckill_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_batch_tag.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_batch_tag_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_c.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_points_cash.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_points_cash_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_points_consume.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_points_consume_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_member_segment.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_people_anchor.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_people_bd.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_people_driver.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_people_purchaser.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_product_mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_product_proxy_list.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|MDM/mdm_super_admin_accounts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|RBT/rbt_index.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|RBT/rbt_performance.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|RBT/rbt_risk_abnormal.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_config.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_party.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_task.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_task_detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_task_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_template.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_contract_template_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/basic_settings_order.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|SCM/contract_sign.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|shop-h5/h5/store/contracts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|store-app/h5/contract-sign.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|store-app/h5/contracts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|store-app/h5/home.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/cart.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/category.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/goods-detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/home.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/live-room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "cabf7f4|user-app/h5/order-confirm.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
   },
   "cb49d72|MDM/mdm_aftersale_guarantee.html": {
     "before": "changelog-assets/cb49d72/MDM__mdm_aftersale_guarantee.html.before.jpg",
@@ -7013,280 +6701,6 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-11-30"
-  },
-  "f577d6a|MDM/mdm_archive_carrier.html": {
-    "before": "changelog-assets/f577d6a/MDM__mdm_archive_carrier.html.before.jpg",
-    "after": "changelog-assets/f577d6a/MDM__mdm_archive_carrier.html.after.jpg",
-    "regions": 4,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_archive_live_room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_archive_store.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_archive_supplier.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_archive_trader.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_archive_warehouse.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_audit_store_registration.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_bd_stores.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_live_session_detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_live_session_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_marketing_newcomer_zone.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_marketing_newcomer_zone_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_marketing_points_mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_marketing_points_mall_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_marketing_seckill_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_batch_tag.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_batch_tag_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_c.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_points_cash.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_points_cash_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_points_consume.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_points_consume_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_member_segment.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_people_anchor.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_people_bd.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_people_driver.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_people_purchaser.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_product_mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_product_proxy_list.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|MDM/mdm_super_admin_accounts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|RBT/rbt_index.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|RBT/rbt_performance.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|RBT/rbt_risk_abnormal.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|RBT/rbt_risk_config.html": {
-    "before": "changelog-assets/f577d6a/RBT__rbt_risk_config.html.before.jpg",
-    "after": "changelog-assets/f577d6a/RBT__rbt_risk_config.html.after.jpg",
-    "regions": 1,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_config.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_party.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_task.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_task_detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_task_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_template.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_contract_template_form.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/basic_settings_order.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|SCM/contract_sign.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|shop-h5/h5/store/contracts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|store-app/h5/contract-sign.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|store-app/h5/contracts.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|store-app/h5/home.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/cart.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/category.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/goods-detail.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/home.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/live-room.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/mall.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
-  },
-  "f577d6a|user-app/h5/order-confirm.html": {
-    "regions": 0,
-    "status": "diff",
-    "date": "2026-11-19"
   },
   "f71ce38|MDM/mdm_archive_carrier.html": {
     "regions": 0,

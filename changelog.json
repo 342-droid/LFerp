@@ -1,7 +1,189 @@
 {
-  "latestSha": "85ae563eed430a1b144c776af5f519e2cf91e1e4",
-  "total": 704,
+  "latestSha": "bd981b21fbd25cf33c82a4a572ac162d5e418434",
+  "total": 705,
   "days": [
+    {
+      "date": "2026-12-03",
+      "items": [
+        {
+          "sha": "bd981b2",
+          "type": "feat",
+          "text": "建档衍生字段按加工规则配置并自动回填",
+          "author": "sisi",
+          "time": "00:05",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "四则运算可继续加运算方式和数值字段，从左到右计算；关系映射对选择类列出每个枚举并可选结果类型，对输入类按等于、不等于、包含、不包含、为空、不为空填写；关联接口把原生字段和请求参数成对选择，可选第二个字段联合查询"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": null,
+              "text": "添加 / 编辑门店: 衍生字段只读，来源填完后自动回填"
+            },
+            {
+              "file": null,
+              "text": "接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-02",
       "items": [
