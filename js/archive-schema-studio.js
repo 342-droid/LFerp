@@ -205,20 +205,74 @@
         state.groups = state.groups.filter(function (row) { return row.id !== id; });
         select('group', neighbor.id);
     }
-    function addField(fieldId, groupId, beforeId) {
+    function dependParentIds(field) {
+        var depend = field && field.depend;
+        if (!depend) return [];
+        var ids = [];
+        function add(id) {
+            if (id && ids.indexOf(id) < 0) ids.push(id);
+        }
+        add(depend.fieldId);
+        (depend.all || []).forEach(function (clause) { add(clause && clause.fieldId); });
+        return ids;
+    }
+    function derivedSourceIds(field) {
+        var rule = field && field.rule;
+        if (!rule) return [];
+        var ids = [];
+        (rule.math || rule.terms || []).forEach(function (step) {
+            if (step && (step.fieldId || step.id)) ids.push(step.fieldId || step.id);
+        });
+        if (rule.sourceId) ids.push(rule.sourceId);
+        if (rule.field1) ids.push(rule.field1);
+        if (rule.field2) ids.push(rule.field2);
+        return ids;
+    }
+    function inboundIds(field) {
+        return dependParentIds(field).concat(derivedSourceIds(field));
+    }
+    function dependChildIds(fieldId) {
+        return S.read().fields.filter(function (field) {
+            return inboundIds(field).indexOf(fieldId) >= 0;
+        }).map(function (field) { return field.id; });
+    }
+    function relatedFieldIds(startId) {
+        var related = [];
+        var seen = {};
+        seen[startId] = true;
+        function walkUp(id) {
+            inboundIds(S.fieldOf(id)).forEach(function (pid) {
+                if (!pid || seen[pid]) return;
+                seen[pid] = true;
+                walkUp(pid);
+                related.push(pid);
+            });
+        }
+        function walkDown(id) {
+            dependChildIds(id).forEach(function (cid) {
+                if (!cid || seen[cid]) return;
+                seen[cid] = true;
+                related.push(cid);
+                walkDown(cid);
+            });
+        }
+        walkUp(startId);
+        walkDown(startId);
+        return related;
+    }
+    function insertPlacement(fieldId, groupId, beforeId) {
         var field = S.fieldOf(fieldId);
-        if (!field) return;
-        if (usedFieldIds()[fieldId]) { toast('已经挂上了', 'error'); return; }
-        var g = groupOf(groupId) || currentGroup();
-        if (!g) { toast('请先新建分组', 'error'); return; }
+        if (!field || usedFieldIds()[fieldId]) return false;
+        if ((field.scopes || []).indexOf(scene.group) < 0) return false;
+        var g = groupOf(groupId);
+        if (!g) return false;
         var row = { fieldId: fieldId, groupId: g.id, required: field.origin === 'system' ? null : false };
         if (beforeId) {
             var i;
             for (i = 0; i < state.placements.length; i++) {
                 if (state.placements[i].fieldId === beforeId) {
                     state.placements.splice(i, 0, row);
-                    select('field', fieldId);
-                    return;
+                    return true;
                 }
             }
         }
@@ -228,7 +282,30 @@
         });
         if (last >= 0) state.placements.splice(last + 1, 0, row);
         else state.placements.push(row);
+        return true;
+    }
+    function addField(fieldId, groupId, beforeId) {
+        var field = S.fieldOf(fieldId);
+        if (!field) return;
+        if (usedFieldIds()[fieldId]) { toast('已经挂上了', 'error'); return; }
+        var g = groupOf(groupId) || currentGroup();
+        if (!g) { toast('请先新建分组', 'error'); return; }
+        if (!insertPlacement(fieldId, g.id, beforeId)) return;
+        var ancestors = {};
+        inboundIds(field).forEach(function mark(id) {
+            if (!id || ancestors[id]) return;
+            ancestors[id] = true;
+            inboundIds(S.fieldOf(id)).forEach(mark);
+        });
+        var extras = [];
+        relatedFieldIds(fieldId).forEach(function (id) {
+            var placed = insertPlacement(id, g.id, ancestors[id] ? fieldId : '');
+            if (!placed) return;
+            var extra = S.fieldOf(id);
+            extras.push(extra ? extra.label : id);
+        });
         select('field', fieldId);
+        if (extras.length) toast('已同时带上联动字段：' + extras.join('、'));
     }
     function moveField(fieldId, groupId, beforeId) {
         var row;
@@ -416,8 +493,9 @@
                 var depend = field.depend || {};
                 var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
                 var parentField = parentId ? S.fieldOf(parentId) : null;
+                var dependVals = (depend.all && depend.all[0] && depend.all[0].values) || depend.values || [];
                 var dependHint = parentField
-                    ? '<p class="as-settings-empty">随「' + esc(parentField.label) + '」的枚举值带出字段或选项，规则在字段库配置。</p>'
+                    ? '<p class="as-settings-empty">「' + esc(parentField.label) + '」为「' + esc(dependVals.length ? dependVals.join('、') : '已选任意项') + '」时带出，规则在字段库配置。</p>'
                     : '';
                 html = '<div class="pts-rule-field"><div class="pts-rule-field__label">字段</div><div class="pts-rule-field__control">' + esc(field.label) + '</div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">必填</div><div class="pts-rule-field__control">' + req + '</div></div>' +
