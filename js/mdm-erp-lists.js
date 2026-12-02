@@ -1218,17 +1218,26 @@
     function bindSimpleFilter(pm, ids) {
         var resetId = ids.reset || 'btnFilterReset';
         var queryId = ids.query || 'btnFilterQuery';
+        function runFilter() {
+            if (ids.filterFn) ids.filterFn(pm);
+            if (window.LfArchiveSchema && typeof window.LfArchiveSchema.applyExtraListFilters === 'function') {
+                window.LfArchiveSchema.applyExtraListFilters(pm);
+            }
+        }
         document.getElementById(resetId) &&
             document.getElementById(resetId).addEventListener('click', function () {
                 (ids.resetFields || []).forEach(function (fid) {
                     var el = document.getElementById(fid);
                     if (el) el.value = '';
                 });
-                if (ids.filterFn) ids.filterFn(pm);
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
+                runFilter();
             });
         document.getElementById(queryId) &&
             document.getElementById(queryId).addEventListener('click', function () {
-                if (ids.filterFn) ids.filterFn(pm);
+                runFilter();
             });
     }
 

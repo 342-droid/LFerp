@@ -82,7 +82,11 @@
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
         });
-        pm.refreshPagination();
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.applyExtraListFilters === 'function') {
+            window.LfArchiveSchema.applyExtraListFilters(pm);
+        } else {
+            pm.refreshPagination();
+        }
     }
 
     /**
@@ -1678,6 +1682,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&
@@ -2185,6 +2192,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&

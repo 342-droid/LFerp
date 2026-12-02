@@ -748,6 +748,45 @@
             });
             picker.innerHTML = fieldOptions(fields, '', '选择字段');
         }
+        var listName = document.getElementById('asListPageName');
+        if (listName) listName.textContent = S.listPageLabel(scene.id);
+        var filterBox = document.getElementById('asFilterList');
+        var filterPick = document.getElementById('asPickFilter');
+        function filterRow(row) {
+            var kind = row.kind === 'field' ? '字段' : '系统';
+            return '<div class="pts-rule-field as-place" data-filter-id="' + esc(row.id) + '" data-filter-kind="' + esc(row.kind || 'sys') + '">' +
+                '<div class="pts-rule-field__label">' + esc(S.filterLabel(scene.id, row)) + '</div>' +
+                '<div class="pts-rule-field__control as-place-line">' +
+                '<span class="as-place-tag">' + kind + '</span>' +
+                '<button type="button" class="erp-btn" data-filter-up>上移</button>' +
+                '<button type="button" class="erp-btn" data-filter-down>下移</button>' +
+                '<button type="button" class="erp-btn" data-filter-remove>移出筛选</button></div></div>';
+        }
+        function refillFilters() {
+            if (!filterPick) return;
+            var used = {};
+            (filterBox ? filterBox.querySelectorAll('[data-filter-id]') : []).forEach(function (row) {
+                used[row.getAttribute('data-filter-id')] = true;
+            });
+            var opts = [];
+            S.sysFiltersOf(scene.id).forEach(function (item) {
+                if (used[item.id]) return;
+                opts.push('<option value="sys:' + esc(item.id) + '">系统 · ' + esc(S.filterLabel(scene.id, item)) + '</option>');
+            });
+            (tpl.placements || []).concat(Array.prototype.map.call(list.querySelectorAll('[data-place-id]'), function (row) {
+                return { fieldId: row.getAttribute('data-place-id') };
+            })).forEach(function (row) {
+                var field = S.fieldOf(row.fieldId);
+                if (!field || used[field.id] || field.formType === 'widget' || field.formType === 'file' || field.formType === 'sms' || field.formType === 'upload') return;
+                used[field.id] = true;
+                opts.push('<option value="field:' + esc(field.id) + '">字段 · ' + esc(field.label) + '</option>');
+            });
+            filterPick.innerHTML = opts.join('') || '<option value="">没有可挂的筛选项</option>';
+        }
+        if (filterBox) {
+            filterBox.innerHTML = (S.filtersOf(scene.id) || []).map(filterRow).join('');
+            refillFilters();
+        }
         var metricBox = document.getElementById('asMetricPicks');
         metricBox.innerHTML = S.read().metrics.map(function (metric) {
             var on = (tpl.metrics || []).indexOf(metric.id) >= 0 ? ' checked' : '';
@@ -761,6 +800,7 @@
             if (!host) return;
             host.insertAdjacentHTML('beforeend', placeRow(field, section.value, field.origin === 'system' ? null : false, pickStep.value));
             refill();
+            refillFilters();
             renderPreview();
         });
         var tipPicker = document.getElementById('asPickTip');
@@ -775,6 +815,17 @@
             }).join('') || '<option value="">没有可挂的提示语</option>';
         }
         refillTips();
+        document.getElementById('asAddFilter') && document.getElementById('asAddFilter').addEventListener('click', function () {
+            var raw = filterPick && filterPick.value;
+            if (!raw) { toast('请选择筛选项', 'error'); return; }
+            var kind = raw.indexOf('field:') === 0 ? 'field' : 'sys';
+            var id = raw.replace(/^(sys|field):/, '');
+            if (!id) { toast('请选择筛选项', 'error'); return; }
+            if (filterBox.querySelector('[data-filter-id="' + id + '"]')) { toast('已经挂上了', 'error'); return; }
+            filterBox.insertAdjacentHTML('beforeend', filterRow({ id: id, kind: kind }));
+            refillFilters();
+            renderPreview();
+        });
         document.getElementById('asAddNotice').addEventListener('click', function () {
             var tip = S.tipOf(tipPicker.value);
             if (!tip) { toast('请先到提示语里新建', 'error'); return; }
@@ -830,6 +881,7 @@
             if (event.target.getAttribute('data-place-remove') != null) {
                 row.remove();
                 refill();
+                refillFilters();
                 renderPreview();
                 return;
             }
@@ -856,6 +908,26 @@
             if (event.target && event.target.hasAttribute('data-step-title')) refreshStepNames();
             renderPreview();
         });
+        if (filterBox) {
+            filterBox.addEventListener('click', function (event) {
+                var row = event.target.closest('[data-filter-id]');
+                if (!row) return;
+                if (event.target.getAttribute('data-filter-remove') != null) {
+                    row.remove();
+                    refillFilters();
+                    renderPreview();
+                    return;
+                }
+                if (event.target.getAttribute('data-filter-up') != null && row.previousElementSibling) {
+                    filterBox.insertBefore(row, row.previousElementSibling);
+                    renderPreview();
+                }
+                if (event.target.getAttribute('data-filter-down') != null && row.nextElementSibling) {
+                    filterBox.insertBefore(row.nextElementSibling, row);
+                    renderPreview();
+                }
+            });
+        }
         renderPreview();
         document.getElementById('asSave').addEventListener('click', function () {
             var steps = Array.prototype.map.call(list.querySelectorAll('[data-step-title]'), function (input) {
@@ -888,12 +960,19 @@
             var metrics = Array.prototype.map.call(metricBox.querySelectorAll('input:checked'), function (node) {
                 return node.value;
             });
+            var filters = [];
+            (filterBox ? filterBox.querySelectorAll('[data-filter-id]') : []).forEach(function (row) {
+                filters.push({
+                    id: row.getAttribute('data-filter-id'),
+                    kind: row.getAttribute('data-filter-kind') === 'field' ? 'field' : 'sys'
+                });
+            });
             var gaps = sourceGaps(placements);
             if (gaps.length) {
                 toast(gaps[0] + (gaps.length > 1 ? '；等 ' + gaps.length + ' 处来源没有挂在这个入口' : '，请先挂上来源字段'), 'error');
                 return;
             }
-            S.saveTemplate({ id: scene.id, steps: steps, placements: placements, notices: notices, metrics: metrics });
+            S.saveTemplate({ id: scene.id, steps: steps, placements: placements, notices: notices, metrics: metrics, filters: filters });
             toast('已保存建档模板');
             window.location.href = 'basic_settings_archive_template.html';
         });
@@ -1029,6 +1108,15 @@
                 html += '<div class="as-preview-row"><span>' + mark + esc(field.label) + '</span><em>' + how + '</em></div>';
             });
         });
+        var filterHost = document.getElementById('asFilterList');
+        if (filterHost) {
+            html += '<div class="as-preview-sec">' + esc(S.listPageLabel(scene.id)) + '</div>';
+            var filterRows = filterHost.querySelectorAll('[data-filter-id]');
+            if (!filterRows.length) html += '<div class="as-preview-row"><span>列表上不展示筛选项</span><em></em></div>';
+            Array.prototype.forEach.call(filterRows, function (row) {
+                html += '<div class="as-preview-row"><span>' + esc(row.querySelector('.pts-rule-field__label').textContent) + '</span><em>' + (row.getAttribute('data-filter-kind') === 'field' ? '字段筛选' : '系统筛选') + '</em></div>';
+            });
+        }
         box.innerHTML = html || '<p class="as-muted">还没有步骤。</p>';
     }
 
@@ -1153,8 +1241,10 @@
         if (page === 'template') mountTemplateList();
         if (page === 'field-form') bootFieldForm();
         if (page === 'metric-form') bootMetricForm();
-        if (page === 'template-form') bootTemplateForm();
-        if (page === 'tip') mountTipList();
-        if (page === 'tip-form') bootTipForm();
+        if (page === 'template-form') return;
+        if (page === 'tip' || page === 'tip-form') {
+            window.location.replace('basic_settings_archive_template.html');
+            return;
+        }
     });
 })();
