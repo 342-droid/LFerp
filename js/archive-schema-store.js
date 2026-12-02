@@ -1035,7 +1035,7 @@
             picked.push(node.value);
         });
         if (picked.length) return picked.join(',');
-        return widgetValue(findWidget(root, fieldId));
+        return widgetValue(fieldRow(root, fieldId));
     }
 
     function numOf(root, fieldId) {
@@ -1048,33 +1048,40 @@
     function mapResult(rule, raw) {
         var text = String(raw || '').trim();
         var rows = (rule && rule.rows) || [];
+        var src = rule && fieldOf(rule.sourceId);
+        var selectLike = src && (src.formType === 'radio' || src.formType === 'check' || src.formType === 'select');
+        var tokens = text.split(/[,，]/).map(function (part) { return part.trim(); }).filter(Boolean);
         var i;
         for (i = 0; i < rows.length; i++) {
             var row = rows[i];
             var match = row.match;
-            var sample = String(row.value || '');
+            var sample = String(row.value || '').trim();
             var ok = false;
-            if (match === '为空') ok = !text;
+            if (selectLike) ok = tokens.indexOf(match) >= 0 || text === match;
+            else if (match === '为空') ok = !text;
             else if (match === '不为空') ok = !!text;
             else if (match === '等于') ok = text === sample;
             else if (match === '不等于') ok = text !== sample;
-            else if (match === '包含') ok = sample ? text.indexOf(sample) >= 0 : false;
-            else if (match === '不包含') ok = sample ? text.indexOf(sample) < 0 : false;
+            else if (match === '包含') ok = !!sample && text.indexOf(sample) >= 0;
+            else if (match === '不包含') ok = !!sample && text.indexOf(sample) < 0;
             else ok = text === match;
             if (ok) return row.result || '';
         }
         return '';
     }
 
-    function apiSample(rule, root) {
-        if (!rule) return '';
+    function apiLookup(rule, root) {
+        if (!rule || !rule.field1) return { pending: true };
         var first = String(readControlValue(root, rule.field1) || '').trim();
-        var second = rule.field2 ? String(readControlValue(root, rule.field2) || '').trim() : '1';
-        if (!first || !second) return '';
-        if (rule.apiId === 'license_check' && rule.resParam === 'company_name') return '示例商户（' + first + '）';
-        if (rule.apiId === 'license_check') return '核验通过';
-        if (rule.apiId === 'subject_dup') return '未重复';
-        return '示例结果';
+        var joint = !!rule.field2;
+        var second = joint ? String(readControlValue(root, rule.field2) || '').trim() : '';
+        if (!first || (joint && !second)) return { pending: true };
+        if (first === '无' || second === '无') return { miss: true };
+        var value = '示例结果';
+        if (rule.apiId === 'license_check' && rule.resParam === 'company_name') value = '示例商户（' + first + '）';
+        else if (rule.apiId === 'license_check') value = '核验通过';
+        else if (rule.apiId === 'subject_dup') value = '未重复';
+        return { value: value };
     }
 
     function cssAttr(value) {
@@ -1252,7 +1259,7 @@
     }
 
     function bindLive(root) {
-        function fillDerived(reason) {
+        function fillDerived(reason, target) {
             root.querySelectorAll('[data-as-derived]').forEach(function (box) {
                 var field = fieldOf(box.getAttribute('data-as-derived'));
                 if (!field || !field.rule) return;
@@ -1273,11 +1280,27 @@
                     return;
                 }
                 if (field.rule.type === 'map') {
-                    box.value = mapResult(field.rule, readControlValue(root, field.rule.sourceId));
+                    var mapped = mapResult(field.rule, readControlValue(root, field.rule.sourceId));
+                    if ((field.dataType === 'int' || field.dataType === 'float') && mapped !== '') {
+                        var numeric = Number(String(mapped).replace(/,/g, ''));
+                        box.value = isFinite(numeric) ? formatNumeric(numeric, field.dataType) : '';
+                    } else box.value = mapped;
                     return;
                 }
                 if (field.rule.type === 'api') {
-                    box.value = reason === 'blur' ? apiSample(field.rule, root) : '';
+                    if (reason !== 'blur') return;
+                    var row1 = fieldRow(root, field.rule.field1);
+                    var row2 = field.rule.field2 ? fieldRow(root, field.rule.field2) : null;
+                    var hit = target && ((row1 && row1.contains(target)) || (row2 && row2.contains(target)));
+                    if (!hit) return;
+                    var looked = apiLookup(field.rule, root);
+                    if (looked.pending) return;
+                    if (looked.miss) {
+                        box.value = '';
+                        if (typeof global.showToast === 'function') global.showToast('暂未查询到相关数据记录，请核实输入值后再试。', 'error');
+                        return;
+                    }
+                    box.value = looked.value || '';
                 }
             });
         }
@@ -1287,11 +1310,13 @@
                 applyDepends(root);
                 fillDerived('input');
             });
-            root.addEventListener('change', function () {
+            root.addEventListener('change', function (event) {
                 applyDepends(root);
                 fillDerived('input');
+                var node = event.target;
+                if (node && (node.tagName === 'SELECT' || node.type === 'radio' || node.type === 'checkbox')) fillDerived('blur', node);
             });
-            root.addEventListener('focusout', function () { fillDerived('blur'); });
+            root.addEventListener('focusout', function (event) { fillDerived('blur', event.target); });
         }
         applyDepends(root);
         fillDerived('input');
@@ -2031,12 +2056,17 @@
             var field = fieldOf(place.fieldId);
             if (!field || field.origin === 'system') return;
             var value = opts.record && opts.record.archiveExtra ? opts.record.archiveExtra[field.id] : '';
-            var required = place.required === true;
-            var control = opts.mode === 'detail'
-                ? esc(value || '—')
-                : (field.formType === 'radio' || field.formType === 'check'
-                    ? controlHtml(field, required, 'as_' + field.id)
-                    : '<input class="erp-input h5-input shop-h5-input" data-as-extra-input data-as-input="' + esc(field.id) + '" value="' + esc(value || '') + '">');
+            var required = place.required === true && field.kind !== 'derived';
+            var control;
+            if (opts.mode === 'detail') control = esc(value || '—');
+            else if (field.kind === 'derived') {
+                control = controlHtml(field, false, 'as_' + field.id);
+                if (value) control = control.replace('value=""', 'value="' + esc(value) + '"');
+            } else if (field.formType === 'radio' || field.formType === 'check') {
+                control = controlHtml(field, required, 'as_' + field.id);
+            } else {
+                control = '<input class="erp-input h5-input shop-h5-input" data-as-extra-input data-as-input="' + esc(field.id) + '" value="' + esc(value || '') + '">';
+            }
             extraHtml += '<div class="audit-detail-row h5-field shop-h5-field" data-as-extra="' + esc(field.id) + '" data-as-field="' + esc(field.id) + '"' +
                 (required ? ' data-as-required="1"' : '') + '>' +
                 '<span class="audit-detail-row__label h5-lab">' + (required ? '<span class="audit-req">*</span>' : '') + esc(field.label) + '</span>' +

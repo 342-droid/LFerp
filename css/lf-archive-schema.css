@@ -89,6 +89,54 @@
   width: 88px;
   min-width: 88px;
 }
+.pts-rule-field__control .as-math-row .erp-select.as-map-op {
+  flex: 0 0 120px;
+  width: 120px;
+  min-width: 120px;
+}
+.pts-rule-field__control .as-math-row .erp-input.as-map-enum {
+  flex: 0 0 160px;
+  width: 160px;
+  background: #f5f7fa;
+  color: #606266;
+}
+.pts-rule-field__control .as-math-row .erp-select.as-map-type {
+  flex: 0 0 168px;
+  width: 168px;
+  min-width: 168px;
+}
+.as-map-idx,
+.as-map-then {
+  flex: 0 0 auto;
+  color: #606266;
+  white-space: nowrap;
+}
+.as-map-idx {
+  width: 52px;
+  color: #909399;
+}
+#asMapRows {
+  margin-top: 8px;
+}
+.as-api-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.as-api-pair__label {
+  margin-bottom: 6px;
+  line-height: 20px;
+  color: #606266;
+}
+.as-api-link {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c0c4cc;
+}
 .pts-rule-field__control .as-math-row .erp-btn,
 .pts-rule-field__control > .as-inline-add {
   flex: 0 0 auto;
