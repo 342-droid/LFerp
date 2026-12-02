@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-surface">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-studio">
+    <link rel="stylesheet" href="../css/lf-archive-template-studio.css?v=20261202-setleft">
 </head>
 <body data-as-page="template-form">
     <div id="sidebar-container"></div>
@@ -19,60 +20,39 @@
     <script src="../js/basic-settings-sidebar.js"></script>
     <div id="header-container"></div>
     <div class="container">
-        <main class="main-content mdm-edit-page">
+        <main class="main-content mdm-edit-page as-studio-page">
             <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤可以改名，也可以增加或删除。删掉一步时，这一步里的字段会挪到相邻步骤。新增页按这里保存的步骤数显示。字段可直接换步骤、改分组、改必填；移出流程后新增页不再出现。提示语在每一步里显示或隐藏，文案到<strong>提示语</strong>里改，同一句可以挂到多个入口。<span id="asSurfaceNote"></span>同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段的来源必须挂在同一个入口。指标在新增提交后，于详情只读展示。
+                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。中间是<strong>页面排版</strong>：先建分组并改标题，再把左侧字段或<strong>提示语</strong>拖进画布，点选后在右侧改文案。步骤名、必填也在右侧改。<span id="asSurfaceNote"></span>列表筛选同样在画布上拖拽排版，作用于<strong id="asListPageName"></strong>。
             </div>
-            <section class="pts-rule-card">
-                <div class="pts-rule-card__title">挂接字段</div>
-                <div class="pts-rule-card__body">
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">挂到步骤</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asPickStep"></select></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">分组</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asSection"></select></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">字段</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asPickField"></select></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"></div>
-                        <div class="pts-rule-field__control"><button type="button" class="erp-btn erp-btn--primary" id="asAddPlace">挂到模板</button></div>
-                    </div>
-                    <div id="asPlaceList"></div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">提示语</div>
-                        <div class="pts-rule-field__control as-place-line">
-                            <select class="erp-select" id="asPickTip"></select>
-                            <button type="button" class="erp-btn" id="asAddNotice">挂到当前步骤</button>
+            <div class="as-studio-tabs">
+                <button type="button" class="is-on" id="asTabForm">新增页排版</button>
+                <button type="button" id="asTabFilter">列表筛选排版</button>
+            </div>
+            <div class="as-studio" id="asStudio">
+                <aside class="as-studio__left" aria-label="组件库与结构">
+                    <section class="as-studio-panel">
+                        <h3 class="as-studio-panel__title">添加</h3>
+                        <div class="as-studio-actions" id="asFormOnlyActions">
+                            <button type="button" class="erp-btn" id="asAddGroup">新建分组</button>
+                            <button type="button" class="erp-btn" id="asAddStep">增加步骤</button>
                         </div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"></div>
-                        <div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asAddStep">增加步骤</button></div>
-                    </div>
-                </div>
-            </section>
-            <section class="pts-rule-card">
-                <div class="pts-rule-card__title">保存后展示的指标</div>
-                <div class="pts-rule-card__body">
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">指标</div>
-                        <div class="pts-rule-field__control" id="asMetricPicks"></div>
-                    </div>
-                </div>
-            </section>
-            <section class="pts-rule-card">
-                <div class="pts-rule-card__title">新增页预览</div>
-                <div class="pts-rule-card__body">
-                    <div class="as-preview" id="asPreview"></div>
-                </div>
-            </section>
+                        <div class="as-palette" id="asPalette"></div>
+                    </section>
+                    <section class="as-studio-panel as-studio-panel--grow">
+                        <h3 class="as-studio-panel__title">页面结构</h3>
+                        <ul class="as-struct" id="asStruct"></ul>
+                    </section>
+                </aside>
+                <section class="as-studio__center" aria-label="页面排版" id="asCanvas"></section>
+                <aside class="as-studio__right" aria-label="选中项设置">
+                    <section class="as-studio-panel as-studio-panel--grow">
+                        <h3 class="as-studio-panel__title">模块设置</h3>
+                        <div id="asSettings"></div>
+                    </section>
+                </aside>
+            </div>
             <div class="mdm-edit-page__footer">
                 <a class="erp-btn" href="basic_settings_archive_template.html">取消</a>
                 <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
@@ -80,7 +60,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261202-surface"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-surface"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-noticenew"></script>
+    <script src="../js/archive-schema-studio.js?v=20261202-setleft"></script>
 </body>
 </html>

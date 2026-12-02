@@ -1,7 +1,7 @@
 /* 基础设置 · 建档配置
    字段库：可复用的原生字段和衍生字段。系统字段只改显示名，控件沿用新增页上的原控件。
    指标库：新增提交后计算，详情只读展示，不进填报表单。
-   建档模板：把字段和指标挂到主体、商家档案、人员的新增入口。
+   建档模板：把字段、指标和列表筛选挂到主体、商家档案、人员入口。
    系统控件第一次按原标签对上后，把字段编号写在控件上，之后只认编号。 */
 (function (global) {
     var KEY = 'lf_archive_schema_v2';
@@ -22,6 +22,94 @@
         { id: 'people.driver', group: '人员', name: '司机', entry: '人员中心 · 司机', sections: ['基本信息'] },
         { id: 'people.anchor', group: '人员', name: '主播', entry: '人员中心 · 主播', sections: ['基本信息'] }
     ];
+    /* 各业务伙伴列表现有筛选项。模板里可显隐、排序，也可把已挂字段加成筛选项。五个主体入口共用所有主体列表。 */
+    var LIST_PAGES = {
+        'mdm_party_all': 'subject.store',
+        'mdm_archive_store': 'archive.store',
+        'mdm_archive_supplier': 'archive.supplier',
+        'mdm_archive_warehouse': 'archive.warehouse',
+        'mdm_archive_trader': 'archive.trader',
+        'mdm_archive_provider': 'archive.provider',
+        'mdm_people_bd': 'people.bd',
+        'mdm_people_purchaser': 'people.purchaser',
+        'mdm_people_driver': 'people.driver',
+        'mdm_people_anchor': 'people.anchor'
+    };
+    var LIST_FILTERS = {
+        subject: [
+            { id: 'qSubjectName', label: '商家名称', sysName: '主体名称' },
+            { id: 'qStatus', label: '商家状态' }
+        ],
+        'archive.store': [
+            { id: 'qStoreCode', label: '门店编码', sysName: '门店编码' },
+            { id: 'qSubjectName', label: '主体名称', sysName: '主体名称' },
+            { id: 'qStoreName', label: '门店名称', sysName: '门店名称' },
+            { id: 'qStoreOpStatus', label: '运营状态' },
+            { id: 'qStoreOnboardStatus', label: '进件状态' },
+            { id: 'qStoreContractStatus', label: '合同签署状态' },
+            { id: 'qStoreCommerceStatus', label: '经营限制状态' },
+            { id: 'qStoreBalancePay', label: '余额支付' },
+            { id: 'qStoreSplit', label: '分账服务' },
+            { id: 'qStoreStatus', label: '门店状态' },
+            { id: 'qStoreServiceStatus', label: '业务启停' }
+        ],
+        'archive.supplier': [
+            { id: 'qSubjectName', label: '主体名称', sysName: '主体名称' },
+            { id: 'qResourceName', label: '供应商名称', sysName: '供应商名称' },
+            { id: 'qSupOnboardStatus', label: '进件状态' },
+            { id: 'qSupContractStatus', label: '合同签署状态' },
+            { id: 'qSupBalancePay', label: '余额支付' },
+            { id: 'qResStatus', label: '供应商状态' }
+        ],
+        'archive.warehouse': [
+            { id: 'qSubjectName', label: '主体名称', sysName: '主体名称' },
+            { id: 'qResourceName', label: '仓库名称', sysName: '仓库名称' },
+            { id: 'qWhType', label: '仓库级别', sysName: '仓库级别' },
+            { id: 'qWhStatus', label: '状态' }
+        ],
+        'archive.trader': [
+            { id: 'qTraderBoundProvider', label: '绑定服务商', sysName: '绑定服务商' },
+            { id: 'qTraderContact', label: '联系人姓名', sysName: '联系人' },
+            { id: 'qTraderPhone', label: '联系人手机号', sysName: '手机号码' },
+            { id: 'qResourceName', label: '贸易商名称', sysName: '贸易商名称' },
+            { id: 'qTraderOnboardStatus', label: '进件状态' },
+            { id: 'qResStatus', label: '贸易商状态', sysName: '贸易商状态' }
+        ],
+        'archive.provider': [
+            { id: 'qProviderType', label: '服务商类型', sysName: '服务商类型' },
+            { id: 'qProviderContact', label: '联系人姓名', sysName: '联系人' },
+            { id: 'qProviderPhone', label: '联系人手机号', sysName: '手机号码' },
+            { id: 'qResourceName', label: '服务商名称', sysName: '服务商名称' },
+            { id: 'qProviderOnboardStatus', label: '进件状态' },
+            { id: 'qResStatus', label: '服务商状态', sysName: '服务商状态' }
+        ],
+        'people.bd': [
+            { id: 'qPersonName', label: 'BD姓名', sysName: 'BD姓名' },
+            { id: 'qPhone', label: '手机号码', sysName: '手机号码' },
+            { id: 'qBdCategory', label: 'BD分类', sysName: 'BD分类' },
+            { id: 'qBdIdentity', label: 'BD身份', sysName: 'BD身份' },
+            { id: 'qEnabled', label: '状态' }
+        ],
+        'people.purchaser': [
+            { id: 'qPersonName', label: '采购员姓名', sysName: '采购员姓名' },
+            { id: 'qPhone', label: '手机号码', sysName: '手机号码' },
+            { id: 'qEnabled', label: '状态' }
+        ],
+        'people.driver': [
+            { id: 'qPersonName', label: '姓名', sysName: '姓名' },
+            { id: 'qPhone', label: '手机号码', sysName: '手机号码' },
+            { id: 'qDept', label: '所属车队' },
+            { id: 'qJobStatus', label: '岗位状态' },
+            { id: 'qEnabled', label: '状态' }
+        ],
+        'people.anchor': [
+            { id: 'qPersonName', label: '姓名', sysName: '姓名' },
+            { id: 'qPhone', label: '手机号码', sysName: '手机号码' },
+            { id: 'qDept', label: '所属组别' },
+            { id: 'qJobStatus', label: '岗位状态' },
+            { id: 'qEnabled', label: '状态' }
+        ]
+    };
     var APIS = [
         {
             id: 'license_check',
@@ -319,7 +407,8 @@
                 steps: flow.map(function (step) { return { title: step.title }; }),
                 placements: placements,
                 notices: defaultNotices(scene.id),
-                metrics: []
+                metrics: [],
+                filters: defaultFilters(scene.id)
             };
         });
     }
@@ -349,10 +438,126 @@
 
     function defaultNotices(sceneId) {
         if (String(sceneId || '').indexOf('subject.') !== 0) return [];
-        var list = [{ tipId: 'tip_contract', step: 0, hidden: false }];
-        if (sceneId === 'subject.store') list.push({ tipId: 'tip_first_store', step: 1, hidden: false });
-        if (sceneId === 'subject.supplier') list.push({ tipId: 'tip_first_supplier', step: 1, hidden: false });
+        var list = [{
+            id: 'n_contract',
+            step: 0,
+            text: '所填信息为合同签约的控件填充字段，请谨慎填写！',
+            strong: '请谨慎填写',
+            hidden: false
+        }];
+        if (sceneId === 'subject.store') {
+            list.push({
+                id: 'n_first_store',
+                step: 1,
+                text: '以下为首个门店，和主体一起提交。这里只填这家实际业务自己的信息，创建后只在门店档案查看和编辑。联系人、手机取上方主体信息。营业执照、法人身份证、法人实名电话、整套结算信息写在下方主体资料里，保存后可在主体详情修改，并默认同步到这一家。',
+                strong: '首个门店',
+                hidden: false
+            });
+        }
+        if (sceneId === 'subject.supplier') {
+            list.push({
+                id: 'n_first_supplier',
+                step: 1,
+                text: '以下为首个供应商，和主体一起提交。这里只填这家实际业务自己的信息，创建后只在供应商档案查看和编辑。联系人、手机取上方主体信息。营业执照、法人身份证、法人实名电话、整套结算信息写在下方主体资料里，保存后可在主体详情修改，并默认同步到这一家。',
+                strong: '首个供应商',
+                hidden: false
+            });
+        }
         return list;
+    }
+
+    function inlineNotice(notice, catalog) {
+        if (!notice) return null;
+        if (notice.text != null && notice.id && !notice.tipId) {
+            return {
+                id: notice.id,
+                step: notice.step || 0,
+                text: String(notice.text || ''),
+                strong: String(notice.strong || ''),
+                hidden: !!notice.hidden
+            };
+        }
+        var tip = notice.tipId && catalog ? catalog[notice.tipId] : null;
+        return {
+            id: notice.id || notice.tipId || ('n_' + String(notice.step || 0) + '_' + String((notice.text || '').length)),
+            step: notice.step || 0,
+            text: String(notice.text || (tip && tip.text) || ''),
+            strong: String(notice.strong || (tip && tip.strong) || ''),
+            hidden: !!notice.hidden
+        };
+    }
+
+    function listKeyOf(sceneId) {
+        return String(sceneId || '').indexOf('subject.') === 0 ? 'subject' : sceneId;
+    }
+
+    function sysFiltersOf(sceneId) {
+        return (LIST_FILTERS[listKeyOf(sceneId)] || []).map(function (item) {
+            return { id: item.id, label: item.label, sysName: item.sysName || '', kind: 'sys' };
+        });
+    }
+
+    function defaultFilters(sceneId) {
+        return sysFiltersOf(sceneId).map(function (item) {
+            return { id: item.id, kind: 'sys' };
+        });
+    }
+
+    function listPageLabel(sceneId) {
+        if (listKeyOf(sceneId) === 'subject') return '所有主体列表（五个主体入口共用）';
+        var scene = sceneOf(sceneId);
+        return scene ? (scene.entry.split(' · ')[0] + ' · ' + scene.name + '列表') : '列表';
+    }
+
+    function shareSubjectFilters(data, preferId) {
+        if (!preferId || String(preferId).indexOf('subject.') !== 0) return;
+        var shared = null;
+        (data.templates || []).forEach(function (tpl) {
+            if (tpl.id === preferId && Array.isArray(tpl.filters)) shared = tpl.filters;
+        });
+        if (!shared) return;
+        var copy = JSON.parse(JSON.stringify(shared));
+        (data.templates || []).forEach(function (tpl) {
+            if (String(tpl.id).indexOf('subject.') === 0) tpl.filters = JSON.parse(JSON.stringify(copy));
+        });
+    }
+
+    function repairSubjectFilters(tpl) {
+        if (!tpl || String(tpl.id).indexOf('subject.') !== 0 || !Array.isArray(tpl.filters)) return;
+        var own = {};
+        sysFiltersOf('subject').forEach(function (item) { own[item.id] = true; });
+        var foreign = false;
+        tpl.filters.forEach(function (row) {
+            if (row.kind === 'field') return;
+            if (row.id && !own[row.id]) foreign = true;
+        });
+        if (foreign) tpl.filters = defaultFilters(tpl.id);
+    }
+
+    function filtersOf(sceneId) {
+        var tpl = templateOf(sceneId);
+        if (tpl && Array.isArray(tpl.filters)) return tpl.filters;
+        return defaultFilters(sceneId);
+    }
+
+    function filterLabel(sceneId, row) {
+        if (!row) return '';
+        if (row.kind === 'field') {
+            var field = fieldOf(row.id);
+            return field ? field.label : row.id;
+        }
+        var i;
+        var list = sysFiltersOf(sceneId);
+        for (i = 0; i < list.length; i++) {
+            if (list[i].id === row.id) {
+                if (list[i].sysName) {
+                    var sys = fieldOf('sys:' + list[i].sysName);
+                    if (sys) return sys.label;
+                }
+                return list[i].label;
+            }
+        }
+        return row.id;
     }
 
     function seed() {
@@ -488,9 +693,24 @@
                 }
             });
             if (!Array.isArray(data.tips)) data.tips = seedTips();
+            var tipCatalog = {};
+            (data.tips || []).concat(seedTips()).forEach(function (tip) {
+                if (tip && tip.id) tipCatalog[tip.id] = tip;
+            });
+            var repaired = false;
             data.templates.forEach(function (tpl) {
                 if (!Array.isArray(tpl.notices)) tpl.notices = defaultNotices(tpl.id);
+                var beforeNotice = JSON.stringify(tpl.notices || []);
+                tpl.notices = (tpl.notices || []).map(function (notice) {
+                    return inlineNotice(notice, tipCatalog);
+                }).filter(Boolean);
+                if (JSON.stringify(tpl.notices) !== beforeNotice) repaired = true;
+                if (!Array.isArray(tpl.filters)) tpl.filters = defaultFilters(tpl.id);
+                var before = JSON.stringify(tpl.filters || []);
+                repairSubjectFilters(tpl);
+                if (JSON.stringify(tpl.filters || []) !== before) repaired = true;
             });
+            if (repaired) write(data);
             return data;
         } catch (e) {
             var again = decorateSeed(seed());
@@ -622,7 +842,10 @@
         for (i = 0; i < data.templates.length; i++) {
             if (data.templates[i].id === tpl.id) {
                 if (!Array.isArray(tpl.notices)) tpl.notices = data.templates[i].notices || [];
+                if (!Array.isArray(tpl.filters)) tpl.filters = data.templates[i].filters || defaultFilters(tpl.id);
+                if (!Array.isArray(tpl.groups)) tpl.groups = data.templates[i].groups || [];
                 data.templates[i] = tpl;
+                shareSubjectFilters(data, tpl.id);
                 write(data);
                 return;
             }
@@ -1373,9 +1596,13 @@
         if (!tpl) return '';
         var html = '';
         (tpl.notices || []).forEach(function (notice) {
-            if (!notice || notice.hidden) return;
+            if (!notice || notice.hidden || !String(notice.text || '').trim()) return;
             if (stepIndex != null && (notice.step || 0) !== stepIndex) return;
-            html += tipMarkup(tipOf(notice.tipId));
+            html += tipMarkup({
+                id: notice.id || ('n_' + (notice.step || 0)),
+                text: notice.text,
+                strong: notice.strong
+            });
         });
         return html;
     }
@@ -1563,6 +1790,135 @@
         return missing;
     }
 
+    function extraFilterControl(field) {
+        var label = field ? field.label : '';
+        if (field && (field.formType === 'radio' || field.formType === 'select' || field.formType === 'check') && (field.options || []).length) {
+            return '<select><option value="">全部</option>' +
+                (field.options || []).map(function (opt) {
+                    var val = typeof opt === 'string' ? opt : (opt.value || opt.label || '');
+                    var text = typeof opt === 'string' ? opt : (opt.label || opt.value || '');
+                    return '<option value="' + esc(val) + '">' + esc(text) + '</option>';
+                }).join('') + '</select>';
+        }
+        var type = field && (field.formType === 'date' || field.dataType === 'date') ? 'date' : 'text';
+        return '<div class="input-wrapper"><input type="' + type + '" placeholder="请输入' + esc(label) + '"><span class="clear-btn">×</span></div>';
+    }
+
+    function ensureExtraFilter(form, actions, fieldId) {
+        var exist = form.querySelector('[data-as-list-extra="' + fieldId + '"]');
+        if (exist) return exist;
+        var field = fieldOf(fieldId);
+        var group = global.document.createElement('div');
+        group.className = 'form-group';
+        group.setAttribute('data-as-list-extra', fieldId);
+        group.innerHTML = '<label>' + esc(field ? field.label : fieldId) + '</label>' + extraFilterControl(field);
+        if (actions) form.insertBefore(group, actions);
+        else form.appendChild(group);
+        return group;
+    }
+
+    function dressListFilters(sceneId) {
+        var form = global.document.querySelector('.search-form');
+        if (!form || !sceneId) return;
+        var actions = form.querySelector('.form-actions');
+        sysFiltersOf(sceneId).forEach(function (item) {
+            var el = global.document.getElementById(item.id);
+            if (!el) return;
+            var group = el.closest('.form-group');
+            if (!group) return;
+            group.setAttribute('data-as-sys-filter', item.id);
+            var lab = group.querySelector('label');
+            if (lab) lab.textContent = filterLabel(sceneId, item);
+        });
+        var configured = filtersOf(sceneId);
+        var visible = {};
+        configured.forEach(function (row) {
+            if (row.hidden) return;
+            visible[row.id] = row;
+            if (row.kind === 'field') ensureExtraFilter(form, actions, row.id);
+        });
+        form.querySelectorAll('[data-as-sys-filter]').forEach(function (group) {
+            var id = group.getAttribute('data-as-sys-filter');
+            if (!visible[id] || visible[id].kind === 'field') {
+                group.style.display = 'none';
+                var input = group.querySelector('input, select');
+                if (input) input.value = '';
+            } else {
+                group.style.display = '';
+            }
+        });
+        form.querySelectorAll('[data-as-list-extra]').forEach(function (group) {
+            var id = group.getAttribute('data-as-list-extra');
+            if (!visible[id] || visible[id].kind !== 'field') group.remove();
+        });
+        configured.forEach(function (row) {
+            if (row.hidden) return;
+            var group = row.kind === 'field'
+                ? form.querySelector('[data-as-list-extra="' + row.id + '"]')
+                : form.querySelector('[data-as-sys-filter="' + row.id + '"]');
+            if (group && actions) form.insertBefore(group, actions);
+        });
+    }
+
+    function rowMatchesExtraFilters(tr) {
+        var groups = global.document.querySelectorAll('[data-as-list-extra]');
+        var i;
+        for (i = 0; i < groups.length; i++) {
+            var fid = groups[i].getAttribute('data-as-list-extra');
+            var input = groups[i].querySelector('input, select');
+            var q = input ? String(input.value || '').trim() : '';
+            if (!q) continue;
+            var field = fieldOf(fid);
+            var extra = {};
+            try { extra = JSON.parse(tr.getAttribute('data-archive-extra') || '{}'); } catch (e) { extra = {}; }
+            var val = extra[fid] || (field && extra[field.code]) || '';
+            if (!val && field) {
+                var table = tr.closest('table');
+                var heads = table ? table.querySelectorAll('thead th') : [];
+                var cells = tr.children;
+                var h;
+                for (h = 0; h < heads.length; h++) {
+                    if (String(heads[h].textContent || '').replace(/[:：]/g, '').trim() === field.label) {
+                        val = cells[h] ? cells[h].textContent.trim() : '';
+                        break;
+                    }
+                }
+            }
+            var blob = String(val || '') + ' ' + String(tr.textContent || '');
+            if (blob.indexOf(q) < 0) return false;
+        }
+        return true;
+    }
+
+    function applyExtraListFilters(pm) {
+        var tbody = global.document.getElementById((pm && pm.config && pm.config.tableBodyId) || 'tableBody');
+        if (!tbody) return;
+        tbody.querySelectorAll('tr').forEach(function (tr) {
+            if (tr.style.display === 'none') return;
+            if (tr.querySelector('td[colspan]')) return;
+            if (!rowMatchesExtraFilters(tr)) tr.style.display = 'none';
+        });
+        if (pm && typeof pm.refreshPagination === 'function') pm.refreshPagination();
+    }
+
+    function clearExtraListFilters() {
+        global.document.querySelectorAll('[data-as-list-extra] input, [data-as-list-extra] select').forEach(function (el) {
+            el.value = '';
+        });
+    }
+
+    function bootListFilters() {
+        var file = String(global.location && global.location.pathname || '').split('/').pop() || '';
+        var page = file.replace(/\.html$/i, '');
+        var sceneId = LIST_PAGES[page];
+        if (sceneId) dressListFilters(sceneId);
+    }
+
+    if (global.document) {
+        if (global.document.readyState === 'loading') global.document.addEventListener('DOMContentLoaded', bootListFilters);
+        else bootListFilters();
+    }
+
     global.LfArchiveSchema = {
         groups: GROUPS,
         scenes: SCENES,
@@ -1587,6 +1943,14 @@
         saveMetric: saveMetric,
         removeMetric: removeMetric,
         saveTemplate: saveTemplate,
+        sysFiltersOf: sysFiltersOf,
+        defaultFilters: defaultFilters,
+        filtersOf: filtersOf,
+        filterLabel: filterLabel,
+        listPageLabel: listPageLabel,
+        dressListFilters: dressListFilters,
+        applyExtraListFilters: applyExtraListFilters,
+        clearExtraListFilters: clearExtraListFilters,
         fieldsForScene: fieldsForScene,
         mountWizard: mountWizard,
         mountPeople: mountPeople,
