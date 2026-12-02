@@ -206,14 +206,15 @@
         select('group', neighbor.id);
     }
     function dependParentIds(field) {
-        var depend = field && field.depend;
-        if (!depend) return [];
         var ids = [];
         function add(id) {
             if (id && ids.indexOf(id) < 0) ids.push(id);
         }
-        add(depend.fieldId);
-        (depend.all || []).forEach(function (clause) { add(clause && clause.fieldId); });
+        var depend = field && field.depend;
+        if (depend) {
+            add(depend.fieldId);
+            (depend.all || []).forEach(function (clause) { add(clause && clause.fieldId); });
+        }
         return ids;
     }
     function derivedSourceIds(field) {
@@ -383,14 +384,45 @@
         return gaps;
     }
 
+    function fieldMark(field) {
+        if (!field) return '';
+        var depend = field.depend;
+        var clauses = depend && Array.isArray(depend.all) && depend.all.length
+            ? depend.all
+            : (depend && depend.fieldId ? [{ fieldId: depend.fieldId, values: depend.values || [] }] : []);
+        if (!clauses.length) return '';
+        return clauses.map(function (clause) {
+            var parent = S.fieldOf(clause.fieldId);
+            var name = parent ? parent.label : (clause.fieldId || '');
+            var vals = clause.values || [];
+            return name + (vals.length ? '＝' + vals.join('/') : '＝已选');
+        }).join('；');
+    }
+    function labelCounts() {
+        var counts = {};
+        S.read().fields.forEach(function (field) {
+            if ((field.scopes || []).indexOf(scene.group) < 0) return;
+            counts[field.label] = (counts[field.label] || 0) + 1;
+        });
+        return counts;
+    }
+    function paletteHtml(field, counts) {
+        var mark = fieldMark(field);
+        if (!mark && counts[field.label] > 1) mark = field.code;
+        return '<button type="button" class="as-palette__item" draggable="true" data-drag="field:' + esc(field.id) + '" title="' + esc(field.label + (mark ? ' · ' + mark : '')) + '">' +
+            '<span class="as-palette__name">' + esc(field.label) + '</span>' +
+            (mark ? '<span class="as-palette__mark">' + esc(mark) + '</span>' : '') +
+            '</button>';
+    }
     function paintPalette() {
         var box = document.getElementById('asPalette');
         if (!box) return;
         var html = '';
         if (ui.tab === 'form') {
-            html += '<button type="button" class="as-palette__item" draggable="true" data-drag="notice-new">提示语</button>';
+            var counts = labelCounts();
+            html += '<button type="button" class="as-palette__item" draggable="true" data-drag="notice-new"><span class="as-palette__name">提示语</span></button>';
             unusedFields().forEach(function (field) {
-                html += '<button type="button" class="as-palette__item" draggable="true" data-drag="field:' + esc(field.id) + '">' + esc(field.label) + '</button>';
+                html += paletteHtml(field, counts);
             });
         } else {
             unusedFilters().forEach(function (item) {
@@ -452,9 +484,11 @@
                 if (!field) return '';
                 var star = row.required === true ? '<i>*</i>' : '';
                 var fon = ui.selected && ui.selected.type === 'field' && ui.selected.id === row.fieldId;
+                var mark = fieldMark(field);
                 return '<div class="as-canvas-field' + (fon ? ' is-on' : '') + '" draggable="true" data-drag="place:' + esc(row.fieldId) + '" data-drop="before-field:' + esc(row.fieldId) + '" data-sel="field:' + esc(row.fieldId) + '">' +
                     '<span class="as-handle">::</span><span class="as-canvas-field__label">' + star + esc(field.label) + '</span>' +
-                    '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) + '</span></div>';
+                    '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) +
+                    (mark ? '<em>' + esc(mark) + '</em>' : '') + '</span></div>';
             }).join('');
             body += '<section class="as-canvas-group' + (on ? ' is-on' : '') + '" data-drop="group:' + esc(g.id) + '" data-sel="group:' + esc(g.id) + '">' +
                 '<div class="as-canvas-group__hd"><span class="as-handle" draggable="true" data-drag="group:' + esc(g.id) + '">::</span>' +
@@ -497,7 +531,7 @@
                 var dependHint = parentField
                     ? '<p class="as-settings-empty">「' + esc(parentField.label) + '」为「' + esc(dependVals.length ? dependVals.join('、') : '已选任意项') + '」时带出，规则在字段库配置。</p>'
                     : '';
-                html = '<div class="pts-rule-field"><div class="pts-rule-field__label">字段</div><div class="pts-rule-field__control">' + esc(field.label) + '</div></div>' +
+                html = '<div class="pts-rule-field"><div class="pts-rule-field__label">字段</div><div class="pts-rule-field__control">' + esc(field.label) + (fieldMark(field) ? '<p class="as-settings-empty">' + esc(fieldMark(field)) + '</p>' : '') + '</div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">必填</div><div class="pts-rule-field__control">' + req + '</div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">所在步骤</div><div class="pts-rule-field__control"><select class="erp-select" id="asSetStep">' + stepOpts + '</select></div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetRemove">移出流程</button></div></div>' +

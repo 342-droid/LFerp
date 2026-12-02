@@ -738,6 +738,10 @@
                     field.dataType = 'float';
                     repaired = true;
                 }
+                if (field.optionLinks) {
+                    delete field.optionLinks;
+                    repaired = true;
+                }
                 if (field.origin !== 'system' && field.kind === 'native') {
                     if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
                     if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
@@ -1183,16 +1187,20 @@
     function applyFieldOptions(row, field, root) {
         var depend = dependOf(field);
         var optionsBy = depend && depend.optionsBy;
-        if (!optionsBy || !row) return;
+        if (!optionsBy || !row) return false;
         var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
-        if (!parentId) return;
+        if (!parentId) return false;
         var allow = allowedByTokens(valueTokens(root, parentId), optionsBy);
+        var cleared = false;
         row.querySelectorAll('[data-as-opt]').forEach(function (lab) {
             var opt = lab.getAttribute('data-as-opt');
             var on = allow.indexOf(opt) >= 0;
             lab.style.display = on ? '' : 'none';
             if (!on) {
-                lab.querySelectorAll('input').forEach(function (input) { input.checked = false; });
+                lab.querySelectorAll('input').forEach(function (input) {
+                    if (input.checked) cleared = true;
+                    input.checked = false;
+                });
             }
         });
         var sel = row.querySelector('select');
@@ -1201,8 +1209,12 @@
                 if (!opt.value) return;
                 opt.hidden = allow.indexOf(opt.value) < 0 && allow.indexOf(opt.textContent.trim()) < 0;
             });
-            if (sel.value && sel.selectedOptions[0] && sel.selectedOptions[0].hidden) sel.value = '';
+            if (sel.value && sel.selectedOptions[0] && sel.selectedOptions[0].hidden) {
+                sel.value = '';
+                cleared = true;
+            }
         }
+        return cleared;
     }
 
     function applyDepends(root) {
@@ -1216,17 +1228,19 @@
                 var depend = dependOf(field);
                 if (!depend) return;
                 if (!depend.all && !depend.fieldId) {
-                    if (depend.optionsBy) applyFieldOptions(row, field, root);
+                    if (depend.optionsBy && applyFieldOptions(row, field, root)) changed = true;
                     return;
                 }
                 var show = dependVisible(root, field);
+                if (show) {
+                    if (applyFieldOptions(row, field, root)) changed = true;
+                }
                 if (show) {
                     if (row.getAttribute('data-as-depend-hide') === '1' || row.style.display === 'none') {
                         row.style.display = '';
                         row.removeAttribute('data-as-depend-hide');
                         changed = true;
                     }
-                    applyFieldOptions(row, field, root);
                 } else if (row.style.display !== 'none') {
                     row.style.display = 'none';
                     row.setAttribute('data-as-depend-hide', '1');
