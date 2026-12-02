@@ -1216,6 +1216,7 @@
             body.appendChild(el('div', 'supplier-detail-section-title', title));
             rows.forEach(function (kv) {
                 var row = el('div', 'audit-detail-row');
+                row.setAttribute('data-as-bind', String(kv[0] || '').replace(/\s/g, ''));
                 row.appendChild(el('span', 'audit-detail-row__label', kv[0]));
                 if (kv[2] === 'image') {
                     var val = el('span', 'audit-detail-row__value');
@@ -1375,6 +1376,12 @@
                     ? ['协议名称', '《' + agreeName + '》', 'link', agreeUrl]
                     : ['协议名称', '《' + agreeName + '》']
             ]);
+        }
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
+            window.LfArchiveSchema.syncSurface(body, item.kind === 'supplier' ? 'subject.supplier' : 'subject.store', {
+                mode: 'detail',
+                record: item
+            });
         }
         appendOnbAuditLogTable(body, item.auditLogs);
     }

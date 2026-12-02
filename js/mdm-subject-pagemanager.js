@@ -1008,7 +1008,10 @@
         var body = subjectDrawerNode('div', 'store-drawer__body');
         var basicTitle = subjectDrawerNode('div', 'supplier-detail-section-title', '主体信息');
         body.appendChild(basicTitle);
-        if (hasMaterials) {
+        var subjectSceneForTip = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectSceneForTip && window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
+            window.LfArchiveSchema.syncSurface(body, subjectSceneForTip, { mode: 'detail', step: 0 });
+        } else if (hasMaterials) {
             var caution = subjectDrawerNode('div', 'mdm-biz-tip');
             caution.setAttribute('role', 'note');
             caution.innerHTML = '所填信息为合同签约的控件填充字段，<strong>请谨慎填写</strong>！';

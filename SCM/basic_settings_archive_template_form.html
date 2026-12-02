@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-steps">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-surface">
 </head>
 <body data-as-page="template-form">
     <div id="sidebar-container"></div>
@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤可以改名，也可以增加或删除。删掉一步时，这一步里的字段会挪到相邻步骤。新增页按这里保存的步骤数显示。字段可直接换步骤、改分组、改必填；移出流程后新增页不再出现。同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段的来源必须挂在同一个入口。指标在新增提交后，于详情只读展示。
+                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。步骤可以改名，也可以增加或删除。删掉一步时，这一步里的字段会挪到相邻步骤。新增页按这里保存的步骤数显示。字段可直接换步骤、改分组、改必填；移出流程后新增页不再出现。提示语在每一步里显示或隐藏，文案到<strong>提示语</strong>里改，同一句可以挂到多个入口。<span id="asSurfaceNote"></span>同一字段被多个入口共用时，显示名在字段库改一处，各入口一起变。衍生字段的来源必须挂在同一个入口。指标在新增提交后，于详情只读展示。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">挂接字段</div>
@@ -45,6 +45,13 @@
                         <div class="pts-rule-field__control"><button type="button" class="erp-btn erp-btn--primary" id="asAddPlace">挂到模板</button></div>
                     </div>
                     <div id="asPlaceList"></div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">提示语</div>
+                        <div class="pts-rule-field__control as-place-line">
+                            <select class="erp-select" id="asPickTip"></select>
+                            <button type="button" class="erp-btn" id="asAddNotice">挂到当前步骤</button>
+                        </div>
+                    </div>
                     <div class="pts-rule-field">
                         <div class="pts-rule-field__label"></div>
                         <div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asAddStep">增加步骤</button></div>
@@ -73,7 +80,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261202-notip"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-steps"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-surface"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-surface"></script>
 </body>
 </html>

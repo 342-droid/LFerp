@@ -727,6 +727,19 @@
             var host = list.querySelector('[data-step-rows="' + (row.step || 0) + '"]') || list.querySelector('[data-step-rows]');
             if (host) host.insertAdjacentHTML('beforeend', placeRow(field, row.section, row.required, row.step || 0));
         });
+        (tpl.notices || []).forEach(function (notice) {
+            var tip = S.tipOf(notice.tipId);
+            if (!tip) return;
+            var host = list.querySelector('[data-step-notices="' + (notice.step || 0) + '"]') || list.querySelector('[data-step-notices]');
+            if (host) host.insertAdjacentHTML('beforeend', noticeRow(tip, notice.hidden));
+        });
+        var surfaceNote = document.getElementById('asSurfaceNote');
+        if (surfaceNote) {
+            var names = S.surfacesOf(scene.id);
+            surfaceNote.textContent = names.length
+                ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值，详情和编辑按当前配置显示。')
+                : '';
+        }
         function refill() {
             var used = {};
             document.querySelectorAll('[data-place-id]').forEach(function (row) { used[row.getAttribute('data-place-id')] = true; });
@@ -750,6 +763,27 @@
             refill();
             renderPreview();
         });
+        var tipPicker = document.getElementById('asPickTip');
+        function refillTips() {
+            if (!tipPicker) return;
+            var used = {};
+            list.querySelectorAll('[data-notice-id]').forEach(function (row) { used[row.getAttribute('data-notice-id')] = true; });
+            var tips = (S.read().tips || []).filter(function (tip) { return !used[tip.id]; });
+            tipPicker.innerHTML = tips.map(function (tip) {
+                var text = tip.text.length > 28 ? tip.text.slice(0, 28) + '…' : tip.text;
+                return '<option value="' + esc(tip.id) + '">' + esc(text) + '</option>';
+            }).join('') || '<option value="">没有可挂的提示语</option>';
+        }
+        refillTips();
+        document.getElementById('asAddNotice').addEventListener('click', function () {
+            var tip = S.tipOf(tipPicker.value);
+            if (!tip) { toast('请先到提示语里新建', 'error'); return; }
+            var host = list.querySelector('[data-step-notices="' + pickStep.value + '"]');
+            if (!host) return;
+            host.insertAdjacentHTML('beforeend', noticeRow(tip, false));
+            refillTips();
+            renderPreview();
+        });
         document.getElementById('asAddStep').addEventListener('click', function () {
             var count = list.querySelectorAll('[data-step-card]').length;
             if (count >= 12) { toast('最多 12 步', 'error'); return; }
@@ -764,13 +798,31 @@
                 var index = Array.prototype.indexOf.call(cards, card);
                 var neighbor = cards[index === 0 ? 1 : index - 1];
                 var host = neighbor.querySelector('[data-step-rows]');
+                var noticeHost = neighbor.querySelector('[data-step-notices]');
                 var moved = card.querySelectorAll('[data-place-id]').length;
                 card.querySelectorAll('[data-place-id]').forEach(function (row) {
                     host.appendChild(row);
                 });
+                card.querySelectorAll('[data-notice-id]').forEach(function (row) {
+                    if (noticeHost) noticeHost.appendChild(row);
+                });
                 card.remove();
                 reindexSteps();
                 if (moved) toast('这一步里的字段已挪到相邻步骤');
+                return;
+            }
+            var notice = event.target.closest('[data-notice-id]');
+            if (notice && event.target.getAttribute('data-notice-toggle') != null) {
+                var hidden = notice.getAttribute('data-notice-hidden') === '1';
+                notice.setAttribute('data-notice-hidden', hidden ? '0' : '1');
+                event.target.textContent = hidden ? '隐藏' : '显示';
+                renderPreview();
+                return;
+            }
+            if (notice && event.target.getAttribute('data-notice-remove') != null) {
+                notice.remove();
+                refillTips();
+                renderPreview();
                 return;
             }
             var row = event.target.closest('[data-place-id]');
@@ -822,6 +874,17 @@
                     });
                 });
             });
+            var notices = [];
+            list.querySelectorAll('[data-step-card]').forEach(function (card) {
+                var stepIndex = Number(card.getAttribute('data-step-card'));
+                card.querySelectorAll('[data-notice-id]').forEach(function (row) {
+                    notices.push({
+                        tipId: row.getAttribute('data-notice-id'),
+                        step: stepIndex,
+                        hidden: row.getAttribute('data-notice-hidden') === '1'
+                    });
+                });
+            });
             var metrics = Array.prototype.map.call(metricBox.querySelectorAll('input:checked'), function (node) {
                 return node.value;
             });
@@ -830,7 +893,7 @@
                 toast(gaps[0] + (gaps.length > 1 ? '；等 ' + gaps.length + ' 处来源没有挂在这个入口' : '，请先挂上来源字段'), 'error');
                 return;
             }
-            S.saveTemplate({ id: scene.id, steps: steps, placements: placements, metrics: metrics });
+            S.saveTemplate({ id: scene.id, steps: steps, placements: placements, notices: notices, metrics: metrics });
             toast('已保存建档模板');
             window.location.href = 'basic_settings_archive_template.html';
         });
@@ -842,6 +905,7 @@
             '<div class="pts-rule-field__control as-place-line as-step-line">' +
             '<input class="erp-input" data-step-title value="' + esc(title || '') + '">' +
             '<button type="button" class="erp-btn" data-step-remove>删除步骤</button></div></div>' +
+            '<div data-step-notices="' + index + '"></div>' +
             '<div data-step-rows="' + index + '"></div></section>';
     }
 
@@ -940,6 +1004,11 @@
         document.querySelectorAll('[data-step-card]').forEach(function (card, index) {
             var title = card.querySelector('[data-step-title]').value || scene.steps[index];
             html += '<div class="as-preview-sec">步骤 ' + (index + 1) + ' ' + esc(title) + '</div>';
+            card.querySelectorAll('[data-notice-id]').forEach(function (notice) {
+                var text = (notice.querySelector('.as-notice-text') || {}).textContent || '';
+                var hidden = notice.getAttribute('data-notice-hidden') === '1';
+                html += '<div class="as-preview-row"><span>' + esc(text) + '</span><em>' + (hidden ? '已隐藏' : '提示语') + '</em></div>';
+            });
             var rows = card.querySelectorAll('[data-place-id]');
             if (!rows.length) {
                 html += '<div class="as-preview-row"><span>这一步没有字段</span><em></em></div>';
@@ -963,6 +1032,120 @@
         box.innerHTML = html || '<p class="as-muted">还没有步骤。</p>';
     }
 
+    function noticeRow(tip, hidden) {
+        return '<div class="pts-rule-field as-notice" data-notice-id="' + esc(tip.id) + '" data-notice-hidden="' + (hidden ? '1' : '0') + '">' +
+            '<div class="pts-rule-field__label">提示语</div>' +
+            '<div class="pts-rule-field__control as-place-line">' +
+            '<span class="as-notice-text">' + esc(tip.text) + '</span>' +
+            '<button type="button" class="erp-btn" data-notice-toggle>' + (hidden ? '显示' : '隐藏') + '</button>' +
+            '<button type="button" class="erp-btn" data-notice-remove>从本页移除</button>' +
+            '<a class="erp-btn" href="basic_settings_archive_tip_form.html?id=' + encodeURIComponent(tip.id) + '">改文案</a>' +
+            '</div></div>';
+    }
+
+    function tipLink(id) {
+        return 'basic_settings_archive_tip_form.html' + (id ? '?id=' + encodeURIComponent(id) : '');
+    }
+
+    function mountTipList() {
+        var Vue = window.OctopusPrototype.Vue;
+        mountList('#asTipApp', function () {
+            var table = Vue.ref(null);
+            var columns = [
+                { dataIndex: 'keyword', title: '提示语', hideInTable: true, search: { control: 'input', placeholder: '提示语内容' } },
+                { dataIndex: 'text', title: '提示语', minWidth: 280, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'pages', title: '出现页面', minWidth: 220, showOverflowTooltip: true },
+                { dataIndex: 'createdAt', title: '创建时间', minWidth: 150 }
+            ];
+            function requestRows(params) {
+                var keyword = String(params.keyword || '').trim();
+                var rows = (S.read().tips || []).filter(function (tip) {
+                    return !keyword || tip.text.indexOf(keyword) >= 0;
+                }).map(function (tip) {
+                    var uses = S.tipUsages(tip.id);
+                    var pages = uses.map(function (use) {
+                        var scene = S.sceneOf(use.sceneId);
+                        var tpl = S.templateOf(use.sceneId);
+                        var step = tpl && tpl.steps && tpl.steps[use.step] ? tpl.steps[use.step].title : '';
+                        return (scene ? scene.name : use.sceneId) + (step ? ' / ' + step : '') + (use.hidden ? '（隐藏）' : '');
+                    });
+                    return {
+                        id: tip.id,
+                        text: tip.text,
+                        pages: pages.join('、') || '未挂到页面',
+                        createdAt: tip.createdAt || '—'
+                    };
+                });
+                return Promise.resolve(paginate(rows, params));
+            }
+            return {
+                table: table,
+                columns: columns,
+                requestRows: requestRows,
+                openCreate: function () { window.location.href = tipLink(); },
+                openEdit: function (row) { window.location.href = tipLink(row.id); },
+                removeRow: function (row) {
+                    if (!confirmDelete('是否确认删除提示语', '删除后，所有挂了这句提示的页面都不再显示。')) return;
+                    S.removeTip(row.id);
+                    toast('已删除提示语');
+                    reloadTable(table);
+                }
+            };
+        });
+    }
+
+    function bootTipForm() {
+        var id = qs('id');
+        var current = id ? S.tipOf(id) : null;
+        if (id && !current) { toast('提示语不存在', 'error'); return; }
+        var text = document.getElementById('asTipText');
+        var strong = document.getElementById('asTipStrong');
+        var uses = document.getElementById('asTipUses');
+        text.value = current ? current.text : '';
+        strong.value = current ? (current.strong || '') : '';
+        var saved = {};
+        if (current) S.tipUsages(current.id).forEach(function (use) { saved[use.sceneId] = use; });
+        uses.innerHTML = S.scenes.map(function (scene) {
+            var use = saved[scene.id];
+            var tpl = S.templateOf(scene.id);
+            var titles = tpl && tpl.steps && tpl.steps.length ? tpl.steps.map(function (step) { return step.title; }) : (scene.steps || ['信息']);
+            var steps = titles.map(function (title, index) {
+                var on = use && (use.step || 0) === index ? ' selected' : '';
+                return '<option value="' + index + '"' + on + '>' + esc(title) + '</option>';
+            }).join('');
+            return '<div class="pts-rule-field" data-tip-scene="' + esc(scene.id) + '">' +
+                '<div class="pts-rule-field__label">' + esc(scene.name) + '</div>' +
+                '<div class="pts-rule-field__control as-place-line">' +
+                '<label class="pts-rule-check-label"><input type="checkbox" data-tip-on' + (use ? ' checked' : '') + '> 挂到此页</label>' +
+                '<select class="erp-select" data-tip-step>' + steps + '</select>' +
+                '<label class="pts-rule-check-label"><input type="checkbox" data-tip-hide' + (use && use.hidden ? ' checked' : '') + '> 隐藏</label>' +
+                '</div></div>';
+        }).join('');
+        document.getElementById('asSave').addEventListener('click', function () {
+            var body = text.value.trim();
+            if (!body) { toast('请填写提示语', 'error'); return; }
+            var mark = strong.value.trim();
+            if (mark && body.indexOf(mark) < 0) { toast('强调词需要出现在提示语里', 'error'); return; }
+            var usages = [];
+            uses.querySelectorAll('[data-tip-scene]').forEach(function (row) {
+                if (!row.querySelector('[data-tip-on]').checked) return;
+                usages.push({
+                    sceneId: row.getAttribute('data-tip-scene'),
+                    step: row.querySelector('[data-tip-step]').value,
+                    hidden: row.querySelector('[data-tip-hide]').checked
+                });
+            });
+            S.saveTip({
+                id: current ? current.id : ('tip_' + Date.now()),
+                text: body,
+                strong: mark,
+                createdAt: current ? current.createdAt : ''
+            }, usages);
+            toast('已保存提示语');
+            window.location.href = 'basic_settings_archive_tip.html';
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         var page = document.body.getAttribute('data-as-page');
         if (page === 'field') mountFieldList();
@@ -971,5 +1154,7 @@
         if (page === 'field-form') bootFieldForm();
         if (page === 'metric-form') bootMetricForm();
         if (page === 'template-form') bootTemplateForm();
+        if (page === 'tip') mountTipList();
+        if (page === 'tip-form') bootTipForm();
     });
 })();

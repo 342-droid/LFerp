@@ -56,6 +56,11 @@
             match: ['basic_settings_archive_metric_form.html']
         },
         {
+            href: 'basic_settings_archive_tip.html',
+            text: '提示语',
+            match: ['basic_settings_archive_tip_form.html']
+        },
+        {
             href: 'basic_settings_archive_template.html',
             text: '建档模板',
             match: ['basic_settings_archive_template_form.html']

@@ -156,3 +156,12 @@
   font-size: 12px;
   line-height: 1.4;
 }
+.as-notice-text {
+  flex: 1 1 auto;
+  min-width: 180px;
+  line-height: 22px;
+  color: #334155;
+}
+.as-notice[data-notice-hidden="1"] .as-notice-text {
+  color: #94a3b8;
+}

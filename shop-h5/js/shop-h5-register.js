@@ -992,6 +992,26 @@
     showOnly('form');
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function applyArchiveFields() {
+    var root = document.getElementById('formMain');
+    if (!root || !window.LfArchiveSchema || typeof window.LfArchiveSchema.syncSurface !== 'function') return;
+    root.querySelectorAll('.shop-h5-field').forEach(function (node) {
+      if (node.getAttribute('data-as-bind')) return;
+      var lab = node.querySelector('.shop-h5-field-hd span');
+      if (!lab) return;
+      node.setAttribute('data-as-bind', lab.textContent.replace(/\s/g, '').replace(/\*/g, ''));
+    });
+    window.LfArchiveSchema.syncSurface(root, 'subject.store', { mode: 'form' });
+    var hero = root.querySelector('.shop-h5-hero');
+    var tips = root.querySelector('[data-as-surface="tips"]');
+    if (tips && hero) hero.insertAdjacentElement('afterend', tips);
+  }
+
+  function bootRegister() {
+    init();
+    applyArchiveFields();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootRegister);
+  else bootRegister();
 })();
