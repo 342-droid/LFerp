@@ -421,29 +421,49 @@
         }).join('');
     }
 
+    function apiPickedMap(rule) {
+        var picked = {};
+        S.apiBindings(rule).forEach(function (item) { picked[item.id] = item.fieldId; });
+        (rule && rule.params || []).forEach(function (item) {
+            if (item && item.id && item.fieldId) picked[item.id] = item.fieldId;
+        });
+        return picked;
+    }
+
     function fillApi(rule) {
         var apiSel = document.getElementById('asApi');
-        if (!apiSel) return;
+        var box = document.getElementById('asApiReq');
+        if (!apiSel || !box) return;
         rule = rule || {};
         apiSel.innerHTML = S.apis.map(function (api) {
             return '<option value="' + api.id + '"' + (rule.apiId === api.id ? ' selected' : '') + '>' + esc(api.name) + '</option>';
         }).join('');
+        if (rule.apiId) apiSel.value = rule.apiId;
         var api = S.apis.filter(function (item) { return item.id === apiSel.value; })[0] || S.apis[0];
         var natives = S.read().fields.filter(function (field) {
             return field.kind === 'native' && field.formType !== 'widget';
         });
-        var field1 = rule.field1 || '';
-        var field2 = rule.field2 && rule.field2 !== field1 ? rule.field2 : '';
-        var param1 = rule.param1 || '';
-        var param2 = rule.param2 && rule.param2 !== param1 ? rule.param2 : '';
-        document.getElementById('asApiField1').innerHTML = fieldOptions(natives, field1, '选择原生字段');
-        document.getElementById('asApiParam1').innerHTML = '<option value="">选择请求参数</option>' + paramOptionHtml(api.req, param1, '');
-        document.getElementById('asApiField2').innerHTML = fieldOptions(
-            natives.filter(function (field) { return field.id !== field1; }),
-            field2,
-            '选择另一个原生字段组成联合请求值'
-        );
-        document.getElementById('asApiParam2').innerHTML = '<option value="">选择请求参数</option>' + paramOptionHtml(api.req, param2, param1);
+        var picked = apiPickedMap(rule);
+        var taken = [];
+        (api.req || []).forEach(function (param) {
+            if (picked[param.id]) taken.push(picked[param.id]);
+        });
+        box.innerHTML = (api.req || []).map(function (param, index) {
+            var required = S.apiParamRequired(param, index);
+            var selected = picked[param.id] || '';
+            var options = natives.filter(function (field) {
+                return field.id === selected || taken.indexOf(field.id) < 0;
+            });
+            var star = required ? '<span class="erp-req">*</span>' : '';
+            return '<div class="pts-rule-field">' +
+                '<div class="pts-rule-field__label as-api-param-label"><span>' + star + esc(param.id + '（' + param.name + '）') + '</span></div>' +
+                '<div class="pts-rule-field__control"><select class="erp-select" data-api-param="' + esc(param.id) + '" data-api-required="' + (required ? '1' : '0') + '">' +
+                fieldOptions(options, selected, required ? '选择原生字段' : '不选则不传此参数') +
+                '</select></div></div>';
+        }).join('');
+        if (!(api.req || []).length) {
+            box.innerHTML = '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><p class="pts-rule-tip">这个接口还没有请求参数。</p></div></div>';
+        }
         document.getElementById('asApiRes').innerHTML = '<option value="">选择返回参数</option>' + paramOptionHtml(api.res, rule.resParam || '', '');
     }
 
@@ -454,11 +474,14 @@
         }
         return {
             apiId: val('asApi'),
-            field1: val('asApiField1'),
-            param1: val('asApiParam1'),
-            field2: val('asApiField2'),
-            param2: val('asApiParam2'),
-            resParam: val('asApiRes')
+            resParam: val('asApiRes'),
+            params: Array.prototype.map.call(document.querySelectorAll('#asApiReq [data-api-param]'), function (node) {
+                return {
+                    id: node.getAttribute('data-api-param'),
+                    fieldId: node.value || '',
+                    required: node.getAttribute('data-api-required') === '1'
+                };
+            })
         };
     }
 
@@ -544,15 +567,9 @@
             if (hide) value.value = '';
         });
         document.getElementById('asApi').addEventListener('change', function () {
-            var prev = readApiRule();
-            prev.apiId = this.value;
-            prev.param1 = '';
-            prev.param2 = '';
-            prev.resParam = '';
-            fillApi(prev);
+            fillApi({ apiId: this.value, params: [], resParam: '' });
         });
-        document.getElementById('asApiField1').addEventListener('change', function () { fillApi(readApiRule()); });
-        document.getElementById('asApiParam1').addEventListener('change', function () { fillApi(readApiRule()); });
+        document.getElementById('asApiReq').addEventListener('change', function () { fillApi(readApiRule()); });
         document.getElementById('asSave').addEventListener('click', saveFieldForm);
         document.getElementById('asDependField').addEventListener('change', function () {
             renderDepend({ fieldId: this.value, all: this.value ? [{ fieldId: this.value, values: [] }] : null });
@@ -848,31 +865,36 @@
                 field.rule = { type: 'map', sourceId: map.sourceId, resultType: mapType, rows: map.rows };
             } else {
                 var apiRule = readApiRule();
-                if (!apiRule.apiId || !apiRule.field1 || !apiRule.param1 || !apiRule.resParam) {
-                    toast('请选择接口、原生字段1、请求参数和返回参数', 'error');
+                if (!apiRule.apiId || !apiRule.resParam) {
+                    toast('请选择接口和返回参数', 'error');
                     return;
                 }
-                if ((apiRule.field2 && !apiRule.param2) || (!apiRule.field2 && apiRule.param2)) {
-                    toast('联合查询需要同时选择原生字段2和请求参数', 'error');
+                if (!apiRule.params.length) {
+                    toast('这个接口还没有请求参数', 'error');
                     return;
                 }
-                if (apiRule.field2 && apiRule.field2 === apiRule.field1) {
-                    toast('原生字段2不能和原生字段1相同', 'error');
+                if (apiRule.params.some(function (item) { return item.required && !item.fieldId; })) {
+                    toast('请为必填请求参数选择原生字段', 'error');
                     return;
                 }
-                if (apiRule.param2 && apiRule.param2 === apiRule.param1) {
-                    toast('请求参数不能重复选择', 'error');
+                var configured = apiRule.params.filter(function (item) { return item.fieldId; });
+                var seen = {};
+                if (configured.some(function (item) {
+                    if (seen[item.fieldId]) return true;
+                    seen[item.fieldId] = true;
+                    return false;
+                })) {
+                    toast('同一个原生字段不能对应两个请求参数', 'error');
                     return;
                 }
                 field.dataType = 'string';
                 field.rule = {
                     type: 'api',
                     apiId: apiRule.apiId,
-                    field1: apiRule.field1,
-                    param1: apiRule.param1,
-                    field2: apiRule.field2,
-                    param2: apiRule.param2,
-                    resParam: apiRule.resParam
+                    resParam: apiRule.resParam,
+                    params: configured.map(function (item) {
+                        return { id: item.id, fieldId: item.fieldId };
+                    })
                 };
             }
         }
@@ -1324,8 +1346,7 @@
                 (field.rule.math || []).forEach(function (step) { if (step.fieldId) need.push(step.fieldId); });
             } else if (field.rule.type === 'map' && field.rule.sourceId) need.push(field.rule.sourceId);
             else if (field.rule.type === 'api') {
-                if (field.rule.field1) need.push(field.rule.field1);
-                if (field.rule.field2) need.push(field.rule.field2);
+                S.apiBindings(field.rule).forEach(function (item) { need.push(item.fieldId); });
             }
             need.forEach(function (id) {
                 if (ids[id]) return;
