@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-intfloat">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-bring">
 </head>
 <body data-as-page="field-form">
     <div id="sidebar-container"></div>
@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">字段库</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                原生字段供经办人填写。日期、时间单独选「日期选择」「时间选择」，不再放在输入下面。可指定<strong>联动上游</strong>：按上游枚举值决定本字段是否出现、出现哪些选项，规则与业务伙伴现有字段（RBF、合作类型、结算策略、事业线带品牌）相同。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明，联动沿用新增页原交互。
+                原生字段供经办人填写。日期、时间、日期时间单独选对应控件。可指定<strong>联动上游</strong>：上游须是单选、多选或下拉；下游可以是输入、单选、多选、文件、日期等。按上游枚举决定本字段是否出现；本字段若是单选或多选，还可以按上游值带出不同选项。与门店入驻相同：申请 RBF 才带出保证金是否缴纳；保证金为「是」才带出缴纳凭证；有冷藏柜才带出冷藏柜照片。衍生字段从已有字段计算、映射或查询接口生成，<strong>不用填写</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。显示名可重复，字段名不可重复。系统字段只能改显示名和说明，联动沿用新增页原交互。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">字段信息</div>
@@ -69,6 +69,7 @@
                                 <option value="input">输入</option>
                                 <option value="date">日期选择</option>
                                 <option value="time">时间选择</option>
+                                <option value="datetime">日期时间</option>
                                 <option value="radio">单选</option>
                                 <option value="check">多选</option>
                                 <option value="file">文件</option>
@@ -88,8 +89,9 @@
                                 <option value="float">小数</option>
                                 <option value="date">日期</option>
                                 <option value="time">时间</option>
+                                <option value="datetime">日期时间</option>
                             </select>
-                            <p class="pts-rule-tip">次数、楼层用整数。金额、面积、单价用小数。手机号、证件号、编码用字符串，不要用整数。</p>
+                            <p class="pts-rule-tip">次数、楼层用整数。金额、面积、单价用小数。手机号、证件号、编码用字符串。只要哪一天用日期；只要几点用时间；既要哪一天又要几点用日期时间。</p>
                         </div>
                     </div>
                     <div class="pts-rule-field" id="asOptionsWrap" hidden>
@@ -98,18 +100,25 @@
                             <textarea class="erp-input" id="asOptions" rows="4" placeholder="每行一个选项" style="height:auto;padding:8px 10px;"></textarea>
                         </div>
                     </div>
+                    <div class="pts-rule-field" id="asBringWrap" hidden>
+                        <div class="pts-rule-field__label">按选项带出</div>
+                        <div class="pts-rule-field__control">
+                            <div id="asBringMap" class="as-depend-map"></div>
+                            <p class="pts-rule-tip">每个选项勾选不同的下游字段。多选时勾中哪几项，就同时带出那几项对应的字段。例：有冷藏柜带出照片；保证金「是」带出凭证。</p>
+                        </div>
+                    </div>
                     <div class="pts-rule-field" id="asDependWrap">
                         <div class="pts-rule-field__label">联动上游</div>
                         <div class="pts-rule-field__control">
                             <select class="erp-select" id="asDependField"></select>
-                            <p class="pts-rule-tip">选一个单选、多选或下拉字段。它的枚举值决定本字段是否出现、出现哪些选项。业务伙伴里「是否申请RBF联营」「门店合作类型」「结算策略」「事业线」就是这样。</p>
+                            <p class="pts-rule-tip">上游只能是单选、多选或下拉。本字段是输入、单选、多选、文件都可以随它带出。文件没有选项，只控制出不出现，例如有冷藏柜才上传照片、保证金缴了才上传凭证。</p>
                         </div>
                     </div>
                     <div class="pts-rule-field" id="asDependShowWrap" hidden>
                         <div class="pts-rule-field__label">何时显示</div>
                         <div class="pts-rule-field__control">
                             <div id="asDependValues" class="as-depend-opts"></div>
-                            <p class="pts-rule-tip">勾选上游枚举后才带出本字段。一个都不勾表示只要选了上游就显示。</p>
+                            <p class="pts-rule-tip">勾选哪些上游选项时带出本字段。不同下游字段可以勾不同选项，实现差异化关联。</p>
                         </div>
                     </div>
                     <div class="pts-rule-field" id="asDependOptWrap" hidden>
@@ -205,7 +214,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261202-intfloat"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-intfloat"></script>
+    <script src="../js/archive-schema-store.js?v=20261202-bring"></script>
+    <script src="../js/archive-schema-pages.js?v=20261202-bring"></script>
 </body>
 </html>

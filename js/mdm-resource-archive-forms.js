@@ -1296,10 +1296,10 @@
         function syncRbf() {
             var apply = applyHidden.value === '是';
             extraRows.forEach(function (row) { rowOn(row, apply); });
-            rowOn(voucherRow, apply);
             var needFile = apply && depositHidden.value === '是';
+            rowOn(voucherRow, needFile);
             fileWrap.style.display = needFile ? 'flex' : 'none';
-            voucherHint.style.display = needFile ? 'none' : '';
+            voucherHint.style.display = 'none';
             if (needFile) fileMark.setAttribute('data-upload-required-msg', '请上传保证金缴纳凭证');
             else fileMark.removeAttribute('data-upload-required-msg');
         }

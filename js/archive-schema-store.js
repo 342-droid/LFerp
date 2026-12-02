@@ -128,6 +128,7 @@
         input: '输入',
         date: '日期选择',
         time: '时间选择',
+        datetime: '日期时间',
         radio: '单选',
         check: '多选',
         file: '文件',
@@ -185,6 +186,8 @@
     var SYSTEM_ENUM = {
         'sys:是否申请RBF联营': ['是', '否'],
         'sys:保证金是否缴纳': ['是', '否'],
+        'sys:有无冷藏柜': ['有', '无'],
+        'sys:有无冷冻柜': ['有', '无'],
         'sys:门店合作类型': ['加盟店', '联营店', '直营店'],
         'sys:零售结算策略': ['跟随平台', '独立配置'],
         'sys:代采结算策略': ['跟随平台', '独立配置']
@@ -193,9 +196,19 @@
         return { all: [{ fieldId: fieldId, values: values }] };
     }
     var SYSTEM_DEPEND = {};
-    ['RBF等级', '门店额度', '需求发布次数', '保证金是否缴纳', '缴纳凭证'].forEach(function (name) {
+    ['RBF等级', '门店额度', '需求发布次数', '保证金是否缴纳'].forEach(function (name) {
         SYSTEM_DEPEND['sys:' + name] = dependWhen('sys:是否申请RBF联营', ['是']);
     });
+    SYSTEM_DEPEND['sys:缴纳凭证'] = {
+        all: [
+            { fieldId: 'sys:是否申请RBF联营', values: ['是'] },
+            { fieldId: 'sys:保证金是否缴纳', values: ['是'] }
+        ],
+        fieldId: 'sys:保证金是否缴纳',
+        values: ['是']
+    };
+    SYSTEM_DEPEND['sys:冷藏柜照片'] = dependWhen('sys:有无冷藏柜', ['有']);
+    SYSTEM_DEPEND['sys:冷冻柜照片'] = dependWhen('sys:有无冷冻柜', ['有']);
     ['门店面积', '门店楼层', '店门口口述视频', '店内口述视频', '门店经营与认知', '特殊情况说明'].forEach(function (name) {
         SYSTEM_DEPEND['sys:' + name] = dependWhen('sys:门店合作类型', ['franchise', 'joint', 'direct', '加盟店', '联营店', '直营店']);
     });
@@ -360,7 +373,7 @@
         });
     }
     syncSceneMeta();
-    var TYPE_LABEL = { string: '字符串', int: '整数', float: '小数', number: '小数', date: '日期', time: '时间' };
+    var TYPE_LABEL = { string: '字符串', int: '整数', float: '小数', number: '小数', date: '日期', time: '时间', datetime: '日期时间' };
     var MATCHES = ['等于', '不等于', '包含', '不包含', '为空', '不为空'];
 
     function isNumericType(type) {
@@ -728,6 +741,7 @@
                 if (field.origin !== 'system' && field.kind === 'native') {
                     if (field.dataType === 'date' && (!field.formType || field.formType === 'input')) field.formType = 'date';
                     if (field.dataType === 'time' && (!field.formType || field.formType === 'input')) field.formType = 'time';
+                    if (field.dataType === 'datetime' && (!field.formType || field.formType === 'input')) field.formType = 'datetime';
                 }
             });
             (data.metrics || []).forEach(function (metric) {
@@ -921,7 +935,7 @@
 
     function controlHtml(field, required, name) {
         var req = required ? ' data-as-required="1"' : '';
-        var ph = (field.formType === 'date' || field.formType === 'time' ? '请选择' : '请输入') + field.label;
+        var ph = (field.formType === 'date' || field.formType === 'time' || field.formType === 'datetime' ? '请选择' : '请输入') + field.label;
         if (field.kind === 'derived') {
             return '<input class="erp-input" data-as-derived="' + esc(field.id) + '" value="" placeholder="' + esc(derivedPlaceholder(field)) + '" disabled>';
         }
@@ -939,6 +953,10 @@
         var extra = '';
         if (field.formType === 'date' || field.dataType === 'date') inputType = 'date';
         else if (field.formType === 'time' || field.dataType === 'time') inputType = 'time';
+        else if (field.formType === 'datetime' || field.dataType === 'datetime') {
+            inputType = 'datetime-local';
+            extra = ' step="60"';
+        }
         else if (isNumericType(field.dataType)) {
             inputType = 'number';
             extra = field.dataType === 'int' ? ' step="1" data-as-int="1"' : ' step="0.01" data-as-float="1"';
@@ -1152,13 +1170,14 @@
         return true;
     }
 
-    function parentKey(tokens, optionsBy) {
-        var keys = Object.keys(optionsBy || {});
-        var i;
-        for (i = 0; i < tokens.length; i++) {
-            if (keys.indexOf(tokens[i]) >= 0) return tokens[i];
-        }
-        return '';
+    function allowedByTokens(tokens, optionsBy) {
+        var allow = [];
+        (tokens || []).forEach(function (token) {
+            (optionsBy[token] || []).forEach(function (opt) {
+                if (allow.indexOf(opt) < 0) allow.push(opt);
+            });
+        });
+        return allow;
     }
 
     function applyFieldOptions(row, field, root) {
@@ -1167,8 +1186,7 @@
         if (!optionsBy || !row) return;
         var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || '';
         if (!parentId) return;
-        var key = parentKey(valueTokens(root, parentId), optionsBy);
-        var allow = key && optionsBy[key] ? optionsBy[key] : [];
+        var allow = allowedByTokens(valueTokens(root, parentId), optionsBy);
         row.querySelectorAll('[data-as-opt]').forEach(function (lab) {
             var opt = lab.getAttribute('data-as-opt');
             var on = allow.indexOf(opt) >= 0;
@@ -2051,7 +2069,9 @@
                     return '<option value="' + esc(val) + '">' + esc(text) + '</option>';
                 }).join('') + '</select>';
         }
-        var type = field && (field.formType === 'date' || field.dataType === 'date') ? 'date' : 'text';
+        var type = 'text';
+        if (field && (field.formType === 'date' || field.dataType === 'date' || field.formType === 'datetime' || field.dataType === 'datetime')) type = 'date';
+        else if (field && (field.formType === 'time' || field.dataType === 'time')) type = 'time';
         return '<div class="input-wrapper"><input type="' + type + '" placeholder="请输入' + esc(label) + '"><span class="clear-btn">×</span></div>';
     }
 
