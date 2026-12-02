@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-derive">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261203-rule">
 </head>
 <body data-as-page="field-form">
     <div id="sidebar-container"></div>
@@ -164,7 +164,12 @@
                             <div class="pts-rule-field__label"><span class="erp-req">*</span>来源字段</div>
                             <div class="pts-rule-field__control">
                                 <select class="erp-select" id="asMapSource"></select>
-                                <div id="asMapRows"></div>
+                            </div>
+                        </div>
+                        <div id="asMapRows"></div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label"></div>
+                            <div class="pts-rule-field__control">
                                 <button type="button" class="erp-btn as-inline-add" id="asAddMap">+ 增加</button>
                                 <p class="pts-rule-tip" id="asMapTip"></p>
                             </div>
@@ -178,40 +183,35 @@
                             </div>
                         </div>
                         <div class="pts-rule-field">
-                            <div class="pts-rule-field__label"></div>
+                            <div class="pts-rule-field__label"><span class="erp-req">*</span>原生字段1</div>
                             <div class="pts-rule-field__control">
-                                <div class="as-api-pair">
-                                    <div>
-                                        <div class="as-api-pair__label"><span class="erp-req">*</span>原生字段1</div>
-                                        <select class="erp-select" id="asApiField1"></select>
-                                    </div>
-                                    <div class="as-api-link" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l2.8-2.8a3 3 0 0 1 4.2 4.2l-1.4 1.4a1 1 0 1 1-1.4-1.4l1.4-1.4a1 1 0 0 0-1.4-1.4l-2.8 2.8a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-2.8 2.8a3 3 0 0 1-4.2-4.2l1.4-1.4a1 1 0 1 1 1.4 1.4L7.8 12a1 1 0 0 0 1.4 1.4l2.8-2.8a1 1 0 0 1 1.4 0z"/></svg>
-                                    </div>
-                                    <div>
-                                        <div class="as-api-pair__label"><span class="erp-req">*</span>关联接口请求参数</div>
-                                        <select class="erp-select" id="asApiParam1"></select>
-                                    </div>
-                                </div>
-                                <div class="as-api-pair">
-                                    <div>
-                                        <div class="as-api-pair__label">原生字段2</div>
-                                        <select class="erp-select" id="asApiField2"></select>
-                                    </div>
-                                    <div class="as-api-link" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10.6 13.4a1 1 0 0 1 0-1.4l2.8-2.8a3 3 0 0 1 4.2 4.2l-1.4 1.4a1 1 0 1 1-1.4-1.4l1.4-1.4a1 1 0 0 0-1.4-1.4l-2.8 2.8a1 1 0 0 1-1.4 0zm2.8-2.8a1 1 0 0 1 0 1.4l-2.8 2.8a3 3 0 0 1-4.2-4.2l1.4-1.4a1 1 0 1 1 1.4 1.4L7.8 12a1 1 0 0 0 1.4 1.4l2.8-2.8a1 1 0 0 1 1.4 0z"/></svg>
-                                    </div>
-                                    <div>
-                                        <div class="as-api-pair__label">关联接口请求值参数</div>
-                                        <select class="erp-select" id="asApiParam2"></select>
-                                    </div>
-                                </div>
-                                <p class="pts-rule-tip">原生字段1必选。原生字段2可选，用来和字段1一起查，已选过的字段和请求参数不能再选。新增页在来源字段失焦后按预置示例回填；两个字段都配了，要都填完才查。输入「无」视为查不到，页面提示，不弹窗。</p>
+                                <select class="erp-select" id="asApiField1"></select>
+                            </div>
+                        </div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label"><span class="erp-req">*</span>关联接口请求参数</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApiParam1"></select>
+                            </div>
+                        </div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label">原生字段2</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApiField2"></select>
+                            </div>
+                        </div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label">关联接口请求值参数</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApiParam2"></select>
                             </div>
                         </div>
                         <div class="pts-rule-field">
                             <div class="pts-rule-field__label"><span class="erp-req">*</span>衍生字段关联返回参数</div>
-                            <div class="pts-rule-field__control"><select class="erp-select" id="asApiRes"></select></div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApiRes"></select>
+                                <p class="pts-rule-tip">原生字段1必选。原生字段2可选，用来和字段1一起查，已选过的字段和请求参数不能再选。新增页在来源字段失焦后按预置示例回填；两个字段都配了，要都填完才查。输入「无」视为查不到，页面提示，不弹窗。</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -224,6 +224,6 @@
     </div>
     <script src="../js/common.js"></script>
     <script src="../js/archive-schema-store.js?v=20261202-api"></script>
-    <script src="../js/archive-schema-pages.js?v=20261202-derive"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-rule"></script>
 </body>
 </html>
