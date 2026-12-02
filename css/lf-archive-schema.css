@@ -114,6 +114,19 @@
 .pts-rule-field__control > .as-math-row {
   margin-bottom: 0;
 }
+.pts-rule-field__label.as-api-param-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 18px;
+  min-height: 36px;
+}
+.pts-rule-field__label.as-api-param-label > span {
+  display: block;
+  width: 100%;
+  text-align: right;
+  white-space: normal;
+}
 .as-map-then {
   flex: 0 0 auto;
   color: #333;

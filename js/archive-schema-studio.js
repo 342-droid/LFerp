@@ -225,8 +225,7 @@
             if (step && (step.fieldId || step.id)) ids.push(step.fieldId || step.id);
         });
         if (rule.sourceId) ids.push(rule.sourceId);
-        if (rule.field1) ids.push(rule.field1);
-        if (rule.field2) ids.push(rule.field2);
+        S.apiBindings(rule).forEach(function (item) { ids.push(item.fieldId); });
         return ids;
     }
     function inboundIds(field) {
@@ -372,8 +371,7 @@
             if (field.rule.type === 'math') (field.rule.terms || []).forEach(function (term) { if (term.id) need.push(term.id); });
             else if (field.rule.type === 'map' && field.rule.sourceId) need.push(field.rule.sourceId);
             else if (field.rule.type === 'api') {
-                if (field.rule.field1) need.push(field.rule.field1);
-                if (field.rule.field2) need.push(field.rule.field2);
+                S.apiBindings(field.rule).forEach(function (item) { need.push(item.fieldId); });
             }
             need.forEach(function (id) {
                 if (ids[id]) return;

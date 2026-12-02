@@ -110,17 +110,21 @@
             { id: 'qEnabled', label: '状态' }
         ]
     };
+    /* 请求参数是接口自己的固定清单。required 缺省时第一项必填，其余可选。页面按清单逐行带出。 */
     var APIS = [
         {
             id: 'license_check',
             name: '证照核验',
-            req: [{ id: 'credit_code', name: '统一社会信用代码' }],
+            req: [{ id: 'credit_code', name: '统一社会信用代码', required: true }],
             res: [{ id: 'status', name: '核验状态' }, { id: 'company_name', name: '企业名称' }]
         },
         {
             id: 'subject_dup',
             name: '主体查重',
-            req: [{ id: 'name', name: '主体名称' }, { id: 'phone', name: '手机号码' }],
+            req: [
+                { id: 'name', name: '主体名称', required: true },
+                { id: 'phone', name: '手机号码', required: false }
+            ],
             res: [{ id: 'exists', name: '是否已存在' }]
         }
     ];
@@ -1070,13 +1074,35 @@
         return '';
     }
 
+    function apiParamRequired(param, index) {
+        if (param && param.required === true) return true;
+        if (param && param.required === false) return false;
+        return index === 0;
+    }
+
+    function apiBindings(rule) {
+        if (!rule) return [];
+        var list = Array.isArray(rule.params) ? rule.params.slice() : [];
+        if (!list.length) {
+            if (rule.param1 && rule.field1) list.push({ id: rule.param1, fieldId: rule.field1 });
+            if (rule.param2 && rule.field2) list.push({ id: rule.param2, fieldId: rule.field2 });
+        }
+        return list.filter(function (item) {
+            return item && item.id && item.fieldId;
+        }).map(function (item) {
+            return { id: item.id, fieldId: item.fieldId };
+        });
+    }
+
     function apiLookup(rule, root) {
-        if (!rule || !rule.field1) return { pending: true };
-        var first = String(readControlValue(root, rule.field1) || '').trim();
-        var joint = !!rule.field2;
-        var second = joint ? String(readControlValue(root, rule.field2) || '').trim() : '';
-        if (!first || (joint && !second)) return { pending: true };
-        if (first === '无' || second === '无') return { miss: true };
+        var bindings = apiBindings(rule);
+        if (!bindings.length) return { pending: true };
+        var values = bindings.map(function (item) {
+            return String(readControlValue(root, item.fieldId) || '').trim();
+        });
+        if (values.some(function (value) { return !value; })) return { pending: true };
+        if (values.some(function (value) { return value === '无'; })) return { miss: true };
+        var first = values[0];
         var value = '示例结果';
         if (rule.apiId === 'license_check' && rule.resParam === 'company_name') value = '示例商户（' + first + '）';
         else if (rule.apiId === 'license_check') value = '核验通过';
@@ -1289,9 +1315,11 @@
                 }
                 if (field.rule.type === 'api') {
                     if (reason !== 'blur') return;
-                    var row1 = fieldRow(root, field.rule.field1);
-                    var row2 = field.rule.field2 ? fieldRow(root, field.rule.field2) : null;
-                    var hit = target && ((row1 && row1.contains(target)) || (row2 && row2.contains(target)));
+                    var bindings = apiBindings(field.rule);
+                    var hit = target && bindings.some(function (item) {
+                        var row = fieldRow(root, item.fieldId);
+                        return row && row.contains(target);
+                    });
                     if (!hit) return;
                     var looked = apiLookup(field.rule, root);
                     if (looked.pending) return;
@@ -2238,6 +2266,8 @@
         groups: GROUPS,
         scenes: SCENES,
         apis: APIS,
+        apiParamRequired: apiParamRequired,
+        apiBindings: apiBindings,
         matches: MATCHES,
         formLabel: FORM_LABEL,
         typeLabel: TYPE_LABEL,
