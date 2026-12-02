@@ -284,7 +284,7 @@
                     return '<option value="' + item + '"' + (row.op === item ? ' selected' : '') + '>' + item + '</option>';
                 }).join('') + '</select>';
             return '<div class="as-math-row">' + op +
-                '<select class="erp-select" data-math-field>' + fieldOptions(fields, row.fieldId, '选择整数或小数字段') + '</select>' +
+                '<select class="erp-select" data-math-field>' + fieldOptions(fields, row.fieldId, '选择数值字段') + '</select>' +
                 (index ? '<button type="button" class="erp-btn" data-math-remove>移除</button>' : '') +
                 '</div>';
         }).join('');
@@ -302,41 +302,115 @@
         });
     }
 
+    function isSelectField(field) {
+        return !!(field && (field.formType === 'radio' || field.formType === 'check' || field.formType === 'select'));
+    }
+
+    function mapSources() {
+        return S.read().fields.filter(function (field) {
+            if (!field || field.id === qs('id') || field.kind === 'derived' || field.formType === 'widget') return false;
+            return field.kind === 'native' || field.origin === 'system';
+        });
+    }
+
+    function mapSourceOptions(selected) {
+        return '<option value="">选择字段</option>' + mapSources().map(function (field) {
+            var kind = isSelectField(field) ? '选择' : '非选择';
+            return '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(field.label + '（' + kind + '）') + '</option>';
+        }).join('');
+    }
+
+    function resultTypeOptions(selected) {
+        var types = [
+            { id: 'string', label: '字符串string' },
+            { id: 'int', label: '整数数值int' },
+            { id: 'float', label: '小数数值float' }
+        ];
+        return types.map(function (item) {
+            return '<option value="' + item.id + '"' + (item.id === selected ? ' selected' : '') + '>' + item.label + '</option>';
+        }).join('');
+    }
+
     function renderMap(rule) {
         var source = document.getElementById('asMapSource');
         var box = document.getElementById('asMapRows');
+        var add = document.getElementById('asAddMap');
+        var tip = document.getElementById('asMapTip');
         if (!source || !box) return;
-        var fields = S.read().fields.filter(function (field) { return field.kind === 'native' && field.id !== qs('id'); });
-        var selected = rule && rule.sourceId || source.value;
-        source.innerHTML = fieldOptions(fields, selected, '选择原生字段');
+        rule = rule || {};
+        var selected = rule.sourceId || source.value || '';
+        source.innerHTML = mapSourceOptions(selected);
         var src = S.fieldOf(source.value);
-        var rows = (rule && rule.rows) || [{ match: '', value: '', result: '' }];
-        var selectLike = src && (src.formType === 'radio' || src.formType === 'check');
-        box.innerHTML = rows.map(function (row) {
+        var selectLike = isSelectField(src);
+        var saved = {};
+        (rule.rows || []).forEach(function (row) {
+            if (row && row.match) saved[row.match] = row;
+        });
+        var rows;
+        if (selectLike) {
+            rows = S.enumOptionsOf(src).map(function (opt) {
+                return { match: opt, value: '', result: (saved[opt] && saved[opt].result) || '' };
+            });
+        } else if (rule.rows && rule.rows.length) {
+            rows = rule.rows;
+        } else {
+            rows = src ? [{ match: '等于', value: '', result: '' }] : [];
+        }
+        var resultType = rule.resultType || 'string';
+        box.innerHTML = rows.map(function (row, index) {
             var left = selectLike
-                ? '<select class="erp-select" data-map-match>' + fieldOptions((src.options || []).map(function (opt) { return { id: opt, label: opt }; }), row.match, '选项') + '</select>'
-                : '<select class="erp-select" data-map-match>' + S.matches.map(function (item) {
-                    return '<option' + (row.match === item ? ' selected' : '') + '>' + item + '</option>';
+                ? '<span class="as-map-idx">选项' + (index + 1) + '</span><input class="erp-input as-map-enum" data-map-match value="' + esc(row.match || '') + '" readonly>'
+                : '<select class="erp-select as-map-op" data-map-match>' + S.matches.map(function (item) {
+                    return '<option value="' + item + '"' + (row.match === item ? ' selected' : '') + '>' + item + '</option>';
                 }).join('') + '</select>' +
-                '<input class="erp-input" data-map-value placeholder="比较值" value="' + esc(row.value || '') + '">';
+                '<input class="erp-input" data-map-value placeholder="输入值" value="' + esc(row.value || '') + '"' +
+                (row.match === '为空' || row.match === '不为空' ? ' hidden' : '') + '>';
+            var type = selectLike && index === 0
+                ? '<select class="erp-select as-map-type" id="asMapResultType">' + resultTypeOptions(resultType) + '</select>'
+                : '';
+            var remove = !selectLike && rows.length > 1
+                ? '<button type="button" class="erp-btn" data-map-remove>移除</button>'
+                : '';
             return '<div class="as-math-row">' + left +
-                '<input class="erp-input" data-map-result placeholder="映射结果" value="' + esc(row.result || '') + '">' +
-                '<button type="button" class="erp-btn" data-map-remove>移除</button></div>';
+                '<span class="as-map-then">则 衍生字段=</span>' +
+                '<input class="erp-input" data-map-result value="' + esc(row.result || '') + '">' +
+                type + remove + '</div>';
         }).join('');
+        if (!src) box.innerHTML = '';
+        else if (selectLike && !rows.length) box.innerHTML = '<p class="pts-rule-tip">这个选择字段还没有可列出的枚举。</p>';
+        if (add) add.hidden = !src || selectLike;
+        if (tip) {
+            tip.textContent = !src ? '先选择来源字段。选择类会列出枚举；输入类按匹配规则映射。'
+                : (selectLike
+                    ? '选择类：每个枚举填一条映射结果。结果类型可选字符串、整数或小数。'
+                    : '输入类：等于是记录值与输入值相同；不等于是不同；包含是记录值里含有输入值；不包含是记录值里不能有输入值；为空、不为空不用填输入值。结果是字符串。');
+        }
     }
 
     function readMap() {
         var source = document.getElementById('asMapSource');
         var src = S.fieldOf(source && source.value);
-        var selectLike = src && (src.formType === 'radio' || src.formType === 'check');
+        var selectLike = isSelectField(src);
+        var typeNode = document.getElementById('asMapResultType');
         var rows = Array.prototype.map.call(document.querySelectorAll('#asMapRows .as-math-row'), function (row) {
+            var matchNode = row.querySelector('[data-map-match]');
             return {
-                match: (row.querySelector('[data-map-match]') || {}).value || '',
+                match: matchNode ? (matchNode.value || '') : '',
                 value: selectLike ? '' : ((row.querySelector('[data-map-value]') || {}).value || ''),
                 result: (row.querySelector('[data-map-result]') || {}).value || ''
             };
         });
-        return { sourceId: source ? source.value : '', rows: rows };
+        return {
+            sourceId: source ? source.value : '',
+            resultType: selectLike && typeNode ? typeNode.value : 'string',
+            rows: rows
+        };
+    }
+
+    function paramOptionHtml(list, selected, exceptId) {
+        return (list || []).filter(function (item) { return item.id !== exceptId; }).map(function (item) {
+            return '<option value="' + esc(item.id) + '"' + (item.id === selected ? ' selected' : '') + '>' + esc(item.id + '（' + item.name + '）') + '</option>';
+        }).join('');
     }
 
     function fillApi(rule) {
@@ -347,17 +421,37 @@
             return '<option value="' + api.id + '"' + (rule.apiId === api.id ? ' selected' : '') + '>' + esc(api.name) + '</option>';
         }).join('');
         var api = S.apis.filter(function (item) { return item.id === apiSel.value; })[0] || S.apis[0];
-        var natives = S.read().fields.filter(function (field) { return field.kind === 'native'; });
-        function paramOptions(list, selected) {
-            return list.map(function (item) {
-                return '<option value="' + esc(item.id) + '"' + (item.id === selected ? ' selected' : '') + '>' + esc(item.name) + '</option>';
-            }).join('');
+        var natives = S.read().fields.filter(function (field) {
+            return field.kind === 'native' && field.formType !== 'widget';
+        });
+        var field1 = rule.field1 || '';
+        var field2 = rule.field2 && rule.field2 !== field1 ? rule.field2 : '';
+        var param1 = rule.param1 || '';
+        var param2 = rule.param2 && rule.param2 !== param1 ? rule.param2 : '';
+        document.getElementById('asApiField1').innerHTML = fieldOptions(natives, field1, '选择原生字段');
+        document.getElementById('asApiParam1').innerHTML = '<option value="">选择请求参数</option>' + paramOptionHtml(api.req, param1, '');
+        document.getElementById('asApiField2').innerHTML = fieldOptions(
+            natives.filter(function (field) { return field.id !== field1; }),
+            field2,
+            '选择另一个原生字段组成联合请求值'
+        );
+        document.getElementById('asApiParam2').innerHTML = '<option value="">选择请求参数</option>' + paramOptionHtml(api.req, param2, param1);
+        document.getElementById('asApiRes').innerHTML = '<option value="">选择返回参数</option>' + paramOptionHtml(api.res, rule.resParam || '', '');
+    }
+
+    function readApiRule() {
+        function val(id) {
+            var node = document.getElementById(id);
+            return node ? node.value : '';
         }
-        document.getElementById('asApiField1').innerHTML = fieldOptions(natives, rule.field1, '选择原生字段');
-        document.getElementById('asApiParam1').innerHTML = paramOptions(api.req, rule.param1);
-        document.getElementById('asApiField2').innerHTML = fieldOptions(natives, rule.field2, '可不选');
-        document.getElementById('asApiParam2').innerHTML = '<option value="">可不选</option>' + paramOptions(api.req, rule.param2);
-        document.getElementById('asApiRes').innerHTML = paramOptions(api.res, rule.resParam);
+        return {
+            apiId: val('asApi'),
+            field1: val('asApiField1'),
+            param1: val('asApiParam1'),
+            field2: val('asApiField2'),
+            param2: val('asApiParam2'),
+            resParam: val('asApiRes')
+        };
     }
 
     function bootFieldForm() {
@@ -411,11 +505,11 @@
             renderMath(rows);
         });
         document.getElementById('asMapSource').addEventListener('change', function () {
-            renderMap({ sourceId: this.value, rows: readMap().rows });
+            renderMap({ sourceId: this.value });
         });
         document.getElementById('asAddMap').addEventListener('click', function () {
             var map = readMap();
-            map.rows.push({ match: '', value: '', result: '' });
+            map.rows.push({ match: '等于', value: '', result: '' });
             renderMap(map);
         });
         document.getElementById('asMapRows').addEventListener('click', function (event) {
@@ -425,14 +519,25 @@
             map.rows.splice(index, 1);
             renderMap(map);
         });
+        document.getElementById('asMapRows').addEventListener('change', function (event) {
+            var match = event.target.closest('[data-map-match]');
+            if (!match || match.tagName !== 'SELECT') return;
+            var value = match.parentNode.querySelector('[data-map-value]');
+            if (!value) return;
+            var hide = match.value === '为空' || match.value === '不为空';
+            value.hidden = hide;
+            if (hide) value.value = '';
+        });
         document.getElementById('asApi').addEventListener('change', function () {
-            var prev = {
-                apiId: this.value,
-                field1: document.getElementById('asApiField1').value,
-                field2: document.getElementById('asApiField2').value
-            };
+            var prev = readApiRule();
+            prev.apiId = this.value;
+            prev.param1 = '';
+            prev.param2 = '';
+            prev.resParam = '';
             fillApi(prev);
         });
+        document.getElementById('asApiField1').addEventListener('change', function () { fillApi(readApiRule()); });
+        document.getElementById('asApiParam1').addEventListener('change', function () { fillApi(readApiRule()); });
         document.getElementById('asSave').addEventListener('click', saveFieldForm);
         document.getElementById('asDependField').addEventListener('change', function () {
             renderDepend({ fieldId: this.value, all: this.value ? [{ fieldId: this.value, values: [] }] : null });
@@ -696,35 +801,59 @@
                 field.rule = { type: 'math', math: math };
             } else if (ruleType === 'map') {
                 var map = readMap();
-                if (!map.sourceId || !map.rows.length || map.rows.some(function (row) { return !row.match || !row.result; })) {
-                    toast('请把关系映射的来源、条件和结果填完整', 'error');
+                var mapSrc = S.fieldOf(map.sourceId);
+                var mapSelect = isSelectField(mapSrc);
+                if (!map.sourceId || !map.rows.length) {
+                    toast(mapSelect ? '这个选择字段还没有可列出的枚举' : '请先选择来源字段并增加映射', 'error');
                     return;
                 }
-                field.dataType = 'string';
-                field.rule = { type: 'map', sourceId: map.sourceId, rows: map.rows };
+                var mapBad = map.rows.some(function (row) {
+                    if (!String(row.result || '').trim() || !row.match) return true;
+                    if (!mapSelect && row.match !== '为空' && row.match !== '不为空' && !String(row.value || '').trim()) return true;
+                    return false;
+                });
+                if (mapBad) {
+                    toast('请把关系映射的条件和结果填完整', 'error');
+                    return;
+                }
+                var mapType = mapSelect ? (map.resultType || 'string') : 'string';
+                if (mapType === 'int' && map.rows.some(function (row) { return !/^-?\d+$/.test(String(row.result).trim()); })) {
+                    toast('整数映射结果只能填整数', 'error');
+                    return;
+                }
+                if (mapType === 'float' && map.rows.some(function (row) { return !isFinite(Number(String(row.result).trim())); })) {
+                    toast('小数映射结果只能填数字', 'error');
+                    return;
+                }
+                field.dataType = mapType;
+                field.rule = { type: 'map', sourceId: map.sourceId, resultType: mapType, rows: map.rows };
             } else {
-                var apiField1 = document.getElementById('asApiField1').value;
-                var apiParam1 = document.getElementById('asApiParam1').value;
-                var apiField2 = document.getElementById('asApiField2').value;
-                var apiParam2 = document.getElementById('asApiParam2').value;
-                var apiRes = document.getElementById('asApiRes').value;
-                if (!apiField1 || !apiParam1 || !apiRes) {
-                    toast('请选择接口、请求字段和返回参数', 'error');
+                var apiRule = readApiRule();
+                if (!apiRule.apiId || !apiRule.field1 || !apiRule.param1 || !apiRule.resParam) {
+                    toast('请选择接口、原生字段1、请求参数和返回参数', 'error');
                     return;
                 }
-                if (apiField2 && (apiField2 === apiField1 || apiParam2 === apiParam1)) {
-                    toast('联合查询不能重复选择同一个字段或请求参数', 'error');
+                if ((apiRule.field2 && !apiRule.param2) || (!apiRule.field2 && apiRule.param2)) {
+                    toast('联合查询需要同时选择原生字段2和请求参数', 'error');
+                    return;
+                }
+                if (apiRule.field2 && apiRule.field2 === apiRule.field1) {
+                    toast('原生字段2不能和原生字段1相同', 'error');
+                    return;
+                }
+                if (apiRule.param2 && apiRule.param2 === apiRule.param1) {
+                    toast('请求参数不能重复选择', 'error');
                     return;
                 }
                 field.dataType = 'string';
                 field.rule = {
                     type: 'api',
-                    apiId: document.getElementById('asApi').value,
-                    field1: apiField1,
-                    param1: apiParam1,
-                    field2: apiField2,
-                    param2: apiParam2,
-                    resParam: apiRes
+                    apiId: apiRule.apiId,
+                    field1: apiRule.field1,
+                    param1: apiRule.param1,
+                    field2: apiRule.field2,
+                    param2: apiRule.param2,
+                    resParam: apiRule.resParam
                 };
             }
         }
