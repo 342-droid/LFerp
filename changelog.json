@@ -1,10 +1,143 @@
 {
-  "latestSha": "57444a3027b0b14ffcfe751846e33dea418634f7",
-  "total": 701,
+  "latestSha": "c1a8e64f4a766a03f6b40b618429d6fe38cfa63d",
+  "total": 702,
   "days": [
     {
       "date": "2026-12-02",
       "items": [
+        {
+          "sha": "c1a8e64",
+          "type": "feat",
+          "text": "建档字段数值拆成整数和小数",
+          "author": "sisi",
+          "time": "19:24",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "数据类型由「数值」改为整数、小数；次数楼层用整数，金额面积用小数；手机号证件号仍用字符串"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "text": "列表按整数、小数展示；原「数值」自动记为小数"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "text": "四则运算来源改为整数或小数字段"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "整数不允许带小数提交，小数可带小数"
+            }
+          ]
+        },
         {
           "sha": "57444a3",
           "type": "feat",
