@@ -1,10 +1,135 @@
 {
-  "latestSha": "3792827b119dea56873b225b3d331aee1921ec27",
-  "total": 707,
+  "latestSha": "8221cc7dd22f8adcdb2acc14143eb2e680c43b08",
+  "total": 708,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "8221cc7",
+          "type": "feat",
+          "text": "关联接口按接口自身的请求参数逐行配置",
+          "author": "sisi",
+          "time": "01:36",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "选中接口后按其固定请求参数逐行选择原生字段，第一项必填，其余不选则不传；配上的参数都填完才一起查，结果写入这一个衍生字段"
+            },
+            {
+              "file": null,
+              "text": "建档配置说明补上衍生字段、关系映射和关联接口已经确定的规则和例子"
+            }
+          ]
+        },
         {
           "sha": "3792827",
           "type": "feat",
