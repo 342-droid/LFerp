@@ -121,7 +121,7 @@ function loadHeader() {
             !isMdmLivePage &&
             !isMdmSettlePage &&
             !isMdmPlatformDataPage;
-        const isMdmWorkbenchPage = pageFile === 'mdm_workbench.html';
+        const isMdmWorkbenchPage = pageFile === 'mdm_workbench.html' || pageFile === 'mdm_warehouse_fee.html' || pageFile === 'mdm_wz_reimburse.html';
         const isMdmDataCenterPage =
             isMdmBasePage &&
             !isMdmWorkbenchPage &&
@@ -140,6 +140,7 @@ function loadHeader() {
                     <a href="${wp.page('mobile_index.html')}" class="${isMobilePage ? 'active' : ''}">移动端</a>
                     <a href="${wp.page('mdm_workbench.html')}" class="${isMdmWorkbenchPage ? 'active' : ''}">工作台</a>
                     <a href="${wp.page('mdm_party_store.html')}" class="${isMdmDataCenterPage ? 'active' : ''}">业务伙伴</a>
+                    <a href="${wp.page('mdm_data_biz_overview.html')}" class="${isMdmPlatformDataPage ? 'active' : ''}">数据中台</a>
                     <a href="${wp.page('mdm_member_c.html')}" class="${isMdmMemberPage ? 'active' : ''}">会员</a>
                     <a href="${wp.page('mdm_product_selection.html')}" class="${isMdmProductPage ? 'active' : ''}">商品</a>
                     <a href="${wp.page('mdm_audit_store_registration.html')}" class="${isMdmAuditPage ? 'active' : ''}">审核中心</a>
