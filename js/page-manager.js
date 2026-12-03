@@ -442,6 +442,9 @@ class PageManager {
         for (const rule of validations) {
             const el = document.getElementById(rule.id);
             if (!el) continue;
+            const group = el.closest && el.closest('.modal-form-group, .store-form__row');
+            if (group && (group.getAttribute('data-as-off') === '1' || group.style.display === 'none')) continue;
+            if (group && group.getAttribute('data-as-required-flag') === '0' && rule.required) continue;
 
             const value = el.value.trim();
             
@@ -984,6 +987,10 @@ class PageManager {
             this.updateEditModalMode(true);
             const data = this.config.editModal.mapRowToForm(row);
             this.openModal('edit', { data, reset: false });
+            const editModal = document.getElementById(this.config.editModal.modalId);
+            if (editModal && window.LfArchiveSchema && typeof window.LfArchiveSchema.mountPeopleMetrics === 'function') {
+                window.LfArchiveSchema.mountPeopleMetrics(editModal, true);
+            }
         }
     }
 
@@ -999,6 +1006,10 @@ class PageManager {
             this.updateEditModalMode(false);
             const data = this.config.editModal.mapRowToForm(row);
             this.openModal('edit', { data, reset: false });
+            const editModal = document.getElementById(this.config.editModal.modalId);
+            if (editModal && window.LfArchiveSchema && typeof window.LfArchiveSchema.mountPeopleMetrics === 'function') {
+                window.LfArchiveSchema.mountPeopleMetrics(editModal, false);
+            }
         }
     }
 

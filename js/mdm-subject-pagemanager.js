@@ -82,7 +82,11 @@
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
         });
-        pm.refreshPagination();
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.applyExtraListFilters === 'function') {
+            window.LfArchiveSchema.applyExtraListFilters(pm);
+        } else {
+            pm.refreshPagination();
+        }
     }
 
     /**
@@ -1008,7 +1012,10 @@
         var body = subjectDrawerNode('div', 'store-drawer__body');
         var basicTitle = subjectDrawerNode('div', 'supplier-detail-section-title', '主体信息');
         body.appendChild(basicTitle);
-        if (hasMaterials) {
+        var subjectSceneForTip = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectSceneForTip && window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
+            window.LfArchiveSchema.syncSurface(body, subjectSceneForTip, { mode: 'detail', step: 0 });
+        } else if (hasMaterials) {
             var caution = subjectDrawerNode('div', 'mdm-biz-tip');
             caution.setAttribute('role', 'note');
             caution.innerHTML = '所填信息为合同签约的控件填充字段，<strong>请谨慎填写</strong>！';
@@ -1031,6 +1038,11 @@
             grid.appendChild(cell);
         });
         body.appendChild(grid);
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.metricBlock === 'function') {
+            var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+            var subjectMetrics = subjectScene ? window.LfArchiveSchema.metricBlock(subjectScene, info.shortName) : null;
+            if (subjectMetrics) body.appendChild(subjectMetrics);
+        }
 
         var materialsRoot = null;
         if (hasMaterials && materials && typeof materials.mount === 'function') {
@@ -1670,6 +1682,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&
@@ -2177,6 +2192,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&

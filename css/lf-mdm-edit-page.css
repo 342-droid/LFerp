@@ -76,3 +76,19 @@
     padding: 12px 16px;
   }
 }
+
+.mdm-edit-page__footer a.erp-btn,
+.mdm-edit-page .mdm-edit-page__footer a.erp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--color-text, #333);
+}
+
+.mdm-edit-page__footer a.erp-btn:hover,
+.mdm-edit-page .mdm-edit-page__footer a.erp-btn:hover {
+  text-decoration: none;
+}

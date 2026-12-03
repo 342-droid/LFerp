@@ -412,7 +412,22 @@
 
     function dress(modal, kind, opts) {
         opts = opts || {};
-        if (!modal || modal.getAttribute('data-subj-wiz') === '1') return;
+        if (!modal) return;
+        function sceneIdFor(kindName, options) {
+            var key = { 门店: 'store', 供应商: 'supplier', 仓库: 'warehouse', 贸易商: 'trader', 服务商: 'provider' }[kindName];
+            if (!key) return '';
+            return (options && options.archive ? 'archive.' : 'subject.') + key;
+        }
+        function layoutNow() {
+            var sceneId = sceneIdFor(kind, opts);
+            if (sceneId && global.LfArchiveSchema && typeof global.LfArchiveSchema.layoutWizard === 'function') {
+                global.LfArchiveSchema.layoutWizard(modal, sceneId);
+            }
+        }
+        if (modal.getAttribute('data-subj-wiz') === '1') {
+            layoutNow();
+            return;
+        }
         var form = modal.querySelector('.modal-form');
         var content = modal.querySelector('.modal-content');
         var footer = modal.querySelector('.modal-footer');
@@ -592,7 +607,6 @@
         } else {
             form.appendChild(sink);
         }
-
         var saveBtn = footer.querySelector('.btn-primary');
         var cancelBtn = footer.querySelector('.btn-secondary');
         if (cancelBtn) cancelBtn.classList.add('subj-wiz__cancel');
@@ -660,12 +674,14 @@
             var ok = true;
             panel.querySelectorAll('.modal-form-group, .store-form__row').forEach(function (node) {
                 if (!visibleField(node)) return;
+                if (node.getAttribute('data-as-off') === '1') return;
+                var optional = node.getAttribute('data-as-required-flag') === '0';
                 if (node.closest('.store-form__collapse') && node.classList.contains('store-form__row')) {
                     var box = node.closest('.store-form__collapse');
                     if (box.style.display === 'none') return;
                 }
                 var upload = node.querySelector('[data-upload-required-msg]');
-                if (upload && upload.getAttribute('data-upload-state') !== '1') {
+                if (upload && !optional && upload.getAttribute('data-upload-state') !== '1') {
                     mark(node, upload.getAttribute('data-upload-required-msg') || '请上传');
                     ok = false;
                     return;
@@ -677,13 +693,13 @@
                     return;
                 }
                 var quotaInp = node.querySelector('[data-rbf-quota]');
-                if (quotaInp && (!/^\d+(\.\d{1,2})?$/.test(quotaInp.value) || Number(quotaInp.value) <= 0)) {
+                if (quotaInp && !(optional && !String(quotaInp.value || '').trim()) && (!/^\d+(\.\d{1,2})?$/.test(quotaInp.value) || Number(quotaInp.value) <= 0)) {
                     mark(node, '门店额度须大于 0，最多两位小数');
                     ok = false;
                     return;
                 }
                 var timesInp = node.querySelector('[data-rbf-times]');
-                if (timesInp && !/^[1-9]\d*$/.test(timesInp.value)) {
+                if (timesInp && !(optional && !String(timesInp.value || '').trim()) && !/^[1-9]\d*$/.test(timesInp.value)) {
                     mark(node, '需求发布次数须为大于 0 的整数');
                     ok = false;
                     return;
@@ -698,7 +714,7 @@
                     }
                 }
                 var phone = node.querySelector('input[id$="addPhone"]');
-                if (phone) {
+                if (phone && !(optional && !String(phone.value || '').replace(/\D/g, ''))) {
                     var digits = String(phone.value || '').replace(/\D/g, '');
                     if (digits.length !== 11) {
                         mark(node, '请输入11位手机号码');
@@ -707,13 +723,13 @@
                     }
                 }
                 var sms = node.querySelector('input[id$="smsCode"]');
-                if (sms && String(sms.value || '').replace(/\D/g, '').length !== 6) {
+                if (sms && !(optional && !String(sms.value || '').replace(/\D/g, '')) && String(sms.value || '').replace(/\D/g, '').length !== 6) {
                     mark(node, '请输入6位数字验证码');
                     ok = false;
                     return;
                 }
                 var named = node.querySelector('input[id$="subjectName"], input[id$="contactPerson"], input[id$="dockPerson"], input[id$="supplierAlias"]');
-                if (named && !named.disabled && !String(named.value || '').trim()) {
+                if (named && !optional && !named.disabled && !String(named.value || '').trim()) {
                     var lab = labelOf(node) || '该项';
                     mark(node, named.id.indexOf('dockPerson') >= 0 ? '请选择绑定BD' : '请输入' + lab);
                     ok = false;
@@ -737,6 +753,9 @@
                     }
                 }
             }
+            if (global.LfArchiveSchema && typeof global.LfArchiveSchema.validateHost === 'function' && !global.LfArchiveSchema.validateHost(panel)) {
+                ok = false;
+            }
             return ok;
         }
 
@@ -751,12 +770,55 @@
             return true;
         }
 
-        stepButtons.forEach(function (btn, i) {
+        function bindStepButton(btn, stepIndex) {
             btn.addEventListener('click', function () {
-                if (i >= index) return;
-                show(i);
+                if (stepIndex >= index) return;
+                show(stepIndex);
             });
-        });
+        }
+        /* 模板里的步骤数可以和页面原来的向导不一样。这里按模板增删步骤条，字段仍留在弹窗里，随后再按模板排进去。 */
+        function syncSteps(titles) {
+            var names = titles && titles.length ? titles : ['信息'];
+            var existing = Array.prototype.filter.call(scroll.children, function (node) {
+                return node.classList && node.classList.contains('subj-wiz__panel');
+            });
+            var dest;
+            var grid;
+            while (existing.length > names.length) {
+                var extra = existing.pop();
+                dest = existing[existing.length - 1].querySelector('.subj-wiz__grid');
+                grid = extra.querySelector('.subj-wiz__grid');
+                while (grid && grid.firstChild) dest.appendChild(grid.firstChild);
+                extra.remove();
+            }
+            while (existing.length < names.length) {
+                var panel = el('div', 'subj-wiz__panel');
+                grid = el('div', 'subj-wiz__grid');
+                panel.appendChild(grid);
+                scroll.appendChild(panel);
+                existing.push(panel);
+            }
+            panels.splice(0, panels.length);
+            existing.forEach(function (panel) { panels.push(panel); });
+            stepper.innerHTML = '';
+            stepButtons.splice(0, stepButtons.length);
+            names.forEach(function (title, stepIndex) {
+                if (stepIndex > 0) stepper.appendChild(el('span', 'subj-wiz__line'));
+                var btn = el('button', 'subj-wiz__step');
+                btn.type = 'button';
+                btn.appendChild(el('span', 'subj-wiz__num', String(stepIndex + 1)));
+                btn.appendChild(document.createTextNode(title || '未命名步骤'));
+                bindStepButton(btn, stepIndex);
+                stepper.appendChild(btn);
+                stepButtons.push(btn);
+            });
+            if (!stepper.parentNode) form.insertBefore(stepper, scroll);
+            if (index >= panels.length) index = panels.length - 1;
+            if (index < 0) index = 0;
+            show(index);
+        }
+        modal.__subjWizSyncSteps = syncSteps;
+        layoutNow();
         prev.addEventListener('click', function () {
             if (index > 0) show(index - 1);
         });
@@ -767,6 +829,9 @@
                 return;
             }
             if (!validateAll()) return;
+            if (global.LfArchiveSchema && typeof global.LfArchiveSchema.capture === 'function') {
+                global.LfArchiveSchema.capture(modal, sceneIdFor(kind, opts));
+            }
             if (saveBtn) saveBtn.click();
         });
         if (partnerSel) {

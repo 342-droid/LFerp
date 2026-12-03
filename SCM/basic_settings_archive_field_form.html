@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 字段配置</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
+    <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261203-apireq">
+</head>
+<body data-as-page="field-form">
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/basic-settings-sidebar.js"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content mdm-edit-page">
+            <div class="content-tabs"><button type="button" class="active">字段库</button></div>
+            <hr class="content-divider">
+            <div class="mdm-biz-tip" role="note">
+                先配上游字段（单选、多选或下拉），再配下游。联动写在<strong>下游字段</strong>上：选上游，勾它的哪些枚举带出本字段。不同枚举带出不同下游时，每个下游单独建、显示名不重复，各自勾自己的枚举。同一个下游换选项时，仍是这一个字段，再用「选项随上游」按枚举勾选项。<strong>字段显示名全库不能重复</strong>。字段名自动加前缀：原生 <strong>basic_</strong>，衍生 <strong>complex_</strong>。系统字段只能改显示名和说明，联动沿用新增页原交互。
+            </div>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">字段信息</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>字段分类</div>
+                        <div class="pts-rule-field__control">
+                            <label class="pts-rule-check-label"><input type="radio" name="asKind" id="asKindNative" value="native" checked> 原生字段</label>
+                            <label class="pts-rule-check-label"><input type="radio" name="asKind" id="asKindDerived" value="derived"> 衍生字段</label>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>字段显示名</div>
+                        <div class="pts-rule-field__control">
+                            <input class="erp-input" id="asLabel" maxlength="20" placeholder="中文、英文、数字，最多 20 字，不能与其他字段重名">
+                            <p class="pts-rule-tip">显示名全库唯一。不同下游用不同显示名；同一个下游换选项时不要另建同名字段。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>字段名</div>
+                        <div class="pts-rule-field__control">
+                            <div class="as-code"><span id="asPrefix">basic_</span><input id="asCode" maxlength="14" placeholder="英文开头，可含数字和下划线"></div>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>适用入口</div>
+                        <div class="pts-rule-field__control" id="asScopes"></div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">字段描述</div>
+                        <div class="pts-rule-field__control">
+                            <textarea class="erp-input" id="asDesc" maxlength="200" rows="3" placeholder="最多 200 字" style="height:auto;padding:8px 10px;"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="pts-rule-card" data-as-kind="native">
+                <div class="pts-rule-card__title">表单类型</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>表单类型</div>
+                        <div class="pts-rule-field__control">
+                            <select class="erp-select" id="asFormType">
+                                <option value="input">输入</option>
+                                <option value="date">日期选择</option>
+                                <option value="time">时间选择</option>
+                                <option value="datetime">日期时间</option>
+                                <option value="radio">单选</option>
+                                <option value="check">多选</option>
+                                <option value="file">文件</option>
+                                <option value="select">下拉</option>
+                                <option value="upload">上传</option>
+                                <option value="sms">验证码</option>
+                                <option value="widget">整块原控件</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>数据类型</div>
+                        <div class="pts-rule-field__control">
+                            <select class="erp-select" id="asDataType">
+                                <option value="string">字符串</option>
+                                <option value="int">整数</option>
+                                <option value="float">小数</option>
+                                <option value="date">日期</option>
+                                <option value="time">时间</option>
+                                <option value="datetime">日期时间</option>
+                            </select>
+                            <p class="pts-rule-tip">次数、楼层用整数。金额、面积、单价用小数。手机号、证件号、编码用字符串。只要哪一天用日期；只要几点用时间；既要哪一天又要几点用日期时间。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asOptionsWrap" hidden>
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>选项</div>
+                        <div class="pts-rule-field__control">
+                            <textarea class="erp-input" id="asOptions" rows="4" placeholder="每行一个选项" style="height:auto;padding:8px 10px;"></textarea>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asDependWrap">
+                        <div class="pts-rule-field__label">联动上游</div>
+                        <div class="pts-rule-field__control">
+                            <select class="erp-select" id="asDependField"></select>
+                            <p class="pts-rule-tip">先保存上游字段，再打开本字段选它。上游只能是单选、多选或下拉。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asDependShowWrap" hidden>
+                        <div class="pts-rule-field__label">何时显示</div>
+                        <div class="pts-rule-field__control">
+                            <div id="asDependValues" class="as-depend-opts"></div>
+                            <p class="pts-rule-tip">只勾会带出本字段的上游枚举。另一个枚举要带出别的字段，去那个下游字段里勾。例：冷藏柜照片只勾「冷藏」，冷冻柜照片只勾「冷冻」。</p>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field" id="asDependOptWrap" hidden>
+                        <div class="pts-rule-field__label">选项随上游</div>
+                        <div class="pts-rule-field__control">
+                            <label class="pts-rule-check-label"><input type="checkbox" id="asDependOptOn"> 按上游枚举带出本字段选项</label>
+                            <div id="asDependOptMap" class="as-depend-map"></div>
+                            <p class="pts-rule-tip">本字段的选项随上游枚举变化时再开。选项全集写在上面，每个上游枚举只勾这一值要出现的选项。例：「柜体品牌」在冷藏下只出现海尔、美的，在冷冻下只出现星星。</p>
+                        </div>
+                    </div>
+                    <p class="pts-rule-tip" id="asDependSysTip" hidden>系统字段沿用新增页原来的联动，不能在这里改。</p>
+                </div>
+            </section>
+            <section class="pts-rule-card" data-as-kind="derived">
+                <div class="pts-rule-card__title">加工规则</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>加工规则</div>
+                        <div class="pts-rule-field__control">
+                            <select class="erp-select" id="asRuleType">
+                                <option value="math">四则运算</option>
+                                <option value="map">关系映射</option>
+                                <option value="api">关联接口</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div data-as-rule="math">
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label">计算</div>
+                            <div class="pts-rule-field__control">
+                                <div id="asMathRows"></div>
+                                <button type="button" class="erp-btn as-inline-add" id="asAddMath">+ 增加</button>
+                                <p class="pts-rule-tip">只选整数或小数字段。从左到右计算，不区分乘除优先。点「+ 增加」再加一组运算方式和字段。</p>
+                            </div>
+                        </div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label">结果类型</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asMathResult">
+                                    <option value="float">小数</option>
+                                    <option value="int">整数</option>
+                                </select>
+                                <p class="pts-rule-tip">金额、坪效用小数。次数、件数用整数，结果会四舍五入成整数。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-as-rule="map" hidden>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label"><span class="erp-req">*</span>来源字段</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asMapSource"></select>
+                                <p class="pts-rule-tip" id="asMapEmpty" hidden>这个选择字段还没有可列出的枚举。</p>
+                            </div>
+                        </div>
+                        <div id="asMapRows"></div>
+                        <div class="pts-rule-field" id="asMapExtra">
+                            <div class="pts-rule-field__label"></div>
+                            <div class="pts-rule-field__control">
+                                <button type="button" class="erp-btn as-inline-add" id="asAddMap">+ 增加</button>
+                                <p class="pts-rule-tip" id="asMapTip"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div data-as-rule="api" hidden>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label"><span class="erp-req">*</span>选择接口</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApi"></select>
+                            </div>
+                        </div>
+                        <div id="asApiReq"></div>
+                        <div class="pts-rule-field">
+                            <div class="pts-rule-field__label"><span class="erp-req">*</span>衍生字段关联返回参数</div>
+                            <div class="pts-rule-field__control">
+                                <select class="erp-select" id="asApiRes"></select>
+                                <p class="pts-rule-tip">接口有几个固定请求参数就列出几行。带 * 的必须选原生字段，其余不选则不传。配上的参数都填完才一起查，结果写入所选返回参数。输入「无」视为查不到，页面提示，不弹窗。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <div class="mdm-edit-page__footer">
+                <a class="erp-btn" href="basic_settings_archive_field.html">取消</a>
+                <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
+            </div>
+        </main>
+    </div>
+    <script src="../js/common.js"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-apireq"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-apireq"></script>
+</body>
+</html>

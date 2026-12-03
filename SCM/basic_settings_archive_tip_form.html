@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 提示语配置</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
+    <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-surface">
+</head>
+<body data-as-page="tip-form">
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/basic-settings-sidebar.js"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content mdm-edit-page">
+            <div class="content-tabs"><button type="button" class="active">提示语</button></div>
+            <hr class="content-divider">
+            <div class="mdm-biz-tip" role="note">
+                文案改一处，所有勾选的入口一起变。勾选多个入口就是同一句出现在多个页面；只勾一个就是这一页自己的提示语。隐藏只影响这一页。
+            </div>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">提示语</div>
+                <div class="pts-rule-card__body">
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>提示语</div>
+                        <div class="pts-rule-field__control">
+                            <textarea class="erp-input" id="asTipText" maxlength="300" rows="4" placeholder="显示在新增页、进件、注册或审核详情里的说明" style="height:auto;padding:8px 10px;"></textarea>
+                        </div>
+                    </div>
+                    <div class="pts-rule-field">
+                        <div class="pts-rule-field__label">强调词</div>
+                        <div class="pts-rule-field__control">
+                            <input class="erp-input" id="asTipStrong" maxlength="20" placeholder="必须是提示语里的一段，会显示成橙色">
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="pts-rule-card">
+                <div class="pts-rule-card__title">出现在哪些页面</div>
+                <div class="pts-rule-card__body" id="asTipUses"></div>
+            </section>
+            <div class="mdm-edit-page__footer">
+                <a class="erp-btn" href="basic_settings_archive_tip.html">取消</a>
+                <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
+            </div>
+        </main>
+    </div>
+    <script src="../js/common.js"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-apireq"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-apireq"></script>
+</body>
+</html>

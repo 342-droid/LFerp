@@ -1,10 +1,2227 @@
 {
-  "latestSha": "f10c9f6bf22ba3f36e67295bc64ce817bb8206e7",
-  "total": 694,
+  "latestSha": "8221cc7dd22f8adcdb2acc14143eb2e680c43b08",
+  "total": 708,
   "days": [
+    {
+      "date": "2026-12-03",
+      "items": [
+        {
+          "sha": "8221cc7",
+          "type": "feat",
+          "text": "关联接口按接口自身的请求参数逐行配置",
+          "author": "sisi",
+          "time": "01:36",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "选中接口后按其固定请求参数逐行选择原生字段，第一项必填，其余不选则不传；配上的参数都填完才一起查，结果写入这一个衍生字段"
+            },
+            {
+              "file": null,
+              "text": "建档配置说明补上衍生字段、关系映射和关联接口已经确定的规则和例子"
+            }
+          ]
+        },
+        {
+          "sha": "3792827",
+          "type": "feat",
+          "text": "关系映射无枚举提示跟到来源字段下方",
+          "author": "sisi",
+          "time": "00:29",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "选择类来源还没有枚举时，「这个选择字段还没有可列出的枚举」改到「来源字段」下拉正下方，与控件左对齐"
+            }
+          ]
+        },
+        {
+          "sha": "2c8fcfa",
+          "type": "feat",
+          "text": "建档加工规则改回建档配置的字段排版",
+          "author": "sisi",
+          "time": "00:25",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "关系映射按选项列出枚举和映射值，数据类型各选项共用；关联接口的原生字段、请求参数和返回参数改回与其他字段同一套标签和字号"
+            }
+          ]
+        },
+        {
+          "sha": "bd981b2",
+          "type": "feat",
+          "text": "建档衍生字段按加工规则配置并自动回填",
+          "author": "sisi",
+          "time": "00:05",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "四则运算可继续加运算方式和数值字段，从左到右计算；关系映射对选择类列出每个枚举并可选结果类型，对输入类按等于、不等于、包含、不包含、为空、不为空填写；关联接口把原生字段和请求参数成对选择，可选第二个字段联合查询"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": null,
+              "text": "添加 / 编辑门店: 衍生字段只读，来源填完后自动回填"
+            },
+            {
+              "file": null,
+              "text": "接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "衍生字段只读，来源填完后自动回填；接口查不到时页面提示暂未查询到相关数据记录"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "items": [
+        {
+          "sha": "85ae563",
+          "type": "feat",
+          "text": "建档字段显示名不能重复，联动只在下游配置",
+          "author": "sisi",
+          "time": "21:26",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "去掉上游「按选项带出」；显示名全库唯一；不同枚举带出不同字段时各自勾「何时显示」，同一字段换选项用「选项随上游」"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "组件卡片下方标出上游和枚举，方便看出这个字段何时出现"
+            }
+          ]
+        },
+        {
+          "sha": "4b703e1",
+          "type": "feat",
+          "text": "建档字段可按选项差异化联动，模板拖入自动带上关联字段",
+          "author": "sisi",
+          "time": "20:39",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "增加日期时间；单选、多选、文件都可设联动；每个选项可勾不同下游字段"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "拖入有联动的字段时，同一组默认带上上游、下游和计算来源"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "门店档案新增: 有冷藏柜/冷冻柜才带出对应照片"
+            },
+            {
+              "file": null,
+              "text": "保证金为「是」才带出缴纳凭证"
+            }
+          ]
+        },
+        {
+          "sha": "c1a8e64",
+          "type": "feat",
+          "text": "建档字段数值拆成整数和小数",
+          "author": "sisi",
+          "time": "19:24",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "数据类型由「数值」改为整数、小数；次数楼层用整数，金额面积用小数；手机号证件号仍用字符串"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "text": "列表按整数、小数展示；原「数值」自动记为小数"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "text": "四则运算来源改为整数或小数字段"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "整数不允许带小数提交，小数可带小数"
+            }
+          ]
+        },
+        {
+          "sha": "57444a3",
+          "type": "feat",
+          "text": "建档字段可按上游枚举带出，付款详情金额表调整",
+          "author": "sisi",
+          "time": "16:44",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "原生字段可配联动上游，按枚举决定是否显示和带出哪些选项"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "点选有联动的字段时，右侧说明随哪个上游带出"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "text": "底栏取消去掉下划线，和保存按钮对齐"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "底栏取消去掉下划线，和保存按钮对齐"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "底栏取消去掉下划线，和保存按钮对齐"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "text": "底栏取消去掉下划线，和保存按钮对齐"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情金额信息最前加商品包金额，服务费改为贸易商收益"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开的付款详情同步商品包金额和贸易商收益"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开的付款详情同步商品包金额和贸易商收益"
+            }
+          ]
+        },
+        {
+          "sha": "041f02b",
+          "type": "feat",
+          "text": "建档模板改为可视化排版，列表筛选和提示语都在模板里配",
+          "author": "sisi",
+          "time": "15:13",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "左侧拖字段和提示语、中间画布改分组标题，右侧改必填和强调词；删除步骤会拿掉该步字段和提示语；模块设置改为标签在上、左对齐"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "text": "侧栏去掉提示语库，旧提示语页会跳回本列表"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "列表筛选项按模板「列表筛选排版」显示，五个主体入口共用"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "列表筛选项按对应模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "text": "打开后跳到建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "text": "打开后跳到建档模板"
+            },
+            {
+              "file": null,
+              "text": "使用手册改为可视化模板和提示语拖入说明"
+            }
+          ]
+        },
+        {
+          "sha": "52dc5b4",
+          "type": "feat",
+          "text": "建档提示语可配置，字段变更同步到进件注册和审核",
+          "author": "sisi",
+          "time": "08:03",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_h5.html",
+              "module": "",
+              "title": "冷丰 MDM · 门店扫码 H5"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "text": "新增提示语列表，可新增、编辑、删除"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "text": "可改文案和强调词；同一句可挂多个入口，也可只挂一页，并按页隐藏"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "每一步可挂提示语、隐藏或从本页移除"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "新增和主体编辑按配置显示提示语"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "详情、审核、编辑跟随当前字段和提示语；已生成申请单的填写值不变；进件审核详情同样跟随"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "text": "添加 / 编辑门店: 按门店主体模板显示字段和提示语"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "text": "按门店主体模板显示字段和提示语"
+            },
+            {
+              "file": null,
+              "text": "使用手册补充提示语和审核同步说明"
+            }
+          ]
+        },
+        {
+          "sha": "2bdbe2e",
+          "type": "feat",
+          "text": "建档模板可增删步骤，新增页按保存的步骤数显示",
+          "author": "sisi",
+          "time": "01:22",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "可增加步骤、删除步骤；删除时字段挪到相邻步骤，至少保留一步"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "新增向导按模板步骤数显示；去掉「字段和步骤来自建档配置」的提示"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "新增按模板步骤数显示，并去掉该提示"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "添加页在模板有多步时按步骤标题分段"
+            },
+            {
+              "file": null,
+              "text": "使用手册改为步骤可增删"
+            }
+          ]
+        },
+        {
+          "sha": "7f18e95",
+          "type": "feat",
+          "text": "建档配置能回填并在详情看指标，关闭后再次异常回到待处置",
+          "author": "sisi",
+          "time": "01:13",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "系统字段标出下拉、上传、验证码和整块原控件；日期和时间单独作为选择控件"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "已挂字段可直接换步骤；来源没挂在本入口时不能保存"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "改过显示名后再打开新增仍对得上；提交后同名详情只读展示指标"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "映射随来源回填，接口离开来源后给出示例；详情可看已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "添加提交后按姓名在详情只读展示已挂指标"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "已关闭后若恢复正常又再次异常，自动再记一张待处置，旧工单保留"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情里的处理工单同步变成这张待处置"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "这类单重新出现在异常待处理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开付款详情时看到同一张待处置工单"
+            },
+            {
+              "file": null,
+              "text": "建档配置手册改为映射回填、接口示例和详情展示指标"
+            }
+          ]
+        },
+        {
+          "sha": "a3190d1",
+          "type": "feat",
+          "text": "建档字段可配置，异常付款工单按付款单累计",
+          "author": "sisi",
+          "time": "00:52",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "指标配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "text": "基础设置新增字段库，可检索、编辑和删除字段"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "可配置原生字段和衍生字段；计算一行与其它字段对齐"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "text": "基础设置新增指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "text": "可按字段或已有指标配置临期、为空和四则运算"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "text": "基础设置新增建档模板列表"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "按现有新增步骤挂字段，调整分组、必填和顺序"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "新增页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "添加页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "添加页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "添加页按建档模板排布字段"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "添加页按建档模板排布字段"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "每次提交另记一条工单，列表条数与处置里的历史工单一致；部分付款单有历史工单，部分为 0 条"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情增加风险记录，可回看历史预警和处理工单"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "异常待处理只统计当前仍为待处置的付款"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开付款详情可回看历史预警和处理工单"
+            },
+            {
+              "file": null,
+              "text": "补充建档配置的方案说明和使用手册"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-01",
       "items": [
+        {
+          "sha": "7ae12ba",
+          "type": "feat",
+          "text": "贸易商和服务商档案详情增加账户信息和账变记录",
+          "author": "342-droid",
+          "time": "17:16",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "详情新增账户信息，余额含冻结和在途，可提款扣掉冻结；新增账变记录；鲜达期初补上待签署冻结"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "详情新增账户信息，展示在途；新增账变记录"
+            }
+          ]
+        },
         {
           "sha": "f10c9f6",
           "type": "feat",
@@ -12,6 +2229,16 @@
           "author": "342-droid",
           "time": "16:24",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -1332,6 +3559,11 @@
           "time": "17:38",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
@@ -1340,6 +3572,11 @@
               "file": "MDM/mdm_archive_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -1529,6 +3766,16 @@
           "author": "342-droid",
           "time": "16:14",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -2364,94 +4611,14 @@
               "title": "所有主体"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
               "file": "SCM/basic_settings_contract_template_form.html",
               "module": "冷丰WMS",
               "title": "合同模板配置"
             },
             {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "shop-h5/h5/store/register.html",
@@ -2523,6 +4690,16 @@
           "author": "342-droid",
           "time": "22:41",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -2613,6 +4790,16 @@
           "author": "342-droid",
           "time": "22:31",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -2723,6 +4910,16 @@
           "author": "342-droid",
           "time": "20:27",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -2882,6 +5079,16 @@
           "time": "17:46",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -3030,6 +5237,16 @@
           "time": "16:21",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -3157,6 +5374,16 @@
           "time": "14:31",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -3186,6 +5413,16 @@
           "time": "09:54",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -3214,6 +5451,16 @@
           "author": "sisi",
           "time": "00:23",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -3535,74 +5782,9 @@
               "title": "选品库"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
               "file": "SCM/basic_settings_mall_decoration.html",
               "module": "冷丰WMS",
               "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
             },
             {
               "file": "SCM/basic_settings_miniprogram_agreement.html",
@@ -3620,16 +5802,12 @@
               "title": "推荐位配置"
             },
             {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            },
-            {
               "file": "SCM/logistics_rate.html",
               "module": "冷丰TMS",
               "title": "物流费率表"
             }
-          ]
+          ],
+          "global": true
         },
         {
           "sha": "f71ce38",
@@ -3754,96 +5932,17 @@
               "title": "所有主体"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
               "file": "SCM/basic_settings_contract_template_form.html",
               "module": "冷丰WMS",
               "title": "合同模板配置"
             },
             {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             }
-          ]
+          ],
+          "global": true
         },
         {
           "sha": "b54ccd7",
@@ -3852,6 +5951,16 @@
           "author": "sisi",
           "time": "16:31",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_product_mall.html",
               "module": "冷丰WMS",
@@ -3950,6 +6059,16 @@
           "author": "342-droid",
           "time": "15:49",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -4283,6 +6402,16 @@
           "time": "13:36",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -4373,6 +6502,16 @@
           "time": "13:52",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -4455,6 +6594,16 @@
           "time": "07:39",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -4526,6 +6675,16 @@
           "author": "sisi",
           "time": "22:01",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -5703,9 +7862,19 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -5851,6 +8020,16 @@
           "time": "15:56",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -5967,6 +8146,16 @@
           "time": "01:44",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -6053,6 +8242,16 @@
           "author": "sisi",
           "time": "01:16",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -6160,6 +8359,16 @@
           "author": "sisi",
           "time": "01:05",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -6954,6 +9163,16 @@
           "author": "sisi",
           "time": "01:46",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -8385,6 +10604,16 @@
           "time": "01:59",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -8897,94 +11126,9 @@
               "title": "商户主体建档"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "shop-h5/h5/store/register.html",
@@ -9124,6 +11268,16 @@
           "author": "342-droid",
           "time": "18:51",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -10663,6 +12817,16 @@
           "time": "17:27",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -10978,6 +13142,26 @@
               "title": "交易单"
             },
             {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
@@ -11288,6 +13472,16 @@
           "time": "10:08",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -11392,6 +13586,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
@@ -11400,6 +13599,11 @@
               "file": "MDM/mdm_archive_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -11569,6 +13773,16 @@
           "time": "18:00",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -11678,6 +13892,16 @@
           "author": "342-droid",
           "time": "17:31",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -12084,6 +14308,16 @@
           "time": "14:59",
           "pages": [
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -12343,9 +14577,19 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -13045,6 +15289,16 @@
           "author": "342-droid",
           "time": "17:40",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
@@ -15616,6 +17870,26 @@
               "title": "交易单"
             },
             {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
@@ -16846,98 +19120,8 @@
           "text": "回退基础设置下的操作日志原型页",
           "author": "u ｌ",
           "time": "13:50",
-          "pages": [
-            {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            }
-          ],
+          "pages": [],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -16955,98 +19139,8 @@
           "text": "新增全局操作日志原型与梳理文档",
           "author": "u ｌ",
           "time": "12:00",
-          "pages": [
-            {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            }
-          ],
+          "pages": [],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -18341,98 +20435,8 @@
           "text": "回退基础设置下的操作日志原型页",
           "author": "u ｌ",
           "time": "13:50",
-          "pages": [
-            {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            }
-          ],
+          "pages": [],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -18450,98 +20454,8 @@
           "text": "新增全局操作日志原型与梳理文档",
           "author": "u ｌ",
           "time": "12:00",
-          "pages": [
-            {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            }
-          ],
+          "pages": [],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -21829,6 +23743,26 @@
               "title": "交易单"
             },
             {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "指标库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
               "file": "SCM/purchase_order.html",
               "module": "冷丰采购",
               "title": "采购单"
@@ -24253,96 +26187,6 @@
               "title": "菜单权限 2.0 测试用例"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
-            },
-            {
               "file": "user-app/h5/home.html",
               "module": "",
               "title": "首页 · 用户 APP"
@@ -26494,96 +28338,6 @@
               "file": "MDM/mdm_member_points_detail.html",
               "module": "冷丰WMS",
               "title": "积分明细"
-            },
-            {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "store-app/h5/home.html",
@@ -33414,91 +35168,12 @@
               "title": "标签管理"
             },
             {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
               "file": "SCM/basic_settings_system.html",
               "module": "冷丰WMS",
               "title": "系统管理"
             }
-          ]
+          ],
+          "global": true
         },
         {
           "sha": "84457ae",
@@ -36713,11 +38388,6 @@
               "title": "异常付款数据"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
               "file": "SCM/basic_settings_contract_config.html",
               "module": "冷丰WMS",
               "title": "接入配置"
@@ -36751,56 +38421,6 @@
               "file": "SCM/basic_settings_contract_template_form.html",
               "module": "冷丰WMS",
               "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "prototype-gen.html",
@@ -40906,59 +42526,9 @@
               "title": "零售订单"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
               "file": "SCM/basic_settings_file_center.html",
               "module": "冷丰WMS",
               "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
             },
             {
               "file": "SCM/basic_settings_material.html",
@@ -40969,31 +42539,6 @@
               "file": "SCM/basic_settings_material_type.html",
               "module": "冷丰WMS",
               "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
-              "file": "SCM/basic_settings_order.html",
-              "module": "冷丰WMS",
-              "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -41872,94 +43417,9 @@
               "title": "商户主体建档"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             }
           ],
           "global": true,
@@ -42146,94 +43606,9 @@
               "title": "结算中心"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
-              "file": "SCM/basic_settings_cooperation.html",
-              "module": "冷丰WMS",
-              "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
-            },
-            {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
-              "file": "SCM/basic_settings_material.html",
-              "module": "冷丰WMS",
-              "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
-            },
-            {
-              "file": "SCM/basic_settings_member.html",
-              "module": "冷丰WMS",
-              "title": "会员配置"
-            },
-            {
-              "file": "SCM/basic_settings_miniprogram_agreement.html",
-              "module": "冷丰WMS",
-              "title": "小程序协议"
-            },
-            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/basic_settings_recommendation.html",
-              "module": "冷丰WMS",
-              "title": "推荐位配置"
-            },
-            {
-              "file": "SCM/basic_settings_system.html",
-              "module": "冷丰WMS",
-              "title": "系统管理"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -42276,6 +43651,7 @@
               "title": "我的 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_order.html",
@@ -57717,54 +59093,9 @@
               "title": "工作台"
             },
             {
-              "file": "SCM/basic_settings_business_tags.html",
-              "module": "冷丰WMS",
-              "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_config.html",
-              "module": "冷丰WMS",
-              "title": "接入配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_party.html",
-              "module": "冷丰WMS",
-              "title": "签署主体"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task.html",
-              "module": "冷丰WMS",
-              "title": "签署任务"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_detail.html",
-              "module": "冷丰WMS",
-              "title": "签署任务详情"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template.html",
-              "module": "冷丰WMS",
-              "title": "合同模板"
-            },
-            {
-              "file": "SCM/basic_settings_contract_template_form.html",
-              "module": "冷丰WMS",
-              "title": "合同模板配置"
-            },
-            {
               "file": "SCM/basic_settings_cooperation.html",
               "module": "冷丰WMS",
               "title": "合作管理"
-            },
-            {
-              "file": "SCM/basic_settings_file_center.html",
-              "module": "冷丰WMS",
-              "title": "文件中心"
             },
             {
               "file": "SCM/basic_settings_index.html",
@@ -57772,19 +59103,9 @@
               "title": "基础设置"
             },
             {
-              "file": "SCM/basic_settings_mall_decoration.html",
-              "module": "冷丰WMS",
-              "title": "商城装修"
-            },
-            {
               "file": "SCM/basic_settings_material.html",
               "module": "冷丰WMS",
               "title": "素材列表"
-            },
-            {
-              "file": "SCM/basic_settings_material_type.html",
-              "module": "冷丰WMS",
-              "title": "素材类型"
             },
             {
               "file": "SCM/basic_settings_member.html",
