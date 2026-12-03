@@ -68,6 +68,9 @@
   gap: 8px;
   margin-bottom: 10px;
 }
+.as-studio-actions[hidden] {
+  display: none;
+}
 .as-studio-actions .erp-btn {
   height: 32px;
   padding: 0 10px;
