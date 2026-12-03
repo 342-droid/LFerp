@@ -1,10 +1,53 @@
 {
-  "latestSha": "72f94bd15a4bd8a632c3486ff4fdc034cb762928",
-  "total": 713,
+  "latestSha": "fe11022b70485f3465fc4616e4059e39eef02173",
+  "total": 714,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "fe11022",
+          "type": "feat",
+          "text": "仓储增加聚水潭库存报表",
+          "author": "342-droid",
+          "time": "23:00",
+          "pages": [
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "module": "冷丰WMS",
+              "title": "每日库存报表"
+            },
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "module": "冷丰WMS",
+              "title": "聚水潭库存"
+            },
+            {
+              "file": "SCM/user_profile.html",
+              "module": "冷丰WMS",
+              "title": "用户-作业档案"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "text": "新增报表，可按日期、仓库和商品查询并导出；仓库默认当前所选、可改为作业档案绑定仓；列表去掉货主、总占用和总可用，WMS总库存后用聚水潭分组展示主仓实际库存等8项，最后一列库存差异按差值绝对值计算并冻结，大于0的行标黄；增加重新同步"
+            },
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "text": "仓库改为可选择的作业档案绑定仓；列表和导出增加总负库存"
+            },
+            {
+              "file": "SCM/user_profile.html",
+              "text": "补充当前用户启用的嘉兴仓、上海仓绑定，以及禁用的北京仓绑定"
+            },
+            {
+              "file": null,
+              "text": "仓储侧边栏在每日库存报表下增加聚水潭库存入口"
+            }
+          ]
+        },
         {
           "sha": "72f94bd",
           "type": "fix",
