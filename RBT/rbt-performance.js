@@ -184,7 +184,7 @@
             function openDemand(row) {
                 var item = demandItem(row);
                 if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item);
+                    window.RbtDemandDetail.open(item, { manage: true });
                 }
             }
 

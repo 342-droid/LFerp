@@ -229,7 +229,7 @@
                 closeDay();
                 var item = demandOf(row);
                 if (item && window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item);
+                    window.RbtDemandDetail.open(item, { manage: true });
                 }
             }
 

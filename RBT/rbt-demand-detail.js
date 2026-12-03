@@ -178,10 +178,14 @@
         return cents;
     }
 
-    /* 需求单管理，以及交易单里点来源需求单打开的详情，金额栏只留总金额、已发货金额。审核、履约等入口仍用原列。 */
+    /* 需求单管理，以及交易单、付款、每日付款、异常付款数据里打开的需求详情，金额栏只留总金额、已发货金额。 */
     function demandPageAmount() {
         var file = String(location.pathname || '').split('/').pop().split('?')[0].toLowerCase();
-        return file === 'rbt_demand.html' || file === 'rbt_demand' || file === 'rbt_trade.html' || file === 'rbt_trade';
+        return file === 'rbt_demand.html' || file === 'rbt_demand'
+            || file === 'rbt_trade.html' || file === 'rbt_trade'
+            || file === 'rbt_performance.html' || file === 'rbt_performance'
+            || file === 'rbt_daily_fulfill.html' || file === 'rbt_daily_fulfill'
+            || file === 'rbt_risk_abnormal.html' || file === 'rbt_risk_abnormal';
     }
 
     function packageAmountOf(item) {
