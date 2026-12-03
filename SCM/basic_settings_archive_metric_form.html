@@ -23,7 +23,7 @@
             <div class="content-tabs"><button type="button" class="active">指标库</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                指标在档案或人员<strong>保存之后</strong>计算，不放进新增表单。可以根据字段，也可以根据已有指标。
+                指标在档案或人员<strong>保存之后</strong>计算，不放进新增表单。日期临期命中后自动提示已临期或已过期，没填用是否为空。同一个字段可以绑多个指标。
             </div>
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">指标信息</div>
@@ -37,36 +37,20 @@
                         <div class="pts-rule-field__control"><div class="as-code"><span>metric_</span><input id="asCode" maxlength="13" placeholder="英文开头"></div></div>
                     </div>
                     <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>计算来源</div>
+                        <div class="pts-rule-field__label"><span class="erp-req">*</span>计算规则</div>
                         <div class="pts-rule-field__control">
-                            <select class="erp-select" id="asVia">
-                                <option value="field">根据字段</option>
-                                <option value="metric">根据指标</option>
+                            <select class="erp-select" id="asMetricRule">
+                                <option value="due">日期临期</option>
+                                <option value="empty">是否为空</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>计算规则</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asMetricRule"></select></div>
                     </div>
                     <div class="pts-rule-field">
                         <div class="pts-rule-field__label"><span class="erp-req">*</span>来源</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asMetricSource"></select></div>
-                    </div>
-                    <div class="pts-rule-field" id="asOpWrap">
-                        <div class="pts-rule-field__label">运算符</div>
                         <div class="pts-rule-field__control">
-                            <select class="erp-select" id="asMetricOp">
-                                <option value="+">加</option>
-                                <option value="-">减</option>
-                                <option value="*">乘</option>
-                                <option value="/">除</option>
-                            </select>
+                            <select class="erp-select" id="asMetricSource"></select>
+                            <p class="pts-rule-tip">同一个字段可以再配别的指标。证照到期日可以同时挂「证照是否临期」和一条是否为空。</p>
                         </div>
-                    </div>
-                    <div class="pts-rule-field" id="asRightWrap">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>第二个来源</div>
-                        <div class="pts-rule-field__control"><select class="erp-select" id="asMetricRight"></select></div>
                     </div>
                     <div class="pts-rule-field" id="asDueWrap">
                         <div class="pts-rule-field__label">临期天数</div>
@@ -85,7 +69,7 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261203-apireq"></script>
-    <script src="../js/archive-schema-pages.js?v=20261203-apireq"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-metricauto"></script>
 </body>
 </html>

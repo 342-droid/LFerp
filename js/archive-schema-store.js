@@ -698,7 +698,7 @@
                     code: 'metric_license_due',
                     via: 'field',
                     dataType: 'string',
-                    desc: '证照到期日距今天不足 30 天为临期。',
+                    desc: '进入提前天数提示证照已临期，过了到期日提示证照已过期。',
                     rule: { type: 'due', fieldId: 'f_license_end', days: 30 },
                     createdAt: '2026-11-30 10:08'
                 }
@@ -1337,17 +1337,20 @@
             root.addEventListener('input', function () {
                 applyDepends(root);
                 fillDerived('input');
+                if (root.getAttribute('data-as-scene')) paintMetricHints(root);
             });
             root.addEventListener('change', function (event) {
                 applyDepends(root);
                 fillDerived('input');
                 var node = event.target;
                 if (node && (node.tagName === 'SELECT' || node.type === 'radio' || node.type === 'checkbox')) fillDerived('blur', node);
+                if (root.getAttribute('data-as-scene')) paintMetricHints(root);
             });
             root.addEventListener('focusout', function (event) { fillDerived('blur', event.target); });
         }
         applyDepends(root);
         fillDerived('input');
+        if (root.getAttribute('data-as-scene')) paintMetricHints(root);
     }
 
     function labelText(node) {
@@ -1460,6 +1463,8 @@
         if (!modal) return;
         var tpl = templateOf(sceneId);
         if (!tpl) return;
+        modal.setAttribute('data-as-scene', sceneId);
+        modal.setAttribute('data-as-no-metric', '1');
         var titles = (tpl.steps || []).map(function (step) {
             return step && step.title ? step.title : '未命名步骤';
         });
@@ -1552,6 +1557,8 @@
         if (!form) return;
         var tpl = templateOf(sceneId);
         if (!tpl) return;
+        form.setAttribute('data-as-scene', sceneId);
+        form.setAttribute('data-as-no-metric', '1');
         form.querySelectorAll('[data-as-row], [data-as-layout], [data-as-mounted], [data-as-tip]').forEach(function (node) { node.remove(); });
         stampWidgets(form);
         form.insertAdjacentHTML('beforeend', noticesHtml(sceneId));
@@ -1730,22 +1737,11 @@
         return String(Math.round(value * 100) / 100);
     }
 
-    function evalMetric(metric, values, ready) {
+    function evalMetric(metric, values) {
         var rule = metric.rule || {};
-        if (metric.via === 'metric') {
-            var left = ready[rule.left];
-            var right = ready[rule.right];
-            if (!left || !right) return null;
-            var text = mathText(left.text, rule.op, right.text);
-            return text == null ? '无法计算' : text;
-        }
         if (rule.type === 'due') return dueText(values[rule.fieldId], rule.days);
         if (rule.type === 'empty') return String(values[rule.fieldId] || '').trim() ? '已填写' : '为空';
-        if (rule.type === 'math') {
-            var math = mathText(values[rule.left], rule.op, values[rule.right]);
-            return math == null ? '无法计算' : math;
-        }
-        return '无法计算';
+        return '';
     }
 
     function evaluateMetrics(ids, values) {
@@ -1758,7 +1754,7 @@
             pending.forEach(function (id) {
                 var metric = metricOf(id);
                 if (!metric) return;
-                var text = evalMetric(metric, values, ready);
+                var text = evalMetric(metric, values);
                 if (text == null) next.push(id);
                 else ready[id] = { id: id, label: metric.label, text: text };
             });
@@ -1836,64 +1832,175 @@
         if (global.document.getElementById('as-metric-style')) return;
         var style = global.document.createElement('style');
         style.id = 'as-metric-style';
-        style.textContent = '.as-metric-block{margin-top:16px;padding-top:8px;border-top:1px solid #eee;}' +
-            '.as-metric-block__title{margin:0 0 8px;font-size:14px;font-weight:600;color:#333;}' +
-            '.as-metric-row{display:flex;gap:12px;padding:6px 0;border-top:1px solid #f2f2f2;font-size:13px;line-height:22px;}' +
-            '.as-metric-row span{flex:0 0 140px;color:#666;text-align:right;}' +
-            '.as-metric-row strong{font-weight:600;color:#333;}' +
-            '.as-metric-block .pts-rule-tip{margin:8px 0 0;color:#888;font-size:12px;}';
+        style.textContent = '.subj-wiz__err[data-as-metric-hint]{display:block;margin-top:4px;color:#ff4d4f;font-size:12px;line-height:1.4;font-weight:400;}';
         global.document.head.appendChild(style);
     }
 
-    function metricBlock(sceneId, name) {
-        var tpl = templateOf(sceneId);
-        if (!tpl || !(tpl.metrics || []).length) return null;
-        ensureMetricStyle();
-        var snap = snapOf(sceneId, name);
-        var wrap = global.document.createElement('div');
-        wrap.className = 'as-metric-block';
-        wrap.setAttribute('data-as-metrics', '1');
-        var title = global.document.createElement('div');
-        title.className = 'as-metric-block__title';
-        title.textContent = '指标';
-        wrap.appendChild(title);
-        tpl.metrics.forEach(function (id) {
-            var metric = metricOf(id);
-            if (!metric) return;
-            var saved = null;
-            (snap && snap.metrics || []).some(function (item) {
-                if (item.id === id) saved = item;
-                return !!saved;
-            });
-            var row = global.document.createElement('div');
-            row.className = 'as-metric-row';
-            row.innerHTML = '<span>' + esc(metric.label) + '</span><strong>' + esc(saved ? saved.text : '新增提交后计算') + '</strong>';
-            wrap.appendChild(row);
-        });
-        var tip = global.document.createElement('p');
-        tip.className = 'pts-rule-tip';
-        tip.textContent = snap
-            ? ('按 ' + (snap.at || '') + ' 这次新增提交计算，只读。')
-            : '这个入口已挂指标。用相同名称完成一次新增提交后，这里显示计算结果。';
-        wrap.appendChild(tip);
-        return wrap;
+    function metricLine(metric, text) {
+        var rule = (metric && metric.rule) || {};
+        if (rule.type === 'due') {
+            var name = String(metric.label || '');
+            var subject = name.slice(-4) === '是否临期' ? name.slice(0, -4) : '';
+            if (text === '临期' && subject) return subject + '已临期';
+            if (text === '已过期' && subject) return subject + '已过期';
+            return '';
+        }
+        if (rule.type === 'empty' && text === '为空') {
+            var field = fieldOf(rule.fieldId);
+            return field && field.label ? field.label + '未填写' : '';
+        }
+        return '';
     }
 
-    function mountPeopleMetrics(modal, isDetail) {
+    function normLabel(text) {
+        return String(text || '').replace(/\*/g, '').replace(/\s+/g, '').trim();
+    }
+
+    function rowLabel(node) {
+        if (!node) return '';
+        var lab = node.querySelector('.em-field__label, .store-form__label, .audit-detail-row__label, .h5-lab, label');
+        return normLabel(lab ? lab.textContent : '');
+    }
+
+    /* 证照到期日在营业执照表单上的填写位是「证照有效期截止日期」。 */
+    function labelAliases(label) {
+        if (label === '证照到期日') return ['证照有效期截止日期'];
+        if (label === '证照有效期截止日期') return ['证照到期日'];
+        return [];
+    }
+
+    function hostIsReal(node) {
+        if (!node) return false;
+        if (node.querySelector('input[type="date"], input[type="datetime-local"], input[type="time"], [data-as-input], [data-em]')) return true;
+        var input = node.querySelector('input, select, textarea');
+        return !!(input && input.type !== 'hidden');
+    }
+
+    function innermost(list) {
+        return list.filter(function (node) {
+            return !list.some(function (other) { return other !== node && node.contains(other); });
+        });
+    }
+
+    function metricHost(root, field) {
+        var exact = [];
+        var aliased = [];
+        var aliases = labelAliases(field.label);
+        root.querySelectorAll('[data-as-field], .em-field, .store-form__row, .modal-form-group, .audit-detail-row').forEach(function (node) {
+            if (node.getAttribute('data-as-off') === '1' || (node.style && node.style.display === 'none')) return;
+            var id = node.getAttribute('data-as-field') || '';
+            var lab = rowLabel(node);
+            if (id === field.id || lab === field.label) exact.push(node);
+            else if (aliases.indexOf(lab) >= 0) aliased.push(node);
+        });
+        exact = innermost(exact);
+        aliased = innermost(aliased);
+        var real = exact.filter(hostIsReal);
+        if (real.length) return real[0];
+        var aliasReal = aliased.filter(hostIsReal);
+        if (aliasReal.length) return aliasReal[0];
+        if (exact.length) return exact[0];
+        if (aliased.length) return aliased[0];
+        return null;
+    }
+
+    function foreverValue(value) {
+        var raw = String(value || '').trim();
+        return raw === '长期有效' || raw === '长期' || raw === '永久有效';
+    }
+
+    function readHostValue(host) {
+        if (!host) return '';
+        var marked = host.querySelector('[data-em]');
+        if (marked) return String(marked.value || '').trim();
+        var dated = host.querySelector('input[type="date"], input[type="datetime-local"], input[type="time"]');
+        if (dated) return String(dated.value || '').trim();
+        var box = host.querySelector('[data-as-input], [data-as-derived]');
+        if (box) return String(box.value || '').trim();
+        var text = host.querySelector('.audit-detail-row__value, .supplier-detail-cell__body');
+        if (text && !text.querySelector('input, select, textarea')) {
+            var shown = text.textContent.replace(/\s+/g, ' ').trim();
+            if (!shown || shown === '—' || shown === '-') return '';
+            return shown;
+        }
+        return '';
+    }
+
+    function emptySentence(field, host) {
+        var label = rowLabel(host) || (field && field.label) || '';
+        var upload = (field && field.formType === 'file') || !!host.querySelector('[data-em-upload], input[type="file"]') || label.indexOf('上传') === 0;
+        if (upload) return '请上传' + label.replace(/^上传/, '');
+        var selectish = !!(field && (field.formType === 'date' || field.formType === 'datetime' || field.formType === 'time' || field.formType === 'select' || field.formType === 'radio' || field.dataType === 'date' || field.dataType === 'datetime' || field.dataType === 'time')) || !!host.querySelector('input[type="date"], input[type="datetime-local"], input[type="time"], select');
+        if (selectish && host.querySelector('.unified-onboard-id-valid-forever')) return '请选择' + label + '或勾选长期有效';
+        if (selectish) return '请选择' + label;
+        return '请填写' + label;
+    }
+
+    function metricSentence(metric, field, host, value) {
+        var rule = (metric && metric.rule) || {};
+        var raw = String(value || '').trim();
+        var forever = foreverValue(raw);
+        if (rule.type === 'due') {
+            if (!raw || forever) return '';
+            return metricLine(metric, dueText(raw, rule.days));
+        }
+        if (rule.type === 'empty') {
+            if (raw || forever) return '';
+            return emptySentence(field, host);
+        }
+        return '';
+    }
+
+    function metricValue(host, field, snap) {
+        var live = readHostValue(host);
+        if (hostIsReal(host)) return live;
+        if (live) return live;
+        if (snap && snap.values && snap.values[field.id] != null) return String(snap.values[field.id] || '');
+        return '';
+    }
+
+    function paintMetricHints(root, sceneId, name) {
+        if (!root) return;
+        if (root.closest && root.closest('[data-as-no-metric="1"]')) {
+            root.querySelectorAll('[data-as-metric-hint]').forEach(function (node) { node.remove(); });
+            return;
+        }
+        sceneId = sceneId || root.getAttribute('data-as-scene') || '';
+        name = name || root.getAttribute('data-as-record-name') || '';
+        root.querySelectorAll('[data-as-metric-hint]').forEach(function (node) { node.remove(); });
+        var tpl = templateOf(sceneId);
+        if (!tpl || !(tpl.metrics || []).length) return;
+        var snap = snapOf(sceneId, name);
+        ensureMetricStyle();
+        (tpl.metrics || []).forEach(function (id) {
+            var metric = metricOf(id);
+            if (!metric || !metric.rule || !metric.rule.fieldId) return;
+            var field = fieldOf(metric.rule.fieldId);
+            if (!field) return;
+            var host = metricHost(root, field);
+            if (!host) return;
+            var sentence = metricSentence(metric, field, host, metricValue(host, field, snap));
+            if (!sentence) return;
+            var tip = global.document.createElement('div');
+            tip.className = 'subj-wiz__err';
+            tip.setAttribute('data-as-metric-hint', metric.id);
+            tip.textContent = sentence;
+            var parent = host.querySelector('.store-form__control, .mdm-people-control, .mdm-bd-control') || host;
+            var note = parent.querySelector('.em-tip');
+            if (note) parent.insertBefore(tip, note);
+            else parent.appendChild(tip);
+        });
+    }
+
+    function metricBlock() {
+        return null;
+    }
+
+    function mountPeopleMetrics(modal) {
         if (!modal) return;
         var old = modal.querySelector('[data-as-metrics]');
         if (old) old.remove();
-        if (!isDetail) return;
-        var path = String(global.location.pathname || '');
-        var sceneId = '';
-        if (path.indexOf('mdm_people_bd') >= 0) sceneId = 'people.bd';
-        else if (path.indexOf('mdm_people_purchaser') >= 0) sceneId = 'people.purchaser';
-        else if (path.indexOf('mdm_people_driver') >= 0) sceneId = 'people.driver';
-        else if (path.indexOf('mdm_people_anchor') >= 0) sceneId = 'people.anchor';
-        if (!sceneId) return;
-        var block = metricBlock(sceneId, recordName(modal, {}));
-        var form = modal.querySelector('.modal-form');
-        if (block && form) form.appendChild(block);
+        modal.querySelectorAll('[data-as-metric-hint]').forEach(function (node) { node.remove(); });
     }
 
     function tipOf(id) {
@@ -2047,6 +2154,7 @@
         var tpl = templateOf(sceneId);
         if (!tpl) return;
         opts = opts || {};
+        root.setAttribute('data-as-scene', sceneId);
         var placed = {};
         (tpl.placements || []).forEach(function (row) { placed[row.fieldId] = row; });
         root.querySelectorAll('[data-as-surface]').forEach(function (node) { node.remove(); });
@@ -2307,6 +2415,7 @@
         validateHost: validateHost,
         capture: capture,
         metricBlock: metricBlock,
+        paintMetricHints: paintMetricHints,
         mountPeopleMetrics: mountPeopleMetrics,
         reset: function () {
             write(decorateSeed(seed()));

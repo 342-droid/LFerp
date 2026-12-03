@@ -157,7 +157,7 @@
                 { dataIndex: 'keyword', title: '指标', hideInTable: true, search: { control: 'input', placeholder: '显示名或指标名' } },
                 { dataIndex: 'label', title: '指标显示名', minWidth: 160, align: 'left', showOverflowTooltip: true },
                 { dataIndex: 'code', title: '指标名', minWidth: 160, showOverflowTooltip: true },
-                { dataIndex: 'viaText', title: '计算来源', minWidth: 120 },
+                { dataIndex: 'ruleText', title: '计算规则', minWidth: 120 },
                 { dataIndex: 'dataTypeText', title: '结果类型', minWidth: 120 }
             ];
             function requestRows(params) {
@@ -169,7 +169,7 @@
                         id: metric.id,
                         label: metric.label,
                         code: metric.code,
-                        viaText: metric.via === 'metric' ? '根据指标' : '根据字段',
+                        ruleText: metric.rule && metric.rule.type === 'empty' ? '是否为空' : (metric.rule && metric.rule.type === 'due' ? '日期临期' : '—'),
                         dataTypeText: S.typeLabel[metric.dataType] || metric.dataType || '—'
                     };
                 });
@@ -910,47 +910,30 @@
         document.getElementById('asLabel').value = current ? current.label : '';
         document.getElementById('asCode').value = current ? current.code.replace(/^metric_/, '') : '';
         document.getElementById('asDesc').value = current ? (current.desc || '') : '';
-        document.getElementById('asVia').value = current && current.via === 'metric' ? 'metric' : 'field';
         document.getElementById('asDueDays').value = current && current.rule && current.rule.days ? current.rule.days : 30;
         fillMetricSources(current);
-        document.getElementById('asVia').addEventListener('change', function () { fillMetricSources(null); });
         document.getElementById('asMetricRule').addEventListener('change', function () {
             var picked = this.value;
-            fillMetricSources({ rule: { type: picked } });
+            fillMetricSources({ rule: { type: picked, fieldId: document.getElementById('asMetricSource').value } });
         });
         document.getElementById('asSave').addEventListener('click', saveMetricForm);
         syncMetricRule();
     }
 
     function fillMetricSources(current) {
-        var via = document.getElementById('asVia').value;
         var rule = document.getElementById('asMetricRule');
         var source = document.getElementById('asMetricSource');
-        var right = document.getElementById('asMetricRight');
-        if (via === 'metric') {
-            rule.innerHTML = '<option value="math">四则运算</option>';
-            var metrics = S.read().metrics.filter(function (metric) { return metric.id !== qs('id'); });
-            source.innerHTML = fieldOptions(metrics.map(function (metric) { return { id: metric.id, label: metric.label }; }), current && current.rule && current.rule.left, '选择指标');
-            right.innerHTML = fieldOptions(metrics.map(function (metric) { return { id: metric.id, label: metric.label }; }), current && current.rule && current.rule.right, '选择指标');
-        } else {
-            rule.innerHTML = '<option value="due">日期临期</option><option value="empty">是否为空</option><option value="math">四则运算</option>';
-            if (current && current.rule && current.rule.type) rule.value = current.rule.type;
-            var dates = S.read().fields.filter(function (field) { return field.dataType === 'date' || field.dataType === 'datetime'; });
-            var numbers = numberFields('');
-            var pool = S.read().fields;
-            if (rule.value === 'math') pool = numbers;
-            else if (rule.value === 'due') pool = dates;
-            source.innerHTML = fieldOptions(pool, current && current.rule && (current.rule.fieldId || current.rule.left), '选择字段');
-            right.innerHTML = fieldOptions(numbers, current && current.rule && current.rule.right, '选择整数或小数字段');
-        }
+        var type = current && current.rule && (current.rule.type === 'empty' || current.rule.type === 'due') ? current.rule.type : rule.value;
+        if (type !== 'due' && type !== 'empty') type = 'due';
+        rule.value = type;
+        var dates = S.read().fields.filter(function (field) { return field.dataType === 'date' || field.dataType === 'datetime'; });
+        var pool = type === 'due' ? dates : S.read().fields;
+        source.innerHTML = fieldOptions(pool, current && current.rule && current.rule.fieldId, '选择字段');
         syncMetricRule();
     }
 
     function syncMetricRule() {
-        var type = document.getElementById('asMetricRule').value;
-        document.getElementById('asDueWrap').hidden = type !== 'due';
-        document.getElementById('asRightWrap').hidden = type !== 'math';
-        document.getElementById('asOpWrap').hidden = type !== 'math';
+        document.getElementById('asDueWrap').hidden = document.getElementById('asMetricRule').value !== 'due';
     }
 
     function saveMetricForm() {
@@ -972,36 +955,24 @@
             toast('指标名已存在，不能重复', 'error');
             return;
         }
-        var via = document.getElementById('asVia').value;
         var type = document.getElementById('asMetricRule').value;
-        var left = document.getElementById('asMetricSource').value;
-        if (!left) {
-            toast('请选择计算来源', 'error');
+        if (type !== 'due' && type !== 'empty') {
+            toast('请选择计算规则', 'error');
             return;
         }
-        var rule = { type: type };
-        var dataType = 'string';
-        if (type === 'due') {
-            rule.fieldId = left;
-            rule.days = Math.max(1, Number(document.getElementById('asDueDays').value) || 30);
-        } else if (type === 'empty') {
-            rule.fieldId = left;
-        } else {
-            rule.left = left;
-            rule.op = document.getElementById('asMetricOp').value;
-            rule.right = document.getElementById('asMetricRight').value;
-            if (!rule.right || rule.right === rule.left) {
-                toast('四则运算需要两个不同的来源', 'error');
-                return;
-            }
-            dataType = 'float';
+        var left = document.getElementById('asMetricSource').value;
+        if (!left) {
+            toast('请选择来源字段', 'error');
+            return;
         }
+        var rule = { type: type, fieldId: left };
+        if (type === 'due') rule.days = Math.max(1, Number(document.getElementById('asDueDays').value) || 30);
         S.saveMetric({
             id: qs('id') || ('m_' + Date.now()),
             label: label,
             code: code,
-            via: via,
-            dataType: dataType,
+            via: 'field',
+            dataType: 'string',
             desc: document.getElementById('asDesc').value.trim(),
             rule: rule
         });
