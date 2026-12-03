@@ -324,7 +324,7 @@
                 creator: '周海', createdAt: '2026-10-20 11:06:28', updater: '喻巧', updatedAt: '2026-10-28 11:20:06',
                 acceptedAt: '2026-10-22 14:08:11'
             }, xianDa)),
-            /* 已结束：接单后被驳回。 */
+            /* 接单后被驳回。驳回停在生成付款主单之前，不进贸易商收款。 */
             rowSeed(Object.assign({
                 code: 'XQ00029', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
                 pkg: fresh, plan: freshPlan, status: '已驳回', rejectReason: '门店近期流水不足',
