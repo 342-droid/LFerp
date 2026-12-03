@@ -1,10 +1,219 @@
 {
-  "latestSha": "8221cc7dd22f8adcdb2acc14143eb2e680c43b08",
-  "total": 708,
+  "latestSha": "a8edeee919b1c1f8a61f8c40ef1d430e973cab49",
+  "total": 711,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "a8edeee",
+          "type": "feat",
+          "text": "付款相关页面打开的需求详情与需求单管理一致",
+          "author": "342-droid",
+          "time": "09:14",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "点需求单号打开的详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "点需求单号打开的详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "点需求单号打开的详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            }
+          ]
+        },
+        {
+          "sha": "e8de261",
+          "type": "feat",
+          "text": "需求售卖单价计入贸易商系数，额度按商品包金额校验",
+          "author": "342-droid",
+          "time": "09:06",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_index.html",
+              "module": "冷丰RBT-移动端",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建时售卖单价改为标准售价乘冷丰系数再乘贸易商系数；说明改为该公式；合计只留种数和件数；结算栏去掉商品金额和服务费；额度按商品包金额校验；顶部说明改为按商品包金额占用额度；列表去掉商品金额和服务费；详情金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "五角场、余杭可再发需求；已占用需求单增加商品包金额，服务费改名为贸易商收益"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "结算测算去掉商品金额和服务费，说明去掉服务费公式，贸易商收益改为应收减应付"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求列表和详情的商品金额改为总金额；去签署页顶部基础信息与需求详情一致"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "点来源需求单打开的详情与需求单管理详情一致"
+            }
+          ]
+        },
         {
           "sha": "8221cc7",
           "type": "feat",
@@ -1093,6 +1302,26 @@
             {
               "file": "RBT/rbt_risk_abnormal.html",
               "text": "打开的付款详情同步商品包金额和贸易商收益"
+            }
+          ]
+        },
+        {
+          "sha": "022a87b",
+          "type": "feat",
+          "text": "仓库参数增加其他页签和对接聚水潭",
+          "author": "342-droid",
+          "time": "16:39",
+          "pages": [
+            {
+              "file": "SCM/warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库管理"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/warehouse.html",
+              "text": "仓库编辑的仓库参数新增「其他」页签，页签下增加「对接聚水潭」勾选，默认不勾选"
             }
           ]
         },
