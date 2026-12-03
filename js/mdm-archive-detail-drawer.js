@@ -5855,17 +5855,6 @@
     }
 
     function attachDrawer(opts) {
-        var archiveScene = {
-            '门店详情': 'archive.store',
-            '供应商详情': 'archive.supplier',
-            '仓库详情': 'archive.warehouse',
-            '贸易商详情': 'archive.trader',
-            '服务商详情': 'archive.provider'
-        }[opts && opts.title];
-        if (archiveScene && window.LfArchiveSchema && typeof window.LfArchiveSchema.metricBlock === 'function' && opts.bodies && opts.bodies.base) {
-            var archiveMetrics = window.LfArchiveSchema.metricBlock(archiveScene, opts.heroName);
-            if (archiveMetrics) opts.bodies.base.appendChild(archiveMetrics);
-        }
         removeArchiveDrawers();
         var backdrop = el('div', 'store-drawer-backdrop');
         backdrop.setAttribute('data-mdm-archive-drawer', '1');

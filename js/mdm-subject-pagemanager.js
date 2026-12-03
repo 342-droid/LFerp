@@ -1038,11 +1038,8 @@
             grid.appendChild(cell);
         });
         body.appendChild(grid);
-        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.metricBlock === 'function') {
-            var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
-            var subjectMetrics = subjectScene ? window.LfArchiveSchema.metricBlock(subjectScene, info.shortName) : null;
-            if (subjectMetrics) body.appendChild(subjectMetrics);
-        }
+        var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectScene) body.setAttribute('data-as-record-name', info.shortName || '');
 
         var materialsRoot = null;
         if (hasMaterials && materials && typeof materials.mount === 'function') {
@@ -1058,6 +1055,9 @@
             skipTip.style.marginTop = '16px';
             skipTip.innerHTML = '仓库、贸易商不维护营业执照、法人身份证、法人实名电话和整套结算信息。';
             body.appendChild(skipTip);
+        }
+        if (subjectScene && window.LfArchiveSchema && typeof window.LfArchiveSchema.paintMetricHints === 'function') {
+            window.LfArchiveSchema.paintMetricHints(body, subjectScene, info.shortName);
         }
 
         var footer = subjectDrawerNode('div', 'store-drawer__footer');

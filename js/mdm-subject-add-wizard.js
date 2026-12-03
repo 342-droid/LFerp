@@ -651,7 +651,10 @@
         }
 
         function clearErrors(scope) {
-            (scope || modal).querySelectorAll('.subj-wiz__err').forEach(function (node) { node.remove(); });
+            (scope || modal).querySelectorAll('.subj-wiz__err').forEach(function (node) {
+                if (node.hasAttribute('data-as-metric-hint')) return;
+                node.remove();
+            });
             (scope || modal).querySelectorAll('.is-error').forEach(function (node) { node.classList.remove('is-error'); });
         }
 
