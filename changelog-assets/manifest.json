@@ -2895,6 +2895,13 @@
     "status": "diff",
     "date": "2026-11-28"
   },
+  "72f94bd|SCM/basic_settings_archive_template_form.html": {
+    "before": "changelog-assets/72f94bd/SCM__basic_settings_archive_template_form.html.before.jpg",
+    "after": "changelog-assets/72f94bd/SCM__basic_settings_archive_template_form.html.after.jpg",
+    "regions": 25,
+    "status": "diff",
+    "date": "2026-12-03"
+  },
   "7349a78|store-app/h5/biz-bd-center.html": {
     "before": "changelog-assets/7349a78/store-app__h5__biz-bd-center.html.before.jpg",
     "after": "changelog-assets/7349a78/store-app__h5__biz-bd-center.html.after.jpg",

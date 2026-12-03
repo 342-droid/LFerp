@@ -1,10 +1,34 @@
 {
-  "latestSha": "a19f371449e80a5a60411a44655bd12bef24103c",
-  "total": 712,
+  "latestSha": "72f94bd15a4bd8a632c3486ff4fdc034cb762928",
+  "total": 713,
   "days": [
     {
       "date": "2026-12-03",
       "items": [
+        {
+          "sha": "72f94bd",
+          "type": "fix",
+          "text": "列表筛选排版去掉步骤和分组按钮",
+          "author": "sisi",
+          "time": "22:52",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "列表筛选排版不再显示「增加步骤」「新建分组」；没选中时模块设置改为拖筛选项和移出筛选，不再写提示语"
+            },
+            {
+              "file": null,
+              "text": "使用手册按最新页面重写，写明筛选页与新增页的按钮和模块设置不同"
+            }
+          ]
+        },
         {
           "sha": "a19f371",
           "type": "feat",
