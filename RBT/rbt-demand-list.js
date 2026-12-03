@@ -69,8 +69,6 @@
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
                 { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
                 { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
-                { dataIndex: 'goodsAmount', title: '商品金额', minWidth: 120, formatter: function (row) { return blank(row.goodsAmount) ? '—' : ('¥' + row.goodsAmount); } },
-                { dataIndex: 'serviceFee', title: '服务费', minWidth: 120, formatter: function (row) { return blank(row.serviceFee) ? '—' : ('¥' + row.serviceFee); } },
                 { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
                 { dataIndex: 'withdrawReason', title: '撤回原因', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.withdrawReason); } },
                 { dataIndex: 'remark', title: '备注', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.remark); } },
@@ -561,15 +559,22 @@
                 var storePts = ratePoints(store);
                 var traderPts = ratePoints(trader);
                 if (storePts == null || traderPts == null || storePts <= 0 || traderPts <= 0) return null;
-                /* 乘数 = 1 + 门店系数 − 贸易商系数。1.20 和 1.08 就是 ×1.12。 */
+                /* 冷丰系数 = 1 + 门店系数 − 贸易商系数。货款区间仍按这个系数折算后的商品金额。 */
                 return { storePts: storePts, traderPts: traderPts, multPts: 100 + storePts - traderPts };
             }
 
-            /* 需求单售卖单价 = 商品包标准售卖单价 ×（1 + 门店系数 − 贸易商系数），四舍五入到分。 */
+            /* 货款区间用的折算单价，不含贸易商系数。 */
             function quotedUnitCents(baseText, multPts) {
                 var base = priceNumber(baseText);
                 if (!base || !(multPts > 0)) return 0;
                 return Math.round(Math.round(base * 100) * multPts / 100);
+            }
+
+            /* 售卖单价 = 标准售卖单价 ×（1 + 门店系数 − 贸易商系数）× 贸易商系数，四舍五入到分。 */
+            function saleUnitCents(baseText, multPts, traderPts) {
+                var base = priceNumber(baseText);
+                if (!base || !(multPts > 0) || !(traderPts > 0)) return 0;
+                return Math.round(Math.round(base * 100) * multPts * traderPts / 10000);
             }
 
             function unitCentsOf(line, multPts) {
@@ -579,6 +584,23 @@
                     return typed ? Math.round(typed * 100) : 0;
                 }
                 return quotedUnitCents(line.basePrice != null ? line.basePrice : line.priceInput, multPts);
+            }
+
+            function saleUnitCentsOf(line, multPts, traderPts) {
+                if (!line) return 0;
+                if (line.priceTouched) {
+                    var typed = priceNumber(line.priceInput);
+                    return typed ? Math.round(typed * 100) : 0;
+                }
+                return saleUnitCents(line.basePrice != null ? line.basePrice : line.priceInput, multPts, traderPts);
+            }
+
+            /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。 */
+            function packageLineCents(line) {
+                var qty = qtyNumber(line && line.qtyInput);
+                var base = priceNumber(line && (line.basePrice != null ? line.basePrice : line.priceInput));
+                if (!qty || !base) return 0;
+                return Math.round(base * 100) * qty;
             }
 
             function lineQuoteCents(line, multPts) {
@@ -759,9 +781,10 @@
                 var choice = settleChoice(matched.length ? matched : quotable);
                 var pair = ratePairOf(choice.plan, choice.period);
                 var multPts = pair && pair.multPts > 0 ? pair.multPts : 0;
+                var traderPts = pair && pair.traderPts > 0 ? pair.traderPts : 0;
                 var lines = createLines.value.map(function (line) {
                     var qty = qtyNumber(line.qtyInput);
-                    var unit = multPts || line.priceTouched ? unitCentsOf(line, multPts) : 0;
+                    var unit = (multPts && traderPts) || line.priceTouched ? saleUnitCentsOf(line, multPts, traderPts) : 0;
                     var cents = qty && unit ? unit * qty : 0;
                     var priceText = line.priceTouched
                         ? (line.priceInput ? String(line.priceInput) : '')
@@ -780,22 +803,25 @@
                         amount: cents ? yuanText(cents) : '—'
                     };
                 });
-                var goods = 0;
+                var sale = 0;
+                var packageCents = 0;
                 var piece = 0;
                 var kind = 0;
-                if (multPts || createLines.value.some(function (line) { return line.priceTouched; })) {
+                if ((multPts && traderPts) || createLines.value.some(function (line) { return line.priceTouched; })) {
                     createLines.value.forEach(function (line) {
-                        var cents = lineQuoteCents(line, multPts);
+                        var cents = saleUnitCentsOf(line, multPts, traderPts) * qtyNumber(line.qtyInput);
+                        packageCents += packageLineCents(line);
                         if (!cents) {
                             pending = true;
                             return;
                         }
-                        goods += cents;
+                        sale += cents;
                         piece += qtyNumber(line.qtyInput);
                         kind += 1;
                     });
                 }
-                var total = pair && multPts && goods ? Math.round(goods * pair.traderPts / 100) : NaN;
+                /* 售卖单价已含贸易商系数，总金额就是售卖金额合计。 */
+                var total = pair && multPts && traderPts && sale ? sale : NaN;
                 var settleTip = '';
                 if (pkg && !createLines.value.length) settleTip = '请至少保留一件商品';
                 else if (pkg && pending && !multPts) settleTip = '请把商品数量和售卖单价填完整';
@@ -804,7 +830,7 @@
                 else if (pkg && !matched.length) settleTip = '售价不在产品配置的货款区间内';
                 else if (pkg && choice.plan && !multPts) settleTip = '门店系数与贸易商系数无法算出售价';
                 else if (pkg && pending) settleTip = '请把商品数量和售卖单价填完整';
-                else if (pkg && quota && goods > moneyCents(quota.available)) settleTip = '商品金额须小于等于可用额度';
+                else if (pkg && quota && packageCents > moneyCents(quota.available)) settleTip = '商品包金额须小于等于可用额度';
                 else if (choice.plan && choice.plan.repayMethod === '比例付' && !channelRatiosOf(choice.plan)) settleTip = '请先在产品配置中维护各渠道结算比例';
                 return {
                     storeCode: code,
@@ -827,7 +853,6 @@
                     skuEmpty: pkg ? '该商品包暂无商品' : '请先选择商品包',
                     kind: kind,
                     piece: piece,
-                    skuAmount: goods ? yuanText(goods) : '¥0.00',
                     product: choice.plan ? ((choice.plan.name || choice.plan.code) + '（' + (choice.plan.code || '—') + '）') : '—',
                     cycles: choice.cycles,
                     cycle: choice.cycle,
@@ -836,8 +861,6 @@
                     showPeriod: !!(choice.method && choice.method !== '比例付'),
                     periods: choice.periods,
                     period: choice.period,
-                    goods: goods ? yuanText(goods) : '—',
-                    fee: isFinite(total) ? yuanText(total - goods) : '—',
                     total: isFinite(total) ? yuanText(total) : '—',
                     settleTip: block ? '' : settleTip
                 };
@@ -978,7 +1001,18 @@
                     return;
                 }
                 var goods = quotedGoods(createLines.value, pair.multPts);
-                var total = Math.round(goods * pair.traderPts / 100);
+                var saleTotal = 0;
+                var skus = createLines.value.map(function (line) {
+                    var qty = qtyNumber(line.qtyInput);
+                    var unit = saleUnitCentsOf(line, pair.multPts, pair.traderPts);
+                    saleTotal += unit * qty;
+                    return {
+                        code: line.code,
+                        name: line.name,
+                        salePrice: (unit / 100).toFixed(2),
+                        qty: qty
+                    };
+                });
                 var ratios = plan && plan.repayMethod === '比例付' ? channelRatiosOf(plan) : null;
                 var storeApi = window.RbtStoreData;
                 var store = storeApi && typeof storeApi.get === 'function' ? storeApi.get(createStoreCode.value) : null;
@@ -994,17 +1028,10 @@
                     storeName: store.name || store.code,
                     packageCode: pkg.code,
                     packageName: pkg.name || pkg.code,
-                    skus: createLines.value.map(function (line) {
-                        return {
-                            code: line.code,
-                            name: line.name,
-                            salePrice: (unitCentsOf(line, pair.multPts) / 100).toFixed(2),
-                            qty: qtyNumber(line.qtyInput)
-                        };
-                    }),
+                    skus: skus,
                     goodsAmount: centsText(goods).replace(/,/g, ''),
-                    serviceFee: centsText(total - goods).replace(/,/g, ''),
-                    amount: centsText(total).replace(/,/g, ''),
+                    serviceFee: centsText(saleTotal - goods).replace(/,/g, ''),
+                    amount: centsText(saleTotal).replace(/,/g, ''),
                     installmentCode: plan.code,
                     installmentName: plan.name || plan.code,
                     repayCycle: choice.cycle,

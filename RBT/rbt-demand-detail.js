@@ -171,6 +171,12 @@
         return cents;
     }
 
+    /* 需求单管理，以及交易单里点来源需求单打开的详情，金额栏只留总金额、已发货金额。审核、履约等入口仍用原列。 */
+    function demandPageAmount() {
+        var file = String(location.pathname || '').split('/').pop().split('?')[0].toLowerCase();
+        return file === 'rbt_demand.html' || file === 'rbt_demand' || file === 'rbt_trade.html' || file === 'rbt_trade';
+    }
+
     function amountTable(item, performance, manage) {
         var settled = performance ? settledOf(item) : null;
         var roles = [
@@ -186,8 +192,14 @@
         ];
         /* 需求单管理进入的详情不展示实付和三方应收。其他入口仍保留。 */
         if (manage && !settled) {
+            var briefCells = cells;
             var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">服务费</th><th class="is-money">总金额</th></tr>';
-            var briefBody = '<tr>' + cells.map(function (value) {
+            /* 需求单页金额栏只留总金额、已发货金额，总金额在前。 */
+            if (demandPageAmount()) {
+                briefHead = '<tr><th class="is-money">总金额</th><th class="is-money">已发货金额</th></tr>';
+                briefCells = [money(item && item.amount), money(plainYuan(shippedCents(item)))];
+            }
+            var briefBody = '<tr>' + briefCells.map(function (value) {
                 return '<td class="is-money">' + esc(value) + '</td>';
             }).join('') + '</tr>';
             return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + briefHead + '</thead><tbody>' + briefBody + '</tbody></table></div>';

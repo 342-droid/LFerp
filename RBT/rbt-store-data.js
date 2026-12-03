@@ -1,6 +1,6 @@
 /* RBT 门店列表演示数据。详情含基础信息、进件信息、操作记录，不含收货信息、运营评估、商户进件。 */
 (function () {
-    var KEY = 'rbt_store_list_v5';
+    var KEY = 'rbt_store_list_v6';
 
     function toAmount(value) {
         var num = Number(value);
@@ -334,8 +334,9 @@
                 settleCycle: '自然月',
                 splitService: '已开通',
                 rbtLevel: 'B',
-                storeQuota: 40000,
-                /* 关联汉言开业铺货包，商品金额 50000 超过总额度，没有进行中的需求 */
+                /* 已完成的 XQ00027 占 1 次。次数放到 2，总额度盖住铺货包折算后的商品金额，可以再发一笔。 */
+                storeQuota: 80000,
+                demandLimit: 2,
                 occupiedQuota: 0,
                 lockedQuota: 0,
                 creator: '李敏',
@@ -370,15 +371,16 @@
                 storeStatus: '正常',
                 enabled: true,
                 rbtLevel: 'C',
-                storeQuota: 30000,
-                /* 未关联商品包，没有需求单 */
+                /* 已驳回的 XQ00029 不占次数。保证金已缴纳，关联开业铺货，总额度够发一笔。 */
+                storeQuota: 80000,
+                demandLimit: 1,
                 occupiedQuota: 0,
                 lockedQuota: 0,
                 creator: '周经理',
                 createdAt: '2026-04-18 09:33:02',
                 updater: '陈晨',
                 updatedAt: '2026-08-08 09:33:02',
-                depositPaid: false,
+                depositPaid: true,
                 photos: true
             })
         ];

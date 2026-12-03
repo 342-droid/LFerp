@@ -159,7 +159,7 @@
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
-       五角场额度盖不住铺货包，余杭未关联商品包，这两家没有需求单。 */
+       五角场已完成一笔，需求次数为 2；余杭已驳回不占次数。这两家额度够再发一笔铺货包。 */
     function extraStoreSeeds() {
         var fresh = { code: 'SPB00001', name: '汉言开业铺货包' };
         var image = { code: 'SPB00002', name: '门店形象配置包' };
@@ -1040,6 +1040,26 @@
         return true;
     }
 
+    /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。标准价取商品包目录。 */
+    function packageAmountText(demand) {
+        var cents = 0;
+        var known = false;
+        (demand && demand.skus || []).forEach(function (sku) {
+            var qty = Number(sku && sku.qty);
+            if (!isFinite(qty) || qty < 0) qty = 0;
+            var unit = 0;
+            SHIP_CATALOG.some(function (item) {
+                if (item.code !== (sku && sku.code)) return false;
+                unit = centsOf(item.salePrice);
+                return true;
+            });
+            if (!unit) return;
+            known = true;
+            cents += unit * qty;
+        });
+        return known ? fromCents(Math.round(cents)) : '';
+    }
+
     /* 某门店当前占用额度所关联的需求单（本店作为需求门店）。 */
     function listOccupyingDemands(storeCode) {
         if (!storeCode) return [];
@@ -1052,6 +1072,7 @@
                 storeName: demand.storeName,
                 packageCode: demand.packageCode,
                 packageName: demand.packageName,
+                packageAmount: packageAmountText(demand),
                 goodsAmount: demand.goodsAmount,
                 serviceFee: demand.serviceFee,
                 amount: demand.amount,

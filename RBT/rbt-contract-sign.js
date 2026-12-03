@@ -91,7 +91,9 @@
         } else if (!actor) {
             tip = '<p class="rbt-sign-tip">销售合同由需求门店与贸易商签署，采购合同由贸易商签署，冷丰供应链自动签。</p>';
         }
-        return '<section class="rbt-sign-card">' +
+        var demandBrief = options && options.omitDemand
+            ? ''
+            : '<section class="rbt-sign-card">' +
             '<h2>需求单 ' + esc(item.code) + '</h2>' +
             '<p>需求门店：' + esc(show(item.storeName)) + '（' + esc(show(item.storeCode)) + '）</p>' +
             '<p>商品金额：' + money(item.goodsAmount) + '</p>' +
@@ -100,7 +102,8 @@
             '<p>结算周期：' + esc(show(item.repayCycle)) + '</p>' +
             '<p>结算方式：' + esc(show(item.repayMethod)) + '</p>' +
             (periodLine(item) ? '<p>' + esc(periodLine(item)) + '</p>' : '') +
-            '</section>' +
+            '</section>';
+        return demandBrief +
             cards +
             (tip ? '<section class="rbt-sign-card">' + tip + '</section>' : '');
     }
