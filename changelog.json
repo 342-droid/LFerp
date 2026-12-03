@@ -1,7 +1,132 @@
 {
-  "latestSha": "fe11022b70485f3465fc4616e4059e39eef02173",
-  "total": 714,
+  "latestSha": "4eb3bd1607c484b67aa6a2be08773a0a21e955ab",
+  "total": 715,
   "days": [
+    {
+      "date": "2026-12-04",
+      "items": [
+        {
+          "sha": "4eb3bd1",
+          "type": "feat",
+          "text": "贸易商收款总览同时显示付款单和子单，异常工单随风险等级换档",
+          "author": "sisi",
+          "time": "00:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "收款「已结束」改为「已完成」；作废和驳回不进收款；数据总览同时显示付款单和子单笔数，按结款状态给出应收、已结款、待结款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "服务费在贸易商划转时一次结清，收款列表只有已收款，不再按门店是否还在付款拆出付款中"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "风险等级换成新的一档后，这一档还没有工单就显示待处置，旧工单仍留在历史里"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情的风险记录改为按提交时的风险等级回看工单"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开付款详情时，风险记录与异常付款数据使用同一套工单说明"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "异常待处理按当前这一档的工单状态统计，换档后没有新工单会重新出现"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-03",
       "items": [
