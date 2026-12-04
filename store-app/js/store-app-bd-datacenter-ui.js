@@ -129,12 +129,27 @@
     panel.addEventListener('click', function (e) {
       if (!e.target.closest('[data-bd-pause-apply]')) return;
       var apiEd = window.MdmArchiveEnableDisable;
-      if (!apiEd || !apiEd.setStoreDisabled) return;
       panel.querySelectorAll('[data-bd-pause-id]').forEach(function (input) {
-        apiEd.setStoreDisabled(
-          { id: input.getAttribute('data-bd-pause-id'), name: input.getAttribute('data-bd-pause-name'), archiveId: input.getAttribute('data-bd-pause-archive') || '' },
-          !!input.checked
-        );
+        var storeId = input.getAttribute('data-bd-pause-id') || '';
+        var name = input.getAttribute('data-bd-pause-name') || '';
+        var archiveId = input.getAttribute('data-bd-pause-archive') || '';
+        var disabled = !!input.checked;
+        // setStoreDisabled 只认 entry.disabled，不能把布尔量当第二参数
+        if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
+          if (archiveId) apiEd.setStoreDisabled({ id: archiveId, name: name, disabled: disabled });
+          if (storeId) apiEd.setStoreDisabled({ id: storeId, name: name, disabled: disabled });
+          return;
+        }
+        try {
+          var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+          [archiveId, storeId, name].filter(Boolean).forEach(function (key) {
+            if (disabled) map[key] = { id: storeId || archiveId, name: name, disabled: true, at: new Date().toISOString() };
+            else delete map[key];
+          });
+          localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
+        } catch (err) {
+          /* ignore */
+        }
       });
       location.reload();
     });
