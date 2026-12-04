@@ -92,6 +92,26 @@
             return WmsReportWarehouse.readReportWarehouseSelection('reportWarehouse');
         }
 
+        /* 示例数据集中在某一天、某一个仓。进页直接选这条，避免停在今天或侧栏仓库时列表为空。 */
+        function selectScopeWithMockData(rows) {
+            const counts = new Map();
+            rows.forEach(item => {
+                const key = item.date + '\0' + item.warehouseCode;
+                const found = counts.get(key);
+                if (found) found.count += 1;
+                else counts.set(key, { date: item.date, code: item.warehouseCode, name: item.warehouseName, count: 1 });
+            });
+            let best = null;
+            counts.forEach(item => {
+                if (!best || item.count > best.count) best = item;
+            });
+            if (!best) return;
+            document.getElementById('reportDate').value = best.date;
+            const input = document.getElementById('reportWarehouse');
+            input.value = best.code + '-' + best.name;
+            input.dataset.value = best.code;
+        }
+
         function renderDailyReport() {
             const date = document.getElementById('reportDate').value;
             const company = document.getElementById('reportCompany').value.trim().toLowerCase();
@@ -121,7 +141,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             WmsReportWarehouse.fillReportWarehouseSelect('reportWarehouse', 'reportWarehouseDropdown');
-            document.getElementById('reportDate').value = new Date().toISOString().slice(0, 10);
+            selectScopeWithMockData(dailyInventoryData);
             const companies = [...new Set(dailyInventoryData.map(item => `${item.companyCode} ${item.companyName}`))];
             document.getElementById('reportCompanyDropdown').innerHTML = companies.map(item => `<div class="select-option" data-value="${escapeReportHtml(item)}">${escapeReportHtml(item)}</div>`).join('');
             initCustomSelect('reportCompany', 'reportCompanyDropdown');

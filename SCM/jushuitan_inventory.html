@@ -123,6 +123,26 @@
             return WmsReportWarehouse.readReportWarehouseSelection('reportWarehouse');
         }
 
+        /* 示例数据集中在某一天、某一个仓。进页直接选这条，避免停在侧栏仓库时列表为空。 */
+        function selectScopeWithMockData(rows) {
+            const counts = new Map();
+            rows.forEach(item => {
+                const key = item.date + '\0' + item.warehouseCode;
+                const found = counts.get(key);
+                if (found) found.count += 1;
+                else counts.set(key, { date: item.date, code: item.warehouseCode, name: item.warehouseName, count: 1 });
+            });
+            let best = null;
+            counts.forEach(item => {
+                if (!best || item.count > best.count) best = item;
+            });
+            if (!best) return;
+            document.getElementById('reportDate').value = best.date;
+            const input = document.getElementById('reportWarehouse');
+            input.value = best.code + '-' + best.name;
+            input.dataset.value = best.code;
+        }
+
         function renderJstInventory() {
             const date = document.getElementById('reportDate').value;
             const sku = document.getElementById('reportSku').value.trim().toLowerCase();
@@ -160,7 +180,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             WmsReportWarehouse.fillReportWarehouseSelect('reportWarehouse', 'reportWarehouseDropdown');
-            document.getElementById('reportDate').value = jstInventoryData[0].date;
+            selectScopeWithMockData(jstInventoryData);
             document.getElementById('jstInventorySearchForm').addEventListener('submit', e => { e.preventDefault(); renderJstInventory(); });
             document.getElementById('exportJstInventoryBtn').addEventListener('click', exportJstInventory);
             document.getElementById('resyncJstInventoryBtn').addEventListener('click', resyncJstInventory);

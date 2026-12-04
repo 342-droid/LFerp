@@ -25,6 +25,7 @@
             color: #606266;
             font-size: 13px;
         }
+        .rbt-store-money.is-locked .rbt-store-money__unit { color: #c0c4cc; }
         .rbt-deposit-file { display: flex; align-items: center; gap: 8px; min-height: 36px; }
         .rbt-deposit-file input { max-width: 220px; }
         .rbt-deposit-file__name { color: #606266; font-size: 13px; }
@@ -147,12 +148,11 @@
                         </div>
                     </template>
                     <template #form-demandlimit="{form}">
-                        <div class="rbt-store-money">
+                        <div class="rbt-store-money is-locked">
                             <el-input
                                 :model-value="form.demandlimit"
                                 placeholder="请输入需求次数"
-                                clearable
-                                @input="onDemandLimitInput(form, $event)">
+                                disabled>
                             </el-input>
                             <span class="rbt-store-money__unit">次</span>
                         </div>
@@ -195,12 +195,11 @@
                         </div>
                     </template>
                     <template #form-demandlimit="{form}">
-                        <div class="rbt-store-money">
+                        <div class="rbt-store-money is-locked">
                             <el-input
                                 :model-value="form.demandlimit"
                                 placeholder="请输入需求次数"
-                                clearable
-                                @input="onDemandLimitInput(form, $event)">
+                                disabled>
                             </el-input>
                             <span class="rbt-store-money__unit">次</span>
                         </div>
