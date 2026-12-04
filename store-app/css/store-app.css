@@ -692,17 +692,40 @@ body[data-fyb-role='supplier'] #moreBizCenter,
   cursor: pointer;
 }
 
-/* 数据中心 · RBT 验收：贴右侧，避开底栏 */
+/*
+ * 同页多验收开关四角错开（适配窄屏/手机框也不叠）：
+ * 左下暂停 · 右下直播推广 · 左上店长交接 · 右上 RBT
+ */
 .sa-lp-demo--pause {
   left: 8px;
   right: auto;
+  top: auto;
   bottom: 72px;
+  z-index: 3400;
+}
+
+.sa-lp-demo--live-promo {
+  left: auto;
+  right: 8px;
+  top: auto;
+  bottom: 72px;
+  z-index: 3400;
+  width: 228px;
+}
+
+.sa-lp-demo--handover {
+  left: 8px;
+  right: auto;
+  top: 72px;
+  bottom: auto;
   z-index: 3400;
 }
 
 .sa-lp-demo--rbt {
   left: auto;
   right: 8px;
-  bottom: 72px;
+  top: 72px;
+  bottom: auto;
   width: 210px;
+  z-index: 3400;
 }

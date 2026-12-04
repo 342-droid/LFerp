@@ -276,14 +276,14 @@
         String(nameEl.childNodes[0] && nameEl.childNodes[0].nodeType === 3
           ? nameEl.childNodes[0].textContent
           : nameEl.textContent || '')
-          .replace(/\s*暂停营业\s*$/, '')
+          .replace(/\s*停用\s*$/, '')
           .trim();
       nameEl.textContent = '';
       nameEl.appendChild(document.createTextNode(baseName || '门店'));
       if (disabled) {
         var tag = document.createElement('span');
         tag.className = 'sa-store-disabled-tag';
-        tag.textContent = '暂停营业';
+        tag.textContent = '停用';
         nameEl.appendChild(tag);
       }
     }
@@ -302,9 +302,9 @@
         : null;
     var text =
       info && info.role === 'bd'
-        ? (copy && copy.bdBanner) || '当前切入的门店已暂停营业，请切换到其他营业中的门店。'
+        ? (copy && copy.bdBanner) || '当前切入的门店已停用，请切换到其他启用的门店。'
         : (copy && copy.staffBanner) ||
-          '本门店已暂停营业：不可开直播、不可进货；履约/核销/充值/提现仍可操作。';
+          '本门店已停用：不可开直播、不可进货；履约/核销/充值/提现仍可操作。';
     ban = document.createElement('div');
     ban.id = 'saStoreDisabledBanner';
     ban.className = 'sa-store-disabled-banner';
@@ -317,7 +317,7 @@
     var el = e.target.closest('[data-service-blocked="1"]');
     if (!el) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (typeof showToast === 'function') showToast('本门店已暂停营业，暂不可开展该业务');
+    if (typeof showToast === 'function') showToast('本门店已停用，暂不可开展该业务');
   }, true);
 
   function syncHeader() {

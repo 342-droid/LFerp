@@ -24,7 +24,7 @@
 
   function pauseTagHtml(paused) {
     return paused
-      ? '<span class="bd-store-pause-tag">暂停营业</span>'
+      ? '<span class="bd-store-pause-tag">停用</span>'
       : '';
   }
 
@@ -96,10 +96,10 @@
     var panel = document.createElement('div');
     panel.id = 'sa-bd-pause-demo';
     panel.className = 'sa-lp-demo sa-lp-demo--pause';
-    panel.setAttribute('aria-label', 'BD门店暂停营业验收开关');
+    panel.setAttribute('aria-label', 'BD门店停用验收开关');
     panel.innerHTML =
-      '<div class="sa-lp-demo__title">暂停营业验收开关</div>' +
-      '<p class="sa-lp-demo__hint">勾选模拟档案已暂停的负责门店；列表/排行显示「暂停营业」标。BD 仅查看，不在此启停。</p>' +
+      '<div class="sa-lp-demo__title">停用验收开关</div>' +
+      '<p class="sa-lp-demo__hint">勾选模拟档案已停用的负责门店；列表/排行显示「停用」标。BD 仅查看，不在此启停。</p>' +
       list
         .map(function (s) {
           return (
@@ -226,16 +226,16 @@
       rangeBlock() +
       block('负责门店', '',
         '<p class="bd-coverage">当前负责 <strong>' + c.responsible + '</strong> 家门店' +
-          (pausedCnt ? '，其中 <strong class="bd-coverage__paused">' + pausedCnt + '</strong> 家暂停营业' : '') +
+          (pausedCnt ? '，其中 <strong class="bd-coverage__paused">' + pausedCnt + '</strong> 家停用' : '') +
         '</p>' +
         '<div class="bd-compact-filters bd-compact-filters--two">' +
         selectFilter('list-store', listStoreFilter, [['', '全部门店']].concat(currentStores.map(function (store) {
-          return [store.id, store.name + (storePaused(store) ? '（暂停）' : '')];
+          return [store.id, store.name + (storePaused(store) ? '（停用）' : '')];
         })), '选择门店') +
         selectFilter('list-pause', listPauseFilter, [
           ['', '全部状态'],
-          ['open', '营业中'],
-          ['paused', '暂停营业']
+          ['open', '启用'],
+          ['paused', '停用']
         ], '营业状态') +
         '</div>' +
         (rows || '<div class="sa-dc-empty">当前筛选门店暂无数据</div>'));
@@ -279,7 +279,7 @@
         {
           t: '负责门店（家）',
           v: K().intFmt(c.responsible),
-          f: c.paused ? '<span class="bd-coverage__paused">暂停 ' + K().intFmt(c.paused) + ' 家</span>' : ''
+          f: c.paused ? '<span class="bd-coverage__paused">停用 ' + K().intFmt(c.paused) + ' 家</span>' : ''
         }
       ], 3);
       chartTitle = '营业额趋势（元）';
@@ -388,7 +388,7 @@
     var title = data.name || (data.blocked === 'missing' || data.blocked === 'unknown' ? '无法查看门店' : '门店');
     var storeMeta = D().storeById ? D().storeById(storeId) : { id: storeId, name: data.name };
     if (storePaused(storeMeta) || storePaused(Object.assign({}, storeMeta, { paused: data.paused }))) {
-      title = (data.name || title) + '（暂停营业）';
+      title = (data.name || title) + '（停用）';
     }
     nav(title, storeBackHref());
     if (data.blocked) {
@@ -715,3 +715,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+window.addEventListener("storage", function(e){ if(e.key === "lferp_store_disabled_v1") window.location.reload(); });

@@ -2795,6 +2795,8 @@
     var scene = opts.scene;
     var partyName = String(opts.name || '').trim();
     if (!scene || scene === 'user' || !partyName) return null;
+    var offMap=JSON.parse(localStorage.getItem(scene==='supplier'?'lferp_supplier_disabled_v1':'lferp_store_disabled_v1')||'{}');
+    if((offMap[partyName]||{}).disabled)return null;
     var bizRef = opts.bizRef || '';
     if (bizRef) {
       var existing = state.tasks.filter(function (t) {
@@ -2938,6 +2940,7 @@
   }
 
   function markTemplateSigned(taskId, tplId) {
+    state = loadStore();
     var task = findTask(taskId);
     if (!task || !tplId) return null;
     if (taskIsClosed(task.status)) return task;
@@ -2952,6 +2955,10 @@
     if (ids.every(function (id) { return signed.indexOf(id) >= 0; })) {
       task.status = 'sign_completed';
       task.finishedAt = nowText();
+      if(task.kind==='abolish' && task.originalTaskId){
+        var original=state.tasks.find(function(t){return t.id===task.originalTaskId;});
+        if(original && original.status==='voiding'){original.status='voided';original.finishedAt=task.finishedAt;}
+      }
       var party = findParty(task.partyId);
       if (party && party.authStatus !== 'done') {
         party.authStatus = 'done';
@@ -3042,7 +3049,63 @@
     return wrap;
   }
 
+  function archiveContractPlan(entity, mode) {
+    if(!entity || ['store','supplier','party'].indexOf(entity.kind)<0)return [];
+    var partyIds=state.parties.filter(function(p){
+      return p.archiveId===entity.id || p.subjectId===entity.id || p.id===entity.id || p.name===entity.name;
+    }).map(function(p){return p.id;});
+    return state.tasks.filter(function(task){
+      return task.kind!=='abolish' && (partyIds.indexOf(task.partyId)>=0 || task.archiveId===entity.id || task.subjectId===entity.id);
+    }).map(function(task){
+      var shown=displayStatus(task), meta=TASK_STATUS[shown], beforeLabel=meta?meta.label:(shown||'状态未知');
+      var action='keep', actionLabel='保持原状态', targetStatus=task.status, targetLabel=beforeLabel, finalLabel=beforeLabel;
+      if(mode==='disable'){
+        if(task.status==='sign_completed'){
+          action='abolish';actionLabel='发起作废';targetStatus='voiding';targetLabel='作废中';finalLabel='已作废（解除协议签完后）';
+        }else if(['sign_progress','overdue','draft','wait_auth'].indexOf(task.status)>=0){
+          action='cancel';actionLabel='撤销签署任务';targetStatus='cancelled';targetLabel='已撤销';finalLabel='已撤销';
+        }else if(task.status==='voiding'){
+          actionLabel='沿用已有作废流程';finalLabel='已作废（解除协议签完后）';
+        }else if(['cancelled','terminated','voided'].indexOf(task.status)>=0){
+          actionLabel='保留记录，不重复处理';
+        }else{
+          action='verify';actionLabel='核实合同状态后处理';targetLabel='待核实';finalLabel='待核实';
+        }
+      }else actionLabel='启用不自动恢复或重签合同';
+      var abolish=task.abolishTaskId && state.tasks.find(function(t){return t.id===task.abolishTaskId;});
+      var party=state.parties.find(function(p){return p.id===task.partyId;});
+      return {id:task.id,name:task.name,partyName:party?party.name:entity.name,beforeStatus:task.status,beforeLabel:beforeLabel,action:action,actionLabel:actionLabel,targetStatus:targetStatus,targetLabel:targetLabel,finalLabel:finalLabel,abolishTaskId:task.abolishTaskId||'',abolishStatus:abolish?abolish.status:'',abolishLabel:abolish?((TASK_STATUS[displayStatus(abolish)]||{}).label||abolish.status):''};
+    }).sort(function(a,b){return a.id.localeCompare(b.id);});
+  }
+
   global.LfContract = {
+    previewArchiveChange: function(entity,mode){
+      state=loadStore();
+      return archiveContractPlan(entity,mode);
+    },
+    listArchiveTaskHistory: function(name) {
+      state=loadStore();
+      var ids=state.parties.filter(function(p){return p.name===name;}).map(function(p){return p.id;});
+      return state.tasks.filter(function(t){return ids.indexOf(t.partyId)>=0;});
+    },
+    /* 档案停用：按签署主体关联任务，撤销未签完任务，已签完发起解除协议。 */
+    deactivateArchive: function (entity, requestId) {
+      state = loadStore();
+      var plan=archiveContractPlan(entity,'disable');
+      if(plan.some(function(p){return p.action==='verify';}))throw Error('存在状态未核实的合同，请核实后重试');
+      var results=[];
+      plan.forEach(function(item){
+        var task=state.tasks.find(function(t){return t.id===item.id;});
+        if(item.action === 'abolish'){
+          var at=nowText();
+          var abolish={id:nextTaskId(),name:'解除协议 · '+task.name,scene:task.scene,kind:'abolish',templateId:'',docs:[{id:'DOC-ABOLISH',name:'解除协议',bodyId:''}],partyId:task.partyId,status:'sign_progress',platformSign:'pending',signedDocIds:[],initiator:'档案停用审核',createdAt:at,deadline:addDaysText(at,7),finishedAt:'',fadadaTaskId:'ST-ABO'+Date.now().toString().slice(-6),signUrl:'',originalTaskId:task.id,archiveRequestId:requestId};
+          syncTaskSignUrls(abolish);task.status='voiding';task.abolishTaskId=abolish.id;state.tasks.unshift(abolish);
+        } else if(item.action==='cancel'){task.status='cancelled';task.finishedAt=nowText();task.signUrl='';task.actorSignUrls={};}
+        task.archiveRequestIds=Array.from(new Set((task.archiveRequestIds||[]).concat(requestId)));
+        results.push(Object.assign({},item,{status:task.status,statusLabel:(TASK_STATUS[displayStatus(task)]||{}).label||task.status,abolishTaskId:task.abolishTaskId||'',processedAt:nowText()}));
+      });
+      saveStore(state);return results;
+    },
     htmlSignUrl: htmlSignUrl,
     fadadaSignUrl: fadadaSignUrl,
     fadadaEmbedUrl: fadadaEmbedUrl,

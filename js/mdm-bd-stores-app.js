@@ -418,7 +418,7 @@
           '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
           '<div style="min-width:0"><h3 style="margin:0;font-size:16px;font-weight:800">' +
           escapeHtml((store.name || '').trim() || '未命名门店') +
-          (paused ? ' <span class="bd-chip-paused">暂停营业</span>' : '') +
+          (paused ? ' <span class="bd-chip-paused">停用</span>' : '') +
           '</h3>' +
           '<p style="margin:6px 0 0;font-size:10px;color:var(--bd-muted);font-variant-numeric:tabular-nums">门店编号 ' +
           escapeHtml(store.merchantUid || '') +
@@ -439,7 +439,7 @@
           '</div></div>' +
           '<div class="bd-info-grid">' +
           (store.phase === 'approved'
-            ? cell('营业状态', paused ? '暂停营业' : '营业中')
+            ? cell('营业状态', paused ? '停用' : '启用')
             : '') +
           cell('进件状态', onboardingDisplayBySummary(store, onbSummary)) +
           cell('门店联系人', dash(store.contact)) +
@@ -931,7 +931,7 @@
       '<div style="display:flex;justify-content:space-between;gap:8px">' +
       '<h2 style="margin:0;font-size:17px;font-weight:800;line-height:1.3">' +
       escapeHtml(store.name) +
-      (isStorePaused(store) ? ' <span class="bd-chip-paused">暂停营业</span>' : '') +
+      (isStorePaused(store) ? ' <span class="bd-chip-paused">停用</span>' : '') +
       '</h2><div style="display:flex;flex-wrap:wrap;gap:6px">' +
       topBtns +
       '</div></div>' +
@@ -946,7 +946,7 @@
         : '') +
       (store.phase === 'approved'
         ? '<div><span style="color:var(--bd-muted);font-size:12px">营业状态：</span><span style="font-weight:700">' +
-          (isStorePaused(store) ? '暂停营业' : '营业中') +
+          (isStorePaused(store) ? '停用' : '启用') +
           '</span></div>'
         : '') +
       '<div><div style="font-size:11px;font-weight:600;color:var(--bd-muted);margin-bottom:8px">当前状态</div>' +
@@ -1161,10 +1161,10 @@
     var panel = document.createElement('div');
     panel.id = 'sa-bd-mgmt-pause-demo';
     panel.className = 'bd-pause-demo';
-    panel.setAttribute('aria-label', 'BD门店暂停营业验收开关');
+    panel.setAttribute('aria-label', 'BD门店停用验收开关');
     panel.innerHTML =
-      '<div class="bd-pause-demo__title">暂停营业验收开关</div>' +
-      '<p class="bd-pause-demo__hint">勾选模拟档案已暂停的门店；列表店名旁显示「暂停营业」标。BD 仅查看，不在此启停。</p>' +
+      '<div class="bd-pause-demo__title">停用验收开关</div>' +
+      '<p class="bd-pause-demo__hint">勾选模拟档案已停用的门店；列表店名旁显示「停用」标。BD 仅查看，不在此启停。</p>' +
       approved
         .map(function (s) {
           return (
@@ -1666,3 +1666,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+window.addEventListener("storage", function(e){ if(e.key === "lferp_store_disabled_v1") window.location.reload(); });

@@ -76,7 +76,7 @@
   }
 
   function tagText(store) {
-    return isPausedStore(store) ? '暂停营业' : '';
+    return isPausedStore(store) ? '停用' : '';
   }
 
   var state = { filter: 'all' };
@@ -152,7 +152,7 @@
           fmtInt(s.paid7d) +
           '</div></div>' +
           '<div><div class="sa-bd-card__m-t">营业状态</div><div class="sa-bd-card__m-v">' +
-          (isPausedStore(s) ? '暂停营业' : '营业中') +
+          (isPausedStore(s) ? '停用' : '启用') +
           '</div></div>' +
           '<div><div class="sa-bd-card__m-t">RBT</div><div class="sa-bd-card__m-v">' +
           esc(s.rbtStatus || '—') +
