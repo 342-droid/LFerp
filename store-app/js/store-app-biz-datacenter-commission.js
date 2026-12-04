@@ -431,11 +431,40 @@
     sheet.hidden = false;
   }
 
+  function openTipSheet() {
+    var sheet = $('bizTipSheet');
+    var body = $('bizTipBody');
+    if (!sheet || !body || !S()) return;
+    var sections = [
+      {
+        title: '统计维度',
+        items: [
+          '「下单时间」按订单支付成功时间汇总预估佣金。',
+          '「入账时间」按佣金实际入账时间汇总已结算佣金。'
+        ]
+      },
+      {
+        title: '佣金金额',
+        items: [
+          '预计累计收入、待结算、结款中与已入账金额，均以本店结算记录为准。',
+          '列表金额随上方维度切换：下单时间展示预估佣金，入账时间展示已结算佣金。'
+        ]
+      },
+      {
+        title: '可提现余额',
+        items: ['可提现余额取门店钱包当前可提现金额，与所选统计周期无关。']
+      }
+    ];
+    if ($('bizTipTitle')) $('bizTipTitle').textContent = '指标说明';
+    body.innerHTML = S().tipBodyHtml(sections);
+    sheet.hidden = false;
+    body.scrollTop = 0;
+  }
+
   function render() {
     if (!D()) return;
     persist();
-    if ($('bizBackOverview')) $('bizBackOverview').href = S().href('biz-center.html');
-    if ($('commDcTab')) $('commDcTab').href = S().href('biz-center.html');
+    if ($('commDcTab')) $('commDcTab').href = S().href('biz-commission.html');
     var bounds = D().resolveRange(state.range, state.custom);
 
     if ($('bizPeriodCaption')) {
@@ -563,6 +592,15 @@
     if ($('commAiBtn')) {
       $('commAiBtn').addEventListener('click', function () {
         toast('AI助手演示中');
+      });
+    }
+    document.querySelectorAll('[data-tip]').forEach(function (btn) {
+      btn.addEventListener('click', openTipSheet);
+    });
+    var tipSheet = $('bizTipSheet');
+    if (tipSheet) {
+      tipSheet.addEventListener('click', function (e) {
+        if (e.target === tipSheet || e.target.closest('[data-close-tip]')) tipSheet.hidden = true;
       });
     }
     if ($('bizOrderList')) {
