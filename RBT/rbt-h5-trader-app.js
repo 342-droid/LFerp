@@ -356,33 +356,6 @@
             return false;
         });
         return found;
-    function renderHallCard(item, accepted) {
-        var status = accepted ? (item.status || '已接单') : '待接单';
-        var statusClass = status === '已完成' ? ' is-done' : (status === '已作废' || status === '已驳回' ? ' is-off' : '');
-        var amounts = hallAmounts(item);
-        var ratio = item.repayMethod === '比例付' ? ratioText(item) : '';
-        var extra = ratio && ratio !== '—'
-            ? '<div class="rbt-hall-card__block"><span>结算比例</span><p>' + esc(ratio) + '</p></div>'
-            : (item.repayMethod && item.repayMethod !== '比例付'
-                ? '<div class="rbt-hall-card__block"><span>结算期数</span><p>' + esc(item.repayPeriod || '—') + '期</p></div>'
-                : '');
-        var actions = hallActions(item, accepted);
-        return '<article class="rbt-hall-card">' +
-            '<div class="rbt-hall-card__top"><h2 class="rbt-hall-card__name">' + esc(item.storeName || '—') + '</h2>' +
-            '<span class="rbt-hall-card__status' + statusClass + '">' + esc(status) + '</span></div>' +
-            '<p class="rbt-hall-card__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageName || '—') + ' ' + esc(item.packageCode || '—') + '</p>' +
-            '<div class="rbt-hall-card__total"><span>总金额</span><b>' + esc(yuanText(amounts.total)) + '</b></div>' +
-            '<div class="rbt-hall-card__grid">' +
-            hallCell('商品金额', yuanText(amounts.goods)) +
-            hallCell('服务费', yuanText(amounts.fee)) +
-            hallCell('结算周期', item.repayCycle || '—') +
-            hallCell('结算方式', item.repayMethod || '—') +
-            '</div>' +
-            '<div class="rbt-hall-card__block"><span>商品</span><p>' + esc(skuText(item)) + '</p></div>' +
-            extra +
-            '<div class="rbt-hall-card__foot"><div class="rbt-hall-card__time"><p>创建时间 ' + esc(item.createdAt || '—') + '</p>' +
-            (accepted ? '<p>接单时间 ' + esc(item.acceptedAt || '—') + '</p>' : '') +
-            '</div><div class="rbt-hall-card__actions">' + actions + '</div></div></article>';
     }
 
     function syncHomeChrome() {
@@ -426,27 +399,6 @@
             '</div></section></div>';
     }
 
-    function ratioPercent(value) {
-        var num = Number(String(value == null ? '' : value).replace('%', ''));
-        if (!isFinite(num)) return '';
-        return num.toFixed(2) + '%';
-    }
-
-    /* 基础信息只列渠道和比例，不带「默认比例」和类目。 */
-    function ratioText(item) {
-        var api = window.RbtSettleRatio;
-        if (item && item.repayMethod === '比例付' && api && typeof api.viewOf === 'function') {
-            var view = api.viewOf(item) || [];
-            var text = view.map(function (channel) {
-                var percent = ratioPercent(channel.fallback);
-                return percent ? (channel.channel + ' ' + percent) : '';
-            }).filter(Boolean).join('；');
-            if (text) return text;
-        }
-        var period = item && item.repayPeriod ? ratioPercent(item.repayPeriod) : '';
-        return period || (item && item.repayPeriod ? String(item.repayPeriod) : '—');
-    }
-
     function phaseLabel(status) {
         if (status === '门店付款中' || status === '还款中') return '付款中';
         return status || '—';
@@ -459,12 +411,10 @@
 
     /* 已结款是门店已经到账、整笔记给贸易商的金额。已冻结和在途仍是待结款。最近一天结算单未确定，明细行仍记待结款。
        结款不按渠道拆开：同一天多渠道合成一笔。平台服务费、服务商服务费在划转时一次结清，不进这里。 */
-    /* 已结款是已经结清的营业日拆给贸易商的金额。最近一天结算单未确定，明细行仍记待结款。 */
     function traderSettled(item) {
         var daily = window.RbtDailyFulfill;
         var rows = daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(item) : [];
         if (!rows.length) return { total: '', pending: '', shares: [] };
-        var latest = '';
         var facts = {};
         if (typeof daily.daysOf === 'function') {
             daily.daysOf(item).forEach(function (row) {
@@ -480,7 +430,6 @@
                 channel: row.channel,
                 kind: row.kind || '',
                 amount: manual ? row.trader : (fact.actual || fact.due || row.trader),
-                amount: row.trader,
                 turnover: manual ? '' : (fact.turnover || ''),
                 commission: manual ? '' : (fact.commission || ''),
                 ratio: manual ? '' : (fact.ratio || ''),
@@ -575,32 +524,6 @@
                 stage: row.stage
             };
         });
-                payMethod: fact.payMethod || ''
-            };
-        }).filter(function (row) {
-            if (row.kind !== 'manual') return true;
-            return Math.round(Number(row.amount) * 100) > 0;
-        });
-        shares.forEach(function (row) {
-            if (row.kind === 'manual') return;
-            if (row.date > latest) latest = row.date;
-        });
-        var done = item && item.status === '已完成';
-        var settledCents = 0;
-        var pendingCents = 0;
-        shares.forEach(function (row) {
-            var cents = Math.round(Number(row.amount) * 100);
-            if (!isFinite(cents)) cents = 0;
-            /* 一键履约已经付过，按结算系数拆完即已结款。最近一个营业日仍等结算单。 */
-            row.stage = !done && row.kind !== 'manual' && row.date === latest ? 'pending' : 'due';
-            if (row.stage === 'pending') pendingCents += cents;
-            else settledCents += cents;
-        });
-        return {
-            total: (settledCents / 100).toFixed(2),
-            pending: done ? '' : (pendingCents / 100).toFixed(2),
-            shares: shares
-        };
     }
 
     var TRADER_ACCOUNTS = {
@@ -627,18 +550,6 @@
             goods: amounts.goods,
             paid: amounts.paid,
             profit: amounts.profit,
-        /* 已结束的单已经结清：已结款等于应收，待结款为 0。 */
-        if (closedBid(item)) {
-            var due = centsOf(amounts.total);
-            if (due != null) {
-                settledText = fromCents(due);
-                pending = fromCents(0);
-            }
-        }
-        return {
-            receivable: amounts.total,
-            goods: amounts.goods,
-            fee: amounts.fee,
             settled: settledText,
             pending: pending,
             shares: settled.shares,
@@ -651,14 +562,9 @@
         return item && item.status === '已完成';
     }
 
-    /* 收款列表的跟进中只放付款中。待确认签约、待签署、待付款不在这里。 */
+    /* 付款单在进入发货中时生成。付款中包含发货中、门店付款中、还款中。待确认签约、待签署不在这里。 */
     function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
-    }
-
-    /* 收款列表的跟进中只放履约中。待确认签约、待签署、待付款不在这里。 */
-    function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
+        return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中');
     }
 
     function collectDemands(closed) {
@@ -815,7 +721,7 @@
             boardMetrics(packFunds(items), kind) + '</article>';
     }
 
-    /* 收款总览同时给出付款单和子单。付款单是进入门店付款中后的一张单；子单是它下面的结款明细。 */
+    /* 收款总览同时给出付款单和子单。付款单从进入发货中起算；子单是它下面的结款明细。发货中可以还没有子单。 */
     function renderCollectBoard() {
         var paying = collectDemands(false);
         var closed = collectDemands(true);
@@ -893,24 +799,6 @@
         var rows = collectDemands(closed);
         setHead('收款');
         return '<div class="rbt-fund">' + collectTabs() +
-        var funds = rows.map(function (item) { return fundOf(item); });
-        var receivable = sumMoney(funds, 'receivable');
-        var settled = sumMoney(funds, 'settled');
-        var pending = sumMoney(funds, 'pending');
-        setHead('收款');
-        return '<div class="rbt-fund">' +
-            '<div class="rbt-fund__tabs" role="tablist">' +
-            '<button type="button" data-collect-view="open"' + (closed ? '' : ' class="is-on"') + '>履约中</button>' +
-            '<button type="button" data-collect-view="closed"' + (closed ? ' class="is-on"' : '') + '>已结束</button>' +
-            '</div>' +
-            '<div class="rbt-fund__summary">' +
-            '<p class="rbt-fund__summary-name">汇总</p>' +
-            '<div class="rbt-fund__summary-metrics">' +
-            '<div><span>笔数</span><b>' + rows.length + '</b></div>' +
-            '<div><span>应收</span><b>' + esc(receivable ? yuan(receivable) : '—') + '</b></div>' +
-            '<div><span>已结款</span><b>' + esc(settled ? yuan(settled) : '未产生') + '</b></div>' +
-            '<div><span>待结款</span><b>' + esc(pending ? yuan(pending) : (closed ? '无' : '未产生')) + '</b></div>' +
-            '</div></div>' +
             (rows.length ? rows.map(function (item) {
                 var fund = fundOf(item);
                 var tagClass = item.status === '已完成' ? ' is-done' : (item.status === '已作废' || item.status === '已驳回' ? ' is-off' : '');
@@ -924,7 +812,6 @@
                     '<div><span>待结款</span><b>' + esc(fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) + '</b></div>' +
                     '</div></button>';
             }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已完成的接单' : '暂无付款中的接单') + '</div>') +
-            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已结束的接单' : '暂无履约中的接单') + '</div>') +
             '</div>';
     }
 
@@ -1075,8 +962,6 @@
         var contract = (contracts || []).filter(function (row) {
             return row && row.key === key && row.signStatus === '已签署';
         })[0];
-        var item = acceptedDemands().filter(function (row) { return row.code === collectCode; })[0];
-        var contract = traderSignedContracts(item).filter(function (row) { return row.key === key; })[0];
         var node = document.getElementById('rbtH5Contract');
         if (!item || !contract || !node) return;
         var signers = (contract.parties || []).map(function (party) {
@@ -1101,7 +986,6 @@
     }
 
     /* 结款时间取成功凭据上的真实时间，只写月日时分秒。在途、结款失败写 -。 */
-    /* 已结款的结款时间是营业日次日 08:00:00，只写月日时分秒。一键履约用实际支付时间。待结款还没结，时间用 -。 */
     function paidClock(raw) {
         var matched = String(raw || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2}:\d{2})/);
         if (!matched) return '';
@@ -1117,9 +1001,6 @@
     function shareTitle(row) {
         var day = monthDay(row && row.date);
         return day + (row && row.kind === 'manual' ? ' · 手动付款' : ' · 自动扣款');
-    function shareChannel(row) {
-        if (row && row.kind === 'manual') return '手动履约';
-        return (row && row.channel) || '—';
     }
 
     function opsMoney(value) {
@@ -1149,25 +1030,6 @@
                     '<header class="rbt-ops__head"><b>' + esc(shareTitle(row)) + '</b>' +
                     '<em class="' + (failedRow ? 'is-fail' : (pendingRow ? '' : 'is-due')) + '">' + (failedRow ? '结款失败' : (pendingRow ? '在途' : '已结款')) + '</em></header>' +
                     (facts ? '<div class="rbt-ops__grid">' + facts + '</div>' : '') +
-    function opsFact(label, value) {
-        return '<span><i>' + esc(label) + '</i><b>' + esc(value) + '</b></span>';
-    }
-
-    function renderShareCards(shares) {
-        return '<p class="rbt-ops__note">当日实际履行 = 所得佣金 × 渠道结算比例。我的结款是这笔实际履行按贸易商结算系数拆出的份额。</p>' +
-            shares.map(function (row) {
-                var pendingRow = row.stage === 'pending';
-                var when = pendingRow ? '-' : (row.kind === 'manual' ? (paidClock(row.time) || settleClock(row.date)) : settleClock(row.date));
-                return '<article class="rbt-ops">' +
-                    '<header class="rbt-ops__head"><b>' + esc(monthDay(row.date) + ' · ' + shareChannel(row)) + '</b>' +
-                    '<em class="' + (pendingRow ? '' : 'is-due') + '">' + (pendingRow ? '待结款' : '已结款') + '</em></header>' +
-                    '<div class="rbt-ops__grid">' +
-                    opsFact('营业流水', opsMoney(row.turnover)) +
-                    opsFact('所得佣金', opsMoney(row.commission)) +
-                    opsFact('结算比例', row.ratio || '—') +
-                    opsFact('当日实际履行', opsMoney(row.actual)) +
-                    opsFact('支付方式', row.payMethod || '—') +
-                    '</div>' +
                     '<footer class="rbt-ops__foot">' +
                     '<span><i>结款时间</i><b>' + esc(when) + '</b></span>' +
                     '<span><i>我的结款</i><b class="is-mine">' + esc(yuan(row.amount)) + '</b></span>' +
@@ -1255,8 +1117,6 @@
     }
 
     /* 营业额单折线；圆点可点选单日高亮；跨月／跨年轴签换样式 */    function renderBizChart(series, focusDate) {
-    /* 营业额单折线；圆点可点选单日高亮；跨月／跨年轴签换样式 */
-    function renderBizChart(series, focusDate) {
         if (!series || !series.length) {
             return '<div class="rbt-biz-chart rbt-biz-chart--empty">该时段暂无曲线数据</div>';
         }
@@ -1361,7 +1221,6 @@
             })
             .join('');
         var metricLabel = '营业额';
-        var metricLabel = bizChannel === '直播' || bizChannel === '商城' ? '预计收入' : '营业额';
         var spanCls =
             mode === 'year' ? ' rbt-biz-chart--cross-year' : mode === 'month' ? ' rbt-biz-chart--cross-month' : '';
         return (
@@ -1388,8 +1247,6 @@
             '<p class="rbt-biz-chart__hint">点击趋势图可高亮当日</p>' +
             '</div>'
         );    }
-        );
-    }
 
     function renderCollectBiz(item) {
         var api = window.RbtTraderStoreBiz;
@@ -1433,9 +1290,6 @@
         var rangePick =
             bizRangeMode === 'custom'
                 ? (presetChips ? '<div class="rbt-biz-presets">' + presetChips + '</div>' : '') +
-                ? '<div class="rbt-biz-presets">' +
-                  (presetChips || '') +
-                  '</div>' +
                   '<div class="rbt-biz-dates">' +
                   '<label>开始<input type="date" data-biz-from value="' +
                   esc(bizFrom || pack.windowFrom || '') +
@@ -1453,15 +1307,6 @@
                   '"></label>' +
                   '<button type="button" class="rbt-biz-apply" data-biz-apply>查询</button>' +
                   '</div>'
-                  '<button type="button" class="rbt-biz-apply" data-biz-apply>应用</button>' +
-                  '</div>' +
-                  (bizFrom && bizTo
-                      ? '<p class="rbt-biz-window">已选时段：' +
-                        esc(bizFrom) +
-                        ' 至 ' +
-                        esc(bizTo) +
-                        '</p>'
-                      : '')
                 : '<p class="rbt-biz-window">总览区间：' +
                   esc(pack.windowFrom || '—') +
                   ' 至 ' +
@@ -1478,10 +1323,6 @@
         (pack.channels || []).forEach(function (ch) {
             if (ch.id === 'POS') posChannel = ch;
             else otherCards.push(ch);
-        var estimateCards = [];
-        (pack.channels || []).forEach(function (ch) {
-            if (ch.id === 'POS') posChannel = ch;
-            else estimateCards.push(ch);
         });
         var posCard = '';
         if (posChannel) {
@@ -1517,7 +1358,6 @@
                 '</article>';
         }
         var otherHtml = otherCards
-        var estimateHtml = estimateCards
             .map(function (ch) {
                 return (
                     '<article class="rbt-biz-channel rbt-biz-channel--estimate">' +
@@ -1526,7 +1366,6 @@
                     '</header>' +
                     '<div class="rbt-biz-channel__metric">' +
                     '<span>营业额</span><b>' +
-                    '<span>预计收入</span><b>' +
                     esc(bizMoney(ch.turnoverTotal)) +
                     '</b></div>' +
                     '</article>'
@@ -1559,21 +1398,6 @@
             '<div class="rbt-biz-focus__total"><span>营业额 <b>' + esc(bizMoney(pack.focusTurnover)) + '</b></span></div>' +
             (pack.hasSeries || bizFocusDate ? focusBits : '<p class="rbt-bill__empty">该时段暂无拆分数据</p>') +
             '</div>' +
-            (estimateHtml
-                ? '<div class="rbt-biz-channels__estimate">' + estimateHtml + '</div>'
-                : '');
-        var clearDay = bizFocusDate
-            ? '<button type="button" class="rbt-biz-clear" data-biz-clear-day>清除单日高亮</button>'
-            : '';
-        return '<section class="rbt-biz">' +
-            '<p class="rbt-ops__note">' + esc(pack.tip || '') + '</p>' +
-            rangeChips + rangePick +
-            '<div class="rbt-biz-summary rbt-biz-summary--single">' +
-            '<div><span>' + (bizRangeMode === 'custom' ? '时段营业额' : '门店营业额') + '</span><b>' +
-            esc(bizMoney(pack.turnoverTotal)) + '</b></div>' +
-            '</div>' +
-            '<div class="rbt-biz-channels">' + channelCards + '</div>' +
-            '<p class="rbt-biz-estimate-note">直播、商城展示金额均为预计收入，经退款、平台结算后，最终到账金额以实际结算单为准；该部分收入不计入门店当期实收。</p>' +
             '<div class="rbt-biz-curve">' +
             '<div class="rbt-biz-curve__head"><strong>经营曲线</strong>' +
             '<div class="rbt-biz-chips">' + channelChips + '</div>' + clearDay + '</div>' +
@@ -1583,13 +1407,6 @@
 
     function billLine(label, value, extra) {
         return '<div class="rbt-bill__line' + (extra ? ' ' + extra : '') + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
-    function settleClock(date) {
-        var parts = String(date || '').split('-');
-        if (parts.length < 3) return '';
-        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(day.getTime())) return '';
-        day.setDate(day.getDate() + 1);
-        return (day.getMonth() + 1) + '月' + day.getDate() + '日 08:00:00';
     }
 
     function renderCollectBill(item) {
@@ -1618,33 +1435,6 @@
                             baseSheet +
                             renderSignedContracts(item) +
                             '</section>';
-        var lines = [
-            ['门店', item.storeName || '—'],
-            ['商品金额', yuan(fund.goods)],
-            ['服务费', yuan(fund.fee)],
-            ['结算比例', ratioText(item)],
-            ['接单时间', item.acceptedAt || '—'],
-            ['支付时间', payTimeOf(item) || '—'],
-            ['已结款', fund.settled ? yuan(fund.settled) : '未产生'],
-            ['待结款', fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')],
-            ['收款账户名称', payee.accountName || '—'],
-            ['收款账户', payee.accountNo || '—']
-        ];
-        var shares = fund.shares.slice().reverse();
-        var detail = shares.length
-            ? renderShareCards(shares)
-            : '<p class="rbt-bill__empty">暂无结款明细</p>';
-        var sheet =
-            fundTab === 'share'
-                ? '<section class="rbt-bill__sheet' + (shares.length ? '' : ' rbt-bill__sheet--blank') + '">' + detail + '</section>'
-                : fundTab === 'biz'
-                    ? '<section class="rbt-bill__sheet">' + renderCollectBiz(item) + '</section>'
-                    : '<section class="rbt-bill__sheet">' +
-                        lines.map(function (line) {
-                            return '<div class="rbt-bill__line"><span>' + esc(line[0]) + '</span><b>' + esc(line[1]) + '</b></div>';
-                        }).join('') +
-                        renderSignedContracts(item) +
-                        '</section>';
         return '<section class="rbt-bill__head">' +
             '<div class="rbt-bill__top"><span class="rbt-bill__code">' + esc(item.code) + '</span><span class="rbt-bill__tag">' +
             esc(phaseLabel(item.status)) + '</span></div>' +
@@ -2092,7 +1882,6 @@
         if (!scroll || !account) return;
         if (window.RbtPartyWallet && window.RbtPartyWallet.clearTimeSheet) window.RbtPartyWallet.clearTimeSheet();
         scroll.classList.toggle('is-collect', tab === 'hall' && (screen === 'collect' || screen === 'wallet'));
-        scroll.classList.toggle('is-collect', tab === 'hall' && screen === 'collect');
         closeContract();
         syncHomeChrome();
         syncHeadBack();

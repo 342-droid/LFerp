@@ -57,7 +57,7 @@
         if (next === '已完成') return '需求完成，状态：' + prev + ' → 已完成';
         return '状态：' + prev + ' → ' + next;
     }
-    /* 各方签完后系统自动划款，进入发货中，不生成交易单。确认发货完成后才进入门店付款中并生成交易单。门店付款中：门店按日还款。 */
+    /* 各方签完后系统自动划款，进入发货中，同时生成付款单，门店可以手动支付。这一步不生成交易单。确认发货完成后才进入门店付款中，生成交易单，并开始按日自动扣款。 */
     var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
     var CLOSED_STATUSES = ['已作废', '已驳回'];
     /* 门店付款中之前，平台可在需求单列表作废。撤回接单后的待重新确认也可作废。 */
@@ -188,9 +188,6 @@
             { code: 'SKU20008', name: '抖音本地生活投放', salePrice: '11200.00', qty: 1 },
             { code: 'SKU20009', name: '开业督导服务', salePrice: '8960.00', qty: 1 }
         ];
-        var haiFeng = { traderName: '宁波海丰商业保理有限公司', traderPhone: '13800001003' };
-        var haiFengProvider = { providerName: '宁波海丰商业保理有限公司', providerId: 'PRV20190002', hasProvider: true };
-        var lengFengProvider = { providerName: '冷丰', providerId: 'PRV20190001', hasProvider: true };
         return [
             rowSeed({
                 code: 'XQ00013', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
@@ -256,66 +253,6 @@
                 pkg: image, plan: imagePlan, status: '已作废',
                 skus: linesOf(imageLines), amount: '48384.00',
                 creator: '夏利', createdAt: '2026-10-20 10:12:40', updater: '夏利', updatedAt: '2026-10-21 09:40:18'
-                pkg: meat, plan: meatPlan, status: '待接单',
-                skus: [{ code: 'SKU10003', name: '冷鲜牛腩 1kg', salePrice: '78.00', qty: 6 }, { code: 'SKU10011', name: '冷鲜猪里脊 1kg', salePrice: '52.80', qty: 4 }],
-                amount: '1222.56', creator: '夏利', createdAt: '2026-11-11 10:12:40', updater: '王丽', updatedAt: '2026-11-11 10:40:18'
-            }),
-            rowSeed(Object.assign({
-                code: 'XQ00016', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
-                pkg: meat, plan: meatPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10003', name: '冷鲜牛腩 1kg', salePrice: '78.00', qty: 15 }, { code: 'SKU10011', name: '冷鲜猪里脊 1kg', salePrice: '52.80', qty: 10 }],
-                amount: '3056.40', creator: '夏利', createdAt: '2026-11-06 11:22:09', updater: '王丽', updatedAt: '2026-11-07 09:30:12',
-                acceptedAt: '2026-11-06 13:05:44',
-                paidAt: '2026-11-07 09:22:05',
-                signings: signedRows('ONS00002', '东城和平里生鲜店', '上海冷链融资租赁有限公司', '2026-11-07 09:12:40')
-            }, lengLian)),
-            rowSeed({
-                code: 'XQ00017', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: veg, plan: vegPlan, status: '待审核',
-                skus: [
-                    { code: 'SKU10005', name: '云南小番茄 1kg', salePrice: '18.50', qty: 8 },
-                    { code: 'SKU10006', name: '新西兰奇异果 12粒', salePrice: '49.90', qty: 4 },
-                    { code: 'SKU10010', name: '福建空心菜 400g', salePrice: '9.90', qty: 6 }
-                ],
-                amount: '610.50', creator: '周海', createdAt: '2026-11-12 08:46:15', updater: '周海', updatedAt: '2026-11-12 08:46:15'
-            }),
-            rowSeed({
-                code: 'XQ00018', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: veg, plan: vegPlan, status: '已驳回', rejectReason: '门店近期流水不足',
-                skus: [
-                    { code: 'SKU10005', name: '云南小番茄 1kg', salePrice: '18.50', qty: 4 },
-                    { code: 'SKU10006', name: '新西兰奇异果 12粒', salePrice: '49.90', qty: 2 },
-                    { code: 'SKU10010', name: '福建空心菜 400g', salePrice: '9.90', qty: 3 }
-                ],
-                amount: '305.25', creator: '周海', createdAt: '2026-11-04 16:18:40', updater: '王丽', updatedAt: '2026-11-04 17:02:11'
-            }),
-            rowSeed(Object.assign({
-                code: 'XQ00019', storeCode: 'ONS00004', storeName: '五角场体验店',
-                pkg: fresh, plan: freshPlan, status: '待签署',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 8 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 6 }],
-                amount: '945.92', creator: '赵倩', createdAt: '2026-11-09 09:40:18', updater: '宁波海丰商业保理有限公司', updatedAt: '2026-11-09 11:15:36',
-                acceptedAt: '2026-11-09 11:15:36'
-            }, haiFeng)),
-            rowSeed(Object.assign({
-                code: 'XQ00020', storeCode: 'ONS00004', storeName: '五角场体验店',
-                pkg: fresh, plan: freshPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 20 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 12 }],
-                amount: '2255.36', creator: '赵倩', createdAt: '2026-11-05 10:08:27', updater: '王丽', updatedAt: '2026-11-06 16:48:20',
-                acceptedAt: '2026-11-05 14:22:03',
-                paidAt: '2026-11-06 16:35:16',
-                signings: signedRows('ONS00004', '五角场体验店', '杭州鲜达贸易有限公司', '2026-11-06 16:20:08')
-            }, xianDa)),
-            rowSeed({
-                code: 'XQ00021', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
-                pkg: fresh, plan: freshPlan, status: '待接单',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 5 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 5 }],
-                amount: '636.80', creator: '陈晨', createdAt: '2026-11-11 15:33:41', updater: '王丽', updatedAt: '2026-11-11 16:01:09'
-            }),
-            rowSeed({
-                code: 'XQ00022', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
-                pkg: fresh, plan: freshPlan, status: '已作废',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 3 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 2 }],
-                amount: '345.60', creator: '陈晨', createdAt: '2026-11-02 13:12:55', updater: '陈晨', updatedAt: '2026-11-02 13:40:18'
             }),
             rowSeed(Object.assign({
                 code: 'XQ00024', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
@@ -345,19 +282,12 @@
                 paidAt: '2026-11-07 09:22:05',
                 dealLocked: true,
                 signings: signedRows('ONS00002', '东城和平里生鲜店', '上海冷链融资租赁有限公司', '2026-11-07 09:12:40'),
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 10 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 8 }],
-                amount: '1200.64', creator: '喻巧', createdAt: '2025-12-16 11:08:16', updater: '王丽', updatedAt: '2026-11-12 17:20:08',
-                acceptedAt: '2025-12-17 15:42:30',
-                /* 签署／支付提前到 2025-12，便于门店经营自定义时段演示跨年、跨月 */
-                paidAt: '2025-12-18 16:08:26',
-                dealLocked: true,
-                signings: signedRows('ONS00001', '西湖中心生鲜店', '杭州鲜达贸易有限公司', '2025-12-18 10:18:44'),
                 guaranteeDeposit: {
                     paid: true,
                     voucherType: 'application/pdf',
                     voucherName: '担保金缴纳凭证.pdf',
                     voucherData: '#',
-                    uploadedAt: '2025-12-18 17:20:08',
+                    uploadedAt: '2026-11-12 17:20:08',
                     uploadedBy: '王丽'
                 }
             }, lengLian, haiFeng)),
@@ -403,124 +333,6 @@
                 creator: '陈晨', createdAt: '2026-10-09 15:22:40', updater: '王丽', updatedAt: '2026-10-13 16:05:18',
                 acceptedAt: '2026-10-11 09:22:40'
             }, xianDa))
-                code: 'XQ00023', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
-                pkg: fresh, plan: freshPlan, status: '已完成',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 8 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 6 }],
-                amount: '591.20', creator: '喻巧', createdAt: '2026-11-06 09:16:40', updater: '王丽', updatedAt: '2026-11-09 10:28:16',
-                acceptedAt: '2026-11-06 14:02:18',
-                paidAt: '2026-11-08 16:42:18',
-                signings: signedRows('ONS00001', '西湖中心生鲜店', '杭州鲜达贸易有限公司', '2026-11-08 11:26:33'),
-                guaranteeDeposit: {
-                    paid: true,
-                    voucherName: '缴纳凭证',
-                    uploadedAt: '2026-11-09 10:28:16',
-                    uploadedBy: '王丽'
-                }
-            }, xianDa)),
-            /* 收款列表多几笔履约中。贸易商已付款，门店正在按日履行。 */
-            rowSeed(Object.assign({
-                code: 'XQ00026', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
-                pkg: meat, plan: meatPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10003', name: '冷鲜牛腩 1kg', salePrice: '78.00', qty: 8 }, { code: 'SKU10011', name: '冷鲜猪里脊 1kg', salePrice: '52.80', qty: 6 }],
-                amount: '1693.44', creator: '夏利', createdAt: '2026-11-04 09:12:18', updater: '王丽', updatedAt: '2026-11-06 11:18:05',
-                acceptedAt: '2026-11-04 14:26:40',
-                paidAt: '2026-11-05 15:36:22',
-                dealLocked: true,
-                signings: signedRows('ONS00002', '东城和平里生鲜店', '杭州鲜达贸易有限公司', '2026-11-05 10:08:12')
-            }, xianDa)),
-            rowSeed(Object.assign({
-                code: 'XQ00027', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: veg, plan: vegPlan, status: '门店付款中',
-                skus: [
-                    { code: 'SKU10005', name: '云南小番茄 1kg', salePrice: '18.50', qty: 10 },
-                    { code: 'SKU10006', name: '新西兰奇异果 12粒', salePrice: '49.90', qty: 6 },
-                    { code: 'SKU10010', name: '福建空心菜 400g', salePrice: '9.90', qty: 8 }
-                ],
-                amount: '845.40', creator: '周海', createdAt: '2026-11-07 08:40:16', updater: '王丽', updatedAt: '2026-11-09 16:28:40',
-                acceptedAt: '2026-11-07 11:22:33',
-                paidAt: '2026-11-08 14:05:19',
-                dealLocked: true,
-                signings: signedRows('ONS00003', '河东大桥道自提点', '杭州鲜达贸易有限公司', '2026-11-08 09:16:48')
-            }, xianDa)),
-            rowSeed(Object.assign({
-                code: 'XQ00028', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
-                pkg: fresh, plan: freshPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 6 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 5 }],
-                amount: '727.68', creator: '陈晨', createdAt: '2026-11-09 10:15:27', updater: '王丽', updatedAt: '2026-11-11 10:06:33',
-                acceptedAt: '2026-11-09 15:48:06',
-                paidAt: '2026-11-10 16:21:44',
-                dealLocked: true,
-                signings: signedRows('ONS00005', '余杭仓前便利店', '杭州鲜达贸易有限公司', '2026-11-10 09:32:18')
-            }, xianDa)),
-            /* 服务商收款：贸易商绑定的服务商已确认，计提从冷丰差额里拆出。未确认的单不进服务商端。 */
-            rowSeed(Object.assign({
-                code: 'XQ00029', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
-                pkg: meat, plan: meatPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10003', name: '冷鲜牛腩 1kg', salePrice: '78.00', qty: 5 }, { code: 'SKU10011', name: '冷鲜猪里脊 1kg', salePrice: '52.80', qty: 5 }],
-                amount: '1177.20', creator: '夏利', createdAt: '2026-11-03 10:18:26', updater: '王丽', updatedAt: '2026-11-05 16:42:11',
-                acceptedAt: '2026-11-03 15:06:40',
-                paidAt: '2026-11-04 11:28:16',
-                dealLocked: true,
-                signings: signedRows('ONS00002', '东城和平里生鲜店', '上海冷链融资租赁有限公司', '2026-11-04 09:12:33')
-            }, lengLian, haiFengProvider)),
-            rowSeed(Object.assign({
-                code: 'XQ00030', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: veg, plan: vegPlan, status: '门店付款中',
-                skus: [
-                    { code: 'SKU10005', name: '云南小番茄 1kg', salePrice: '18.50', qty: 10 },
-                    { code: 'SKU10006', name: '新西兰奇异果 12粒', salePrice: '49.90', qty: 10 },
-                    { code: 'SKU10010', name: '福建空心菜 400g', salePrice: '9.90', qty: 10 }
-                ],
-                amount: '1174.50', creator: '周海', createdAt: '2026-11-05 09:26:18', updater: '王丽', updatedAt: '2026-11-07 15:08:44',
-                acceptedAt: '2026-11-05 14:11:02',
-                paidAt: '2026-11-06 10:36:27',
-                dealLocked: true,
-                signings: signedRows('ONS00003', '河东大桥道自提点', '上海冷链融资租赁有限公司', '2026-11-06 09:18:05')
-            }, lengLian, haiFengProvider)),
-            rowSeed(Object.assign({
-                code: 'XQ00031', storeCode: 'ONS00004', storeName: '五角场体验店',
-                pkg: fresh, plan: freshPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 10 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 8 }],
-                amount: '1200.64', creator: '赵倩', createdAt: '2026-11-06 11:42:09', updater: '王丽', updatedAt: '2026-11-08 17:16:30',
-                acceptedAt: '2026-11-06 16:28:41',
-                paidAt: '2026-11-07 14:22:18',
-                dealLocked: true,
-                signings: signedRows('ONS00004', '五角场体验店', '上海冷链融资租赁有限公司', '2026-11-07 10:06:52')
-            }, lengLian, haiFengProvider)),
-            rowSeed(Object.assign({
-                code: 'XQ00032', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
-                pkg: fresh, plan: freshPlan, status: '门店付款中',
-                skus: [{ code: 'SKU10001', name: '库尔勒香梨 4kg', salePrice: '56.80', qty: 4 }, { code: 'SKU10002', name: '精品黄瓜 2kg', salePrice: '22.80', qty: 4 }],
-                amount: '509.44', creator: '陈晨', createdAt: '2026-11-08 08:36:14', updater: '王丽', updatedAt: '2026-11-10 11:48:22',
-                acceptedAt: '2026-11-08 13:20:36',
-                paidAt: '2026-11-09 09:14:48',
-                dealLocked: true,
-                signings: signedRows('ONS00005', '余杭仓前便利店', '上海冷链融资租赁有限公司', '2026-11-09 08:42:16')
-            }, lengLian, haiFengProvider)),
-            rowSeed(Object.assign({
-                code: 'XQ00033', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
-                pkg: meat, plan: meatPlan, status: '已完成',
-                skus: [{ code: 'SKU10003', name: '冷鲜牛腩 1kg', salePrice: '78.00', qty: 10 }, { code: 'SKU10011', name: '冷鲜猪里脊 1kg', salePrice: '52.80', qty: 5 }],
-                amount: '1879.20', creator: '夏利', createdAt: '2026-11-01 09:08:33', updater: '王丽', updatedAt: '2026-11-06 18:22:40',
-                acceptedAt: '2026-11-01 14:16:20',
-                paidAt: '2026-11-02 11:05:18',
-                dealLocked: true,
-                signings: signedRows('ONS00002', '东城和平里生鲜店', '上海冷链融资租赁有限公司', '2026-11-02 09:28:44')
-            }, lengLian, haiFengProvider)),
-            rowSeed(Object.assign({
-                code: 'XQ00034', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: veg, plan: vegPlan, status: '门店付款中',
-                skus: [
-                    { code: 'SKU10005', name: '云南小番茄 1kg', salePrice: '18.50', qty: 5 },
-                    { code: 'SKU10006', name: '新西兰奇异果 12粒', salePrice: '49.90', qty: 5 },
-                    { code: 'SKU10010', name: '福建空心菜 400g', salePrice: '9.90', qty: 5 }
-                ],
-                amount: '587.25', creator: '周海', createdAt: '2026-11-04 10:22:16', updater: '王丽', updatedAt: '2026-11-06 15:36:08',
-                acceptedAt: '2026-11-04 15:48:27',
-                paidAt: '2026-11-05 11:16:42',
-                dealLocked: true,
-                signings: signedRows('ONS00003', '河东大桥道自提点', '宁波海丰商业保理有限公司', '2026-11-05 09:06:18')
-            }, haiFeng, lengFengProvider))
         ];
     }
 
@@ -1183,53 +995,6 @@
                 item.paidAt = paidSeeds[item.code];
                 changed = true;
             }
-            /* 门店经营跨年／跨月示例：强制把 XQ00024 签署与支付日迁到 2025-12-18 */
-            if (item.code === 'XQ00024') {
-                var spanCreated = '2025-12-16 11:08:16';
-                var spanAccepted = '2025-12-17 15:42:30';
-                var spanPaid = '2025-12-18 16:08:26';
-                var spanSigned = '2025-12-18 10:18:44';
-                if (item.createdAt !== spanCreated) {
-                    item.createdAt = spanCreated;
-                    changed = true;
-                }
-                if (item.acceptedAt !== spanAccepted) {
-                    item.acceptedAt = spanAccepted;
-                    changed = true;
-                }
-                if (item.paidAt !== spanPaid) {
-                    item.paidAt = spanPaid;
-                    changed = true;
-                }
-                if (item.guaranteeDeposit && item.guaranteeDeposit.uploadedAt !== '2025-12-18 17:20:08') {
-                    item.guaranteeDeposit.uploadedAt = '2025-12-18 17:20:08';
-                    changed = true;
-                }
-                if (Array.isArray(item.signings)) {
-                    item.signings.forEach(function (row) {
-                        if (row && row.signedAt !== spanSigned) {
-                            row.signedAt = spanSigned;
-                            changed = true;
-                        }
-                    });
-                }
-                if (item.contracts && Array.isArray(item.contracts)) {
-                    item.contracts.forEach(function (contract) {
-                        (contract.parties || []).forEach(function (party) {
-                            if (party && party.signedAt && party.signedAt !== spanSigned) {
-                                party.signedAt = spanSigned;
-                                changed = true;
-                            }
-                        });
-                    });
-                }
-            }
-            /* 门店履约原型：XQ00023 已履约完成，XQ00024 仍是履约中。已有会话里的旧状态一并改过来。 */
-            if (item.code === 'XQ00023' && (item.status === '还款中' || item.status === '门店付款中')) {
-                item.status = '已完成';
-                if (item.quotaHeld) releaseDemandQuota(item);
-                changed = true;
-            }
             /* 接单后、确认签约前还没有合同。未签署的 XQ00014 从待签署收回这一步。 */
             if (item.code === 'XQ00014' && item.status === '待签署' && !(item.signings && item.signings.length)) {
                 item.status = '待确认签约';
@@ -1827,7 +1592,7 @@
         });
     }
 
-    /* 当前签署方确认其中一份合同。冻结已在确认签约完成，这里不再校验余额。各方都签完后系统自动划款，需求进入发货中，先不生成交易单。 */
+    /* 当前签署方确认其中一份合同。冻结已在确认签约完成，这里不再校验余额。各方都签完后系统自动划款，需求进入发货中并生成付款单，先不生成交易单。 */
     function signDemand(code, actor, contractKey) {
         var rows = list();
         var target = null;

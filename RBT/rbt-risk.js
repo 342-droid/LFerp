@@ -1,5 +1,4 @@
 /* 付款风险：从第一笔营收开始观察。一旦开始，到观察结束之间没有流水的日子也计入营业日天数。在途那天先不计入。当天实际付款为 0 才连续计数。单店日均付款额 = 实际付款合计 ÷ 营业日天数，再和生效基准比。不使用百分比进度。 */
-/* 履约风险：只看已发生日期。实际履行为 0 的日期从最近一天往前连续计数。日均履行进度 = 累计履行进度 ÷ 已履约天数。未满起算天数不看日均。 */
 (function (global) {
     var GRADES = ['正常', '关注', '预警', '异常'];
     var CONFIG_KEY = 'rbt_risk_config_v3';
@@ -22,10 +21,6 @@
         { name: '连续 3 天未付款', streak: 3, demandIndex: 0 },
         { name: '连续 7 天未付款', streak: 7, demandIndex: 1 },
         { name: '日均付款低于异常线', streak: 0, lowProgress: true, demandIndex: 1 }
-        { name: '连续 1 天未履行', streak: 1, demandIndex: 0 },
-        { name: '连续 3 天未履行', streak: 3, demandIndex: 0 },
-        { name: '连续 7 天未履行', streak: 7, demandIndex: 1 },
-        { name: '日均履行进度低于异常线', streak: 0, lowProgress: true, demandIndex: 1 }
     ];
 
     function blankProfile() {
@@ -38,10 +33,6 @@
             watchProgress: 33,
             warnProgress: 60,
             badProgress: 80,
-            progressStartDays: 7,
-            watchProgress: 0.67,
-            warnProgress: 0.4,
-            badProgress: 0.2,
             watchJoin: '或',
             warnJoin: '或',
             badJoin: '或',
@@ -170,16 +161,6 @@
             return '低于基准的比例须按关注、预警、异常递增';
         }
         if (cfg.durationTiers != null && !tiersOf(cfg.durationTiers).length) return '预期时长至少保留一个按月档位';
-        if (!/^\d+$/.test(String(cfg.progressStartDays)) || Number(cfg.progressStartDays) < 1) {
-            return '进度起算天数须为大于 0 的整数';
-        }
-        for (i = 0; i < progresses.length; i++) {
-            var progress = Number(progresses[i]);
-            if (!isFinite(progress) || progress <= 0 || progress > 100) return '日均履行进度须大于 0，且不超过 100';
-        }
-        if (!(Number(cfg.watchProgress) > Number(cfg.warnProgress) && Number(cfg.warnProgress) > Number(cfg.badProgress))) {
-            return '日均履行进度须按关注、预警、异常递减';
-        }
         var joins = [cfg.watchJoin, cfg.warnJoin, cfg.badJoin];
         for (i = 0; i < joins.length; i++) {
             if (joins[i] !== '或' && joins[i] !== '且') return '条件关系请选择或、且';
@@ -215,14 +196,6 @@
             next.profiles.dynamic[key] = Number(next.profiles.dynamic[key]);
         });
         var issue = issuesOfProfile(next.profiles.static, '静态基准');
-        next.watchStreak = Number(next.watchStreak);
-        next.warnStreak = Number(next.warnStreak);
-        next.badStreak = Number(next.badStreak);
-        next.progressStartDays = Number(next.progressStartDays);
-        next.watchProgress = Number(next.watchProgress);
-        next.warnProgress = Number(next.warnProgress);
-        next.badProgress = Number(next.badProgress);
-        var issue = issuesOf(next);
         if (issue) return issue;
         issue = issuesOfProfile(next.profiles.dynamic, '动态基准');
         if (issue) return issue;
@@ -243,7 +216,6 @@
     }
 
     /* 剩余付款额 = 总金额 − 已付款金额。已付款金额是已发生营业日的实际付款合计。 */
-    /* 剩余履行额 = 总金额 − 已履行金额。已履行金额是已发生日期的实际履行合计。 */
     function remainingOf(total, actual) {
         return money(Math.max(0, Math.round((amountOf(total) - amountOf(actual)) * 100) / 100));
     }
@@ -253,8 +225,6 @@
         var gap = Number(line);
         if (progress == null || !isFinite(progress) || !isFinite(gap)) return false;
         return progress < 1 - gap / 100;
-    function belowProgress(progress, line) {
-        return progress != null && isFinite(progress) && progress < Number(line) / 100;
     }
 
     function joinMode(value) {
@@ -266,10 +236,6 @@
         var started = Number(elapsed) >= 1;
         var byDay = started && streak >= Number(days);
         var byRate = started && belowProgress(daily, line);
-    /* 或：连续未履行、日均进度满足一个即命中。且：两个都要满足。未满起算天数时，日均条件不命中。 */
-    function hits(streak, daily, elapsed, days, line, join, startDays) {
-        var byDay = streak >= Number(days);
-        var byRate = Number(elapsed) >= Number(startDays) && belowProgress(daily, line);
         return joinMode(join) === '且' ? (byDay && byRate) : (byDay || byRate);
     }
 
@@ -279,9 +245,6 @@
         if (hits(streak, daily, elapsed, rule.badStreak, rule.badProgress, rule.badJoin)) return '异常';
         if (hits(streak, daily, elapsed, rule.warnStreak, rule.warnProgress, rule.warnJoin)) return '预警';
         if (hits(streak, daily, elapsed, rule.watchStreak, rule.watchProgress, rule.watchJoin)) return '关注';
-        if (hits(streak, daily, elapsed, rule.badStreak, rule.badProgress, rule.badJoin, rule.progressStartDays)) return '异常';
-        if (hits(streak, daily, elapsed, rule.warnStreak, rule.warnProgress, rule.warnJoin, rule.progressStartDays)) return '预警';
-        if (hits(streak, daily, elapsed, rule.watchStreak, rule.watchProgress, rule.watchJoin, rule.progressStartDays)) return '关注';
         return '正常';
     }
 
@@ -320,11 +283,6 @@
         var progressText = '日均付款低于' + (rule.baselineMode === 'dynamic' ? '动态' : '静态') + '基准';
         var byDay = Number(elapsed) >= 1 && streak >= dayLine(grade, rule);
         var byRate = Number(elapsed) >= 1 && belowProgress(daily, progressLine(grade, rule));
-        var dayText = '连续未履行 ' + streak + ' 天';
-        var rate = daily == null || !isFinite(daily) ? 0 : daily;
-        var progressText = '日均履行进度 ' + (rate * 100).toFixed(2) + '%';
-        var byDay = streak >= dayLine(grade, rule);
-        var byRate = Number(elapsed) >= Number(rule.progressStartDays) && belowProgress(daily, progressLine(grade, rule));
         if (joinOf(grade, rule) === '且') return dayText + '，且' + progressText;
         if (byDay && !byRate) return dayText;
         if (byRate && !byDay) return progressText;
@@ -332,7 +290,6 @@
     }
 
     /* 自然日跨度。评级起算用的是已发生营业日天数，不用这段自然日。 */
-    /* 已履约天数：最早到最晚的已发生日期，含首尾。中间没有流水的日子也算进去。 */
     function elapsedDays(dates) {
         if (!dates.length) return 0;
         var start = Date.parse(dates[0]);
@@ -589,9 +546,6 @@
         var sorted = (days || []).filter(function (row) {
             return !cap || !row || !row.date || row.date <= cap;
         }).sort(function (a, b) {
-    /* 同一天可能有多个渠道。这一天的实际履行合计为 0，才算未履行。 */
-    function assessDays(days, receivable, totalAmount) {
-        var sorted = (days || []).slice().sort(function (a, b) {
             return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
         });
         var due = 0;
@@ -610,17 +564,6 @@
             var paid = Number(row.actual) || 0;
             byDate[row.date] += paid;
             actual += paid;
-        var byDate = {};
-        var dates = [];
-        sorted.forEach(function (row) {
-            var date = row.date;
-            if (!byDate[date]) {
-                byDate[date] = 0;
-                dates.push(date);
-            }
-            due += Number(row.due) || 0;
-            actual += Number(row.actual) || 0;
-            byDate[date] += Number(row.actual) || 0;
         });
         var dates = watchDates(item, sorted);
         if (cap) dates = dates.filter(function (date) { return date <= cap; });
@@ -653,10 +596,6 @@
         var baseline = baselineAmount(item, rule);
         var ratio = storeDailyExact != null && baseline > 0 ? storeDailyExact / baseline : null;
         var grade = gradeOf(streak, ratio, businessDays, rule);
-        var base = Number(receivable);
-        var elapsed = elapsedDays(dates);
-        var progress = sorted.length && isFinite(base) && base > 0 ? actual / base : null;
-        var daily = progress != null && elapsed > 0 ? progress / elapsed : null;
         return {
             due: money(due),
             actual: money(actual),
@@ -669,12 +608,6 @@
             lastMiss: lastMiss || '—',
             grade: grade,
             bizLine: bizLineOf(item)
-            progress: daily == null ? '—' : (daily * 100).toFixed(2) + '%',
-            progressRate: daily,
-            elapsed: elapsed,
-            streak: streak,
-            lastMiss: lastMiss || '—',
-            grade: gradeOf(streak, daily, elapsed)
         };
     }
 
@@ -699,7 +632,6 @@
         var daily = global.RbtDailyFulfill;
         return activeDemands().map(function (item) {
             var fact = assessDays(daily.daysOf(item), receivableOf(item), item.amount, item);
-            var fact = assessDays(daily.daysOf(item), receivableOf(item), item.amount);
             return {
                 id: item.code,
                 storeName: item.storeName || '—',
@@ -715,9 +647,6 @@
                 grade: fact.grade,
                 lastMiss: fact.lastMiss,
                 alert: alertText(fact.grade, item.storeName, item.code, fact.streak, fact.gap, fact.progressRate, fact.elapsed, productRule(item))
-                grade: fact.grade,
-                lastMiss: fact.lastMiss,
-                alert: alertText(fact.grade, item.storeName, item.code, fact.streak, fact.gap, fact.progressRate, fact.elapsed)
             };
         });
     }
@@ -731,7 +660,6 @@
         var base = receivableOf(item);
         var line = productRule(item, rule);
         var fact = assessDays(days, base, item && item.amount, item);
-        var fact = assessDays(days, base, item && item.amount);
         var progress = fact.progressRate;
         var elapsed = fact.elapsed;
         var due = fact.due;
@@ -757,18 +685,6 @@
             name: script.name,
             item: item,
             bizLine: bizLineOf(item),
-        if (script.lowProgress) {
-            progress = Number(rule.badProgress) / 100 * 0.8;
-            elapsed = Number(rule.progressStartDays);
-            var amount = base > 0 ? Math.round(base * progress * elapsed * 100) / 100 : 0;
-            due = money(amount);
-            actual = money(amount);
-            gap = remainingOf(item && item.amount, amount);
-        }
-        var grade = gradeOf(script.streak, progress, elapsed, rule);
-        return {
-            name: script.name,
-            item: item,
             streak: script.streak,
             due: due,
             actual: actual,
@@ -778,10 +694,6 @@
             progressRate: progress,
             grade: grade,
             alert: alertText(grade, item && item.storeName, item && item.code, script.streak, gap, progress, elapsed, line)
-            progress: progress == null ? '—' : (progress * 100).toFixed(2) + '%',
-            progressRate: progress,
-            grade: grade,
-            alert: alertText(grade, item && item.storeName, item && item.code, script.streak, gap, progress, elapsed, rule)
         };
     }
 
@@ -794,7 +706,6 @@
         var who = (storeName || '该门店') + ' ' + (code || '');
         var reason = driverText(grade, streak, daily, elapsed, cfg);
         return who + ' ' + reason + '，剩余付款额 ¥' + gap + '。' + alertSentence(grade, cfg);
-        return who + ' ' + reason + '，剩余履行额 ¥' + gap + '。' + alertSentence(grade, cfg);
     }
 
     function rules(cfg) {
@@ -804,9 +715,6 @@
             { grade: '关注', rule: '连续未付款达到 ' + rule.watchStreak + ' 天，' + joinMode(rule.watchJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.watchProgress + '%', alert: rule.watchAlert },
             { grade: '预警', rule: '连续未付款达到 ' + rule.warnStreak + ' 天，' + joinMode(rule.warnJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.warnProgress + '%', alert: rule.warnAlert },
             { grade: '异常', rule: '连续未付款达到 ' + rule.badStreak + ' 天，' + joinMode(rule.badJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.badProgress + '%', alert: rule.badAlert }
-            { grade: '关注', rule: '连续未履行达到 ' + rule.watchStreak + ' 天，' + joinMode(rule.watchJoin) + '日均履行进度低于 ' + rule.watchProgress + '%', alert: rule.watchAlert },
-            { grade: '预警', rule: '连续未履行达到 ' + rule.warnStreak + ' 天，' + joinMode(rule.warnJoin) + '日均履行进度低于 ' + rule.warnProgress + '%', alert: rule.warnAlert },
-            { grade: '异常', rule: '连续未履行达到 ' + rule.badStreak + ' 天，' + joinMode(rule.badJoin) + '日均履行进度低于 ' + rule.badProgress + '%', alert: rule.badAlert }
         ];
     }
 
@@ -1143,6 +1051,5 @@
         products: products,
         baselineModeText: baselineModeText,
         baselinePreview: baselinePreview
-        receivableOf: receivableOf
     };
 })(window);

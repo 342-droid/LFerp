@@ -1189,19 +1189,17 @@
             display: flex;
             flex-direction: column;
             align-items: stretch;
-            gap: 10px;
+            gap: 6px;
             width: 100%;
-            margin: 0 0 10px;
+            margin: 0 0 8px;
             padding: 12px;
             border: 0;
             border-radius: 10px;
             background: #f7f8fa;
             text-align: left;
-            cursor: pointer;
             font: inherit;
         }
-        .rbt-bill__day:active { background: #f0f1f3; }
-        .rbt-bill__day-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .rbt-bill__day-head { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; }
         .rbt-bill__day-date { flex: none; color: #222; font-size: 15px; font-weight: 600; }
         .rbt-bill__day-channel {
             flex: none;
@@ -1214,7 +1212,17 @@
         }
         .rbt-bill__day-stage { flex: none; margin-left: auto; color: #ff7019; font-size: 12px; }
         .rbt-bill__day-stage.is-due { color: #52c41a; }
-        .rbt-bill__day-amt { flex: none; color: #222; font-size: 16px; font-weight: 700; }
+        .rbt-bill__day-stage.is-fail { color: #cf1322; }
+        .rbt-bill__day-amt { flex: none; margin-left: auto; color: #222; font-size: 16px; font-weight: 700; }
+        .rbt-bill__day-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            min-width: 0;
+        }
+        .rbt-bill__day-meta i { flex: none; color: #999; font-size: 12px; font-style: normal; }
+        .rbt-bill__day-meta b { color: #222; font-size: 13px; font-weight: 600; text-align: right; }
         .rbt-bill__day-more { flex: none; color: #c8c9cc; font-size: 18px; line-height: 1; }
         .rbt-bill__day-grid { display: flex; flex-direction: column; }
         .rbt-bill__day-grid span {
@@ -1460,6 +1468,10 @@
         }
         .rbt-pay-logo--ali { background: #1677ff; }
         .rbt-pay-logo--wx { background: #07c160; }
+        .rbt-pay-logo--wallet { background: #ff7019; }
+        .rbt-pay-method small { display: block; margin-top: 2px; color: #999; font-size: 12px; font-weight: 400; }
+        .rbt-pay-method__tip { margin: 10px 0 0; color: #888; font-size: 12px; line-height: 1.5; text-align: left; }
+        .rbt-pwd__demo { margin: 8px 0 0; color: #999; font-size: 12px; }
         .rbt-pay-method span { flex: 1; color: #222; font-size: 16px; }
         .rbt-pay-method em {
             flex: none;
@@ -1699,13 +1711,15 @@
     <script src="../js/business-tag-prototype-store.js"></script>
     <script src="rbt-store-data.js"></script>
     <script src="rbt-settle-ratio.js"></script>
-    <script src="rbt-demand-data.js?v=20261123-paytime"></script>
-    <script src="rbt-contract-sign.js"></script>
+    <script src="../js/basic-settings-contract.js?v=20261128-rbt-sign"></script>
+    <script src="rbt-demand-data.js?v=20261128-rbt-sign"></script>
+    <script src="rbt-contract-sign.js?v=20261202-omit-demand"></script>
     <script src="../js/contract-bodies.js?v=20261120-rbt-read"></script>
-    <script src="rbt-daily-fulfill.js?v=20261123-manual-split"></script>
+    <script src="rbt-daily-fulfill.js?v=20261204-payorder-merge"></script>
     <script src="../js/store-pay-password.js"></script>
-    <script src="rbt-h5-store-app.js?v=20261123-no-remain-copy"></script>
+    <script src="../js/store-wallet-demo.js?v=20261127-wallet"></script>
+    <script src="rbt-h5-store-app.js?v=20261204-payorder-merge"></script>
     <script src="rbt-h5-store-login.js"></script>
-<script src="../js/app-demo-panels.js?v=20261204-sides"></script>
+<script src="../js/app-demo-panels.js?v=20261204-panels"></script>
 </body>
 </html>
