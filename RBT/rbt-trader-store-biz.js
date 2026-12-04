@@ -621,12 +621,6 @@
       };
     });
     var tip = frozen ? '需求已结束，经营数据已冻结，不再跟踪后续营业额。' : '';
-    var rangeTip =
-      '可查看 ' +
-      (windowFrom || '—') +
-      ' 至 ' +
-      (windowTo || '—') +
-      ' 的经营数据：POS 展示堂食／外卖／储值卡营业额，直播与商城展示预计收入。支持查看整体情况或选择日期范围，点击趋势图可查看当日营业额。';
     return {
       ready: true,
       hasSeries: series.length > 0,
@@ -655,9 +649,6 @@
       channels: channels,
       series: series,
       tip: tip
-      tip: frozen
-        ? rangeTip + '需求已结束，经营数据已冻结，不再跟踪后续营业数据。'
-        : rangeTip
     };
   }
 

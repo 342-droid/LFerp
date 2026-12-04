@@ -48,6 +48,9 @@
             ? risk.assessDays(days, base, row.amount)
             : { actual: '', gap: '', progress: '—', grade: '—' };
         if (dailyApi && typeof dailyApi.performanceFact === 'function') fact = dailyApi.performanceFact(row, fact);
+        var parts = dailyApi && typeof dailyApi.settledParts === 'function'
+            ? dailyApi.settledParts(row, fact.actual)
+            : { goods: '', fee: '' };
         return Object.assign({}, row, {
             fulfilledAmount: fact.actual,
             settledGoods: parts.goods,
