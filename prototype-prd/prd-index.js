@@ -309,7 +309,7 @@ window.__PG_PRD_INDEX = {
     },
     {
       "id": "940-门店与仓库档案停启用",
-      "title": "【940】门店与仓库档案停启用",
+      "title": "【940】主体与档案启停用申请及审核",
       "file": "940-门店与仓库档案停启用.md",
       "pages": [
         "MDM/mdm_archive_store.html",

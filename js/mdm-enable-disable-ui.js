@@ -80,7 +80,9 @@
     activeId=id;var s=api.load(),r=s.requests.find(function(x){return x.id===id;});if(!r)return;
     var e=s.entities[r.entityKey],can=audit&&assignedActor()===r.assigned,body='<div class="ed-grid"><div>申请单号：'+esc(r.id)+'</div><div>申请类型：'+esc(api.labels[r.kind]+' · '+verb(r))+'</div><div>对象：'+esc(r.name)+'（'+esc(r.entityId)+'）</div><div>实际状态：'+(e.disabled?'停用':'启用')+'</div><div>申请人：'+esc(r.applicant)+'</div><div>申请时间：'+esc(r.createdAt)+'</div><div>指定审核角色：'+esc(r.assigned)+'</div><div>申请状态：'+status(r)+'</div></div><p>申请原因：'+esc(r.reason)+'</p><h3>审核结果</h3><p>'+esc(r.review==='pending'?'待对应人员审核':r.review==='approved'?'审核通过':'审核驳回')+'；审核人：'+esc(r.reviewer||'—')+'；时间：'+esc(r.reviewedAt||'—')+'</p><p>审核意见：'+esc(r.note||'—')+'</p><h3>检查与执行结果</h3>';
     var current=api.precheck(s,e,r.mode);
-    body+='<p>提交时预检：通过；最新复检时间：'+esc(r.checkedAt||'尚未执行')+'</p>';
+    var snapBlocks=(r.snapshot&&r.snapshot.blocks)||[];
+    body+='<p>提交时预检：'+(snapBlocks.length?'见下列快照':'通过')+'；最新复检时间：'+esc(r.checkedAt||'尚未执行')+'</p>';
+    if(snapBlocks.length)body+='<div class="ed-alert">提交时预检快照'+list(snapBlocks)+'</div>';
     if(r.latestBlocks&&r.latestBlocks.length)body+='<div class="ed-alert ed-alert--error">执行失败'+list(r.latestBlocks)+'</div>';
     else if(r.execution==='success')body+='<div class="ed-alert ed-alert--success">'+verb(r)+'已生效；执行时间：'+esc(r.executedAt)+'</div>';
     if(r.review==='pending'&&current.length)body+='<div class="ed-alert ed-alert--error">当前存在阻断项，审核通过后执行将失败：'+list(current)+'</div>';
@@ -95,7 +97,16 @@
     if(can&&r.contractError)buttons+='<button class="btn btn-primary" id="edRetry">重试合同处理</button>';
     if(!audit)buttons+='<a class="btn btn-primary" href="'+link(id)+'">前往审核中心</a>';
     var m=modal('启停用审核详情',body,buttons);
-    ['Approve','Reject','Retry','Finish'].forEach(function(act){var b=m.querySelector('#ed'+act);if(b)b.onclick=function(){try{b.disabled=true;if(act==='Approve'&&contractView.error)throw Error(contractView.error);if(act==='Approve'||act==='Reject')api.review(id,act==='Approve'?'approve':'reject',m.querySelector('#edReviewNote').value.trim(),assignedActor(),contractView.revision);else api.retry(id,assignedActor(),act==='Finish');renderAudit();applyRows();details(id);}catch(err){b.disabled=false;errors(err);}};});
+    ['Approve','Reject','Retry','Finish'].forEach(function(act){var b=m.querySelector('#ed'+act);if(b)b.onclick=function(){try{
+      b.disabled=true;
+      var noteEl=m.querySelector('#edReviewNote'), note=noteEl?noteEl.value.trim():'';
+      if(act==='Approve'&&contractView.error)throw Error(contractView.error);
+      if(act==='Approve'||act==='Reject')api.review(id,act==='Approve'?'approve':'reject',note,assignedActor(),contractView.revision);
+      else api.retry(id,assignedActor(),act==='Finish');
+      renderAudit();applyRows();details(id);
+      if(act==='Approve')say('已审核通过，并完成复检执行');
+      else if(act==='Reject')say('已驳回申请');
+    }catch(err){b.disabled=false;errors(err);}};});
     var demo=m.querySelector('#edApplyScenario');if(demo)demo.onclick=function(){var v=m.querySelector('#edScenario').value, attrs={'data-check-failed':'0','data-sync-failed':'0','data-rbf-active':'0'};if(v==='unknown')attrs['data-check-failed']='1';if(v==='sync')attrs['data-sync-failed']='1';if(v==='rbf')attrs['data-rbf-active']='1';if(v==='stock'||v==='clear')attrs['data-disable-warns']=v==='stock'?'stock:5':'stock:0';api.patch(r.entityKey,attrs);details(id);};
   }
   function cells(row){return Array.from(row.querySelectorAll('td:not(.lf-row-no-td)'));}
@@ -106,7 +117,8 @@
       var name=(nameEl.querySelector('.subject-name-link')||nameEl.querySelector('a')||nameEl).textContent.trim();
       name=name.replace(/系统默认$/,'').trim();var stateEl=row.querySelectorAll('.status'), st=stateEl[stateEl.length-1];
       if(!id||!name)return;var attrs={};Array.from(row.attributes).forEach(function(a){if(a.name.indexOf('data-')===0)attrs[a.name]=a.value;});
-      rows.push({kind:kind,id:id,name:name,subjectName:kind==='party'?'':c[1].textContent.trim(),disabled:st?/停用|禁用|冻结/.test(st.textContent):false,attrs:attrs});
+      /* 冻结≠停用：启停工作流只认启用／停用（及历史「禁用」文案） */
+      rows.push({kind:kind,id:id,name:name,subjectName:kind==='party'?'':c[1].textContent.trim(),disabled:st?/停用|禁用/.test(st.textContent):false,attrs:attrs});
       row.dataset.edEntity=kind+':'+id;
     });
     /* 始终 register：除名称外还需把 legacy 停用态同步进工作流实体，再 applyRows */
@@ -147,7 +159,7 @@
     if(audit){['edKind','edMode','edStatus','edActor'].forEach(function(id){document.getElementById(id).onchange=function(){pageIndex=1;renderAudit();};});document.getElementById('edSearch').onclick=function(){pageIndex=1;renderAudit();};document.getElementById('edReset').onclick=function(){['edQuery','edKind','edMode','edStatus'].forEach(function(id){document.getElementById(id).value='';});pageIndex=1;renderAudit();};document.getElementById('edPrev').onclick=function(){pageIndex--;renderAudit();};document.getElementById('edNext').onclick=function(){pageIndex++;renderAudit();};renderAudit();var id=new URLSearchParams(location.search).get('request');if(id)details(id);}
     else if(kind){registerRows();var timer;var tbody=document.getElementById('tableBody');if(tbody)new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(registerRows,80);}).observe(tbody,{childList:true,subtree:true});}
   }
-  g.addEventListener('storage',function(e){if([api.KEY,'rbt_h5_fund_demand_v2','lferp_store_disabled_v1','lferp_warehouse_disabled_v1','lferp_supplier_disabled_v1','mdm_archive_status_v1'].includes(e.key)){if(kind)registerRows();renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);}});
+  g.addEventListener('storage',function(e){if([api.KEY,api.KEY+'__entities',api.KEY+'__requests',api.KEY+'__meta','rbt_h5_fund_demand_v2','lferp_store_disabled_v1','lferp_warehouse_disabled_v1','lferp_supplier_disabled_v1','mdm_archive_status_v1'].includes(e.key)){if(kind)registerRows();renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);}});
   /* 同源页内变更只刷新展示，避免 register→save→再 register 循环 */
   g.addEventListener('lferp-enable-disable-change',function(){renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);});
   g.MdmEnableDisableUi={request:request,registerRows:registerRows,applyRows:applyRows,details:details};
