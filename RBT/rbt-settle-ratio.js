@@ -173,155 +173,6 @@
         return !!(item && EDITABLE_STATUSES.indexOf(item.status) >= 0);
     }
 
-    function padDate(value) {
-        return value < 10 ? '0' + value : String(value);
-    }
-
-    function formatDate(date) {
-        return date.getFullYear() + '-' + padDate(date.getMonth() + 1) + '-' + padDate(date.getDate());
-    }
-
-    /* 当天按操作人所在自然日的 0 点。只比较日期。 */
-    function todayText() {
-        var now = new Date();
-        return formatDate(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
-    }
-
-    /* 最早可选次日。今天 12-01 时，最早是 12-02，当天不能选。 */
-    function minEffectiveDate() {
-        var now = new Date();
-        var day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        day.setDate(day.getDate() + 1);
-        return formatDate(day);
-    }
-
-    function isAllowedEffectiveDate(value) {
-        var text = String(value == null ? '' : value).trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
-        var parts = text.split('-');
-        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(date.getTime()) || formatDate(date) !== text) return false;
-        return text >= minEffectiveDate();
-    }
-
-    /* 已生效：生效日为空，或生效日早于、等于今天，取最后一条。待生效：生效日晚于今天，同时只认最后一条。 */
-    function rulesOf(item) {
-        var today = todayText();
-        var versions = item && Array.isArray(item.settleRatioVersions) ? item.settleRatioVersions : [];
-        var effectiveVersion = null;
-        var pendingVersion = null;
-        versions.forEach(function (version) {
-            if (!version || !version.ratios || !version.ratios.length) return;
-            var from = String(version.effectiveFrom || '');
-            if (!from || from <= today) effectiveVersion = version;
-            else pendingVersion = version;
-        });
-        return {
-            today: today,
-            effectiveVersion: effectiveVersion,
-            effectiveRatios: effectiveVersion ? effectiveVersion.ratios : ((item && item.settleRatios) || []),
-            effectiveFrom: effectiveVersion ? String(effectiveVersion.effectiveFrom || '') : '',
-            pendingVersion: pendingVersion
-        };
-    }
-
-    function pendingText(item) {
-        var pending = rulesOf(item).pendingVersion;
-        if (!pending || !pending.effectiveFrom) return '';
-        return '待生效 ' + pending.effectiveFrom;
-    }
-
-    function versionMeta(version) {
-        var parts = [];
-        if (version && version.effectiveFrom) parts.push('生效日期 ' + version.effectiveFrom);
-        if (version && version.operator) parts.push(version.operator);
-        if (version && version.createdAt) parts.push(version.createdAt);
-        if (version && version.reason) parts.push('原因：' + version.reason);
-        return parts.join(' · ');
-    }
-
-    function rulesHtml(item) {
-        var rules = rulesOf(item);
-        if (!rules.effectiveRatios || !rules.effectiveRatios.length) return '';
-        var effectiveMeta = rules.effectiveFrom ? ('生效日期 ' + rules.effectiveFrom) : '自本单起';
-        var html = '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">已生效<span>' + esc(effectiveMeta) + '</span></div>' +
-            tableHtml({ repayMethod: '比例付', settleRatios: rules.effectiveRatios }) + '</section>';
-        if (rules.pendingVersion) {
-            html += '<section class="rbt-ratio-rule is-pending"><div class="rbt-ratio-rule__title">待生效<span>' + esc(versionMeta(rules.pendingVersion)) + '</span></div>' +
-                tableHtml({ repayMethod: '比例付', settleRatios: rules.pendingVersion.ratios }) + '</section>';
-        } else {
-            html += '<section class="rbt-ratio-rule is-empty"><div class="rbt-ratio-rule__title">待生效<span>暂无待生效规则</span></div></section>';
-        }
-        return html;
-    }
-
-    function shiftDate(text, days) {
-        var parts = String(text || '').split('-');
-        if (parts.length < 3) return '';
-        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(date.getTime())) return '';
-        date.setDate(date.getDate() + days);
-        return formatDate(date);
-    }
-
-    /* 已过期：早于当前已生效的版本。待生效不算历史。从近到远排列。 */
-    function historyOf(item) {
-        var rules = rulesOf(item);
-        var versions = item && Array.isArray(item.settleRatioVersions) ? item.settleRatioVersions : [];
-        var past = [];
-        versions.forEach(function (version) {
-            if (!version || !version.ratios || !version.ratios.length) return;
-            if (version === rules.effectiveVersion || version === rules.pendingVersion) return;
-            var from = String(version.effectiveFrom || '');
-            if (from && from > rules.today) return;
-            past.push(version);
-        });
-        past.sort(function (a, b) {
-            var left = String(a.effectiveFrom || '');
-            var right = String(b.effectiveFrom || '');
-            if (left === right) return 0;
-            if (!left) return -1;
-            if (!right) return 1;
-            return left < right ? -1 : 1;
-        });
-        var chain = past.slice();
-        if (rules.effectiveVersion) chain.push(rules.effectiveVersion);
-        return past.map(function (version, index) {
-            var next = chain[index + 1];
-            return {
-                version: version,
-                start: String(version.effectiveFrom || ''),
-                end: next && next.effectiveFrom ? shiftDate(next.effectiveFrom, -1) : ''
-            };
-        }).reverse();
-    }
-
-    function historyRange(row) {
-        if (!row) return '';
-        if (!row.start && row.end) return '自本单起至 ' + row.end;
-        if (row.start && row.end) return row.start + ' 至 ' + row.end;
-        if (row.start) return '生效日期 ' + row.start;
-        return '自本单起';
-    }
-
-    function historyHtml(item) {
-        var rows = historyOf(item);
-        if (!rows.length) {
-            return '<p class="rbt-ratio-history-note">这里只看已经换下去的比例。当前正在用的和还没到生效日的，仍在结算比例详情里。</p>' +
-                '<section class="rbt-ratio-rule is-empty"><div class="rbt-ratio-rule__title">历史比例<span>暂无已过期的结算比例</span></div></section>';
-        }
-        return '<p class="rbt-ratio-history-note">已过期的比例按结束日期从近到远排列。每一段用到生效日的前一天，从生效日当天起改用下一版。</p>' +
-            rows.map(function (row) {
-                var extra = [];
-                if (row.version.operator) extra.push(row.version.operator);
-                if (row.version.createdAt) extra.push(row.version.createdAt);
-                if (row.version.reason) extra.push('原因：' + row.version.reason);
-                var meta = historyRange(row) + (extra.length ? ' · ' + extra.join(' · ') : '');
-                return '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">已过期<span>' + esc(meta) + '</span></div>' +
-                    tableHtml({ repayMethod: '比例付', settleRatios: row.version.ratios }) + '</section>';
-            }).join('');
-    }
-
     function emptyDraft() {
         var draft = {};
         CHANNELS.forEach(function (channel) {
@@ -526,98 +377,29 @@
         }
         ensureEditorStyle();
         closeEditor();
-        var rules = rulesOf(demand);
-        var pending = rules.pendingVersion;
-        var draft = draftFrom(pending ? { repayMethod: '比例付', settleRatios: pending.ratios } : demand);
-        var dateValue = pending && isAllowedEffectiveDate(pending.effectiveFrom) ? pending.effectiveFrom : '';
+        var draft = draftFrom(demand);
         var mask = document.createElement('div');
         mask.className = 'rbt-demand-contract-mask';
         mask.setAttribute('data-rbt-ratio-edit-modal', '1');
         mask.innerHTML =
             '<div class="rbt-demand-contract rbt-ratio-dialog" role="dialog" aria-modal="true" aria-label="修改结算比例">' +
             '<div class="rbt-demand-contract__head">' +
-            '<div><div class="rbt-demand-contract__eyebrow" data-rbt-ratio-eyebrow>修改结算比例</div>' +
+            '<div><div class="rbt-demand-contract__eyebrow">修改结算比例</div>' +
             '<div class="rbt-demand-contract__title">' + esc(demand.code) + '</div>' +
             '<div class="rbt-demand-contract__meta">' + esc(demand.storeName || '') + ' · ' + esc(statusText(demand)) + '</div></div>' +
             '<button type="button" class="rbt-demand-contract__close" data-rbt-ratio-edit-close aria-label="关闭">&times;</button></div>' +
             '<div class="rbt-ratio-dialog__body rbt-review-body">' +
-            '<div data-rbt-ratio-edit-pane>' +
-            rulesHtml(demand) +
-            '<p class="rbt-review-note">下方保存的是待生效规则。已生效比例到生效日当天再切换。同一张单同时只保留一条待生效。</p>' +
             '<div data-rbt-ratio-edit-form></div>' +
-            '<label class="rbt-ratio-date"><span class="rbt-ratio-reason__label"><i>*</i>生效日期</span>' +
-            '<span class="rbt-ratio-date__box">' +
-            '<input type="date" class="' + (dateValue ? '' : 'is-empty') + '" data-rbt-ratio-date min="' + esc(minEffectiveDate()) + '" value="' + esc(dateValue) + '">' +
-            '</span>' +
-            '<span class="rbt-review-note">最早可选次日，当天不能选。生效日前仍按已生效比例执行。</span></label>' +
             '<label class="rbt-ratio-reason"><span class="rbt-ratio-reason__label"><i>*</i>修改原因</span>' +
-            '<textarea data-rbt-ratio-reason maxlength="100" placeholder="请填写修改原因">' + esc(pending && pending.reason || '') + '</textarea></label></div>' +
-            '<div data-rbt-ratio-history-pane hidden>' + historyHtml(demand) + '</div></div>' +
-            '<div class="rbt-review-foot rbt-ratio-foot">' +
-            '<button type="button" class="rbt-demand-contract-link" data-rbt-ratio-history>查看历史比例</button>' +
-            '<div class="rbt-ratio-edit-actions">' +
-            (pending ? '<button type="button" class="btn btn-secondary" data-rbt-ratio-revoke>撤销待生效</button>' : '') +
-            '<button type="button" class="btn btn-secondary" data-rbt-ratio-edit-close>取消</button>' +
-            '<button type="button" class="btn btn-primary" data-rbt-ratio-edit-save>保存</button></div></div></div>';
+            '<textarea data-rbt-ratio-reason maxlength="100" placeholder="请填写修改原因"></textarea></label></div>' +
+            '<div class="rbt-review-foot"><button type="button" class="btn btn-secondary" data-rbt-ratio-edit-close>取消</button>' +
+            '<button type="button" class="btn btn-primary" data-rbt-ratio-edit-save>保存</button></div></div>';
         document.body.appendChild(mask);
         var host = mask.querySelector('[data-rbt-ratio-edit-form]');
         renderEditor(host, draft);
         bindEditor(host, function () { return draft; }, toast);
-        var dateInput = mask.querySelector('[data-rbt-ratio-date]');
-        function paintDate() {
-            if (!dateInput) return;
-            dateInput.classList.toggle('is-empty', !String(dateInput.value || '').trim());
-        }
-        if (dateInput) {
-            dateInput.addEventListener('input', paintDate);
-            dateInput.addEventListener('change', paintDate);
-        }
-        var showingHistory = false;
-        function paintEditorHistory() {
-            var editPane = mask.querySelector('[data-rbt-ratio-edit-pane]');
-            var historyPane = mask.querySelector('[data-rbt-ratio-history-pane]');
-            var eyebrow = mask.querySelector('[data-rbt-ratio-eyebrow]');
-            var historyBtn = mask.querySelector('[data-rbt-ratio-history]');
-            var actions = mask.querySelector('.rbt-ratio-edit-actions');
-            var dialog = mask.querySelector('[role="dialog"]');
-            if (editPane) editPane.hidden = showingHistory;
-            if (historyPane) historyPane.hidden = !showingHistory;
-            if (eyebrow) eyebrow.textContent = showingHistory ? '历史比例' : '修改结算比例';
-            if (historyBtn) historyBtn.textContent = showingHistory ? '返回' : '查看历史比例';
-            if (actions) actions.hidden = showingHistory;
-            if (dialog) dialog.setAttribute('aria-label', showingHistory ? '历史比例' : '修改结算比例');
-        }
-        function finish(saved, message) {
-            closeEditor();
-            toast(message);
-            try {
-                window.dispatchEvent(new CustomEvent('rbt-demand-ratio-saved'));
-            } catch (e) { /* ignore */ }
-            if (options && typeof options.onSaved === 'function') options.onSaved(saved);
-        }
         mask.addEventListener('click', function (event) {
-            if (event.target.closest('[data-rbt-ratio-history]')) {
-                showingHistory = !showingHistory;
-                paintEditorHistory();
-                return;
-            }
-            if (event.target === mask || event.target.closest('[data-rbt-ratio-edit-close]')) {
-                closeEditor();
-                return;
-            }
-            var revoke = event.target.closest('[data-rbt-ratio-revoke]');
-            if (revoke) {
-                if (!window.confirm('确认撤销待生效的结算比例？撤销后仍按已生效比例执行。')) return;
-                var revoked = dataApi && typeof dataApi.revokePendingSettleRatio === 'function'
-                    ? dataApi.revokePendingSettleRatio(demand.code, '王丽')
-                    : null;
-                if (!revoked) {
-                    toast('没有可撤销的待生效规则', 'error');
-                    return;
-                }
-                finish(revoked, '待生效结算比例已撤销');
-                return;
-            }
+            if (event.target === mask || event.target.closest('[data-rbt-ratio-edit-close]')) closeEditor();
             var save = event.target.closest('[data-rbt-ratio-edit-save]');
             if (!save) return;
             var settleRatios = collectEditor(host, draft);
@@ -636,39 +418,20 @@
                 toast('修改原因不超过 100 个字', 'error');
                 return;
             }
-            var dateInput = mask.querySelector('[data-rbt-ratio-date]');
-            var effectiveFrom = dateInput ? String(dateInput.value || '').trim() : '';
-            if (!effectiveFrom) {
-                toast('请选择生效日期', 'error');
-                if (dateInput) dateInput.focus();
-                return;
-            }
-            if (!isAllowedEffectiveDate(effectiveFrom)) {
-                toast('生效日期最早只能选次日', 'error');
-                if (dateInput) dateInput.focus();
-                return;
-            }
-            var fresh = dataApi && typeof dataApi.get === 'function' ? dataApi.get(demand.code) : demand;
-            var currentRules = rulesOf(fresh || demand);
-            var currentPending = currentRules.pendingVersion;
-            var nextText = summary(settleRatios);
-            var effectiveText = summary(currentRules.effectiveRatios);
-            if (nextText === effectiveText) {
-                toast(currentPending ? '与已生效比例相同，请撤销待生效规则' : '结算比例没有变化', 'error');
-                return;
-            }
-            if (currentPending && summary(currentPending.ratios) === nextText && currentPending.effectiveFrom === effectiveFrom && String(currentPending.reason || '') === reason) {
-                toast('待生效规则没有变化', 'error');
+            if (summary(demand.settleRatios) === summary(settleRatios)) {
+                toast('结算比例没有变化', 'error');
                 return;
             }
             var saved = dataApi && typeof dataApi.updateSettleRatios === 'function'
-                ? dataApi.updateSettleRatios(demand.code, settleRatios, '王丽', reason, effectiveFrom)
+                ? dataApi.updateSettleRatios(demand.code, settleRatios, '王丽', reason)
                 : null;
             if (!saved) {
                 toast('保存失败', 'error');
                 return;
             }
-            finish(saved, currentPending ? '待生效结算比例已更新' : '待生效结算比例已保存');
+            closeEditor();
+            toast('结算比例已更新');
+            if (options && typeof options.onSaved === 'function') options.onSaved(saved);
         });
         document.addEventListener('keydown', onEditorKey);
     }
@@ -709,16 +472,7 @@
             '.rbt-demand-contract__close:hover{color:#303133;}',
             '.rbt-ratio-dialog{width:min(840px,96vw);}',
             '.rbt-ratio-dialog__body{padding:16px 20px 20px;overflow:auto;}',
-            '.supplier-detail-section-title .rbt-demand-contract-link{margin-left:12px;font-weight:400;font-size:13px;}',
-            '.rbt-ratio-rule{padding:12px;border:1px solid #ebeef5;border-radius:8px;background:#fafafa;}',
-            '.rbt-ratio-rule+.rbt-ratio-rule{margin-top:12px;}',
-            '.rbt-ratio-rule__title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:14px;font-weight:600;color:#303133;}',
-            '.rbt-ratio-rule__title span{font-weight:400;font-size:12px;color:#909399;}',
-            '.rbt-ratio-rule.is-pending{border-color:#ffe7ba;background:#fffbe6;}',
-            '.rbt-ratio-rule.is-pending .rbt-ratio-rule__title,.rbt-ratio-rule.is-pending .rbt-ratio-rule__title span{color:#d46b08;}',
-            '.rbt-ratio-rule.is-empty .rbt-ratio-rule__title{margin-bottom:0;}',
-            '.rbt-ratio-history-note{margin:0 0 12px;color:#909399;font-size:12px;line-height:1.6;}',
-            '.rbt-ratio-foot{justify-content:space-between;align-items:center;}'
+            '.supplier-detail-section-title .rbt-demand-contract-link{margin-left:12px;font-weight:400;font-size:13px;}'
         ].join('');
         document.head.appendChild(style);
     }
@@ -739,27 +493,11 @@
             '.rbt-pass-label{width:88px;text-align:right;color:#333;font-size:13px;}',
             '.rbt-pass-del{border:0;background:transparent;color:#cf1322;cursor:pointer;font-size:13px;padding:0;}',
             '.rbt-review-note{margin-top:6px;color:#909399;font-size:12px;}',
-            '.rbt-ratio-date{display:block;margin-top:16px;}',
-            '.rbt-ratio-date__box{position:relative;display:inline-flex;align-items:center;width:240px;max-width:100%;height:36px;box-sizing:border-box;border:1px solid #dcdfe6;border-radius:4px;background:#fff;transition:border-color .15s,box-shadow .15s;}',
-            '.rbt-ratio-date__box:hover{border-color:#c0c4cc;}',
-            '.rbt-ratio-date__box:focus-within{border-color:#409eff;box-shadow:0 0 0 2px rgba(64,158,255,.12);}',
-            '.rbt-ratio-date input{position:relative;width:100%;height:34px;margin:0;border:0;outline:none;background:transparent;padding:0 36px 0 12px;box-sizing:border-box;font:inherit;font-size:13px;color:#303133;color-scheme:light;}',
-            '.rbt-ratio-date input::-webkit-datetime-edit{padding:0;line-height:34px;}',
-            '.rbt-ratio-date input::-webkit-datetime-edit-fields-wrapper{padding:0;}',
-            '.rbt-ratio-date input::-webkit-datetime-edit-text{padding:0 2px;}',
-            '.rbt-ratio-date input::-webkit-datetime-edit-year-field,.rbt-ratio-date input::-webkit-datetime-edit-month-field,.rbt-ratio-date input::-webkit-datetime-edit-day-field{padding:0 1px;}',
-            '.rbt-ratio-date input.is-empty::-webkit-datetime-edit,.rbt-ratio-date input.is-empty::-webkit-datetime-edit-text,.rbt-ratio-date input.is-empty::-webkit-datetime-edit-year-field,.rbt-ratio-date input.is-empty::-webkit-datetime-edit-month-field,.rbt-ratio-date input.is-empty::-webkit-datetime-edit-day-field{color:#c0c4cc;}',
-            '.rbt-ratio-date input::-webkit-calendar-picker-indicator{position:absolute;right:8px;top:0;width:28px;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;}',
-            '.rbt-ratio-date__box::after{content:"";position:absolute;right:12px;width:16px;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 16 16\' fill=\'none\' stroke=\'%23909399\' stroke-width=\'1.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Crect x=\'2\' y=\'3\' width=\'12\' height=\'11\' rx=\'1.5\'/%3E%3Cpath d=\'M2 6.5h12M5.5 2v2.5M10.5 2v2.5\'/%3E%3C/svg%3E") center/16px no-repeat;}',
             '.rbt-ratio-reason{display:block;margin-top:16px;padding-top:14px;border-top:1px solid #f0f0f0;}',
             '.rbt-ratio-reason__label{display:block;margin-bottom:8px;color:#303133;font-size:13px;}',
             '.rbt-ratio-reason__label i{margin-right:4px;color:#f56c6c;font-style:normal;}',
             '.rbt-ratio-reason textarea{width:100%;min-height:72px;box-sizing:border-box;border:1px solid #dcdfe6;border-radius:4px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;}',
-            '.rbt-ratio-dialog .rbt-review-note{display:block;margin-top:8px;}',
             '.rbt-review-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid #ebeef5;}',
-            '.rbt-review-foot.rbt-ratio-foot{justify-content:space-between;align-items:center;}',
-            '.rbt-ratio-edit-actions{display:flex;gap:8px;}',
-            '.rbt-ratio-edit-actions[hidden]{display:none;}',
             '.supplier-detail-section-title .rbt-demand-contract-link{margin-left:12px;font-weight:400;font-size:13px;}'
         ].join('');
         document.head.appendChild(style);
@@ -780,13 +518,6 @@
         textLines: textLines,
         tableHtml: tableHtml,
         canEdit: canEdit,
-        todayText: todayText,
-        minEffectiveDate: minEffectiveDate,
-        isAllowedEffectiveDate: isAllowedEffectiveDate,
-        rulesOf: rulesOf,
-        rulesHtml: rulesHtml,
-        historyHtml: historyHtml,
-        pendingText: pendingText,
         emptyDraft: emptyDraft,
         draftFrom: draftFrom,
         renderEditor: renderEditor,

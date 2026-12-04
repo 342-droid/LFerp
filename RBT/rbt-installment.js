@@ -312,7 +312,7 @@
 
     /* 新增、编辑里按商品包金额 50000 试算，和结算测算同一套口径。 */
     function ratePreview(form) {
-        var rule = '冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 贸易商应收 - 贸易商应付。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。';
+        var rule = '冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。服务费 = 总金额 − 商品金额。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 贸易商应收 - 贸易商应付。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。';
         if (!form || !validDecimal(form.storeRate) || !validDecimal(form.traderRate) || !validDecimal(form.providerRate)) return rule;
         var api = window.RbtDemandData;
         var quote = api && typeof api.packageQuote === 'function'
@@ -324,7 +324,9 @@
         }
         /* 冷丰系数小于等于 0 时算不出金额；算得出但冷丰实收小于等于 0 时，试算数字仍展示，并跟上提示。 */
         if (quote.blocked) return LENG_WARN;
-        var sentence = '按商品包金额 50,000 元试算：总金额 ' + yuan(quote.total) +
+        var sentence = '按商品包金额 50,000 元试算：商品金额 ' + yuan(quote.goods) +
+            '，服务费 ' + yuan(quote.fee) +
+            '，总金额 ' + yuan(quote.total) +
             '，贸易商应付 ' + yuan(quote.paid) +
             '，贸易商应收 ' + yuan(quote.receive) +
             '，贸易商收益 ' + yuan(quote.profit) +
@@ -1402,6 +1404,8 @@
                     ? window.RbtDemandData.packageQuote(goods, form.storeRate, form.traderRate, form.providerRate)
                     : null;
                 if (quote && (quote.blocked || !(Number(quote.lengfeng) > 0))) notes.push(LENG_WARN);
+                var quotedGoods = quote && !quote.blocked ? quote.goods : null;
+                var fee = quote && !quote.blocked ? quote.fee : null;
                 var total = quote && !quote.blocked ? quote.total : null;
                 var paid = quote && !quote.blocked ? quote.paid : null;
                 var receive = quote && !quote.blocked ? quote.receive : null;
@@ -1432,6 +1436,8 @@
                 });
                 var days = total != null && daily > 0 ? (total / daily).toFixed(2) + ' 天' : '—';
                 return {
+                    goods: yuanText(quotedGoods),
+                    fee: yuanText(fee),
                     total: yuanText(total),
                     paid: yuanText(paid),
                     receive: yuanText(receive),
