@@ -2,19 +2,46 @@
 (function (g) {
   'use strict';
   var KEY = 'lferp_enable_disable_workflow_v1';
+  var ENT_KEY = KEY + '__entities';
+  var REQ_KEY = KEY + '__requests';
+  var META_KEY = KEY + '__meta';
+  var REQUEST_SEED_VERSION = 1;
   var labels = {store:'门店', warehouse:'仓库', supplier:'供应商', party:'主体', trader:'贸易商', provider:'服务商', carrier:'承运商', live_room:'直播间'};
   function read(key, fallback) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   function now() { return new Date().toLocaleString('sv-SE', {timeZone:'Asia/Shanghai'}); }
   function key(e) { return e.kind + ':' + e.id; }
-  function load() { return read(KEY, {entities:{}, requests:[], version:1}); }
-  function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); g.dispatchEvent(new CustomEvent('lferp-enable-disable-change')); }
+  function load() {
+    var legacy = read(KEY, null);
+    var entities = read(ENT_KEY, null);
+    var requests = read(REQ_KEY, null);
+    var meta = read(META_KEY, null) || {};
+    if (!entities || !requests) {
+      entities = entities || (legacy && legacy.entities) || {};
+      requests = requests || (legacy && legacy.requests) || [];
+      meta = Object.assign({version:1}, legacy || {}, meta);
+      localStorage.setItem(ENT_KEY, JSON.stringify(entities));
+      localStorage.setItem(REQ_KEY, JSON.stringify(requests));
+      localStorage.setItem(META_KEY, JSON.stringify({version:meta.version||1, requestSeedVersion:meta.requestSeedVersion||0}));
+    }
+    return {entities:entities, requests:requests, version:meta.version||1, requestSeedVersion:meta.requestSeedVersion||0};
+  }
+  function persist(s, opts) {
+    opts = opts || {};
+    if (opts.entities !== false) localStorage.setItem(ENT_KEY, JSON.stringify(s.entities || {}));
+    if (opts.requests !== false) localStorage.setItem(REQ_KEY, JSON.stringify(s.requests || []));
+    localStorage.setItem(META_KEY, JSON.stringify({version:s.version||1, requestSeedVersion:s.requestSeedVersion||0}));
+    /* 兼容旧读取方：整包快照仍写 KEY，但档案 register 可选择不覆盖 requests 分键 */
+    localStorage.setItem(KEY, JSON.stringify({entities:read(ENT_KEY, {}), requests:read(REQ_KEY, []), version:s.version||1, requestSeedVersion:s.requestSeedVersion||0}));
+    g.dispatchEvent(new CustomEvent('lferp-enable-disable-change'));
+  }
+  function save(s) { persist(s, {entities:true, requests:true}); }
   function legacyOff(e) {
     var k = e.kind === 'store' ? 'lferp_store_disabled_v1' : e.kind === 'warehouse' ? 'lferp_warehouse_disabled_v1' : 'lferp_supplier_disabled_v1';
     var m = read(k, {}), status = read('mdm_archive_status_v1', {})[key(e)];
     return !!((m[e.id] || m[e.name] || {}).disabled) || ['已禁用','已停用','停用','禁用'].indexOf(status) >= 0;
   }
   function register(rows) {
-    var s=load(), dirty=false;
+    var s=load(), dirty=false, computed={};
     rows.forEach(function(e) {
       var k=key(e), old=s.entities[k];
       var next=Object.assign({},e,old || {}, {name:e.name,subjectName:e.subjectName || (old && old.subjectName) || '',attrs:Object.assign({},e.attrs,old && old.attrs)});
@@ -22,10 +49,21 @@
       if (!pending(s,k)) next.disabled=legacyOff(next);
       else if (!old && legacyOff(e)) next.disabled=true;
       if (!old || old.name!==next.name || old.subjectName!==next.subjectName || !!old.disabled!==!!next.disabled || JSON.stringify(old.attrs||{})!==JSON.stringify(next.attrs||{})) dirty=true;
+      computed[k]=next;
       s.entities[k]=next;
     });
     if (autoReject(s)) dirty=true;
-    if (dirty) save(s);
+    if (!dirty) return;
+    /* 只持久化实体；申请列表始终取磁盘最新，避免覆盖刚审核通过的结果 */
+    var latest=load();
+    Object.keys(computed).forEach(function(k) {
+      var old=latest.entities[k], next=Object.assign({}, computed[k]);
+      if (pending(latest,k) && old) next.disabled=old.disabled;
+      else if (!pending(latest,k)) next.disabled=legacyOff(next);
+      latest.entities[k]=next;
+    });
+    var rejected=autoReject(latest);
+    persist(latest, {entities:true, requests:rejected});
   }
   function entities(s) { return Object.values((s || load()).entities); }
   function related(s,p) { return entities(s).filter(function(e) { return e.kind!=='party' && (e.subjectId===p.id || e.subjectName===p.name); }); }
@@ -161,7 +199,13 @@
     r.review=decision==='approve'?'approved':'rejected';r.note=note;r.reviewer=actor;r.reviewedAt=now();
     r.logs.push({at:now(),text:actor+(decision==='approve'?'审核通过':'审核驳回')+(note?'：'+note:'')});
     if(decision==='approve')run(s,r);
-    save(s);return r;
+    /* 申请写入独立分键；实体取当前计算结果，避免被档案页旧快照带回 */
+    var latest=load(), idx=latest.requests.findIndex(function(x){return x.id===id;});
+    if(idx<0){latest.requests.unshift(r);idx=0;}
+    latest.requests[idx]=r;
+    if(s.entities[r.entityKey]) latest.entities[r.entityKey]=s.entities[r.entityKey];
+    autoReject(latest);
+    save(latest);return r;
   }
   function retry(id,actor,close) {
     var s=refresh(),r=s.requests.find(function(x){return x.id===id;});
@@ -172,9 +216,29 @@
     save(s);return r;
   }
   function patch(k,attrs){var s=load();if(!s.entities[k])throw Error('档案不存在');s.entities[k].attrs=Object.assign({},s.entities[k].attrs,attrs);save(s);}
+  function seedRequests() {
+    var demos=(g.MdmEnableDisableRequestSeed||[]).slice();
+    if(!demos.length)return;
+    var s=load();
+    if((s.requestSeedVersion||0)>=REQUEST_SEED_VERSION)return;
+    var have={};s.requests.forEach(function(r){have[r.id]=true;});
+    demos.forEach(function(r){
+      if(have[r.id])return;
+      s.requests.push(JSON.parse(JSON.stringify(r)));
+      var e=s.entities[r.entityKey];
+      if(!e)return;
+      /* 示例申请与对象实际状态对齐，避免一点“通过”就因状态不一致执行失败 */
+      if(r.review==='pending') e.disabled=r.mode==='enable';
+      else if(r.review==='approved' && r.execution==='success') e.disabled=r.mode==='disable';
+    });
+    s.requests.sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
+    s.requestSeedVersion=REQUEST_SEED_VERSION;
+    save(s);
+  }
   g.MdmEnableDisable={KEY:KEY,labels:labels,key:key,load:refresh,register:register,entities:entities,related:related,precheck:precheck,pending:pending,submit:submit,review:review,retry:retry,patch:patch,syncLegacy:syncLegacy,contractPlan:contractPlan,contractRevision:contractRevision};
   var seeds=(g.MdmEnableDisableSeed||[]).slice();
   ['trader','provider'].forEach(function(kind){var api=g[kind==='trader'?'MdmTraderArchiveStore':'MdmProviderArchiveStore'];if(api)api.list().forEach(function(x){seeds.push({kind:kind,id:x.id,name:x.name,subjectId:x.subjectId,subjectName:x.subjectName,disabled:false,attrs:{}});});});
   register(seeds);
-  g.addEventListener('storage',function(ev){if(ev.key===KEY)refresh();});
+  seedRequests();
+  g.addEventListener('storage',function(ev){if([KEY,ENT_KEY,REQ_KEY,META_KEY].indexOf(ev.key)>=0)refresh();});
 })(window);
