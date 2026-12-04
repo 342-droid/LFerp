@@ -1,10 +1,54 @@
 {
-  "latestSha": "e23d311bf3ab412244cc55751da0ab50c9f89f2d",
-  "total": 781,
+  "latestSha": "352734aaaf41982278f0b87ad67a51326875ae4c",
+  "total": 782,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "352734a",
+          "type": "fix",
+          "text": "门店详情标题展示停用标并补强停用样式",
+          "author": "u ｌ",
+          "time": "16:29",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "text": "停用验收开关生效后，顶栏店名旁显示「停用」标"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "「停用」标改为橙色胶囊样式，停用排行项更易辨认"
+            }
+          ]
+        },
         {
           "sha": "e23d311",
           "type": "feat",
