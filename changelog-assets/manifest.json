@@ -3406,6 +3406,13 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "8af80c7|SCM/omni_inventory.html": {
+    "before": "changelog-assets/8af80c7/SCM__omni_inventory.html.before.jpg",
+    "after": "changelog-assets/8af80c7/SCM__omni_inventory.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
   "8ea921a|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,
     "status": "diff",
@@ -6616,6 +6623,158 @@
     "before": "changelog-assets/e2156c1/user-app__h5__points-detail.html.before.jpg",
     "after": "changelog-assets/e2156c1/user-app__h5__points-detail.html.after.jpg",
     "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/points-mall.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__points-mall.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__points-mall.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/points-order-confirm.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__points-order-confirm.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__points-order-confirm.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/points-product-detail.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__points-product-detail.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__points-product-detail.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/points-rule-desc.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__points-rule-desc.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__points-rule-desc.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/product-detail.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__product-detail.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__product-detail.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/profile-edit.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__profile-edit.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__profile-edit.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/profile.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__profile.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__profile.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/redpack-claim.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__redpack-claim.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__redpack-claim.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/redpack-records.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__redpack-records.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__redpack-records.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/report-records.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__report-records.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__report-records.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/restock.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__restock.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__restock.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/scan-store.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__scan-store.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__scan-store.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/set-password.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__set-password.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__set-password.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/settings-more.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__settings-more.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__settings-more.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/settings.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__settings.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__settings.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-bind-card-confirm.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-bind-card-scan.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-bind-card.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-pay-password.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-recharge.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-wallet.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-withdraw-records.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/store-withdraw.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "e2156c1|user-app/h5/switch-address.html": {
+    "before": "changelog-assets/e2156c1/user-app__h5__switch-address.html.before.jpg",
+    "after": "changelog-assets/e2156c1/user-app__h5__switch-address.html.after.jpg",
+    "regions": 3,
     "status": "diff",
     "date": "2026-12-04"
   },

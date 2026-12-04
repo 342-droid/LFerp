@@ -1,10 +1,30 @@
 {
-  "latestSha": "e2156c13148bc3e30be915fa171350acc06112fb",
-  "total": 716,
+  "latestSha": "8af80c798e98e719c16c31ea03bf48b1c93f762a",
+  "total": 717,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "8af80c7",
+          "type": "feat",
+          "text": "全渠道库存查询增加可售库存",
+          "author": "342-droid",
+          "time": "13:39",
+          "pages": [
+            {
+              "file": "SCM/omni_inventory.html",
+              "module": "冷丰WMS",
+              "title": "全渠道库存查询"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/omni_inventory.html",
+              "text": "列表和导出最后一列增加可售库存，按当前库存减去出库预占和冻结库存计算；调账后该列同步更新"
+            }
+          ]
+        },
         {
           "sha": "e2156c1",
           "type": "feat",
