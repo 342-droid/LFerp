@@ -4,7 +4,7 @@
  */
 (function (global) {
   var KEY = 'sa_live_promo_session_v1';
-  /* 丰银宝本店暂停营业验收（不依赖 C 端是否允许暂停默认店） */
+  /* 丰银宝本店停用验收（不依赖 C 端是否允许暂停默认店） */
   var PAUSE_DEMO_KEY = 'sa_store_pause_demo_v1';
   /* 与门店档案编码一致 */
   var STAFF_STORE_ID = 'HGH00002';
@@ -136,11 +136,12 @@
     var store = getStore(info.storeId);
     if (!store) return false;
     var demo = readPauseDemo();
-    if (demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
+    if (new URLSearchParams(location.search).get("enableDisableDemo") === "1" && demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
     return isStoreDisabledMeta(store);
   }
 
   function mountPauseDemoPanel() {
+    if (new URLSearchParams(location.search).get("enableDisableDemo") !== "1") return;
     if (document.getElementById('sa-store-pause-demo')) return;
     var info = identity();
     var demo = readPauseDemo();
@@ -148,19 +149,19 @@
     var panel = document.createElement('div');
     panel.id = 'sa-store-pause-demo';
     panel.className = 'sa-lp-demo sa-lp-demo--pause';
-    panel.setAttribute('aria-label', '暂停营业验收开关');
+    panel.setAttribute('aria-label', '停用验收开关');
     panel.innerHTML =
-      '<div class="sa-lp-demo__title">暂停营业验收开关</div>' +
+      '<div class="sa-lp-demo__title">停用验收开关</div>' +
       '<label class="sa-lp-demo__row">本店状态' +
       '<select id="saPauseDemoStatus">' +
       '<option value="on"' +
       (!pausedNow ? ' selected' : '') +
-      '>营业中</option>' +
+      '>启用</option>' +
       '<option value="off"' +
       (pausedNow ? ' selected' : '') +
-      '>暂停营业</option>' +
+      '>停用</option>' +
       '</select></label>' +
-      '<p class="sa-lp-demo__hint">暂停后顶栏灰态+「暂停营业」标与横幅；禁开直播/进货；履约核销充值提现仍可用。</p>' +
+      '<p class="sa-lp-demo__hint">暂停后顶栏灰态+「停用」标与横幅；禁开直播/进货；履约核销充值提现仍可用。</p>' +
       '<button type="button" class="sa-lp-demo__apply" id="saPauseDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var apply = document.getElementById('saPauseDemoApply');
@@ -328,7 +329,7 @@
         (s.id === info.storeId ? ' selected' : '') +
         '>' +
         esc(s.name) +
-        (off ? '（暂停营业）' : '') +
+        (off ? '（停用）' : '') +
         '</option>'
       );
     }).join('');

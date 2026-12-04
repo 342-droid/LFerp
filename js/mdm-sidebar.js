@@ -118,6 +118,7 @@
     ];
 
     const auditItems = [
+        { href: 'mdm_audit_enable_disable.html', text: '启停用审核' },
         { href: 'mdm_audit_store_registration.html', text: '入驻审核' },
         { href: 'mdm_audit_store_registration.html#onboarding-review', text: '进件审核' }
     ];

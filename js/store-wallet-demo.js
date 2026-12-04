@@ -675,7 +675,7 @@
 
   /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提） */
   function applyRecharge(amount, meta) {
-    /* 暂停营业仍允许充值（门店可能欠平台款） */
+    /* 停用仍允许充值（门店可能欠平台款） */
     var amt = round2(amount);
     var d = normalizeRechargeDaily(load());
     var singleLimit = Number(d.rechargeSingleLimit || 5000);
@@ -896,9 +896,9 @@
    * meta: { balanceAmount, pointsAmount, channel }
    */
   function freezeRestockPay(meta) {
-    /* 暂停营业不可进货，故拦截进货支付冻结 */
+    /* 停用不可进货，故拦截进货支付冻结 */
     if (isStoreServiceDisabled(meta)) {
-      return { ok: false, message: '本门店已暂停营业，暂不可进货', snapshot: snapshot() };
+      return { ok: false, message: '本门店已停用，暂不可进货', snapshot: snapshot() };
     }
     var d = load();
     if (d.freezeRecord) {
@@ -928,7 +928,7 @@
   /** 三方回调成功后：解冻并划拨余额、记流水（积分由收银台侧扣减） */
   function commitRestockPayFreeze(meta) {
     if (isStoreServiceDisabled(meta)) {
-      return { ok: false, message: '本门店已暂停营业，暂不可进货', snapshot: snapshot() };
+      return { ok: false, message: '本门店已停用，暂不可进货', snapshot: snapshot() };
     }
     var d = load();
     var rec = d.freezeRecord;
@@ -998,7 +998,7 @@
    */
   function applyRestockPay(balanceAmount, meta) {
     if (isStoreServiceDisabled(meta) && Number(balanceAmount) > 0) {
-      return Object.assign(snapshot(), { ok: false, message: '本门店已暂停营业，暂不可进货' });
+      return Object.assign(snapshot(), { ok: false, message: '本门店已停用，暂不可进货' });
     }
     var amt = round2(balanceAmount);
     if (amt <= 0) return snapshot();

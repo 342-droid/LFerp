@@ -16,13 +16,13 @@
       { id: 'S-CN', name: '城南生鲜店', scope: 'current', archiveId: 'TSN00001' },
       { id: 'S-HP', name: '湖畔优选店', scope: 'current', archiveId: 'BJS00001' },
       { id: 'S-BJ', name: '滨江鲜选店', scope: 'current', archiveId: 'SHA00001' },
-      { id: 'S-XX', name: '西溪社区店', scope: 'current', archiveId: 'HGH00001' },
+      { id: 'S-XX', name: '西溪社区店', scope: 'current', archiveId: 'HGH00002' },
       { id: 'S-TEST', name: '测试门店', scope: 'current' },
       { id: 'S-DC', name: '东城交接店', scope: 'history' }
     ];
   }
 
-  /** 是否暂停营业：读门店档案停用表（含 archiveId / 本店 id / 名称） */
+  /** 是否停用：读门店档案停用表（含 archiveId / 本店 id / 名称） */
   function isStorePaused(store) {
     if (!store) return false;
     var meta = { id: store.id, storeId: store.id, name: store.name };

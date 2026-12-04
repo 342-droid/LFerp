@@ -1,9 +1,9 @@
 /**
  * 门店档案 / 仓库档案 · 启停预检弹窗（原型）
- * 门店：暂停营业 / 重新营业（软暂停：已付履约继续，禁新下单）
+ * 门店：停用 / 启用（软暂停：已付履约继续，禁新下单）
  * 仓库：停用 / 启用（未处理内容硬阻断）
  * 共享状态：
- * - lferp_store_disabled_v1：供 C 端选店拦截（disabled=暂停营业）
+ * - lferp_store_disabled_v1：供 C 端选店拦截（disabled=停用）
  * - lferp_warehouse_disabled_v1：业务伙伴仓库档案权威启停，仓储侧履约副本同步读取
  */
 (function (global) {
@@ -212,7 +212,7 @@
         message:
           '存在 ' +
           warns.pendingPay +
-          ' 笔待支付订单：暂停成功后自提单系统关闭并告知用户；原链路有效的快递到家订单可继续支付'
+          ' 笔待支付订单：停用成功后自提单系统关闭并告知用户；原链路有效的快递到家订单可继续支付'
       });
     }
     if (fulfill > 0) {
@@ -221,25 +221,25 @@
         message:
           '仍有 ' +
           fulfill +
-          ' 笔已付未完结零售（待接单及之后）：暂停后继续履约，不阻断暂停营业'
+          ' 笔已付未完结零售（待接单及之后）：停用后继续履约，不阻断停用'
       });
     }
     if (proxy > 0) {
       warnings.push({
         code: 'W-proxy',
-        message: '仍有 ' + proxy + ' 笔未完结代采：暂停后可继续处理'
+        message: '仍有 ' + proxy + ' 笔未完结代采：停用后可继续处理'
       });
     }
     if (aftersale > 0) {
       warnings.push({
         code: 'W-as',
-        message: '仍有 ' + aftersale + ' 笔未完结售后：暂停后可继续处理'
+        message: '仍有 ' + aftersale + ' 笔未完结售后：停用后可继续处理'
       });
     }
     if (withdraw > 0) {
       warnings.push({
         code: 'W-wd',
-        message: '仍有 ' + withdraw + ' 笔处理中提现：暂停后可继续'
+        message: '仍有 ' + withdraw + ' 笔处理中提现：停用后可继续'
       });
     }
     if (warns.bind > 0) {
@@ -248,22 +248,22 @@
         message:
           '仍有 ' +
           warns.bind +
-          ' 名绑定客户；暂停后引导用户自选其他已绑定营业中门店，无可选门店时切至系统默认门店并告知'
+          ' 名绑定客户；停用后引导用户自选其他已绑定启用门店，无可选门店时切至系统默认门店并告知'
       });
     }
     if (warns.balance > 0) {
       warnings.push({
         code: 'W-bal',
-        message: '钱包可用余额 ¥' + warns.balance + '：暂停后可充值、提现与余额支付；用户不可再经本店新下单'
+        message: '钱包可用余额 ¥' + warns.balance + '：停用后可充值、提现与余额支付；用户不可再经本店新下单'
       });
     }
     warnings.push({
       code: 'W-biz',
-      message: '暂停后禁止新零售/代采/直播下单及扫码进店；工作台不可开直播、不可进货；履约/核销/充值/提现保留'
+      message: '停用后禁止新零售/代采/直播下单及扫码进店；工作台不可开直播、不可进货；履约/核销/充值/提现保留'
     });
     warnings.push({
       code: 'W-wh',
-      message: '关联仓库不会因本店暂停营业而关闭'
+      message: '关联仓库不会因本店停用而关闭'
     });
     return {
       canDisable: hardBlocks.length === 0,
@@ -291,7 +291,7 @@
         return s.trim();
       })
       .filter(Boolean);
-    /* 引用门店：仅「营业中」计入阻断；均已暂停营业或已改绑则不阻断 */
+    /* 引用门店：仅「启用」计入阻断；均已停用或已改绑则不阻断 */
     var activeRefNames = refNames.filter(function (n) {
       return !isStoreDisabledByMeta({ name: n });
     });
@@ -302,11 +302,11 @@
         message:
           '仍有 ' +
           activeRefCount +
-          ' 家营业中门店引用该仓库' +
+          ' 家启用门店引用该仓库' +
           (activeRefNames.length
             ? '（' + activeRefNames.slice(0, 3).join('、') + (activeRefNames.length > 3 ? '…' : '') + '）'
             : '') +
-          '，请先暂停相关门店或改绑履约仓后再停用仓库',
+          '，请先停用相关门店或改绑履约仓后再停用仓库',
         count: activeRefCount,
         jumpHint: '门店档案'
       });
@@ -314,7 +314,7 @@
       warnings.push({
         code: 'W-ref-paused',
         message:
-          '引用门店均已暂停营业（' +
+          '引用门店均已停用（' +
           refNames.slice(0, 3).join('、') +
           (refNames.length > 3 ? '…' : '') +
           '），不阻断停仓；停店不会自动停仓'
@@ -393,11 +393,6 @@
         '<input type="checkbox" id="mdmArchEdAck" style="margin-top:3px">' +
         '<span id="mdmArchEdAckText">我已知晓停用影响，并确认已评估上述风险</span>' +
         '</label>' +
-        '<div class="form-group" style="margin-bottom:0">' +
-        '<label style="display:block;margin-bottom:6px;font-size:13px">输入名称确认 <span style="color:#f5222d">*</span></label>' +
-        '<input id="mdmArchEdNameConfirm" type="text" autocomplete="off" placeholder="" style="width:100%;height:36px;border:1px solid #ddd;border-radius:4px;padding:0 8px;box-sizing:border-box">' +
-        '<div style="margin-top:4px;font-size:12px;color:#999">请输入「<span id="mdmArchEdNameHint"></span>」以确认</div>' +
-        '</div>' +
         '</div>' +
         '<div id="mdmArchEdEnableBody" style="display:none;font-size:13px;color:#555"></div>' +
         '</div>' +
@@ -471,40 +466,38 @@
     var formEl = document.getElementById('mdmArchEdForm');
     var enableBody = document.getElementById('mdmArchEdEnableBody');
     var okBtn = document.getElementById('mdmArchEdOk');
-    var nameInput = document.getElementById('mdmArchEdNameConfirm');
-    var nameHint = document.getElementById('mdmArchEdNameHint');
     var ack = document.getElementById('mdmArchEdAck');
     var reasonSel = document.getElementById('mdmArchEdReason');
     var reasonOther = document.getElementById('mdmArchEdReasonOther');
     var entityName = String(opts.entityName || '').trim();
     var isDisable = opts.mode !== 'enable';
     var isStore = opts.entityType === 'store';
-    var pauseVerb = isStore ? '暂停营业' : '停用';
-    var resumeVerb = isStore ? '重新营业' : '启用';
+    var pauseVerb = isStore ? '停用' : '停用';
+    var resumeVerb = isStore ? '启用' : '启用';
     document.getElementById('mdmArchEdCancel').style.display = '';
     var precheck = opts.precheck || { canDisable: true, hardBlocks: [], warnings: [] };
     var reasonLabel = document.getElementById('mdmArchEdReasonLabel');
     var ackText = document.getElementById('mdmArchEdAckText');
-    if (reasonLabel) reasonLabel.textContent = isStore ? '暂停原因' : '停用原因';
+    if (reasonLabel) reasonLabel.textContent = isStore ? '停用原因' : '停用原因';
     if (ackText) {
       ackText.textContent = isStore
-        ? '我已知晓暂停营业影响，并确认已评估上述风险'
+        ? '我已知晓停用影响，并确认已评估上述风险'
         : '我已知晓停用影响，并确认已评估上述风险';
     }
 
     titleEl.textContent = isDisable
       ? opts.entityType === 'warehouse'
         ? '停用仓库'
-        : '暂停营业'
+        : '停用'
       : opts.entityType === 'warehouse'
         ? '启用仓库'
-        : '重新营业';
+        : '启用';
 
     if (!isDisable) {
       leadEl.textContent =
         opts.lead ||
         (isStore
-          ? '确认「' + entityName + '」重新营业？恢复后用户可再次通过本店下单；不会自动把已切走的用户切回。'
+          ? '确认「' + entityName + '」启用？恢复后用户可再次通过本店下单；不会自动把已切走的用户切回。'
           : '确认启用「' + entityName + '」？启用后恢复经营/作业能力。');
       hardEl.style.display = 'none';
       warnEl.style.display = 'none';
@@ -524,8 +517,8 @@
     leadEl.textContent =
       opts.lead ||
       (opts.entityType === 'warehouse'
-        ? '停用后该仓不再承接新的分配/出入库；仓储侧履约仓库同步为停用；仅当无营业中门店引用（引用门店均已暂停或已改绑）且无未处理内容时可停仓。'
-        : '暂停营业后用户不可再经本店新下单；已付订单继续履约；可充值/提现/余额支付；待支付自提单系统关闭并告知用户；关联仓库不联动停用。');
+        ? '停用后该仓不再承接新的分配/出入库；仓储侧履约仓库同步为停用；仅当无启用门店引用（引用门店均已停用或已改绑）且无未处理内容时可停仓。'
+        : '停用后用户不可再经本店新下单；已付订单继续履约；可充值/提现/余额支付；待支付自提单系统关闭并告知用户；关联仓库不联动停用。');
 
     hardEl.innerHTML = listHtml('无法' + pauseVerb + '，请先处理：', precheck.hardBlocks, 'hard');
     hardEl.style.display = precheck.hardBlocks.length ? 'block' : 'none';
@@ -550,16 +543,9 @@
     document.getElementById('mdmArchEdReasonOtherWrap').style.display = 'none';
     reasonOther.value = '';
     ack.checked = false;
-    nameHint.textContent = entityName;
-    nameInput.value = '';
-    nameInput.placeholder = '请输入 ' + entityName;
     okBtn.onclick = function () {
       if (!ack.checked) {
         if (typeof showToast === 'function') showToast('请勾选已知晓' + pauseVerb + '影响', 'error');
-        return;
-      }
-      if (String(nameInput.value || '').trim() !== entityName) {
-        if (typeof showToast === 'function') showToast('请正确输入名称以确认', 'error');
         return;
       }
       var reason = reasonSel.value;
@@ -587,35 +573,35 @@
     modal.style.display = 'block';
   }
 
-  /** 面向 C 端用户的可读文案（不展示暂停原因） */
+  /** 面向 C 端用户的可读文案（不展示停用原因） */
   function userFacingDisabledCopy(storeName) {
     var name = String(storeName || '该门店').trim() || '该门店';
     return {
-      title: '门店已暂停营业',
+      title: '门店已停用',
       scan:
         '「' +
         name +
-        '」已暂停营业，暂时无法进入。请选择其他门店继续购物。',
+        '」已停用，暂时无法进入。请选择其他门店继续购物。',
       switch:
         '「' +
         name +
-        '」已暂停营业，无法切换到这家店。请选择其他门店。',
+        '」已停用，无法切换到这家店。请选择其他门店。',
       current:
         '您当前所在的「' +
         name +
-        '」已暂停营业。请选择其他已绑定门店继续购物。',
+        '」已停用。请选择其他已绑定门店继续购物。',
       choose:
         '「' +
         name +
-        '」已暂停营业。请选择其他已绑定门店下单。',
+        '」已停用。请选择其他已绑定门店下单。',
       fallbackDefault:
         '「' +
         name +
-        '」已暂停营业，暂无其他可选门店，已为您切换至默认门店。',
+        '」已停用，暂无其他可选门店，已为您切换至默认门店。',
       retryLater: '暂时无法完成切店，请稍后重试。',
       staffBanner:
-        '本门店已暂停营业：不可开直播、不可进货；履约/核销/充值/提现仍可操作；用户端不可经本店新下单。',
-      bdBanner: '当前切入的门店已暂停营业。用户无法进入该店；请切换到其他营业中的门店开展业务。'
+        '本门店已停用：不可开直播、不可进货；履约/核销/充值/提现仍可操作；用户端不可经本店新下单。',
+      bdBanner: '当前切入的门店已停用。用户无法进入该店；请切换到其他启用的门店开展业务。'
     };
   }
 

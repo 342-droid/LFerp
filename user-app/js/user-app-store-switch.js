@@ -325,7 +325,7 @@
     }
     if (preferred && !isStoreDisabled(preferred)) return preferred;
 
-    /* 当前店已暂停：有其他已绑定营业中门店 → 用户自选；否则切默认并告知 */
+    /* 当前店已暂停：有其他已绑定启用门店 → 用户自选；否则切默认并告知 */
     var enabledBound = scanned
       .map(getCatalogById)
       .filter(function (s) {
@@ -333,7 +333,7 @@
       });
     var copy = disabledCopy(preferred || { name: '该门店' });
     if (enabledBound.length >= 1) {
-      /* 仅列已绑定且营业中的非默认门店；默认店不参与自选，只作无绑定时的兜底 */
+      /* 仅列已绑定且启用的非默认门店；默认店不参与自选，只作无绑定时的兜底 */
       var pickList = enabledBound.map(function (s) {
         return Object.assign({}, s, { isSystemDefault: false });
       });
@@ -366,7 +366,7 @@
         message:
           '「' +
           ((preferred && preferred.name) || '原门店') +
-          '」已暂停营业，暂无其他可选门店，已为您切换至默认门店「' +
+          '」已停用，暂无其他可选门店，已为您切换至默认门店「' +
           next.name +
           '」。',
         primaryText: '我知道了'
@@ -439,12 +439,12 @@
     }
     var name = (store && store.name) || '该门店';
     return {
-      title: '门店已暂停营业',
-      scan: '「' + name + '」已暂停营业，暂时不能进入。请选择其他门店继续购物。',
-      switch: '「' + name + '」已暂停营业，无法切换到这家店。',
-      current: '您当前所在的「' + name + '」已暂停营业。请选择其他已绑定门店。',
-      choose: '「' + name + '」已暂停营业。请选择其他已绑定门店下单。',
-      fallbackDefault: '「' + name + '」已暂停营业，暂无其他可选门店，已为您切换至默认门店。',
+      title: '门店已停用',
+      scan: '「' + name + '」已停用，暂时不能进入。请选择其他门店继续购物。',
+      switch: '「' + name + '」已停用，无法切换到这家店。',
+      current: '您当前所在的「' + name + '」已停用。请选择其他已绑定门店。',
+      choose: '「' + name + '」已停用。请选择其他已绑定门店下单。',
+      fallbackDefault: '「' + name + '」已停用，暂无其他可选门店，已为您切换至默认门店。',
       retryLater: '暂时无法完成切店，请稍后重试。'
     };
   }
@@ -452,10 +452,10 @@
   function showDisabledToast(msg) {
     var el = $('saToast');
     if (!el) {
-      if (typeof showToast === 'function') showToast(msg || '该门店已暂停营业，请选择其他门店', 'error');
+      if (typeof showToast === 'function') showToast(msg || '该门店已停用，请选择其他门店', 'error');
       return;
     }
-    el.textContent = msg || '该门店已暂停营业，请选择其他门店';
+    el.textContent = msg || '该门店已停用，请选择其他门店';
     el.hidden = false;
     clearTimeout(showDisabledToast._t);
     showDisabledToast._t = setTimeout(function () {
@@ -505,14 +505,14 @@
       if (biz && biz.hoursText) {
         return {
           open: !!biz.open,
-          statusText: biz.statusText || (biz.open ? '营业中' : '休息中'),
+          statusText: biz.statusText || (biz.open ? '启用' : '休息中'),
           hoursText: biz.hoursText
         };
       }
     }
     return {
       open: true,
-      statusText: '营业中',
+      statusText: '启用',
       hoursText: (store && store.hours) || '08:00-22:00'
     };
   }
@@ -678,7 +678,7 @@
       '<option value="1">1 家</option>' +
       '<option value="2">大于 1 家</option>' +
       '</select></label>' +
-      '<label class="ua-rg-demo__row">模拟暂停营业' +
+      '<label class="ua-rg-demo__row">模拟停用' +
       '<select id="uaStoreDemoDisabled">' +
       '<option value="">无</option>' +
       pauseableDemoStores()
@@ -711,8 +711,8 @@
       apply.addEventListener('click', function () {
         var disabledId = (disabledSel && disabledSel.value) || '';
         if (disabledId && isSystemDefaultId(disabledId)) {
-          if (typeof showToast === 'function') showToast('系统默认门店不可暂停营业', 'error');
-          else window.alert('系统默认门店不可暂停营业');
+          if (typeof showToast === 'function') showToast('系统默认门店不可停用', 'error');
+          else window.alert('系统默认门店不可停用');
           return;
         }
         var scanCount = (scanSel && scanSel.value) || '0';
