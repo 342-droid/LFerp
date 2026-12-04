@@ -591,9 +591,8 @@
     cur.rows.forEach(function (o) {
       var c = commissionOf(o);
       if (c.amount == null || c.bucket === 'abnormal' || !c.bucket) return;
-      var name = storeById(o.store).name;
-      if (!byStore[name]) byStore[name] = 0;
-      byStore[name] = K().add(byStore[name], c.amount);
+      var id = o.store;
+      byStore[id] = K().add(byStore[id] || 0, c.amount);
       var src = sourceName(o.channel);
       if (!bySource[src]) bySource[src] = 0;
       bySource[src] = K().add(bySource[src], c.amount);
@@ -608,10 +607,10 @@
       pending: cur.pending,
       settled: cur.settled,
       delta: K().deltaPack(cur.total, prev.total),
-      byStore: Object.keys(byStore).map(function (name) {
-        return { name: name, amount: byStore[name] };
+      byStore: Object.keys(byStore).map(function (id) {
+        return { id: id, name: storeById(id).name, amount: byStore[id] };
       }).sort(function (a, b) {
-        return b.amount - a.amount;
+        return b.amount - a.amount || a.id.localeCompare(b.id);
       }),
       bySource: ['商城', '直播'].map(function (name) {
         return { name: name, amount: Object.prototype.hasOwnProperty.call(bySource, name) ? bySource[name] : 0 };

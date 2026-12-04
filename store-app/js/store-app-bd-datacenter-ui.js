@@ -7,9 +7,45 @@
   var api = null;
   var routeParams = new URLSearchParams(location.search);
   var dcGroup = routeParams.get('group') || 'stores';
-  var storeListPage = page === 'stores' && routeParams.get('view') === 'list';
-  var listStoreFilter = '';
-  var listPauseFilter = ''; /* '' | open | paused */
+  var listStoreFilter = routeParams.get('listStore') || '';
+  var listPauseFilter = routeParams.get('listStatus') || '';
+  var ranks = [
+    { id: 'paid', name: '营业额' }, { id: 'orders', name: '订单数' },
+    { id: 'users', name: '交易人数' }, { id: 'commission', name: '佣金' }
+  ];
+
+  // Each breadcrumb is a local BD page and its own filters, without nested return URLs.
+  function trail() {
+    return routeParams.getAll('backPage').filter(function (item) {
+      return /^biz-bd-(center|store|stores|commission-list)\.html(?:\?[A-Za-z0-9%_&=+.*~-]*)?$/.test(item);
+    });
+  }
+
+  function withTrail(path, parents) {
+    var url = new URL(path, location.href);
+    url.searchParams.delete('backPage');
+    parents.forEach(function (item) { url.searchParams.append('backPage', item); });
+    return url.pathname.split('/').pop() + url.search;
+  }
+
+  function childHref(path, patch) {
+    var current = new URL(location.href);
+    current.searchParams.delete('backPage');
+    var snapshot = current.pathname.split('/').pop() + current.search;
+    return withTrail(api.href(path, patch), trail().concat(snapshot));
+  }
+
+  function backHref(fallback) {
+    var parents = trail();
+    var previous = parents.pop();
+    return previous ? withTrail(previous, parents) : fallback;
+  }
+
+  function centerHref(group) {
+    var url = new URL(api.href('biz-bd-center.html', { store: '', tab: 'overview' }), location.href);
+    url.searchParams.set('group', group);
+    return 'biz-bd-center.html' + url.search;
+  }
 
   function K() { return window.StoreAppRoleDc; }
   function D() { return window.StoreAppBdDcData; }
@@ -50,12 +86,6 @@
       return '<button type="button" class="sa-dc-chip__btn' + (it.id === active ? ' is-active' : '') + '" data-' + attr + '="' + esc(it.id) + '">' + esc(it.name) + '</button>';
     }).join('') + '</div>';
   }
-  function mtabs(items, active) {
-    return '<div class="sa-dc-mtabs" role="tablist">' + items.map(function (it) {
-      var on = it.id === active;
-      return '<button type="button" role="tab" class="sa-dc-mtabs__btn' + (on ? ' is-active' : '') + '" aria-selected="' + (on ? 'true' : 'false') + '" data-tab="' + it.id + '">' + esc(it.name) + '</button>';
-    }).join('') + '</div>';
-  }
   function moneyHero(title, value, delta, label) {
     return K().hero(title, K().moneyFmt(value) + '<span class="sa-dc-hero__unit">元</span>', K().deltaHtml(delta, label));
   }
@@ -66,7 +96,7 @@
     if (!rank.rows.length) return '<div class="sa-dc-empty">这个时段没有门店数据</div>';
     return rank.rows.map(function (r) {
       var shown = rank.money ? K().moneyFmt(r.value) : K().intFmt(r.value);
-      var href = api.href('biz-bd-store.html', { tab: tab, store: r.id });
+      var href = childHref('biz-bd-store.html', { tab: tab, store: r.id });
       if (page === 'stores') href += '&returnTo=stores';
       var paused = storePaused(r);
       return (
@@ -156,7 +186,7 @@
 
   function head(active) {
     var s = st();
-    if (active === 'comm') return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + api.href('biz-bd-center.html', {store:''}) + '" aria-label="返回总览">' + BACK_SVG + '</a><h1 class="bd-page-title">佣金明细</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
+    if (active === 'comm') return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + backHref(centerHref('commission')) + '" aria-label="返回总览">' + BACK_SVG + '</a><h1 class="bd-page-title">佣金明细</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
     return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">数据中心</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
   }
   function nav(title, href) {
@@ -171,10 +201,10 @@
   function storeCommissionHtml(storeId, tab) {
     if (tab === 'proxy') return '';
     var s = st();
-    var source = tab === 'proxy' ? '代采' : '零售';
+    var source = 'all';
     var comparison = D().businessCommission(s.range, customOf(), tab, storeId);
     var result = D().commissionList(s.range, customOf(), 'current', 'pay', source, 'all', storeId);
-    var href = api.href('biz-bd-commission-list.html', {
+    var href = childHref('biz-bd-commission-list.html', {
       store: storeId,
       scope: 'current',
       source: source,
@@ -196,12 +226,12 @@
   }
 
   function storeListHref() {
-    return api.href('biz-bd-stores.html', { store: '' }) + '&view=list';
+    return childHref('biz-bd-stores.html', { store: '' });
   }
 
   function renderStoreList() {
-    if (st().store) api.update({ store: '' });
-    nav('门店列表', api.href('biz-bd-center.html', { store: '' }));
+    api.update({ store: '' });
+    nav('门店列表', backHref(centerHref('stores')));
     var s = st();
     var data = D().overview(s.range, customOf());
     var ranked = D().storesView(s.range, customOf(), 'retail', 'paid').rank;
@@ -209,6 +239,12 @@
     var currentStores = (D().currentStores ? D().currentStores() : D().stores().filter(function (store) {
       return store.scope === 'current' && !K().isTestName(store.name);
     }));
+    var listUrl = new URL(location.href);
+    [['listStore', listStoreFilter], ['listStatus', listPauseFilter]].forEach(function (pair) {
+      if (pair[1]) listUrl.searchParams.set(pair[0], pair[1]);
+      else listUrl.searchParams.delete(pair[0]);
+    });
+    history.replaceState(null, '', listUrl.href);
     var rows = ranked.rows.filter(function (r) {
       if (listStoreFilter && r.id !== listStoreFilter) return false;
       var paused = storePaused(r);
@@ -219,7 +255,7 @@
       var detail = D().storeView(s.range, customOf(), r.id, 'retail');
       var retail = detail.retail;
       var retailComm = D().businessCommission(s.range, customOf(), 'retail', r.id);
-      var href = api.href('biz-bd-store.html', { tab: 'retail', store: r.id }) + '&returnTo=store-list';
+      var href = childHref('biz-bd-store.html', { tab: 'retail', store: r.id }) + '&returnTo=store-list';
       var paused = storePaused(r);
       return (
         '<a class="bd-store-card' + (paused ? ' is-paused' : '') + '" href="' + href + '">' +
@@ -259,136 +295,45 @@
     setCaption(data);
   }
 
-  function storesTabOf(raw) {
-    if (raw === 'retail') return 'retail';
-    return 'overview';
-  }
-
   function renderStores() {
-    if (st().store) api.update({ store: '' });
     var s = st();
-    var tab = storesTabOf(s.tab);
-    nav('门店业务', api.href('biz-bd-center.html', { store: '' }));
-    var rankKey = s.rank;
-    var lineTab = tab === 'proxy' ? 'proxy' : 'retail';
-    if (tab === 'proxy') { tab = 'retail'; lineTab = 'retail'; rankKey = 'paid'; }
-    if (tab === 'overview') {
-      rankKey = 'paid';
-      lineTab = 'retail';
-    } else if (tab === 'retail' && (rankKey === 'goods' || rankKey === 'total' || !rankKey)) {
-      rankKey = 'paid';
+    var data = D().overview(s.range, customOf());
+    var c = data.counts;
+    var retailComm = D().businessCommission(s.range, customOf(), 'retail');
+    var body = K().grid([
+      { t: '门店总营业额（元）', v: K().moneyFmt(data.retail.paid), f: K().deltaHtml(data.retail.delta, data.compareLabel) },
+      { t: '佣金收入（元）', v: K().moneyFmt(retailComm.total), f: K().deltaHtml(retailComm.delta, data.compareLabel) },
+      {
+        t: '负责门店（家）',
+        v: K().intFmt(c.responsible),
+        f: c.paused ? '<span class="bd-coverage__paused">停用 ' + K().intFmt(c.paused) + ' 家</span>' : ''
+      }
+    ], 3);
+    var view = D().storesView(s.range, customOf(), 'retail', s.rank);
+    var rank = view.rank;
+    if (s.rank === 'commission') {
+      rank = { key: 'commission', label: '佣金', money: true, rows: rank.rows.map(function (row) {
+        var commission = D().businessCommission(s.range, customOf(), 'retail', row.id);
+        return Object.assign({}, row, { value: commission.total, delta: commission.delta });
+      }) };
     }
-    var data = tab === 'overview' ? D().overview(s.range, customOf()) : D().storesView(s.range, customOf(), lineTab, rankKey === 'commission' ? (tab === 'proxy' ? 'goods' : 'paid') : rankKey);
-    var body;
-    var note;
-    var chartTitle;
-    var rankChips;
-    var rankLinkTab = lineTab;
-    if (tab === 'overview') {
-      var c = data.counts;
-      var retailComm = D().businessCommission(s.range, customOf(), 'retail');
-      note = '';
-      body = K().grid([
-        { t: '门店总营业额（元）', v: K().moneyFmt(data.retail.paid), f: K().deltaHtml(data.retail.delta, data.compareLabel) },
-        { t: '佣金收入（元）', v: K().moneyFmt(retailComm.total), f: K().deltaHtml(retailComm.delta, data.compareLabel) },
-        {
-          t: '负责门店（家）',
-          v: K().intFmt(c.responsible),
-          f: c.paused ? '<span class="bd-coverage__paused">停用 ' + K().intFmt(c.paused) + ' 家</span>' : ''
-        }
-      ], 3);
-      chartTitle = '营业额趋势（元）';
-      rankChips = [];
-      var rankedBase = D().storesView(s.range, customOf(), lineTab, rankKey === 'commission' ? 'paid' : rankKey).rank;
-      if (rankKey === 'commission') {
-        var ranked = rankedBase.rows.map(function (r) {
-          var retailC = D().businessCommission(s.range, customOf(), 'retail', r.id);
-          var total = null;
-          if (retailC.total != null) {
-            total = retailC.total;
-          }
-          return Object.assign({}, r, { value: total, delta: null });
-        });
-        ranked.sort(function (a, b) {
-          if (a.value == null) return b.value == null ? 0 : 1;
-          if (b.value == null) return -1;
-          return b.value - a.value;
-        });
-        data.rank = { rows: ranked, key: 'commission', label: '佣金收入', money: true };
-        rankLinkTab = 'retail';
-      } else {
-        data.rank = Object.assign({}, rankedBase, { key: 'paid', label: '营业额' });
-        rankLinkTab = 'retail';
-      }
-    } else if (tab === 'retail') {
-      note = '佣金按本期支付订单关联，不含运费。';
-      body = K().grid([
-        { t: '营业额（元）', v: K().moneyFmt(data.retail.paid), f: K().deltaHtml(data.retailDelta.paid, data.compareLabel) },
-        { t: '预计佣金（元）', v: K().moneyFmt(D().businessCommission(s.range, customOf(), 'retail').total), f: K().deltaHtml(D().businessCommission(s.range, customOf(), 'retail').delta, data.compareLabel) },
-        { t: '订单数（单）', v: K().intFmt(data.retail.orders), f: K().deltaHtml(data.retailDelta.orders, data.compareLabel, { unit: '单' }) },
-        { t: '交易人数（人）', v: K().intFmt(data.retail.users), f: K().deltaHtml(data.retailDelta.users, data.compareLabel, { unit: '人' }) },
-        { t: '客单价（元）', v: K().moneyFmt(data.retail.aov), f: K().deltaHtml(data.retailDelta.aov, data.compareLabel) },
-        { t: '有成交天数（天）', v: K().intFmt(data.retail.days) },
-        { t: '本期最近成交日', v: K().textFmt(data.retail.last) }
-      ], 3);
-      chartTitle = '营业额趋势（元）';
-      rankChips = [{ id: 'paid', name: '营业额' }, { id: 'orders', name: '订单数' }, { id: 'users', name: '交易人数' }, { id: 'commission', name: '佣金' }];
-      if (rankKey === 'commission') {
-        var retailRanked = data.rank.rows.map(function (r) {
-          var c = D().businessCommission(s.range, customOf(), 'retail', r.id);
-          return Object.assign({}, r, { value: c.total, delta: c.delta });
-        });
-        retailRanked.sort(function (a, b) {
-          if (a.value == null) return b.value == null ? 0 : 1;
-          if (b.value == null) return -1;
-          return b.value - a.value;
-        });
-        data.rank = { rows: retailRanked, key: 'commission', label: '佣金', money: true };
-      }
-    } else {
-      note = '佣金按本期支付订单关联，不含运费。';
-      body = K().grid([
-        { t: '商品支付金额（元）', v: K().moneyFmt(data.proxy.goods), f: K().deltaHtml(data.proxyDelta.goods, data.compareLabel) },
-        { t: '代采佣金（元）', v: K().moneyFmt(D().businessCommission(s.range, customOf(), 'proxy').total), f: K().deltaHtml(D().businessCommission(s.range, customOf(), 'proxy').delta, data.compareLabel) },
-        { t: '进货支付总额（元）', v: K().moneyFmt(data.proxy.total), f: K().deltaHtml(data.proxyDelta.total, data.compareLabel) },
-        { t: '订单数（单）', v: K().intFmt(data.proxy.orders), f: K().deltaHtml(data.proxyDelta.orders, data.compareLabel) },
-        { t: '进货天数（天）', v: K().intFmt(data.proxy.days) },
-        { t: '平均进货间隔', v: K().intervalFmt(data.proxy.interval) },
-        { t: '最近一次进货（全部历史）', v: K().textFmt(data.historyLastPurchase), wide: true }
-      ], 3);
-      chartTitle = '商品支付金额趋势（元）';
-      rankChips = [{ id: 'goods', name: '商品金额' }, { id: 'total', name: '进货总额' }, { id: 'orders', name: '订单数' }, { id: 'commission', name: '佣金' }];
-      if (rankKey === 'commission') {
-        var proxyRanked = data.rank.rows.map(function (r) {
-          var c = D().businessCommission(s.range, customOf(), 'proxy', r.id);
-          return Object.assign({}, r, { value: c.total, delta: c.delta });
-        });
-        proxyRanked.sort(function (a, b) {
-          if (a.value == null) return b.value == null ? 0 : 1;
-          if (b.value == null) return -1;
-          return b.value - a.value;
-        });
-        data.rank = { rows: proxyRanked, key: 'commission', label: '代采佣金', money: true };
-      }
-    }
-    document.getElementById('dcMain').innerHTML =
-      rangeBlock() +
-      '' +
-      '<section class="sa-dc-panel">' + block('', '', '<p class="sa-dc-note">' + note + '</p>' + body + K().chartBox(chartTitle)) + '</section>' +
-      block('门店排行 · ' + data.rank.label, '', (rankChips.length ? chips(rankChips, data.rank.key, 'rank') : '') + rankRows(data.rank, rankLinkTab)) +
+    rank.rows.sort(function (a, b) {
+      if ((a.value == null) !== (b.value == null)) return a.value == null ? 1 : -1;
+      return b.value - a.value || a.id.localeCompare(b.id);
+    });
+    document.getElementById('dcMain').innerHTML = rangeBlock() +
+      '<section class="sa-dc-panel">' + block('', '', body + K().chartBox('营业额趋势（元）')) + '</section>' +
+      block('门店排行 · ' + rank.label, '', chips(ranks, rank.key, 'rank') + rankRows(rank, 'retail')) +
       '<a class="bd-business-entry" href="' + storeListHref() + '"><strong>查看门店列表</strong><span aria-hidden="true">›</span></a>';
     paintRanges();
     setCaption(data);
-    K().drawChart(tab === 'overview' ? D().storesView(s.range, customOf(), 'retail', 'paid').trend : data.trend);
+    K().drawChart(view.trend);
   }
 
   function storeBackHref() {
-    try {
-      var ret = new URLSearchParams(location.search || '').get('returnTo');
-      if (ret === 'store-list') return storeListHref();
-      if (ret === 'stores') return api.href('biz-bd-stores.html', { store: '' });
-    } catch (e) { /* ignore */ }
-    return api.href('biz-bd-center.html', { store: '' });
+    var ret = routeParams.get('returnTo');
+    if (ret === 'stores' || ret === 'store-list') return backHref(api.href('biz-bd-stores.html', { store: '' }));
+    return backHref(centerHref('stores'));
   }
 
   function renderStore() {
@@ -407,7 +352,7 @@
     }
     nav(title, storeBackHref());
     if (data.blocked) {
-      var hist = api.href('biz-bd-commission-list.html', {
+      var hist = childHref('biz-bd-commission-list.html', {
         scope: 'history',
         store: data.blocked === 'history' ? data.id : '',
         tab: '',
@@ -487,7 +432,7 @@
         { t: '已结算佣金（元）', v: K().moneyFmt(data.settled) }
       ], 2) +
       '</section>' +
-      '<div class="sa-dc-entry"><a class="sa-dc-entry__btn" href="' + api.href('biz-bd-commission-list.html', {
+      '<div class="sa-dc-entry"><a class="sa-dc-entry__btn" href="' + childHref('biz-bd-commission-list.html', {
         scope: scope,
         dim: dim,
         store: '',
@@ -528,7 +473,7 @@
         '<br>结算单创建 ' + esc(r.settleAt || '—') +
         (r.history
           ? '<br>这是历史佣金对账摘要，不能打开该门店的完整成交。'
-          : '<br><a class="sa-dc-link" href="' + api.href('biz-bd-store.html', { store: r.storeId, tab: 'retail' }) + '">查看该店当前业务</a>') +
+          : '<br><a class="sa-dc-link" href="' + childHref('biz-bd-store.html', { store: r.storeId, tab: 'retail' }) + '">查看该店当前业务</a>') +
         '</div>';
       return '<button type="button" class="sa-dc-list-row' + (open ? ' is-open' : '') + '" data-row="' + esc(r.id) + '"><div class="sa-dc-list-row__main"><div class="sa-dc-list-row__title">' + esc(r.storeName) + ' · ' + esc(r.id) + '</div><div class="sa-dc-list-row__meta">' + esc(r.source) + ' · ' + esc(r.settle || '—') + ' · ' + esc(when) + '</div></div><div class="sa-dc-list-amt">' + K().moneyFmt(r.amount) + '</div>' + (open ? detail : '') + '</button>';
     }).join('') : '<div class="sa-dc-empty">当前日期及筛选条件下暂无佣金<br><button type="button" data-reset-commission>查看近30天全部佣金</button></div>';
@@ -541,6 +486,7 @@
       ], 3) + '</section>' +
       '<div class="bd-compact-filters bd-compact-filters--status">' +
       selectFilter('settle',s.settle || 'all',[['all','全部状态']].concat(Array.from(new Set(D().commissionList(s.range, customOf(), scope, dim, s.source, 'all', s.store).rows.map(function(r){return r.settle;}).filter(Boolean))).map(function(v){return [v,v];})),'结算状态') +
+      selectFilter('source', s.source, [['all', '全部来源'], ['商城', '商城'], ['直播', '直播']], '选择来源') +
       selectFilter('store', s.store || '', [['', '全部门店']].concat(eligibleStores.map(function (store) { return [store.id, store.name]; })), '选择门店') + '</div>' +
       '<section class="sa-dc-block">' + rows + '</section>';
     paintRanges();
@@ -564,10 +510,8 @@
       paintRanges();
       var info=D().overview(st().range,customOf()); setCaption(info);
     }
-    else if (storeListPage) renderStoreList();
-    else if (page === 'stores') renderStores();
+    else if (page === 'stores') renderStoreList();
     else if (page === 'store') renderStore();
-    else if (page === 'analysis') renderAnalysis();
     else { renderComm(); var header=document.getElementById('dcHead'); var main=document.getElementById('dcMain'); ['dcRanges','dcPeriod'].reverse().forEach(function(id){var el=document.getElementById(id);if(el) main.insertBefore(el, main.firstChild);}); }
     addMetricTips();
   }
@@ -584,7 +528,7 @@
     var t = D().tips;
     if (page === 'analysis' || page === 'comm' || (page === 'overview' && dcGroup === 'commission')) return t.commission;
     if (page === 'stores' || page === 'store' || (page === 'overview' && dcGroup === 'stores')) {
-      if (storesTabOf(st().tab) === 'overview') return t.overview + '\n\n' + t.retail;
+      if (page === 'overview') return t.overview + '\n\n' + t.retail;
       return t.retail;
     }
     return t.overview + '\n\n' + t.commission;
@@ -606,7 +550,7 @@
       if(!key) return;
       if (key === 'list-store') { listStoreFilter = e.target.value; render(); return; }
       if (key === 'list-pause') { listPauseFilter = e.target.value; render(); return; }
-      if (key === 'store') { api.update({ store: e.target.value, settle: 'all' }); render(); return; }
+      if (key === 'store' || key === 'source') { var change = { settle: 'all' }; change[key] = e.target.value; api.update(change); render(); return; }
       var patch={}; patch[key]=e.target.value;
       api.update(patch); render();
     });
@@ -620,17 +564,6 @@
         var id = range.getAttribute('data-range');
         if (id === 'custom') openCustom();
         else api.update({ range: id });
-        render();
-        return;
-      }
-      var tab = e.target.closest('[data-tab]');
-      if (tab) {
-        var nextTab = tab.getAttribute('data-tab');
-        var patch = { tab: nextTab };
-        if (nextTab === 'overview') patch.rank = 'commission';
-        else if (nextTab === 'retail') patch.rank = 'paid';
-        else if (nextTab === 'proxy') patch.rank = 'goods';
-        api.update(patch);
         render();
         return;
       }
@@ -708,17 +641,23 @@
 
   function boot() {
     api = K().createState('sa_bd_dc_v1');
-    var defaults = { range: 'today', tab: 'overview', scope: 'current', rank: 'commission' };
+    var defaults = { range: 'today', tab: 'overview', scope: 'current', rank: 'paid' };
     if (page === 'comm' || page === 'analysis') defaults.tab = '';
     if (page === 'store') defaults.tab = 'retail';
     api.load(defaults);
-    var legacySection = routeParams.get('section');
-    if (page === 'overview' && dcGroup === 'stores' && (legacySection === 'retail' || legacySection === 'proxy' || legacySection === 'overview' || legacySection === 'business')) {
-      api.update({ tab: legacySection === 'business' ? 'overview' : legacySection });
+    if (page === 'analysis') {
+      location.replace(centerHref('commission'));
+      return;
     }
-    /* 旧链接或本地缓存仍是代采时，门店数据首页回到总览。 */
-    if (page === 'overview' && dcGroup === 'stores' && !routeParams.get('tab') && !legacySection) {
-      api.update({ tab: 'overview', rank: routeParams.get('rank') || 'commission' });
+    if (page === 'overview') {
+      var rank = routeParams.get('rank');
+      api.update({ store: '', tab: 'overview', rank: ranks.some(function (r) { return r.id === rank; }) ? rank : 'paid' });
+    }
+    if (page === 'comm') {
+      var source = routeParams.get('source');
+      var sources = { mall: '商城', live: '直播', '商城': '商城', '直播': '直播' };
+      api.update({ source: Object.hasOwn(sources, source) ? sources[source] : 'all',
+        store: routeParams.get('storeId') || routeParams.get('store') || '', settle: routeParams.get('settle') || 'all' });
     }
     var root = document.getElementById('dcRoot');
     var top = page === 'overview' || page === 'comm';
