@@ -49,7 +49,7 @@
         'biz-bd-store.html?role=bd&from=bd-app&storeId=' + encodeURIComponent(sid) + '&returnTo=center';
       return;
     }
-    window.location.href = 'biz-center.html?from=store-app';
+    window.location.href = 'biz-commission.html?from=store-app';
   }
 
   function goVerify(mode) {
