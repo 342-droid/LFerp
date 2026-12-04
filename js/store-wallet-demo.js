@@ -673,9 +673,8 @@
     return round2(Math.max(0, limit - used));
   }
 
-  /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提） */
+  /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提）。停用后仍可充值／提现（【940】）。 */
   function applyRecharge(amount, meta) {
-    if (isStoreServiceDisabled(meta)) return {ok:false,message:'本门店已停用，暂不可充值',snapshot:snapshot(),filledGap:0,toPending:0};
     var amt = round2(amount);
     var d = normalizeRechargeDaily(load());
     var singleLimit = Number(d.rechargeSingleLimit || 5000);

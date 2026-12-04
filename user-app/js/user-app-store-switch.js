@@ -314,12 +314,16 @@
       if (isFinite(a.at) && isFinite(b.at)) return a.at - b.at || a.index - b.index;
       return a.index - b.index;
     });
-    var next = ordered.length ? ordered[0].store : (!isStoreDisabled(def) ? def : null);
+    /* 【940】有其他已绑定且启用门店时不静默切店，交由切店页让用户自选 */
+    if (preferred && isStoreDisabled(preferred) && ordered.length > 0) {
+      return preferred;
+    }
+    var next = !isStoreDisabled(def) ? def : (ordered.length ? ordered[0].store : null);
     if (next && bind.currentStoreId !== next.id) {
       bind.currentStoreId = next.id;
       writeBind(bind);
       var confirmPage = /cart|confirm/.test(global.location.pathname || '');
-      setTimeout(function(){ var text='已切换门店至：' + next.name + (confirmPage ? '，请确认商品及配送信息' : ''); if (typeof global.showToast === 'function') global.showToast(text); else global.dispatchEvent(new CustomEvent('ua-store-auto-switched',{detail:{message:text}})); },0);
+      setTimeout(function(){ var text='当前门店已停用，已切换至系统默认门店「' + next.name + '」' + (confirmPage ? '，请确认商品及配送信息' : ''); if (typeof global.showToast === 'function') global.showToast(text); else global.dispatchEvent(new CustomEvent('ua-store-auto-switched',{detail:{message:text}})); },0);
     }
     return next;
   }
@@ -673,6 +677,12 @@
       window.UaLiveInvite.flushToast();
     }
     var bind = readBind();
+    var store = resolveCurrentStore(bind);
+    /* 当前店停用且另有启用绑定店：引导去切店页自选，不静默切走 */
+    if (store && isStoreDisabled(store) && resolveSwitchableStores(bind, store).length > 0) {
+      global.location.href = 'switch-address.html?from=home.html&needPick=1';
+      return;
+    }
     syncHomeHeader();
     syncLocateCtx(bind);
 
@@ -710,7 +720,7 @@
     var curHost = $('saCurrentPickup');
     var otherHost = $('saSwitchablePickup');
     var emptyEl = $('saSwitchableEmpty');
-    ensureDisabledCurrentBanner(null);
+    ensureDisabledCurrentBanner(rawCurrent && isStoreDisabled(rawCurrent) ? rawCurrent : null);
     if (curHost) curHost.innerHTML = current ? storeCardHtml(current, {asButton:false}) : '';
     if (otherHost) {
       otherHost.innerHTML = filtered
@@ -988,6 +998,7 @@
     initScanPage: initScanPage,
     getSystemDefaultStore: getSystemDefaultStore,
     resolveCurrentStore: resolveCurrentStore,
+    isStoreDisabled: isStoreDisabled,
     readBind: readBind,
     markVisited: markVisited,
     parseScanPayload: parseScanPayload,

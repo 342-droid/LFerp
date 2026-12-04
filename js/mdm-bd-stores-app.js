@@ -1213,20 +1213,7 @@
           }
           if (s.name) apiEd.setStoreDisabled({ id: s.name, name: s.name, disabled: on });
         }
-        if (on && window.LfContract && typeof window.LfContract.deactivateArchive === 'function') {
-          try {
-            window.LfContract.deactivateArchive(
-              {
-                kind: 'store',
-                id: String(s.storeCode || s.merchantUid || s.id || ''),
-                name: s.name || ''
-              },
-              'DEMO-BD-STORE-DISABLE'
-            );
-          } catch (err) {
-            /* ignore */
-          }
-        }
+        /* 验收开关只改实际状态；合同处置须经 PC 启停审核执行 */
       });
       location.reload();
     });
