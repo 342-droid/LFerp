@@ -3,22 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>佣金明细 · 丰银宝</title>
+  <title>经营中心 · 丰银宝</title>
   <!-- UI：等价于 Time Machine 本地快照 2026-11-19-123921（佣金 HTML/CSS 自 11:05 未改；挂载需本机密码，改用 Cursor Local History 5a14de00/4iyL.html + store-app-biz-commission.css） -->
   <link rel="stylesheet" href="../css/store-app.css?v=20261119-fix2">
   <link rel="stylesheet" href="../css/store-app-biz-report.css?v=20261119-fix2">
-  <link rel="stylesheet" href="../css/store-app-biz-commission.css?v=20261126-income-metrics">
+  <link rel="stylesheet" href="../css/store-app-biz-commission.css?v=20261204-biz-center">
 </head>
 <body class="store-app-body">
   <div class="sa-shell sa-biz-shell">
     <div class="sa-biz">
       <div class="sa-biz-scroll">
-        <div class="sa-biz-topline" role="tablist">
-          <a class="sa-biz-topline__tab" id="bizBackOverview" href="biz-center.html">总览</a>
-          <span class="sa-biz-topline__tab is-active">佣金明细</span>
-          <i class="sa-biz-topline__ink" aria-hidden="true"></i>
-        </div>
-
         <div class="sa-biz-mode" id="bizDimTabs" role="tablist" aria-label="统计维度" style="width:220px">
           <button type="button" class="sa-biz-mode__btn is-active" data-dim="pay">下单时间</button>
           <button type="button" class="sa-biz-mode__btn" data-dim="settle">入账时间</button>
@@ -120,9 +114,9 @@
           </svg>
           <span>AI</span>
         </button>
-        <a href="biz-center.html" class="sa-rpt-tab is-active" id="commDcTab">
+        <a href="biz-commission.html" class="sa-rpt-tab is-active" id="commDcTab">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14v3H5V4zm2 5h3v11H7V9zm5 0h3v8h-3V9zm5 0h3v11h-3V9z"/></svg>
-          <span>数据中心</span>
+          <span>经营中心</span>
         </a>
         <a href="more.html" class="sa-rpt-tab">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -134,6 +128,15 @@
       </nav>
     </div>
 
+    <div class="sa-rpt-sheet sa-rpt-sheet--tip" id="bizTipSheet" hidden>
+      <div class="sa-rpt-sheet__panel" role="dialog" aria-modal="true">
+        <div class="sa-rpt-sheet__hd">
+          <strong id="bizTipTitle">指标说明</strong>
+          <button type="button" class="sa-rpt-sheet__close" data-close-tip aria-label="关闭">×</button>
+        </div>
+        <div id="bizTipBody" class="sa-rpt-sheet__body"></div>
+      </div>
+    </div>
     <div class="sa-rpt-sheet sa-rpt-sheet--time" id="bizRangeSheet" hidden>
       <div class="sa-rpt-sheet__panel" role="dialog">
         <div class="sa-rpt-sheet__hd"><strong>自定义日期</strong><button type="button" class="sa-rpt-sheet__close" data-close-range>×</button></div>
@@ -155,6 +158,6 @@
   <script src="../js/store-app-biz-datacenter-data.js?v=20261126-income-metrics"></script>
   <script src="../js/store-app-biz-session.js?v=20261117-bd2"></script>
   <script src="../js/store-app-biz-datacenter-state.js?v=20261119-fix6"></script>
-  <script src="../js/store-app-biz-datacenter-commission.js?v=20261126-income-metrics"></script>
+  <script src="../js/store-app-biz-datacenter-commission.js?v=20261204-biz-center"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@
   var workbenchItems = [
     { label: '进货', emoji: '', cls: 'wb10', hash: 'restock', svg: CART_SVG },
     { label: '直播推广', emoji: '', cls: 'wb11', hash: 'live-promo', svg: LIVE_SVG },
-    { label: '数据中心', emoji: '', cls: 'wb12', hash: 'biz-advisor', svg: BIZ_SVG },
+    { label: 'BD经营', emoji: '', cls: 'wb12', hash: 'biz-advisor', svg: BIZ_SVG },
     { label: '门店管理', emoji: '🗺', cls: 'wb1', hash: 'stores' },
     { label: '协议管理', emoji: '📝', cls: 'wb2', hash: 'stores-agreements' },
     { label: '商户进件', emoji: '🏪', cls: 'wb3', hash: 'merchants' },

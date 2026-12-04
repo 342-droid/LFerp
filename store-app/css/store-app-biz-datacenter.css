@@ -1708,9 +1708,37 @@
   margin: 0 0 4px;
   padding: 0 0 8px;
 }
+.sa-dc-filterbar__hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
 .sa-dc-filterbar .sa-dc-ranges {
   margin: 0 0 6px;
   padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+.sa-dc-filterbar__hd .sa-dc-help {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 0;
+  color: #71727a;
+  line-height: 20px;
+  font-size: 13px;
+}
+.sa-dc-filterbar__hd .sa-dc-help span {
+  display: inline;
+}
+.sa-dc-filterbar__hd .sa-dc-help svg {
+  width: 16px;
+  height: 16px;
 }
 .sa-dc-filterbar .sa-dc-period,
 .sa-dc-filterbar .sa-dc-asof {

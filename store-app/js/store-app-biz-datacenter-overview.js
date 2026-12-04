@@ -207,8 +207,7 @@
 
   function syncLinks() {
     if (!S()) return;
-    /* 顶栏「佣金明细」沿用自身筛选；指标下钻强制支付归属口径并带当前日期 */
-    if ($('dcCommLink')) $('dcCommLink').href = S().href('biz-commission.html', { from: 'report' });
+    /* 指标下钻强制支付归属口径并带当前日期 */
     if ($('dcToCommMetric')) {
       $('dcToCommMetric').href = S().href('biz-commission.html', {
         from: 'report',
