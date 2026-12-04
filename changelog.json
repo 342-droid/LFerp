@@ -1,10 +1,67 @@
 {
-  "latestSha": "2fabd4e56a7c3f30da1905143391c61e9c1c15a9",
-  "total": 789,
+  "latestSha": "183593e745a76f9259fbf4efaa13c801445e88b9",
+  "total": 791,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "183593e",
+          "type": "feat",
+          "text": "调整产品测算说明、准入需求次数和库存报表打开条件",
+          "author": "342-droid",
+          "time": "18:48",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "module": "冷丰WMS",
+              "title": "每日库存报表"
+            },
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "module": "冷丰WMS",
+              "title": "聚水潭库存"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "新增时结算系数说明改为冷丰系数口径，贸易商收益按应收减应付；编辑时系数已填只显示按商品包金额 5 万试算的金额；结算测算窗口说明同步"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "新增和编辑里需求次数置灰，不能修改"
+            },
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "text": "进入页面直接选中示例数据最多的日期和南京仓"
+            },
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "text": "进入页面直接选中示例数据最多的日期和南京仓"
+            }
+          ]
+        },
         {
           "sha": "2fabd4e",
           "type": "fix",
@@ -371,6 +428,26 @@
             {
               "file": "store-app/h5/biz-center.html",
               "text": "去掉顶栏切换，指标说明下移到日期旁；底栏选中项改为「数据总览」"
+            }
+          ]
+        },
+        {
+          "sha": "ed2790f",
+          "type": "feat",
+          "text": "全渠道库存查询增加可售库存",
+          "author": "342-droid",
+          "time": "18:02",
+          "pages": [
+            {
+              "file": "SCM/omni_inventory.html",
+              "module": "冷丰WMS",
+              "title": "全渠道库存查询"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/omni_inventory.html",
+              "text": "列表和导出最后一列增加可售库存，按当前库存减去出库预占和冻结库存计算；调账后该列同步更新"
             }
           ]
         },

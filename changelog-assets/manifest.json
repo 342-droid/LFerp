@@ -476,6 +476,40 @@
     "status": "diff",
     "date": "2026-11-26"
   },
+  "183593e|MDM/mdm_audit_rbt_demand.html": {
+    "before": "changelog-assets/183593e/MDM__mdm_audit_rbt_demand.html.before.jpg",
+    "after": "changelog-assets/183593e/MDM__mdm_audit_rbt_demand.html.after.jpg",
+    "regions": 9,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "183593e|RBT/rbt_admit_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "183593e|RBT/rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "183593e|RBT/rbt_installment.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "183593e|SCM/daily_inventory_report.html": {
+    "before": "changelog-assets/183593e/SCM__daily_inventory_report.html.before.jpg",
+    "after": "changelog-assets/183593e/SCM__daily_inventory_report.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "183593e|SCM/jushuitan_inventory.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
   "1aceb9d|MDM/mdm_data_biz_erp.html": {
     "before": "changelog-assets/1aceb9d/MDM__mdm_data_biz_erp.html.before.jpg",
     "after": "changelog-assets/1aceb9d/MDM__mdm_data_biz_erp.html.after.jpg",
@@ -11737,6 +11771,13 @@
     "before": "changelog-assets/eb15cdc/SCM__warehouse.html.before.jpg",
     "after": "changelog-assets/eb15cdc/SCM__warehouse.html.after.jpg",
     "regions": 10,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "ed2790f|SCM/omni_inventory.html": {
+    "before": "changelog-assets/ed2790f/SCM__omni_inventory.html.before.jpg",
+    "after": "changelog-assets/ed2790f/SCM__omni_inventory.html.after.jpg",
+    "regions": 4,
     "status": "diff",
     "date": "2026-12-04"
   },
