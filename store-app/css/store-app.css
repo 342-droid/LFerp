@@ -699,3 +699,10 @@ body[data-fyb-role='supplier'] #moreBizCenter,
   bottom: 72px;
   width: 210px;
 }
+
+.sa-lp-demo--pause {
+  left: 8px;
+  right: auto;
+  bottom: 72px;
+  z-index: 3400;
+}

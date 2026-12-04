@@ -17,6 +17,38 @@
   var searchQuery = '';
   var route = { name: 'list', id: null, sub: null };
 
+  function isStorePaused(store) {
+    if (!store) return false;
+    var api = window.MdmArchiveEnableDisable;
+    var keys = [store.merchantUid, store.storeCode, store.id, store.name].filter(function (x) {
+      return x != null && String(x).trim() !== '';
+    });
+    if (api && typeof api.isStoreDisabledByMeta === 'function') {
+      for (var i = 0; i < keys.length; i++) {
+        if (
+          api.isStoreDisabledByMeta({
+            id: String(keys[i]),
+            storeId: String(keys[i]),
+            name: store.name
+          })
+        ) {
+          return true;
+        }
+      }
+    }
+    try {
+      var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+      for (var j = 0; j < keys.length; j++) {
+        var k = String(keys[j]);
+        if (map[k] && map[k].disabled) return true;
+      }
+      if (store.name && map[store.name] && map[store.name].disabled) return true;
+    } catch (e) {
+      /* ignore */
+    }
+    return false;
+  }
+
   function qs(sel) {
     return document.querySelector(sel);
   }
@@ -374,15 +406,17 @@
         var d = accountDisplayStatus(store);
         var onbSummary = resolveStoreOnboardingSummary(store);
         var showAudit = canAudit(store);
+        var paused = isStorePaused(store);
         var whClass = store.warehouseNeedsAttention ? ' style="color:var(--bd-destructive);font-weight:700"' : '';
         return (
-          '<article class="bd-store-card" data-id="' +
+          '<article class="bd-store-card' + (paused ? ' is-paused' : '') + '" data-id="' +
           store.id +
           '">' +
           '<div class="bd-store-head">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
           '<div style="min-width:0"><h3 style="margin:0;font-size:16px;font-weight:800">' +
           escapeHtml((store.name || '').trim() || '未命名门店') +
+          (paused ? ' <span class="bd-chip-paused">停用</span>' : '') +
           '</h3>' +
           '<p style="margin:6px 0 0;font-size:10px;color:var(--bd-muted);font-variant-numeric:tabular-nums">门店编号 ' +
           escapeHtml(store.merchantUid || '') +
@@ -402,6 +436,9 @@
           chipsHTML(store) +
           '</div></div>' +
           '<div class="bd-info-grid">' +
+          (store.phase === 'approved'
+            ? cell('营业状态', paused ? '停用' : '启用')
+            : '') +
           cell('进件状态', onboardingDisplayBySummary(store, onbSummary)) +
           cell('门店联系人', dash(store.contact)) +
           cell('绑定 BD', dash(store.boundBd)) +
@@ -916,6 +953,7 @@
       '<div style="display:flex;justify-content:space-between;gap:8px">' +
       '<h2 style="margin:0;font-size:17px;font-weight:800;line-height:1.3">' +
       escapeHtml(store.name) +
+      (isStorePaused(store) ? ' <span class="bd-chip-paused">停用</span>' : '') +
       '</h2><div style="display:flex;flex-wrap:wrap;gap:6px">' +
       topBtns +
       '</div></div>' +
@@ -926,6 +964,11 @@
       (store.phase === 'approved' && ensureStoreCode(store)
         ? '<div><span style="color:var(--bd-muted);font-size:12px">门店编码：</span><span style="font-weight:700;font-family:monospace">' +
           escapeHtml(store.storeCode) +
+          '</span></div>'
+        : '') +
+      (store.phase === 'approved'
+        ? '<div><span style="color:var(--bd-muted);font-size:12px">营业状态：</span><span style="font-weight:700">' +
+          (isStorePaused(store) ? '停用' : '启用') +
           '</span></div>'
         : '') +
       '<div><div style="font-size:11px;font-weight:600;color:var(--bd-muted);margin-bottom:8px">当前状态</div>' +
@@ -1131,6 +1174,56 @@
     );
   }
 
+  function mountBdPauseDemo() {
+    if (document.getElementById('sa-bd-mgmt-pause-demo')) return;
+    var approved = stores.filter(function (s) {
+      return s && s.phase === 'approved';
+    });
+    if (!approved.length) return;
+    var panel = document.createElement('div');
+    panel.id = 'sa-bd-mgmt-pause-demo';
+    panel.className = 'bd-pause-demo';
+    panel.setAttribute('aria-label', 'BD门店停用验收开关');
+    panel.innerHTML =
+      '<div class="bd-pause-demo__title">停用验收开关</div>' +
+      '<p class="bd-pause-demo__hint">勾选模拟档案已停用的门店；列表店名旁显示「停用」标。BD 仅查看，不在此启停。</p>' +
+      approved
+        .map(function (s) {
+          return (
+            '<label class="bd-pause-demo__row"><input type="checkbox" data-bd-mgmt-pause-id="' +
+            escapeHtml(String(s.merchantUid || s.storeCode || s.id)) +
+            '" data-bd-mgmt-pause-name="' +
+            escapeHtml(s.name || '') +
+            '"' +
+            (isStorePaused(s) ? ' checked' : '') +
+            '> ' +
+            escapeHtml(s.name || '未命名') +
+            '</label>'
+          );
+        })
+        .join('') +
+      '<button type="button" class="bd-pause-demo__apply" id="bdMgmtPauseDemoApply">应用并刷新</button>';
+    document.body.appendChild(panel);
+    var apply = document.getElementById('bdMgmtPauseDemoApply');
+    if (!apply) return;
+    apply.addEventListener('click', function () {
+      var apiEd = window.MdmArchiveEnableDisable;
+      approved.forEach(function (s) {
+        var key = String(s.merchantUid || s.storeCode || s.id);
+        var el = panel.querySelector('[data-bd-mgmt-pause-id="' + key + '"]');
+        var on = !!(el && el.checked);
+        if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
+          apiEd.setStoreDisabled({ id: key, name: s.name, disabled: on });
+          if (s.storeCode && String(s.storeCode) !== key) {
+            apiEd.setStoreDisabled({ id: String(s.storeCode), name: s.name, disabled: on });
+          }
+          if (s.name) apiEd.setStoreDisabled({ id: s.name, name: s.name, disabled: on });
+        }
+      });
+      location.reload();
+    });
+  }
+
   function mount() {
     var root = qs('#bd-stores-root');
     if (!root) return;
@@ -1142,6 +1235,7 @@
     else if (route.name === 'agreements') html = renderAgreements();
     root.innerHTML = html;
     wire();
+    mountBdPauseDemo();
   }
 
   function wire() {
@@ -1618,3 +1712,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+window.addEventListener("storage", function(e){ if(e.key === "lferp_store_disabled_v1") window.location.reload(); });

@@ -239,6 +239,7 @@
     </style>
     <link rel="stylesheet" href="../css/lf-business-tags.css?v=20260905-product-tag-sync">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
+<link rel="stylesheet" href="../css/mdm-enable-disable.css">
 </head>
 <body data-store-archive-page="1">
     <div id="sidebar-container"></div>
@@ -333,11 +334,11 @@
                         <label>门店状态</label>
                         <select id="qStoreStatus" style="height:36px;min-width:120px;border:1px solid #ddd;border-radius:3px;padding:0 8px;">
                             <option value="">全部</option>
-                            <option value="normal">已启用</option>
-                            <option value="stopped">已冻结</option>
+                            <option value="normal">启用</option>
+                            <option value="stopped">停用</option>
                         </select>
                     </div>
-                    <div class="form-group"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
+                    <div class="form-group" hidden aria-hidden="true"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
                     <div class="form-actions">
                         <label class="mdm-perm-check" title="独立权限点：无权限时列表不展示该按钮">
                             <input type="checkbox" id="qSetDefaultStorePerm">
@@ -398,7 +399,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">启用</span></td>
                                 <td>2026-08-01 09:00:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -425,7 +426,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">启用</span></td>
                                 <td>2026-08-18 16:20:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -451,7 +452,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">已冻结</span></td>
+                                <td><span class="status inactive">停用</span></td>
                                 <td>2026-04-29T22:53:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -478,7 +479,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">启用</span></td>
                                 <td>2026-04-20 10:22:11</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -505,7 +506,7 @@
                                 <td>进件中</td>
                                 <td>未提交</td>
                                 <td>对公</td>
-                                <td><span class="status active">已启用</span></td>
+                                <td><span class="status active">启用</span></td>
                                 <td>2026-04-19 15:01:44</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -517,7 +518,7 @@
                                 data-settle-cycle="—"
                                 data-split="关闭"
                             >
-                                <td>HGH00001</td>
+                                <td>HGH00003</td>
                                 <td>张江快闪店</td>
                                 <td><a href="#" class="subject-name-link">张三</a></td>
                                 <td>加盟店</td>
@@ -531,7 +532,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">已冻结</span></td>
+                                <td><span class="status inactive">停用</span></td>
                                 <td>2026-04-18 09:33:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -582,5 +583,11 @@
     <script src="../js/business-tag-prototype-pages.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-oplog-dict.js"></script>
     <script src="../js/mdm-oplog-drawer.js"></script>
+<script src="../js/mdm-trader-archive-store.js"></script>
+<script src="../js/mdm-provider-archive-store.js"></script>
+<script src="../RBT/rbt-demand-data.js"></script>
+<script src="../js/mdm-enable-disable-seed.js"></script>
+<script src="../js/mdm-enable-disable-store.js"></script>
+<script src="../js/mdm-enable-disable-ui.js"></script>
 </body>
 </html>

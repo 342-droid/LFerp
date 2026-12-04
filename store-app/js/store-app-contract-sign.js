@@ -12,6 +12,11 @@
   var paperEl = document.getElementById('saCtPaper');
   var footEl = document.getElementById('saCtFoot');
   var task = api && taskId ? api.findTask(taskId) : null;
+  if(task && ['cancelled','terminated','voiding','voided'].indexOf(task.status)>=0){
+    if(metaEl)metaEl.textContent='该合同已撤销、终止或进入作废流程，不可继续签署';
+    if(footEl)footEl.innerHTML='';
+    return;
+  }
   if (task && api.fadadaEmbedUrl) {
     location.replace(api.fadadaEmbedUrl(task));
     return;

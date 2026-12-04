@@ -154,3 +154,5 @@
 .sa-role-dc a.sa-dc-list-row .sa-dc-delta__line{font-size:12px!important;line-height:1.5}
 .sa-role-dc a.sa-dc-list-row .sa-dc-list-row__title{font-size:15px;line-height:1.5}
 .sa-role-dc a.sa-dc-list-row .sa-dc-list-row__meta{font-size:12px;line-height:1.5}
+
+.bd-coverage__paused{color:#b45309}.bd-store-pause-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:650;color:#9a3412;background:rgba(251,146,60,.16);border:1px solid rgba(234,88,12,.3);vertical-align:middle}.bd-store-card.is-paused,.sa-dc-list-row.is-paused{opacity:.78}

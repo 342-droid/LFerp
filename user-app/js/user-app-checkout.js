@@ -2846,6 +2846,8 @@
    * 2) 混合支付 / 纯支付宝 / 微信 → 不输支付密码，直接跳三方收单
    */
   function onSubmitOrder() {
+    var unavailable = (state.suppliers || []).find(function(s) { return window.LfSupplierAvailability && window.LfSupplierAvailability.isDisabled(s); });
+    if (unavailable && !window.LfSupplierAvailability.guard(unavailable)) return;
     if (isBdAppBrowse()) {
       var tip = (window.UaProxySaleScope && window.UaProxySaleScope.BD_ONLY_ORDER_TIP) || '仅门店用户采购';
       if (saleApi() && saleApi().showToast) saleApi().showToast(tip);

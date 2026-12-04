@@ -19,6 +19,10 @@
   function ensureTask(name) {
     var api = window.LfContract;
     if (!api) return [];
+    var history=api.listArchiveTaskHistory ? api.listArchiveTaskHistory(name) : [];
+    if(history.length)return history;
+    var off=isSupplier ? window.LfSupplierAvailability && window.LfSupplierAvailability.isDisabled(window.FybOrg.current()) : window.SaLivePromoSession && window.SaLivePromoSession.isCurrentStoreDisabled();
+    if(off)return [];
     if (isSupplier) {
       var rows = api.listSupplierTasks ? api.listSupplierTasks(name) : [];
       if (rows.length) return rows;
@@ -82,17 +86,18 @@
     title.textContent = doc.name;
     var meta = document.createElement('div');
     meta.className = 'sa-ct-card__meta ' + (doc.signed ? 'is-done' : 'is-wait');
+    var closed=['cancelled','terminated','voiding','voided'].indexOf(doc.task.status)>=0;
     meta.textContent =
-      (doc.supplement ? '结算变更补充协议 · ' : '') + (doc.signed ? '已签署' : '待签署');
+      (doc.supplement ? '结算变更补充协议 · ' : '') + (({cancelled:'已撤销',terminated:'已终止',voiding:'作废中',voided:'已作废'})[doc.task.status] || (doc.signed ? '已签署' : '待签署'));
     var actions = document.createElement('div');
     actions.className = 'sa-ct-actions';
     var open = document.createElement('button');
     open.type = 'button';
     open.className = 'sa-ct-btn sa-ct-btn--primary';
-    open.textContent = doc.signed ? '查看合同' : '去签署';
+    open.textContent = doc.signed || closed ? '查看合同' : '去签署';
     open.addEventListener('click', function () {
       var api = window.LfContract;
-      location.href = doc.signed && api.fadadaPreviewUrl ? api.fadadaPreviewUrl(doc.task) : api.fadadaEmbedUrl(doc.task);
+      location.href = (doc.signed || closed) && api.fadadaPreviewUrl ? api.fadadaPreviewUrl(doc.task) : api.fadadaEmbedUrl(doc.task);
     });
     actions.appendChild(open);
     box.appendChild(title);
