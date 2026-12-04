@@ -854,6 +854,7 @@
     }
 
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
+    /* 履行汇总与履约列表、首页同一口径：剩余履行额 = 总金额 − 已履行金额。日均履行进度 = 累计履行进度 ÷ 已履约天数。 */
     function dailySummary(item, rows, partyCents) {
         var risk = window.RbtRisk;
         var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
