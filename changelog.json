@@ -1,10 +1,164 @@
 {
-  "latestSha": "25a560ba9973c33d2ae4a86eff1d4cce3840a621",
-  "total": 785,
+  "latestSha": "665528154028a53786450990a1c010b2a9b47857",
+  "total": 787,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "6655281",
+          "type": "fix",
+          "text": "贸易商和服务商档案补回账户信息和账变记录",
+          "author": "342-droid",
+          "time": "18:18",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "详情补回账户信息和账变记录页签，账户只展示余额、可提款、冻结和在途"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "详情补回账户信息和账变记录页签，账户只展示余额、可提款和在途"
+            }
+          ]
+        },
+        {
+          "sha": "40811b3",
+          "type": "feat",
+          "text": "按角色区分经营入口文案并简化门店经营中心",
+          "author": "u ｌ",
+          "time": "17:10",
+          "pages": [
+            {
+              "file": "MDM/mdm_bd_workbench.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 工作台"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "BD经营 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "经营总览 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-operate.html",
+              "module": "",
+              "title": "运营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-ops.html",
+              "module": "",
+              "title": "经营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-source-daily.html",
+              "module": "",
+              "title": "来源每日数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "BD 工作台: 宫格「数据中心」改为「BD经营」"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "页头标题改为「BD经营」"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "工作台 · 丰银宝: 工具与底栏改为「经营中心」，点击直接进入佣金明细"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "text": "底栏改为「经营中心」"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "text": "去掉总览/佣金切换与顶部指标说明，落地即原佣金明细"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "去掉顶栏切换，指标说明下移到日期旁；底栏选中项改为「数据总览」"
+            }
+          ]
+        },
         {
           "sha": "25a560b",
           "type": "feat",
@@ -35,7 +189,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -60,7 +214,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -584,7 +738,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -613,8 +767,8 @@
               "text": "停用验收开关生效后，顶栏店名旁显示「停用」标"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "「停用」标改为橙色胶囊样式，停用排行项更易辨认"
+              "file": null,
+              "text": "数据中心 · BD: 「停用」标改为橙色胶囊样式，停用排行项更易辨认"
             }
           ]
         },
@@ -725,7 +879,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -750,8 +904,8 @@
           ],
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "停用验收开关勾选后点「应用并刷新」正确写入档案停用标记，列表/排行显示「停用」标"
+              "file": null,
+              "text": "数据中心 · BD: 停用验收开关勾选后点「应用并刷新」正确写入档案停用标记，列表/排行显示「停用」标"
             },
             {
               "file": "store-app/h5/biz-bd-stores.html",
@@ -769,7 +923,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -794,8 +948,8 @@
           ],
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "停用验收开关勾选后点「应用并刷新」正确写入档案停用标记，列表/排行显示「停用」标"
+              "file": null,
+              "text": "数据中心 · BD: 停用验收开关勾选后点「应用并刷新」正确写入档案停用标记，列表/排行显示「停用」标"
             },
             {
               "file": "store-app/h5/biz-bd-stores.html",
@@ -888,7 +1042,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -918,8 +1072,8 @@
           ],
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "保留零售七指标与四项排行，补下面包屑返回、停用标和验收面板，首页默认零售"
+              "file": null,
+              "text": "数据中心 · BD: 保留零售七指标与四项排行，补下面包屑返回、停用标和验收面板，首页默认零售"
             },
             {
               "file": "store-app/h5/biz-bd-stores.html",
@@ -1279,7 +1433,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -1309,12 +1463,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -1868,7 +2022,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -1893,8 +2047,12 @@
           ],
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "总览门店排行与下钻返回改用本地面包屑，避免嵌套回跳链接；筛选状态可进 URL"
+              "file": null,
+              "text": "数据中心 · BD: 总览门店排行与下钻返回改用本地面包屑，避免嵌套回跳链接"
+            },
+            {
+              "file": null,
+              "text": "筛选状态可进 URL"
             },
             {
               "file": "store-app/h5/biz-bd-stores.html",
@@ -2286,7 +2444,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -2328,8 +2486,12 @@
               "text": "搜索即时筛选；协议列表按停用映射展示撤销／作废"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "停用门店排行沉底；验收停用时同步撤销／作废合同"
+              "file": null,
+              "text": "数据中心 · BD: 停用门店排行沉底"
+            },
+            {
+              "file": null,
+              "text": "验收停用时同步撤销／作废合同"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -2606,7 +2768,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -2636,12 +2798,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -3196,7 +3358,7 @@
               "text": "店名标记停用，只可查看资料和历史，不能在此启停"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
+              "file": "store-app/h5/biz-bd-home.html",
               "text": "列表和排行标记停用，并显示负责门店中的停用数量"
             },
             {
@@ -3434,7 +3596,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -3464,12 +3626,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -4059,7 +4221,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -4089,12 +4251,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -4738,7 +4900,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -4763,7 +4925,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -6950,7 +7112,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -6975,12 +7137,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -7217,8 +7379,16 @@
               "text": "无启停操作、无营业状态筛选"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "负责门店旁可显示「其中暂停 x 家」；排行／列表带暂停标；可筛营业状态；补验收开关"
+              "file": null,
+              "text": "数据中心 · BD: 负责门店旁可显示「其中暂停 x 家」"
+            },
+            {
+              "file": null,
+              "text": "排行／列表带暂停标"
+            },
+            {
+              "file": null,
+              "text": "可筛营业状态"
             },
             {
               "file": "MDM/mdm_archive_warehouse.html",
@@ -8232,7 +8402,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -8257,12 +8427,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -8297,14 +8467,6 @@
           ],
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "门店数据中心: 客单价改为营业额÷交易人数"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
-              "text": "门店数据中心: 客单价改为营业额÷交易人数"
-            },
-            {
               "file": "store-app/h5/biz-supplier-home.html",
               "text": "门店数据中心: 客单价改为营业额÷交易人数"
             },
@@ -8313,24 +8475,8 @@
               "text": "零现金有效订单按完成日计入订单数与交易人数"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
-              "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
-            },
-            {
               "file": "store-app/h5/biz-supplier-home.html",
               "text": "BD 数据中心: 同步零现金有效订单完成日统计口径"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "供应商数据中心: 售后率按完成售后件数÷支付件数"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
-              "text": "供应商数据中心: 售后率按完成售后件数÷支付件数"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -8684,7 +8830,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -8709,12 +8855,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -9253,12 +9399,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -9740,7 +9886,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -9804,7 +9950,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -9829,12 +9975,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -9868,7 +10014,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -9893,12 +10039,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -10012,7 +10158,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -10042,12 +10188,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -10310,7 +10456,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -10335,12 +10481,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -10561,7 +10707,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -10586,7 +10732,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -10803,7 +10949,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -10828,12 +10974,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -11120,7 +11266,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -11145,12 +11291,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -12607,7 +12753,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -12637,12 +12783,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -13641,7 +13787,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -13671,12 +13817,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -14275,7 +14421,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -14300,12 +14446,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -15483,7 +15629,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -15508,7 +15654,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -15861,7 +16007,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -15891,10 +16037,6 @@
               "text": "经营总览 · 经营数据中心: 接入中心公共壳与筛选"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "经营总览 · 经营数据中心: 接入中心公共壳与筛选"
-            },
-            {
               "file": "SCM/basic_settings_file_center.html",
               "text": "导出可提交到文件中心下载示例表"
             },
@@ -15903,15 +16045,7 @@
               "text": "RBT联营 · 经营数据中心: 新增联营专题页与侧栏入口，按履约口径展示演示数据"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "RBT联营 · 经营数据中心: 新增联营专题页与侧栏入口，按履约口径展示演示数据"
-            },
-            {
               "file": "MDM/mdm_data_biz_supplier.html",
-              "text": "供应商分析 · 经营数据中心: 独立专题页落地"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
               "text": "供应商分析 · 经营数据中心: 独立专题页落地"
             },
             {
@@ -15919,23 +16053,11 @@
               "text": "门店分析 · 经营数据中心: 对齐中心筛选与导出"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "门店分析 · 经营数据中心: 对齐中心筛选与导出"
-            },
-            {
               "file": "MDM/mdm_data_biz_store_detail.html",
               "text": "单店经营详情 · 经营数据中心: 对齐中心筛选与导出"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "单店经营详情 · 经营数据中心: 对齐中心筛选与导出"
-            },
-            {
               "file": "MDM/mdm_data_biz_marketing.html",
-              "text": "营销活动 · 经营数据中心: 营销与积分同页展示"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
               "text": "营销活动 · 经营数据中心: 营销与积分同页展示"
             },
             {
@@ -15947,15 +16069,7 @@
               "text": "食亨POS · 经营数据中心: 新增 POS 账单与 ERP 门店关系页"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "食亨POS · 经营数据中心: 新增 POS 账单与 ERP 门店关系页"
-            },
-            {
               "file": "MDM/mdm_data_biz_erp.html",
-              "text": "ERP经营分析 · 经营数据中心: 零售入口改跳转本页"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
               "text": "ERP经营分析 · 经营数据中心: 零售入口改跳转本页"
             },
             {
@@ -16160,7 +16274,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -16185,7 +16299,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -17105,7 +17219,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -17135,12 +17249,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -17196,19 +17310,35 @@
           "global": true,
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
+              "file": "store-app/h5/biz-bd-home.html",
               "text": "佣金数据直接进分析；零售／代采佣金展示命名；保留历史佣金与明细下钻"
             },
             {
-              "file": "store-app/h5/biz-center.html",
-              "text": "渠道固定商城／直播；代采总览精简；最近订单／进货各5笔并衔接历史列表；状态与售后分列"
+              "file": "store-app/h5/biz-bd-home.html",
+              "text": "数据中心 · 丰银宝: 渠道固定商城／直播"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "text": "数据中心 · 丰银宝: 渠道固定商城／直播"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "数据中心 · 丰银宝: 渠道固定商城／直播"
+            },
+            {
+              "file": null,
+              "text": "代采总览精简"
+            },
+            {
+              "file": null,
+              "text": "最近订单／进货各5笔并衔接历史列表"
+            },
+            {
+              "file": null,
+              "text": "状态与售后分列"
             },
             {
               "file": "MDM/mdm_data_biz_overview.html",
-              "text": "经营总览 · 平台数据中心: 侧栏经营分析菜单"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
               "text": "经营总览 · 平台数据中心: 侧栏经营分析菜单"
             },
             {
@@ -17236,15 +17366,7 @@
               "text": "补齐筛选样例"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "零售经营 · 平台数据中心: 主订单明细订单号跳转零售订单详情"
-            },
-            {
               "file": "store-app/h5/biz-bd-home.html",
-              "text": "零售经营 · 平台数据中心: 主订单明细订单号跳转零售订单详情"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
               "text": "零售经营 · 平台数据中心: 主订单明细订单号跳转零售订单详情"
             },
             {
@@ -17252,15 +17374,7 @@
               "text": "零售经营 · 平台数据中心: 主订单明细订单号跳转零售订单详情"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "代采经营 · 平台数据中心: 主订单明细订单号跳转代采订单详情"
-            },
-            {
               "file": "store-app/h5/biz-bd-home.html",
-              "text": "代采经营 · 平台数据中心: 主订单明细订单号跳转代采订单详情"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
               "text": "代采经营 · 平台数据中心: 主订单明细订单号跳转代采订单详情"
             },
             {
@@ -17268,15 +17382,7 @@
               "text": "代采经营 · 平台数据中心: 主订单明细订单号跳转代采订单详情"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "门店经营比较 · 平台数据中心: 与总览同表头同排序规则"
-            },
-            {
               "file": "store-app/h5/biz-bd-home.html",
-              "text": "门店经营比较 · 平台数据中心: 与总览同表头同排序规则"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
               "text": "门店经营比较 · 平台数据中心: 与总览同表头同排序规则"
             },
             {
@@ -17588,7 +17694,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -17618,12 +17724,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -17684,19 +17790,11 @@
           "global": true,
           "notes": [
             {
-              "file": "store-app/h5/biz-bd-center.html",
+              "file": "store-app/h5/biz-bd-home.html",
               "text": "页标题与顶栏由「经营参谋」改为「数据中心」"
             },
             {
-              "file": "store-app/h5/biz-bd-center.html",
-              "text": "RBT 付款账单: 返回入口文案改为「返回数据中心」"
-            },
-            {
               "file": "store-app/h5/biz-bd-home.html",
-              "text": "RBT 付款账单: 返回入口文案改为「返回数据中心」"
-            },
-            {
-              "file": "store-app/h5/biz-center.html",
               "text": "RBT 付款账单: 返回入口文案改为「返回数据中心」"
             },
             {
@@ -17783,7 +17881,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -17808,12 +17906,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -17918,7 +18016,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -17948,12 +18046,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -20683,12 +20781,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -20805,7 +20903,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -20835,12 +20933,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -20942,7 +21040,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -20967,12 +21065,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-operate.html",
@@ -24990,7 +25088,7 @@
             {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
-              "title": "数据中心 · BD"
+              "title": "BD经营 · BD"
             },
             {
               "file": "store-app/h5/biz-bd-commission-list.html",
@@ -25015,7 +25113,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -25692,7 +25790,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -26037,7 +26135,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -31660,7 +31758,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -36523,7 +36621,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -41223,7 +41321,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -41497,7 +41595,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -42632,7 +42730,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -46412,12 +46510,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -46529,7 +46627,7 @@
               "text": "保证金补缴同时记余额支出和保证金划拨"
             },
             {
-              "file": null,
+              "file": "store-app/h5/biz-commission.html",
               "text": "经营中心 · 门店APP: 订单状态对齐客户订单，页签改为待提货/待收货"
             },
             {
@@ -53321,7 +53419,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -53572,7 +53670,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -53850,7 +53948,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -54212,7 +54310,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -55216,7 +55314,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -55416,12 +55514,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -55506,12 +55604,8 @@
               "text": "详情新增佣金明细、账变记录与只读银行卡；进件状态四态；账户信息对齐钱包；去掉底栏确定返回"
             },
             {
-              "file": null,
-              "text": "经营中心: 仅展示已清分订单"
-            },
-            {
-              "file": null,
-              "text": "所得佣金下增加结算状态，完成时间下增加结算时间"
+              "file": "store-app/h5/biz-commission.html",
+              "text": "仅展示已清分订单；所得佣金下增加结算状态，完成时间下增加结算时间"
             },
             {
               "file": "MDM/mdm_order_retail.html",
@@ -55547,7 +55641,7 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/onboarding.html",
@@ -55763,7 +55857,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -55916,12 +56010,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -56046,12 +56140,8 @@
               "text": "新增更多页与密码管理（登录密码/支付密码）"
             },
             {
-              "file": "store-app/h5/biz-order-goods.html",
-              "text": "经营中心: 购买商品进入订单商品明细"
-            },
-            {
-              "file": "user-app/h5/store-withdraw.html",
-              "text": "佣金与提现入口调整"
+              "file": "store-app/h5/biz-commission.html",
+              "text": "购买商品进入订单商品明细；佣金与提现入口调整"
             },
             {
               "file": "store-app/h5/more.html",
@@ -56619,12 +56709,12 @@
             {
               "file": "store-app/h5/biz-center.html",
               "module": "",
-              "title": "数据中心 · 丰银宝"
+              "title": "经营总览 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -56699,24 +56789,12 @@
           ],
           "notes": [
             {
-              "file": null,
+              "file": "store-app/h5/biz-commission.html",
               "text": "门店APP工作台: 门店钱包旁新增经营中心入口"
             },
             {
-              "file": null,
-              "text": "经营中心: 按推客中心视觉还原佣金与订单列表"
-            },
-            {
-              "file": null,
-              "text": "订单Tab改为全部/待发货/待自提·待收货/已完成"
-            },
-            {
-              "file": null,
-              "text": "履约方式为自提/快递"
-            },
-            {
-              "file": null,
-              "text": "搜索支持会员码"
+              "file": "store-app/h5/biz-commission.html",
+              "text": "按推客中心视觉还原佣金与订单列表；订单Tab改为全部/待发货/待自提·待收货/已完成；履约方式为自提/快递；搜索支持会员码"
             },
             {
               "file": "user-app/h5/store-wallet.html",
@@ -57170,7 +57248,7 @@
             {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
-              "title": "佣金明细 · 丰银宝"
+              "title": "经营中心 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
