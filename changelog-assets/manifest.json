@@ -3242,6 +3242,20 @@
     "status": "diff",
     "date": "2026-12-04"
   },
+  "2fabd4e|SCM/daily_inventory_report.html": {
+    "before": "changelog-assets/2fabd4e/SCM__daily_inventory_report.html.before.jpg",
+    "after": "changelog-assets/2fabd4e/SCM__daily_inventory_report.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
+  "2fabd4e|SCM/jushuitan_inventory.html": {
+    "before": "changelog-assets/2fabd4e/SCM__jushuitan_inventory.html.before.jpg",
+    "after": "changelog-assets/2fabd4e/SCM__jushuitan_inventory.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-04"
+  },
   "32d75a3|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",

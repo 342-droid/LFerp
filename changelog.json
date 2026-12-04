@@ -1,10 +1,39 @@
 {
-  "latestSha": "665528154028a53786450990a1c010b2a9b47857",
-  "total": 787,
+  "latestSha": "2fabd4e56a7c3f30da1905143391c61e9c1c15a9",
+  "total": 788,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "2fabd4e",
+          "type": "fix",
+          "text": "补回每日库存和聚水潭库存的仓库下拉",
+          "author": "342-droid",
+          "time": "18:28",
+          "pages": [
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "module": "冷丰WMS",
+              "title": "每日库存报表"
+            },
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "module": "冷丰WMS",
+              "title": "聚水潭库存"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/daily_inventory_report.html",
+              "text": "仓库下拉恢复可点开，并能选择当前用户启用的仓库"
+            },
+            {
+              "file": "SCM/jushuitan_inventory.html",
+              "text": "仓库下拉恢复可点开，并能选择当前用户启用的仓库"
+            }
+          ]
+        },
         {
           "sha": "6655281",
           "type": "fix",
