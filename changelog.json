@@ -1,10 +1,93 @@
 {
-  "latestSha": "5af8cad31ba38fd09d6e887bad4f7c688fe00dd5",
-  "total": 771,
+  "latestSha": "55767a549b74099f66156a9cea7b7191f2de41be",
+  "total": 772,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "55767a5",
+          "type": "fix",
+          "text": "修好需求详情和门店经营脚本，相关页面可以打开",
+          "author": "sisi",
+          "time": "14:59",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求详情金额表可以打开"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款页里的需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "门店经营可以打开，保留跨月跨年示例和冻结提示"
+            }
+          ]
+        },
         {
           "sha": "5af8cad",
           "type": "fix",
