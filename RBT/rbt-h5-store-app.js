@@ -788,7 +788,7 @@
             '<span class="rbt-demand__status' + statusClass + '">' + esc(shownPhase || item.status || '—') + '</span></div>' +
             '<p class="rbt-demand__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageCode || '—') + '</p>' +
             (storeLine ? '<p class="rbt-demand__meta">' + esc(storeLine) + '</p>' : '') +
-            '<div class="rbt-demand__total"><span>商品金额</span><b>' + esc(yuanText(item.goodsAmount)) + '</b></div>' +
+            '<div class="rbt-demand__total"><span>总金额</span><b>' + esc(yuanText(item.amount)) + '</b></div>' +
             '<div class="rbt-demand__grid">' +
             demandCell('结算周期', item.repayCycle || '—') +
             demandCell('结算方式', item.repayMethod || '—') +
@@ -905,23 +905,32 @@
         return '<section class="rbt-demand-sheet"><h3>关联合同</h3>' + rows + '</section>';
     }
 
+    function demandStatusClass(status) {
+        if (status === '已完成') return ' is-done';
+        if (CLOSED_DEMAND_STATUSES.indexOf(status) >= 0) return ' is-off';
+        return '';
+    }
+
+    /* 需求详情和去签署页顶部用同一块基础信息。 */
+    function renderDemandBrief(item) {
+        var row = item || {};
+        return '<article class="rbt-demand">' +
+            '<div class="rbt-demand__top"><h2 class="rbt-demand__name">' + esc(row.packageName || '—') + '</h2>' +
+            '<span class="rbt-demand__status' + demandStatusClass(row.status) + '">' + esc(row.status || '—') + '</span></div>' +
+            '<p class="rbt-demand__meta">' + esc(row.code || '—') + ' · ' + esc(row.packageCode || '—') + '</p>' +
+            '<div class="rbt-demand__total"><span>总金额</span><b>' + esc(yuanText(row.amount)) + '</b></div>' +
+            '<div class="rbt-demand__grid">' +
+            demandCell('结算周期', row.repayCycle || '—') +
+            demandCell('结算方式', row.repayMethod || '—') +
+            '</div>' +
+            '<p class="rbt-demand__meta">创建时间 ' + esc(row.createdAt || '—') + '</p>' +
+            (row.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(row.acceptedAt) + '</p>' : '') +
+            '</article>';
+    }
+
     function renderDemandDetail(item) {
         setHead('需求详情');
-        var statusClass = item.status === '已完成'
-            ? ' is-done'
-            : (CLOSED_DEMAND_STATUSES.indexOf(item.status) >= 0 ? ' is-off' : '');
-        return '<article class="rbt-demand">' +
-            '<div class="rbt-demand__top"><h2 class="rbt-demand__name">' + esc(item.packageName || '—') + '</h2>' +
-            '<span class="rbt-demand__status' + statusClass + '">' + esc(item.status || '—') + '</span></div>' +
-            '<p class="rbt-demand__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageCode || '—') + '</p>' +
-            '<div class="rbt-demand__total"><span>商品金额</span><b>' + esc(yuanText(item.goodsAmount)) + '</b></div>' +
-            '<div class="rbt-demand__grid">' +
-            demandCell('结算周期', item.repayCycle || '—') +
-            demandCell('结算方式', item.repayMethod || '—') +
-            '</div>' +
-            '<p class="rbt-demand__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
-            (item.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(item.acceptedAt) + '</p>' : '') +
-            '</article>' +
+        return renderDemandBrief(item) +
             '<section class="rbt-demand-sheet"><h3>商品</h3>' + renderDemandSkus(item) + '</section>' +
             renderDemandContracts(item) +
             renderShipDetail(item) +
@@ -1012,10 +1021,10 @@
 
     var REPAY_DEMO_KEY = 'rbt_h5_store_repay_demo_v1';
     var REPAY_DEMO_SCENES = [
-        { id: 'pending', label: '付款中 · 无每日付款' },
-        { id: 'days', label: '付款中 · 有每日付款' }
+        { id: 'pending', label: '履约中 · 无每日履行' },
+        { id: 'days', label: '履约中 · 有每日履行' }
     ];
-    /* 演示日数据：支付金额 = 收入所得 × 该渠道结算比例。商城、直播的收入所得是已入账佣金；POS 的收入所得是经营流水扣除平台服务费。 */
+    /* 演示日数据：金额 = 所得佣金 × 该渠道结算比例。所得佣金按当日营业流水的 10% 演示。结算单未确定时记预计履行，已经履约的日期记已履行。 */
     var REPAY_DEMO_DAYS = [
         { channel: 'POS', turnover: 860 },
         { channel: '直播', turnover: 420 },
@@ -1096,7 +1105,7 @@
         }));
     }
 
-    /* 最近一个入账日还在途。更早的日期已经到账。 */
+    /* 日结结算单在营业日的次日确定。演示当前日取最近一个已发生营业日的次日，所以最近一天结算单还没确定，售后仍可能改金额，只记预计履行。更早的日期已经履约，记已履行。 */
     function markFulfillDays(rows) {
         var latest = '';
         rows.forEach(function (row) {
@@ -1178,49 +1187,24 @@
         }, 0);
     }
 
-    /* 预计应付金额按次日佣金预估，不用最近一个结算单未定的营业日。演示里次日佣金沿用最近一个已发生营业日的佣金合计。 */
-    function nextDayDate(date) {
-        var parts = String(date || '').split('-');
-        if (parts.length < 3) return '';
-        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(day.getTime())) return '';
-        day.setDate(day.getDate() + 1);
-        return day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate());
-    }
-
-    function nextPayableOf(item) {
-        var days = ((item && item._days) || []).filter(function (row) {
-            return row && row.kind !== 'manual';
-        });
-        if (!days.length) return null;
-        var last = '';
-        days.forEach(function (row) {
-            if (row.date > last) last = row.date;
-        });
-        var commission = 0;
-        days.forEach(function (row) {
-            if (row.date === last) commission += Number(row.commission) || 0;
-        });
-        var ratio = channelRatio(item, 'POS');
-        var due = Math.round(commission * ratio) / 100;
-        return {
-            date: nextDayDate(last),
-            cents: yuanCents(due)
-        };
+    function estimateCentsOf(days) {
+        return (days || []).reduce(function (total, row) {
+            if (row.stage !== 'estimate') return total;
+            return total + yuanCents(row.due);
+        }, 0);
     }
 
     function totalCents(item) {
         return yuanCents(item && item.amount);
     }
 
-    /* 剩余应付用含加价的实付。需求单商品金额仍是原价。缺分项时用总金额。 */
+    /* 待付总额 = 货款 + 服务费。缺分项时用总金额。 */
     function payableCents(item) {
         if (!item) return 0;
-        if (item.amount != null && String(item.amount) !== '') return totalCents(item);
         var hasGoods = item.goodsAmount != null && String(item.goodsAmount) !== '';
         var hasFee = item.serviceFee != null && String(item.serviceFee) !== '';
         if (hasGoods || hasFee) return Math.max(0, yuanCents(item.goodsAmount) + yuanCents(item.serviceFee));
-        return 0;
+        return totalCents(item);
     }
 
     function fulfilledCents(item) {
@@ -1229,13 +1213,23 @@
         return paid;
     }
 
-    /* 剩余应付金额 = 含加价实付 − 已付款。 */
+    /* 剩余履行额 = 货款加服务费后的待付总额，再减去已履行。 */
     function remainCents(item) {
         return Math.max(0, payableCents(item) - fulfilledCents(item));
     }
 
-    function latestEstimate(item) {
-        return nextPayableOf(item);
+    /* 最近一个预计履行日。同一天多个渠道加总。 */
+    function latestEstimate(days) {
+        var date = '';
+        (days || []).forEach(function (row) {
+            if (row.stage === 'estimate' && row.date > date) date = row.date;
+        });
+        if (!date) return null;
+        var cents = 0;
+        (days || []).forEach(function (row) {
+            if (row.stage === 'estimate' && row.date === date) cents += yuanCents(row.due);
+        });
+        return { date: date, cents: cents };
     }
 
     function monthDay(date) {
@@ -1244,23 +1238,26 @@
         return Number(parts[1]) + '月' + Number(parts[2]) + '日';
     }
 
-    /* 日结时间就是结款时间，取成功凭据上的真实时间，不固定 08:00。在途、结款失败不写。手动付款用实际支付时间。 */
-    function settlementTime(date, seed) {
-        var api = window.RbtDailyFulfill;
-        if (api && typeof api.settledAt === 'function') return api.settledAt(date, seed || date);
-        return '';
+    /* 营业收入自动扣款在营业日次日 08:00:00 结算。预计履行的结算单还没确定，不写结算时间。 */
+    function settlementTime(date) {
+        var parts = String(date || '').split('-');
+        if (parts.length < 3) return '';
+        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(day.getTime())) return '';
+        day.setDate(day.getDate() + 1);
+        return day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate()) + ' 08:00:00';
     }
 
-    function paidAtOf(day) {
-        if (!day || day.stage === 'failed') return '';
+    function executedAtOf(day) {
+        if (!day) return '';
         var raw = String(day.time || '');
-        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(raw)) return raw.length > 19 ? raw.slice(0, 19) : raw;
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)) return raw;
         if (day.kind === 'manual') return raw;
         if (day.stage !== 'due') return '';
-        return settlementTime(day.date, day.date);
+        return settlementTime(day.date);
     }
 
-    /* 验收场景只改付款页能不能看到每日付款，不把需求改成已完成。订单完成后进入付款中。 */
+    /* 验收场景只改履约页能不能看到每日履行，不把需求改成已完成。订单完成后进入履约中。 */
     function repayView(item) {
         if (!item) return item;
         var view = {};
@@ -1292,7 +1289,7 @@
         });
     }
 
-    /* 需求列表：门店付款中显示付款中。剩余应付为 0 时，付款状态改为已完成，与 PC 付款阶段一致。 */
+    /* 需求列表：门店付款中、还款中显示履约中。剩余履行额为 0 时，履约状态改为已完成，与 PC 履约阶段一致。 */
     function phaseLabel(status) {
         if (status === '门店付款中' || status === '还款中') return '付款中';
         return status || '—';
@@ -1303,7 +1300,7 @@
         if (item.status !== '门店付款中' && item.status !== '还款中' && item.status !== '已完成') return phaseLabel(item.status);
         var view = item._days ? item : repayView(item);
         if (item.status === '已完成' || remainCents(view) === 0) return '已完成';
-        return '付款中';
+        return '履约中';
     }
 
     function payableDemands() {
@@ -1312,7 +1309,7 @@
         });
     }
 
-    /* 把门店端结清结果写给 PC。剩余付款额回到大于 0 时清掉。 */
+    /* 把门店端结清结果写给 PC。剩余履行额回到大于 0 时清掉。 */
     function syncSettledFlags() {
         var api = window.RbtDailyFulfill;
         if (!api || typeof api.markSettled !== 'function') return;
@@ -1333,45 +1330,44 @@
             fulfilledSum += fulfilledCents(item);
         });
         openRows.forEach(function (item) {
-            var next = nextPayableOf(item);
-            if (next) {
+            if (item._days && item._days.length) {
                 hasOpenDays = true;
-                estimateSum += next.cents;
+                estimateSum += estimateCentsOf(item._days);
             }
         });
-        setHead('付款');
+        setHead('履约');
         return '<section class="rbt-pay__hero">' +
-            '<p class="rbt-pay__label">剩余应付金额</p>' +
+            '<p class="rbt-pay__label">剩余履行额</p>' +
             '<p class="rbt-pay__amt">' + centsComma(remainSum) + '</p>' +
             '<div class="rbt-pay__pair">' +
-            '<div><span>预计应付金额</span><b>' + (openRows.length ? (hasOpenDays ? ('¥' + centsText(estimateSum)) : '未计算') : '¥0.00') + '</b></div>' +
-            '<div><span>已付金额</span><b>¥' + centsText(fulfilledSum) + '</b></div>' +
+            '<div><span>预计履约</span><b>' + (openRows.length ? (hasOpenDays ? ('¥' + centsText(estimateSum)) : '未计算') : '¥0.00') + '</b></div>' +
+            '<div><span>已履行</span><b>¥' + centsText(fulfilledSum) + '</b></div>' +
             '</div>' +
-            '<button type="button" class="rbt-pay__go" data-pay-open ' + (openRows.length ? '' : 'disabled') + '>手动付款</button>' +
-            '<p class="rbt-pay__note">每天将从营业收入自动扣款。预计应付是次日佣金预估。</p>' +
+            '<button type="button" class="rbt-pay__go" data-pay-open ' + (openRows.length ? '' : 'disabled') + '>一键履约</button>' +
+            '<p class="rbt-pay__note">每天将从营业收入自动扣款</p>' +
             '</section>' +
             '<div class="rbt-pay__list">' +
             (rows.length ? rows.map(function (item) {
                 var phase = fulfillPhase(item);
                 var done = phase === '已完成';
-                var latest = latestEstimate(item);
+                var latest = latestEstimate(item._days);
                 var latestText = done
                     ? ''
                     : (latest
-                        ? ('预计应付金额 ¥' + centsText(latest.cents) + '（次日预估）')
-                        : '预计应付金额未计算');
+                        ? (monthDay(latest.date) + ' 预计履行 ¥' + centsText(latest.cents))
+                        : '预计履行未计算');
                 var title = item.code + (item.packageName ? ' · ' + item.packageName : '');
                 return '<button type="button" class="rbt-pay__row" data-bill="' + esc(item.code) + '">' +
                     '<span class="rbt-pay__main">' +
                     '<span class="rbt-pay__head"><span class="rbt-pay__title">' + esc(title) + '</span>' +
                     '<span class="rbt-pay__phase' + (done ? ' is-done' : '') + '">' + phase + '</span></span>' +
-                    '<span class="rbt-pay__sum">总金额 ¥' + centsText(totalCents(item)) + ' · 已付款 ¥' + centsText(fulfilledCents(item)) + '</span>' +
-                    '<span class="rbt-pay__sum">剩余应付金额 ¥' + centsText(remainCents(item)) + '</span>' +
+                    '<span class="rbt-pay__sum">总金额 ¥' + centsText(totalCents(item)) + ' · 已履行 ¥' + centsText(fulfilledCents(item)) + '</span>' +
+                    '<span class="rbt-pay__sum">剩余履行额 ¥' + centsText(remainCents(item)) + '</span>' +
                     (latestText ? '<span class="rbt-pay__latest">' + esc(latestText) + '</span>' : '') +
                     '</span>' +
                     '<span class="rbt-pay__chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
                     '</button>';
-            }).join('') : '<div class="rbt-pay__empty">暂无付款中的合作</div>') +
+            }).join('') : '<div class="rbt-pay__empty">暂无履约中的合作</div>') +
             '</div>';
     }
 
@@ -1402,10 +1398,10 @@
     function syncPayHint() {
         var hint = document.getElementById('rbtPayHint');
         var item = currentPayItem();
-        if (hint && item) hint.textContent = '剩余应付金额 ¥' + centsText(remainCents(item));
+        if (hint && item) hint.textContent = '剩余履行额 ¥' + centsText(remainCents(item));
     }
 
-    /* 超过剩余付款额时改回剩余付款额，输入框仍可再改。返回是否发生了回改。 */
+    /* 超过剩余履行额时改回剩余履行额，输入框仍可再改。返回是否发生了回改。 */
     function clampPayInput() {
         var input = document.getElementById('rbtPayAmount');
         var item = currentPayItem();
@@ -1427,27 +1423,25 @@
         if (!rows.length || !mask) return;
         payMethod = 'alipay';
         var demandField = rows.length > 1
-            ? '<label class="rbt-pay-demand"><span>手动付款</span><select id="rbtPayDemand">' +
+            ? '<label class="rbt-pay-demand"><span>履约需求</span><select id="rbtPayDemand">' +
                 rows.map(function (item) {
                     return '<option value="' + esc(item.code) + '">' + esc(item.code) +
                         (item.packageName ? ' · ' + esc(item.packageName) : '') +
                         ' · 剩余 ¥' + centsText(remainCents(item)) + '</option>';
                 }).join('') + '</select></label>'
-            : '<p class="rbt-pay-demand rbt-pay-demand--text"><span>手动付款</span><b>' + esc(rows[0].code) +
+            : '<p class="rbt-pay-demand rbt-pay-demand--text"><span>履约需求</span><b>' + esc(rows[0].code) +
                 (rows[0].packageName ? ' · ' + esc(rows[0].packageName) : '') + '</b></p>' +
                 '<input type="hidden" id="rbtPayDemand" value="' + esc(rows[0].code) + '">';
         mask.innerHTML = '<div class="rbt-pay-page" data-pay-sheet>' +
-            '<div class="rbt-pay-page__bar"><strong>选择付款账户</strong>' +
+            '<div class="rbt-pay-page__bar"><strong>选择支付方式</strong>' +
             '<button type="button" data-pay-close aria-label="关闭">×</button></div>' +
             '<div class="rbt-pay-page__body">' +
             demandField +
-            '<label class="rbt-pay-amount"><span>支付金额</span>' +
+            '<label class="rbt-pay-amount"><span>履约金额</span>' +
             '<span class="rbt-pay-amount__box"><input id="rbtPayAmount" inputmode="decimal" placeholder="0.00" autocomplete="off"><em>元</em></span>' +
             '<p class="rbt-pay-amount__hint" id="rbtPayHint"></p></label>' +
             '<button type="button" class="rbt-pay-method is-on" data-pay-method="alipay"><i class="rbt-pay-logo rbt-pay-logo--ali">支</i><span>支付宝</span><em></em></button>' +
             '<button type="button" class="rbt-pay-method" data-pay-method="wechat"><i class="rbt-pay-logo rbt-pay-logo--wx">微</i><span>微信</span><em></em></button>' +
-            '<button type="button" class="rbt-pay-method" data-pay-method="wallet"><i class="rbt-pay-logo rbt-pay-logo--wallet">钱</i><span>钱包<small id="rbtPayWalletBalance">' +
-            esc(walletBalanceText()) + '</small></span><em></em></button>' +
             '</div>' +
             '<button type="button" class="rbt-pay-confirm" data-pay-confirm>确认支付</button>' +
             '</div>';
@@ -1472,18 +1466,18 @@
         var input = document.getElementById('rbtPayAmount');
         var item = select ? payDemandByCode(select.value) : null;
         if (!item) {
-            toast('请选择要手动付款的需求');
+            toast('请选择履约需求');
             return;
         }
         if (clampPayInput()) return;
         var raw = input ? String(input.value || '').trim() : '';
         if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
-            toast('请填写支付金额，最多两位小数');
+            toast('请填写履约金额，最多两位小数');
             return;
         }
         var cents = yuanCents(raw);
         if (cents <= 0) {
-            toast('请填写大于 0 的支付金额');
+            toast('请填写大于 0 的履约金额');
             return;
         }
         var remain = remainCents(item);
@@ -1492,71 +1486,21 @@
             if (input) input.value = centsText(remain);
             return;
         }
-        /* 支付宝、微信跳转对方验密。钱包只扣余额账户可用余额，并先验平台支付密码。 */
-        var channel = payMethod === 'wechat' ? '微信' : (payMethod === 'wallet' ? '钱包' : '支付宝');
-        pendingPay = { code: item.code, cents: cents, channel: channel };
-        if (channel !== '钱包') {
-            toast('正在跳转' + channel + '，请在' + channel + '完成密码验证');
-            setTimeout(function () {
-                if (!pendingPay || pendingPay.channel !== channel) return;
-                finishPendingPay();
-            }, 650);
-            return;
-        }
-        var wallet = storeWalletSnap();
-        if (!wallet) {
-            pendingPay = null;
-            toast('钱包暂不可用');
-            return;
-        }
-        if (cents / 100 > wallet.withdrawable + 0.001) {
-            pendingPay = null;
-            toast('可用余额不足，当前 ¥' + wallet.withdrawable.toFixed(2));
-            return;
-        }
         var payApi = window.StorePayPassword;
-        if (payApi && payApi.isLocked()) {
-            pendingPay = null;
-            toast('付款失败，请重新操作！');
+        if (!payApi || !payApi.hasPassword()) {
+            toast('请先设置支付密码');
             return;
         }
+        if (payApi.isLocked()) {
+            toast('履约失败，请重新操作！');
+            return;
+        }
+        pendingPay = {
+            code: item.code,
+            cents: cents,
+            channel: payMethod === 'wechat' ? '微信' : '支付宝'
+        };
         openPwdSheet();
-    }
-
-    function storeWalletSnap() {
-        var api = window.StoreWalletDemo;
-        if (!api || typeof api.snapshot !== 'function') return null;
-        return api.snapshot();
-    }
-
-    function walletBalanceText() {
-        var snap = storeWalletSnap();
-        if (!snap) return '可用余额暂不可用';
-        return '可用余额 ¥' + Number(snap.withdrawable || 0).toFixed(2);
-    }
-
-    function debitStoreWallet(pay) {
-        var api = window.StoreWalletDemo;
-        if (!api || typeof api.load !== 'function' || typeof api.save !== 'function') return { ok: false, message: '钱包暂不可用' };
-        var data = api.load();
-        var snap = api.snapshot(data);
-        var amount = Math.round(pay.cents) / 100;
-        if (amount > Number(snap.withdrawable || 0) + 0.001) return { ok: false, message: '可用余额不足' };
-        data.withdrawable = Math.round((Number(data.withdrawable || 0) - amount) * 100) / 100;
-        data.ledgers = data.ledgers || [];
-        data.ledgers.unshift({
-            id: 'RBT' + Date.now(),
-            time: nowText(),
-            type: '手动付款',
-            dir: 'out',
-            amount: amount,
-            account: '平台',
-            bizNo: pay.code,
-            payMethod: '余额账户',
-            remark: '手动付款'
-        });
-        api.save(data);
-        return { ok: true };
     }
 
     function closePwdSheet() {
@@ -1589,7 +1533,6 @@
                 '<div class="rbt-pwd__body"><p class="rbt-pwd__amount">' + esc(amount) + '</p>' +
                 '<div class="rbt-pwd__boxes" aria-label="支付密码">' + boxes + '</div>' +
                 '<p class="rbt-pwd__error">' + (payPwdError ? '密码输入错误，请重新输入' : '') + '</p>' +
-                '<p class="rbt-pwd__demo">未单独设置时，演示密码为 123456</p>' +
                 '<button type="button" class="rbt-pwd__forgot" data-pwd-forgot>忘记密码?</button></div>' +
                 '<div class="rbt-pwd__keypad" aria-label="数字键盘">' +
                 pwdKey('1') + pwdKey('2') + pwdKey('3') +
@@ -1622,7 +1565,7 @@
         node.innerHTML = '';
     }
 
-    /* 支付完成弹框。关闭回到当前付款页，查看付款进入这笔付款明细。 */
+    /* 支付完成弹框。还款字眼都写成支付。关闭回到当前履约页，查看履约进入这笔履约明细。 */
     function showPayResult(pay) {
         var node = document.getElementById('rbtH5Result');
         if (!node || !pay) return;
@@ -1633,10 +1576,10 @@
             '<p class="rbt-result__amt">¥' + centsComma(pay.cents) + '</p>' +
             '<div class="rbt-result__meta">' +
             '<div><span>支付金额</span><b>¥' + centsText(pay.cents) + '</b></div>' +
-            '<div><span>付款账户</span><b>' + esc(pay.channel) + '</b></div>' +
-            '<div><span>需求单号</span><b>' + esc(pay.code) + '</b></div>' +
+            '<div><span>支付方式</span><b>' + esc(pay.channel) + '</b></div>' +
+            '<div><span>履约需求</span><b>' + esc(pay.code) + '</b></div>' +
             '</div>' +
-            '<button type="button" class="rbt-result__go" data-result-bill="' + esc(pay.code) + '">查看付款</button>' +
+            '<button type="button" class="rbt-result__go" data-result-bill="' + esc(pay.code) + '">查看履约</button>' +
             '</div>';
         node.hidden = false;
     }
@@ -1644,13 +1587,6 @@
     function finishPendingPay() {
         var pay = pendingPay;
         if (!pay) return;
-        if (pay.channel === '钱包') {
-            var debit = debitStoreWallet(pay);
-            if (!debit.ok) {
-                toast(debit.message || '钱包扣款失败');
-                return;
-            }
-        }
         pendingPay = null;
         addManualPay(pay.code, pay.cents, pay.channel);
         closePwdSheet();
@@ -1675,9 +1611,6 @@
         renderPwdFace();
         if (payPwd.length < 6) return;
         if (!payApi || !payApi.hasPassword()) {
-            if (payPwd === '123456' && payApi && typeof payApi.setPassword === 'function') payApi.setPassword('123456');
-        }
-        if (!payApi || !payApi.hasPassword()) {
             payPwd = '';
             payPwdError = true;
             renderPwdFace();
@@ -1689,10 +1622,18 @@
             payPwd = '';
             payPwdError = true;
             renderPwdFace();
-            if (res.locked) toast('付款失败，请重新操作！');
+            if (res.locked) toast('履约失败，请重新操作！');
             return;
         }
         finishPendingPay();
+    }
+
+    function dayPayMethod(day) {
+        return (day && day.payMethod) || ((window.RbtDailyFulfill && window.RbtDailyFulfill.autoPayMethod) || '营业收入自动扣款');
+    }
+
+    function dayFact(label, value) {
+        return '<span><i>' + esc(label) + '</i><b>' + esc(value) + '</b></span>';
     }
 
     function manualDayRows(item) {
@@ -1704,36 +1645,8 @@
         });
     }
 
-    /* 门店端把同一天的 POS、商城、直播合成一条。一键付款仍单独成行。后台每日付款仍按渠道分行。 */
     function displayDays(item) {
-        var grouped = {};
-        var days = [];
-        billDays(item).forEach(function (day) {
-            if (!day) return;
-            var key = day.date || '';
-            if (!grouped[key]) {
-                grouped[key] = {
-                    date: day.date,
-                    kind: 'daily',
-                    channel: '自动扣款',
-                    stage: day.stage,
-                    turnover: 0,
-                    commission: 0,
-                    due: 0,
-                    actual: 0,
-                    time: day.time || '',
-                    payMethod: day.payMethod
-                };
-                days.push(grouped[key]);
-            }
-            var row = grouped[key];
-            row.turnover += Number(day.turnover) || 0;
-            row.commission += Number(day.commission) || 0;
-            row.due += Number(day.due) || 0;
-            row.actual += Number(day.actual) || 0;
-            if (day.stage !== 'due') row.stage = day.stage;
-        });
-        days = days.concat(manualDayRows(item), failedDayRows(item));
+        var days = billDays(item).concat(manualDayRows(item));
         days.sort(function (a, b) {
             if (a.date !== b.date) return a.date < b.date ? -1 : 1;
             if (a.kind === 'manual' && b.kind !== 'manual') return 1;
@@ -1743,51 +1656,63 @@
         return days;
     }
 
-    function failedDayRows(item) {
-        var api = window.RbtDailyFulfill;
-        if (!item || !api || typeof api.failedRows !== 'function') return [];
-        return api.failedRows(item).map(function (row) {
-            row.stage = 'failed';
-            return row;
-        });
-    }
-
     function dayChannel(day) {
-        return day && day.kind === 'manual' ? '手动付款' : '自动扣款';
-    }
-
-    function dayAccount(day) {
-        if (!day) return '';
-        if (day.kind !== 'manual') return '钱包余额';
-        var tool = String(day.payMethod || '').trim();
-        if (tool === '余额账户') tool = '钱包';
-        if (tool === '支付宝' || tool === '微信' || tool === '钱包') return tool;
-        return '';
-    }
-
-    function turnoverText(day) {
-        if (!day || day.turnover == null || day.turnover === '') return '—';
-        return '¥' + money(day.turnover);
+        return day && day.kind === 'manual' ? '一键履约' : (day && day.channel) || '—';
     }
 
     function renderDayList(item, days) {
-        return days.slice().reverse().map(function (day) {
-            var stage = day.stage === 'failed' ? '结款失败' : (day.kind === 'manual' || day.stage === 'due' ? '已结款' : '在途');
-            var account = dayAccount(day);
-            var accountHtml = account ? '<span class="rbt-bill__day-meta"><i>付款账户</i><b>' + esc(account) + '</b></span>' : '';
-            var turnover = day.kind === 'manual'
-                ? accountHtml
-                : '<span class="rbt-bill__day-meta"><i>营业额</i><b>' + esc(turnoverText(day)) + '</b></span>' + accountHtml;
-            return '<div class="rbt-bill__day">' +
+        return days.slice().reverse().map(function (day, revIndex) {
+            var index = days.length - 1 - revIndex;
+            var stage = day.stage === 'due' ? '已履行' : '预计履行';
+            var when = executedAtOf(day) || '未执行';
+            var facts = day.kind === 'manual'
+                ? dayFact('支付方式', day.payMethod || '—')
+                : dayFact('营业流水', '¥' + money(day.turnover)) +
+                    dayFact('所得佣金', '¥' + money(day.commission)) +
+                    dayFact('结算比例', day.ratio) +
+                    dayFact('支付方式', dayPayMethod(day));
+            facts += dayFact('结算时间', when);
+            return '<button type="button" class="rbt-bill__day" data-day-index="' + index + '">' +
                 '<span class="rbt-bill__day-head">' +
                 '<span class="rbt-bill__day-date">' + esc(monthDay(day.date)) + '</span>' +
                 '<span class="rbt-bill__day-channel">' + esc(dayChannel(day)) + '</span>' +
-                '<span class="rbt-bill__day-stage' + (day.stage === 'failed' ? ' is-fail' : (day.stage === 'due' ? ' is-due' : '')) + '">' + stage + '</span></span>' +
-                turnover +
-                '<span class="rbt-bill__day-meta"><i>货款</i><b>¥' + esc(money(day.due)) + '</b></span>' +
-                '<span class="rbt-bill__day-meta"><i>结款时间</i><b>' + esc(paidAtOf(day) || '-') + '</b></span>' +
-                '</div>';
+                '<span class="rbt-bill__day-stage' + (day.stage === 'due' ? ' is-due' : '') + '">' + stage + '</span>' +
+                '<span class="rbt-bill__day-more" aria-hidden="true">›</span></span>' +
+                '<span class="rbt-bill__day-grid">' + facts + '</span></button>';
         }).join('');
+    }
+
+    /* 本行履行额按需求单构成分摊。商品金额是货款；贸易商服务费 = 贸易商应收 − 商品金额；冷丰、服务商服务费用各自应收。四项之和等于总金额，再按占比拆到这一天，合计等于本行金额。 */
+    function dayPayWeights(item) {
+        var goods = yuanCents(item && item.goodsAmount);
+        var pack = window.RbtDemandData && typeof window.RbtDemandData.receivables === 'function'
+            ? window.RbtDemandData.receivables(item)
+            : null;
+        var trader = yuanCents(pack && pack.trader);
+        var lengfeng = yuanCents(pack && pack.lengfeng);
+        var provider = yuanCents(pack && pack.provider);
+        var weights = [
+            { label: '商品金额', cents: goods },
+            { label: '贸易商服务费', cents: Math.max(0, trader - goods) },
+            { label: '冷丰服务费', cents: Math.max(0, lengfeng) },
+            { label: '服务商服务费', cents: Math.max(0, provider) }
+        ].filter(function (row) { return row.cents > 0; });
+        if (weights.length) return weights;
+        var fee = yuanCents(item && item.serviceFee);
+        if (goods > 0) weights.push({ label: '商品金额', cents: goods });
+        if (fee > 0) weights.push({ label: '服务费', cents: fee });
+        return weights.length ? weights : [{ label: '商品金额', cents: 1 }];
+    }
+
+    function splitDayPay(cents, weights) {
+        var total = weights.reduce(function (sum, row) { return sum + row.cents; }, 0);
+        var used = 0;
+        return weights.map(function (row, index) {
+            if (index === weights.length - 1) return { label: row.label, cents: cents - used };
+            var share = total > 0 ? Math.floor(cents * row.cents / total) : 0;
+            used += share;
+            return { label: row.label, cents: share };
+        });
     }
 
     function closeDaySplit() {
@@ -1797,19 +1722,23 @@
         node.innerHTML = '';
     }
 
-    /* 两份合同都签完的最晚时间，就是合同内容生效的时间。 */
-    function effectTimeOf(item) {
-        var api = window.RbtDemandData;
-        if (!item || !api || typeof api.signContracts !== 'function') return '';
-        var contracts = api.signContracts(item) || [];
-        if (!contracts.length || contracts.some(function (contract) { return !contract || contract.signStatus !== '已签署'; })) return '';
-        var latest = '';
-        contracts.forEach(function (contract) {
-            (contract.parties || []).forEach(function (party) {
-                if (party && party.signedAt && party.signedAt > latest) latest = party.signedAt;
-            });
-        });
-        return latest;
+    function openDaySplit(index) {
+        var item = repayViews().filter(function (row) { return row.code === billCode; })[0];
+        var day = item ? displayDays(item)[index] : null;
+        var node = document.getElementById('rbtH5DaySplit');
+        if (!item || !day || !node) return;
+        var parts = splitDayPay(yuanCents(day.due), dayPayWeights(item));
+        node.innerHTML = '<div class="rbt-split__card" role="dialog" aria-modal="true" aria-label="支付明细">' +
+            '<h2 class="rbt-split__title">' + esc(monthDay(day.date) + ' · ' + dayChannel(day)) + '</h2>' +
+            '<div class="rbt-split__row"><span>结算时间</span><b>' + esc(executedAtOf(day) || '未执行') + '</b></div>' +
+            '<div class="rbt-split__row"><span>支付方式</span><b>' + esc(day.kind === 'manual' ? (day.payMethod || '—') : dayPayMethod(day)) + '</b></div>' +
+            '<div class="rbt-split__row"><span>金额</span><b>¥' + esc(money(day.due)) + '</b></div>' +
+            parts.map(function (row) {
+                return '<div class="rbt-split__row"><span>' + esc(row.label) + '</span><b>¥' + centsText(row.cents) + '</b></div>';
+            }).join('') +
+            '<button type="button" class="rbt-split__ok" data-day-split-close>确定</button>' +
+            '</div>';
+        node.hidden = false;
     }
 
     /* 已发生节点才列出时间。付款时间是贸易商付完货款的时间，本业务不叫放款。 */
@@ -1830,14 +1759,13 @@
         }
         if (!item) return lines;
         add('创建时间', item.createdAt);
-        lines.push(['签署时间', effectTimeOf(item) || '—']);
         add('确认签约', earliestLogTime(item, /确认签约/));
         add('付款时间', item.paidAt || earliestLogTime(item, /在线支付|线下支付/));
-        if (item.status === '已完成') add('付款完成', item.completedAt);
+        if (item.status === '已完成') add('履约完成', item.completedAt);
         return lines;
     }
 
-    /* 已完成不再留预计付款。最近一天结算单未确定时本来记预计付款，整笔完成后改记已付款。 */
+    /* 已完成不再留预计履行。最近一天结算单未确定时本来记预计履行，整笔完成后改记已履行。 */
     function billDays(item) {
         var days = (item && item._days) || [];
         if (fulfillPhase(item) !== '已完成') return days;
@@ -1855,26 +1783,27 @@
         var autoDays = billDays(item);
         var days = displayDays(item);
         var split = fulfillSplit(autoDays);
-        setHead('付款明细');
-        var nextPay = nextPayableOf(item);
+        setHead('履约明细');
         var settled = [
-            ['已付金额', '¥' + centsText(fulfilledCents(item))],
-            ['剩余应付金额', '¥' + centsText(remainCents(item))]
+            ['已履行', '¥' + centsText(fulfilledCents(item))],
+            ['剩余履行额', '¥' + centsText(remainCents(item))]
         ];
         var lines = autoDays.length
             ? [
                 ['贸易商', item.traderName || '—'],
-                ['付款计划', '已按日产生'],
+                ['履约计划', '已按日产生'],
+                ['结算比例', ratioText(item)],
                 ['计算来源', '按营业流水计算'],
-                ['预计应付金额', phase === '已完成' ? '无' : (nextPay ? ('¥' + centsText(nextPay.cents) + '（次日预估）') : '未计算')],
-                ['应付款', '¥' + money(split.due)]
+                ['预计履行', phase === '已完成' ? '无' : ('¥' + money(split.estimate))],
+                ['应履约', '¥' + money(split.due)]
             ].concat(settled).concat(nodeTimeLines(item))
             : [
                 ['贸易商', item.traderName || '—'],
-                ['付款计划', '未激活'],
+                ['履约计划', '未激活'],
+                ['结算比例', ratioText(item)],
                 ['计算来源', '还没有营业流水'],
-                ['预计应付金额', '未计算'],
-                ['应付款', '未产生']
+                ['预计履行', '未计算'],
+                ['应履约', '未产生']
             ].concat(settled).concat(nodeTimeLines(item));
         return '<section class="rbt-bill__head">' +
             '<div class="rbt-bill__top"><span class="rbt-bill__code">' + esc(item.code) + '</span><span class="rbt-bill__tag">' + phase + '</span></div>' +
@@ -1893,7 +1822,7 @@
                 ? ('<section class="rbt-bill__sheet' + (days.length ? '' : ' rbt-bill__sheet--blank') + '">' +
                     (days.length
                         ? renderDayList(item, days)
-                        : '<p class="rbt-bill__empty">暂无每日付款。付款计划未激活，比例付不预造每日金额。</p>') +
+                        : '<p class="rbt-bill__empty">暂无每日履行。履约计划未激活，比例付不预造每日金额。</p>') +
                     '</section>')
                 : ('<section class="rbt-bill__sheet">' +
                     lines.map(function (line) {
@@ -1951,18 +1880,14 @@
         return matched ? (matched[1] + '年' + matched[2] + '月' + matched[3] + '日') : '';
     }
 
-    /* 销售合同乙方是门店；采购合同乙方是贸易商。签署页盖章并写入签署日期。 */
-    function contractPaperHtml(contract, item) {
-        var purchase = contract && contract.key === 'purchase';
+    /* 正文用合同管理里的销售合同。乙方填门店，签署页盖章并写入签署日期。 */
+    function contractPaperHtml(contract) {
         var bag = window.LF_CONTRACT_BODIES || {};
-        var body = bag[purchase ? 'TPL004' : 'TPL001'] || '';
-        var parties = (contract && contract.parties) || [];
-        var partyB = parties.filter(function (party) {
-            return party && party.role === (purchase ? 'trader' : 'store');
-        })[0];
-        var partyName = partyB && partyB.name || (purchase ? (item && item.traderName) : (item && item.storeName)) || '';
+        var body = bag.TPL001 || '';
+        var storeParty = (contract.parties || []).filter(function (party) { return party.role === 'store'; })[0];
+        var storeName = storeParty && storeParty.name || '';
         var signedAt = '';
-        parties.some(function (party) {
+        (contract.parties || []).some(function (party) {
             if (party && party.signedAt) {
                 signedAt = party.signedAt;
                 return true;
@@ -1972,19 +1897,17 @@
         var dateText = contractCnDate(signedAt);
         if (!body) return '暂无合同正文';
         var lines = body.split('\n');
-        var headEnd = lines.findIndex(function (line) {
-            return line.indexOf('鉴于') === 0 || line.indexOf('第一条') === 0 || line.indexOf('1.1') === 0;
-        });
+        var headEnd = lines.findIndex(function (line) { return line.indexOf('鉴于') === 0; });
         if (headEnd < 0) headEnd = Math.min(lines.length, 24);
         var addressFilled = false;
         for (var i = 0; i < headEnd; i++) {
             var head = lines[i];
-            if (partyName && /^乙方(?:（[^）]*）)?：\s*$/.test(head.trim())) {
-                lines[i] = head.replace(/：\s*$/, '：' + partyName);
+            if (storeName && /^乙方：\s*$/.test(head.trim())) {
+                lines[i] = head.replace(/：\s*$/, '：' + storeName);
                 continue;
             }
-            if (!purchase && partyName && !addressFilled && /地址：\s*$/.test(head.trim())) {
-                lines[i] = head.replace(/：\s*$/, '：' + partyName);
+            if (storeName && !addressFilled && /地址：\s*$/.test(head.trim())) {
+                lines[i] = head.replace(/：\s*$/, '：' + storeName);
                 addressFilled = true;
             }
         }
@@ -1997,46 +1920,22 @@
             if (!inPage || trimmed.indexOf('以下无正文') >= 0) return esc(line);
             if (/^甲方（盖章）/.test(trimmed)) {
                 sealIndex += 1;
-                var partyA = ((trimmed.match(/：\s*(.+)$/) || [])[1] || '').replace(/[_\s　]+$/g, '').trim();
-                if (!partyA) partyA = purchase ? '上海冷丰德本信息科技有限公司' : '上海冷丰道善信息科技有限公司';
-                return '<span class="rbt-contract__sign">' + esc(line) + contractSeal(partyA, sealIndex) + '</span>';
+                return '<span class="rbt-contract__sign">' + esc(line) + contractSeal('上海冷丰道善信息科技有限公司', sealIndex) + '</span>';
             }
-            if (/^乙方（(?:签字|盖章)/.test(trimmed)) {
+            if (/^乙方（(?:签字|盖章）)/.test(trimmed)) {
                 var shown = line;
-                if (partyName && /：\s*[_＿\s　]*$/.test(trimmed)) shown = line.replace(/：\s*[_＿\s　]*$/, '：' + partyName);
+                if (storeName && /：\s*[_＿\s　]*$/.test(trimmed)) shown = line.replace(/：\s*[_＿\s　]*$/, '：' + storeName);
                 sealIndex += 1;
-                return '<span class="rbt-contract__sign">' + esc(shown) + contractSeal(partyName, sealIndex) + '</span>';
+                return '<span class="rbt-contract__sign">' + esc(shown) + contractSeal(storeName, sealIndex) + '</span>';
             }
             if (/^日期/.test(trimmed) && dateText) return esc(line.replace(/：.*/, '：' + dateText));
             return esc(line);
         }).join('\n');
     }
 
-    function demandByCode(code) {
-        if (!code) return null;
-        var found = null;
-        storeDemands().some(function (item) {
-            if (item && item.code === code) {
-                found = item;
-                return true;
-            }
-            return false;
-        });
-        if (found) return found;
-        var api = window.RbtDemandData;
-        return api && typeof api.get === 'function' ? api.get(code) : null;
-    }
-
     function openContract(key) {
-        var item = demandByCode(detailCode) || demandByCode(billCode) ||
-            repayViews().filter(function (row) { return row.code === billCode; })[0];
-        var api = window.RbtDemandData;
-        var contracts = item && api && typeof api.signContracts === 'function'
-            ? api.signContracts(item)
-            : signedContracts(item);
-        var contract = (contracts || []).filter(function (row) {
-            return row && row.key === key && row.signStatus === '已签署';
-        })[0];
+        var item = repayViews().filter(function (row) { return row.code === billCode; })[0];
+        var contract = signedContracts(item).filter(function (row) { return row.key === key; })[0];
         var node = document.getElementById('rbtH5Contract');
         if (!item || !contract || !node) return;
         var signers = (contract.parties || []).map(function (party) {
@@ -2048,7 +1947,7 @@
             esc(contract.name) + '</strong></div>' +
             '<div class="rbt-contract__body">' +
             '<p class="rbt-contract__meta">签署任务 · ' + esc(contract.code) + ' · ' + esc(item.storeName || '') + ' · 已签署</p>' +
-            '<article class="rbt-contract__paper">' + contractPaperHtml(contract, item) + '</article>' +
+            '<article class="rbt-contract__paper">' + contractPaperHtml(contract) + '</article>' +
             '<section class="rbt-contract__side"><h3>详情</h3>' +
             contractSideLine('主题', contract.name) +
             '<div class="rbt-contract__side-line"><span>状态</span><b><i class="rbt-contract__dot"></i>已签署</b></div>' +
@@ -2058,37 +1957,6 @@
             signers +
             '</section></div>';
         node.hidden = false;
-    }
-
-    function renderReceive() {
-        var api = window.RbtDemandData;
-        var item = api && typeof api.get === 'function' ? api.get(receiveCode) : null;
-        setHead('确认收货');
-        if (!item) return '<div class="rbt-h5-empty">需求单不存在</div>';
-        var rows = item.shipments || [];
-        var shipped = 0;
-        rows.forEach(function (row) { shipped += Number(String(row.amount || '').replace(/[¥,]/g, '')) || 0; });
-        var goods = Number(String(item.goodsAmount || '').replace(/[¥,]/g, '')) || 0;
-        var over = rows.length && shipped - goods > 0.001;
-        var voucher = item.supplementVoucher;
-        var supplement = over
-            ? '<section class="rbt-h5-card"><h2>补缴凭证</h2><p>' +
-                (voucher && voucher.name ? esc(voucher.name) : '待补缴') +
-                '</p><label class="rbt-h5-action" style="display:inline-block;">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></section>'
-            : '';
-        var list = rows.length
-            ? rows.map(function (row) {
-                var action = row.confirmed
-                    ? '<p>已确认 ' + esc(row.confirmQty || row.qty) + ' 件</p>'
-                    : '<button type="button" class="rbt-h5-action" data-confirm-recv="' + esc(row.id) + '">确认收货</button>';
-                return '<section class="rbt-h5-card"><h2>' + esc(row.name) + '</h2>' +
-                    '<p>发货数量 ' + esc(row.qty) + ' · 发货金额 ¥' + esc(row.amount) + '</p>' +
-                    '<p>物流单号 ' + esc(row.logisticsNo || '—') + '</p>' +
-                    action + '</section>';
-            }).join('')
-            : '<div class="rbt-h5-empty">还没有待确认的发货</div>';
-        return '<section class="rbt-h5-card"><h2>' + esc(item.packageName || item.code) + '</h2>' +
-            '<p>' + esc(item.code) + ' · ' + esc(item.status) + '</p></section>' + list + supplement;
     }
 
     function renderMine() {
@@ -2346,9 +2214,9 @@
         if (screen === 'sign') {
             setHead('合同签署');
             var signing = window.RbtDemandData && window.RbtDemandData.get(signCode);
-            scroll.innerHTML = '' +
+            scroll.innerHTML = (signing ? renderDemandBrief(signing) : '') +
                 (window.RbtContractSign
-                    ? window.RbtContractSign.render(signing, { role: 'store', code: account && account.code, name: account && account.name })
+                    ? window.RbtContractSign.render(signing, { role: 'store', code: account && account.code, name: account && account.name }, { omitDemand: true })
                     : '<div class="rbt-h5-empty">合同签署页不可用</div>');
             return;
         }
@@ -2357,7 +2225,7 @@
             scroll.classList.toggle('is-bill-blank', !!(bill && billTab === 'daily' && !displayDays(bill).length));
             scroll.innerHTML = bill
                 ? renderBill(bill)
-                : '<div class="rbt-h5-empty">付款明细不存在</div>';
+                : '<div class="rbt-h5-empty">履约明细不存在</div>';
             return;
         }
         if (tab === 'mine') {
@@ -2474,6 +2342,17 @@
             return;
         }
         if (event.target.closest('#rbtH5Result')) return;
+        var dayBtn = event.target.closest('[data-day-index]');
+        var dayClose = event.target.closest('[data-day-split-close]');
+        if (dayClose || event.target.id === 'rbtH5DaySplit') {
+            closeDaySplit();
+            return;
+        }
+        if (dayBtn) {
+            openDaySplit(Number(dayBtn.getAttribute('data-day-index')));
+            return;
+        }
+        if (event.target.closest('#rbtH5DaySplit')) return;
         var contractClose = event.target.closest('[data-contract-close]');
         var contractOpen = event.target.closest('[data-contract-open]');
         if (contractClose) {
@@ -2516,8 +2395,7 @@
             return;
         }
         if (payPick) {
-            var picked = payPick.getAttribute('data-pay-method');
-            payMethod = picked === 'wechat' || picked === 'wallet' ? picked : 'alipay';
+            payMethod = payPick.getAttribute('data-pay-method') === 'wechat' ? 'wechat' : 'alipay';
             var methods = document.querySelectorAll('#rbtH5Pay [data-pay-method]');
             Array.prototype.forEach.call(methods, function (btn) {
                 btn.classList.toggle('is-on', btn === payPick);
@@ -2910,7 +2788,7 @@
                 return '<option value="' + scene.id + '"' + (scene.id === current ? ' selected' : '') + '>' + scene.label + '</option>';
             }).join('') +
             '</select></label>' +
-            '<p class="rbt-repay-demo__hint">付款中的每日付款按收入所得乘结算比例生成。切到无每日付款时不列出。只影响付款页，不改需求单状态。</p>' +
+            '<p class="rbt-repay-demo__hint">履约中的每日履行按所得佣金乘结算比例生成。切到无每日履行时不列出。只影响履约页，不改需求单状态。</p>' +
             '<button type="button" class="rbt-repay-demo__apply" id="rbtRepayDemoApply">应用并刷新</button>';
         document.body.appendChild(panel);
         document.getElementById('rbtRepayDemoApply').addEventListener('click', function () {

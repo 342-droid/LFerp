@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/mdm-party-all.css">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
-    <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261128-rbf-pair">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261201-flow">
+    <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261117-archive-drawer">
+<link rel="stylesheet" href="../css/mdm-enable-disable.css">
 </head>
 <body class="mdm-party-all-page">
     <div id="sidebar-container"></div>
@@ -33,9 +33,8 @@
                         <label>商家状态</label>
                         <select id="qStatus">
                             <option value="">全部</option>
-                            <option value="open">开启</option>
-                            <option value="frozen">冻结</option>
-                            <option value="disabled">禁用</option>
+                            <option value="open">启用</option>
+                            <option value="disabled">停用</option>
                         </select>
                     </div>
                     <div class="form-actions">
@@ -77,20 +76,20 @@
                             </tr>
                         </thead>
                         <tbody id="tableBody">
-                            <tr><td>STORE-SUB-001</td><td>冷丰演示门店</td><td>张三</td><td>门店</td><td>赵小九</td><td>138****2211</td><td>store_demo_01</td><td>2026-04-24 10:22:11</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>STORE-SUB-002</td><td>五角场体验店</td><td>李四</td><td>门店</td><td>孙丽</td><td>188****7765</td><td>store_wjc_01</td><td>2026-04-23 15:01:44</td><td>李四</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>STORE-SUB-003</td><td>张江快闪店</td><td>—</td><td>门店</td><td>陈晨</td><td>186****9001</td><td>store_zj_01</td><td>2026-04-22 09:33:02</td><td>系统</td><td><span class="status inactive">禁用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">开启</a></td></tr>
-                            <tr><td>SUP-SUB-001</td><td>小牛供应链</td><td>公司11号</td><td>供应商</td><td>牛强</td><td>159****7788</td><td>sup_xn_01</td><td>2026-04-24 08:20:01</td><td>张三</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>SUP-SUB-002</td><td>珠宝集采中心</td><td>公司11号</td><td>供应商</td><td>钱多多</td><td>177****9271</td><td>sup_jewel_01</td><td>2026-04-23 12:11:09</td><td>王五</td><td><span class="status inactive">冻结</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>SUP-SUB-003</td><td>华东辅料仓配</td><td>李四</td><td>供应商</td><td>刘洋</td><td>176****0317</td><td>sup_hd_01</td><td>2026-04-22 09:45:33</td><td>李四</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>TRD-SUB-001</td><td>杭州鲜达贸易有限公司</td><td>—</td><td>贸易商</td><td>周宁</td><td>138****1001</td><td>—</td><td>2026-11-08 10:20:01</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>TRD-SUB-002</td><td>上海冷链融资租赁有限公司</td><td>—</td><td>贸易商</td><td>李航</td><td>138****1002</td><td>—</td><td>2026-11-07 15:11:09</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>PRV-SUB-001</td><td>冷丰</td><td>—</td><td>服务商</td><td>林夏</td><td>138****1000</td><td>—</td><td>2026-01-06 09:00:00</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>PRV-SUB-002</td><td>宁波海丰商业保理有限公司</td><td>—</td><td>服务商</td><td>陈可</td><td>138****1003</td><td>—</td><td>2026-11-06 09:45:33</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>WH-SUB-001</td><td>沪南一号仓</td><td>李四</td><td>仓库</td><td>周仓</td><td>137****0098</td><td>wh_hn_01</td><td>2026-04-24 18:20:01</td><td>李四</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>WH-SUB-002</td><td>合作仓-苏州</td><td>张三</td><td>仓库</td><td>孙杰</td><td>133****0000</td><td>wh_sz_01</td><td>2026-04-23 11:00:55</td><td>系统</td><td><span class="status active">开启</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">禁用</a></td></tr>
-                            <tr><td>WH-SUB-003</td><td>自建仓-杭州</td><td>—</td><td>仓库</td><td>王敏</td><td>138****2210</td><td>wh_hz_01</td><td>2026-04-22 07:45:12</td><td>王五</td><td><span class="status inactive">禁用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">开启</a></td></tr>
-                        </tbody>
+                            <tr><td>STORE-SUB-001</td><td>冷丰演示门店</td><td>张三</td><td>门店</td><td>赵小九</td><td>138****2211</td><td>store_demo_01</td><td>2026-04-24 10:22:11</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>STORE-SUB-002</td><td>五角场体验店</td><td>李四</td><td>门店</td><td>孙丽</td><td>188****7765</td><td>store_wjc_01</td><td>2026-04-23 15:01:44</td><td>李四</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>STORE-SUB-003</td><td>张江快闪店</td><td>—</td><td>门店</td><td>陈晨</td><td>186****9001</td><td>store_zj_01</td><td>2026-04-22 09:33:02</td><td>系统</td><td><span class="status inactive">停用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">启用</a></td></tr>
+                            <tr><td>SUP-SUB-001</td><td>小牛供应链</td><td>公司11号</td><td>供应商</td><td>牛强</td><td>159****7788</td><td>sup_xn_01</td><td>2026-04-24 08:20:01</td><td>张三</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>SUP-SUB-002</td><td>珠宝集采中心</td><td>公司11号</td><td>供应商</td><td>钱多多</td><td>177****9271</td><td>sup_jewel_01</td><td>2026-04-23 12:11:09</td><td>王五</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>SUP-SUB-003</td><td>华东辅料仓配</td><td>李四</td><td>供应商</td><td>刘洋</td><td>176****0317</td><td>sup_hd_01</td><td>2026-04-22 09:45:33</td><td>李四</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>TRD-SUB-001</td><td>杭州鲜达贸易有限公司</td><td>—</td><td>贸易商</td><td>周宁</td><td>138****1001</td><td>—</td><td>2026-11-08 10:20:01</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>TRD-SUB-002</td><td>上海冷链融资租赁有限公司</td><td>—</td><td>贸易商</td><td>李航</td><td>138****1002</td><td>—</td><td>2026-11-07 15:11:09</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>PRV-SUB-001</td><td>冷丰</td><td>—</td><td>服务商</td><td>林夏</td><td>138****1000</td><td>—</td><td>2026-01-06 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>PRV-SUB-002</td><td>宁波海丰商业保理有限公司</td><td>—</td><td>服务商</td><td>陈可</td><td>138****1003</td><td>—</td><td>2026-11-06 09:45:33</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>WH-SUB-001</td><td>沪南一号仓</td><td>李四</td><td>仓库</td><td>周仓</td><td>137****0098</td><td>wh_hn_01</td><td>2026-04-24 18:20:01</td><td>李四</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>WH-SUB-002</td><td>合作仓-苏州</td><td>张三</td><td>仓库</td><td>孙杰</td><td>133****0000</td><td>wh_sz_01</td><td>2026-04-23 11:00:55</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr>
+                            <tr><td>WH-SUB-003</td><td>自建仓-杭州</td><td>—</td><td>仓库</td><td>王敏</td><td>138****2210</td><td>wh_hz_01</td><td>2026-04-22 07:45:12</td><td>王五</td><td><span class="status inactive">停用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">启用</a></td></tr>
+                        <tr><td>SUB-sup-ss</td><td>斯斯供应商商家</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>SUB-sup-mq</td><td>南京马群枢纽供应商</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>SUB-supplier-lengfeng</td><td>冷丰优选供应链</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>SUB-supplier-huadong</td><td>华东冷链供应商</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>SUB-supplier-jiangnan</td><td>江南果蔬批发</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>SUB-supplier-xianfeng</td><td>鲜丰蔬菜批发</td><td>—</td><td>供应商</td><td>供应商负责人</td><td>138****0000</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr><tr><td>WH-SUB-005</td><td>备用仓主体</td><td>—</td><td>仓库</td><td>周仓</td><td>137****0098</td><td>—</td><td>2026-12-03 09:00:00</td><td>系统</td><td><span class="status active">启用</span></td><td class="action-links"><a href="#" class="mdm-disable-toggle">停用</a></td></tr></tbody>
                     </table>
                 </div>
                 <div id="pagination-container"></div>
@@ -105,9 +104,8 @@
     <script src="../js/mdm-store-region-cascader.js?v=20260909-store-code"></script>
     <script src="../js/mdm-store-code.js?v=20260909-store-code"></script>
     <script src="../js/store-biz-structure.js?v=20261126-config"></script>
-    <script src="../js/mdm-entry-materials.js?v=20261203-metrichint"></script>
-    <script src="../js/lf-settle-cycle-store.js?v=20261129-no-general-settle"></script>
-    <script src="../js/mdm-resource-archive-forms.js?v=20261202-bring"></script>
+    <script src="../js/mdm-entry-materials.js?v=20261117-em-grid"></script>
+    <script src="../js/mdm-resource-archive-forms.js?v=20261126-category-independent"></script>
     <script src="../js/mdm-unified-onboarding-ui.js"></script>
     <script src="../js/mdm-provider-archive-store.js?v=20261117-provider"></script>
     <script src="../js/mdm-trader-archive-store.js?v=20261117-provider"></script>
@@ -122,5 +120,12 @@
     </script>
     <script src="../js/mdm-oplog-dict.js"></script>
     <script src="../js/mdm-oplog-drawer.js"></script>
+<script src="../js/mdm-archive-enable-disable.js"></script>
+<script src="../js/contract-bodies.js"></script>
+<script src="../js/basic-settings-contract.js"></script>
+<script src="../RBT/rbt-demand-data.js"></script>
+<script src="../js/mdm-enable-disable-seed.js"></script>
+<script src="../js/mdm-enable-disable-store.js"></script>
+<script src="../js/mdm-enable-disable-ui.js"></script>
 </body>
 </html>

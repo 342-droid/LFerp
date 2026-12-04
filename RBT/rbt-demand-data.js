@@ -159,7 +159,7 @@
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
-       五角场额度盖不住铺货包，余杭未关联商品包，这两家没有需求单。 */
+       五角场已完成一笔，需求次数为 2；余杭已驳回不占次数。这两家额度够再发一笔铺货包。 */
     function extraStoreSeeds() {
         var fresh = { code: 'SPB00001', name: '汉言开业铺货包' };
         var image = { code: 'SPB00002', name: '门店形象配置包' };
@@ -976,6 +976,10 @@
                 item.repayPeriod = '';
                 changed = true;
             }
+            /* 付款中的演示单补几段已过期比例。已有版本的单不覆盖，避免冲掉手工改过的待生效。 */
+            if (ensureRatioHistoryMock(item)) changed = true;
+            /* 到生效日把待生效写入当前比例。生效日前当前比例仍是已生效那版。 */
+            if (normalizeSettleRatioVersions(item)) changed = true;
             if (item.repayCycle === '日付' || item.repayCycle === '日还') {
                 item.repayCycle = '日结';
                 changed = true;
@@ -1053,6 +1057,26 @@
         return true;
     }
 
+    /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。标准价取商品包目录。 */
+    function packageAmountText(demand) {
+        var cents = 0;
+        var known = false;
+        (demand && demand.skus || []).forEach(function (sku) {
+            var qty = Number(sku && sku.qty);
+            if (!isFinite(qty) || qty < 0) qty = 0;
+            var unit = 0;
+            SHIP_CATALOG.some(function (item) {
+                if (item.code !== (sku && sku.code)) return false;
+                unit = centsOf(item.salePrice);
+                return true;
+            });
+            if (!unit) return;
+            known = true;
+            cents += unit * qty;
+        });
+        return known ? fromCents(Math.round(cents)) : '';
+    }
+
     /* 某门店当前占用额度所关联的需求单（本店作为需求门店）。 */
     function listOccupyingDemands(storeCode) {
         if (!storeCode) return [];
@@ -1065,6 +1089,7 @@
                 storeName: demand.storeName,
                 packageCode: demand.packageCode,
                 packageName: demand.packageName,
+                packageAmount: packageAmountText(demand),
                 goodsAmount: demand.goodsAmount,
                 serviceFee: demand.serviceFee,
                 amount: demand.amount,
@@ -1364,7 +1389,7 @@
     /* 余额尚未对接。演示余额按贸易商名称，可被 session 覆盖。 */
     var TRADER_BALANCE_KEY = 'rbt_trader_balance_mock_v1';
     var TRADER_BALANCE_DEFAULTS = {
-        '杭州鲜达贸易有限公司': '100000.00',
+        '杭州鲜达贸易有限公司': '160480.00',
         '上海冷链融资租赁有限公司': '200000.00',
         '宁波海丰商业保理有限公司': '50000.00'
     };
@@ -1775,11 +1800,103 @@
         }));
     }
 
-    /* 待接单到门店付款中可改本单结算比例，不改需求状态。 */
+    /* 待接单到门店付款中可改本单结算比例，不改需求状态。付款开始前也要填生效日。 */
     function canEditSettleRatios(item) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.canEdit === 'function') return ratioApi.canEdit(item);
         return !!(item && ['待接单', '待确认签约', '待签署', '发货中', '门店付款中'].indexOf(item.status) >= 0);
+    }
+
+    function copyRatios(list) {
+        return JSON.parse(JSON.stringify(list || []));
+    }
+
+    function ratioChannels(pos, live, mall, subs) {
+        return [
+            { channel: 'POS', fallback: pos, rows: [], subs: subs || [] },
+            { channel: '直播', fallback: live, rows: [], subs: [] },
+            { channel: '商城', fallback: mall, rows: [], subs: [] }
+        ];
+    }
+
+    /* 只补还没有版本记录的演示单。最后一条用当前比例，保证已生效数字不变。 */
+    var RATIO_HISTORY_MOCK = {
+        XQ00023: [
+            { effectiveFrom: '', ratios: ratioChannels('6.00', '5.00', '5.00'), reason: '签约时按试运营约定', operator: '喻巧', createdAt: '2026-10-18 09:16:40' },
+            { effectiveFrom: '2026-10-28', ratios: ratioChannels('8.00', '7.00', '6.00', [{ name: '堂食', ratio: '9.00' }, { name: '外卖', ratio: '7.00' }]), reason: '首周流水上来后上调，外卖单独约定', operator: '王丽', createdAt: '2026-10-26 15:08:22' },
+            { effectiveFrom: '2026-11-08', ratios: ratioChannels('9.50', '8.50', '8.00', [{ name: '堂食', ratio: '10.00' }, { name: '外卖', ratio: '8.50' }, { name: '团购', ratio: '7.50' }]), reason: '堂食、外卖、团购分开约定', operator: '王丽', createdAt: '2026-11-06 11:18:40' },
+            { effectiveFrom: '2026-11-20', current: true, reason: '按当前产品约定执行', operator: '王丽', createdAt: '2026-11-18 16:40:08' }
+        ],
+        XQ00016: [
+            { effectiveFrom: '', ratios: ratioChannels('7.00', '6.00', '6.00'), reason: '签约时约定', operator: '夏利', createdAt: '2026-11-06 11:22:09' },
+            { effectiveFrom: '2026-11-18', ratios: ratioChannels('9.00', '8.00', '7.00', [{ name: '堂食', ratio: '10.00' }, { name: '外卖', ratio: '8.00' }]), reason: '开业两周后上调', operator: '王丽', createdAt: '2026-11-16 10:26:33' },
+            { effectiveFrom: '2026-11-28', current: true, reason: '按当前产品约定执行', operator: '王丽', createdAt: '2026-11-26 14:08:16' }
+        ],
+        XQ00024: [
+            { effectiveFrom: '', ratios: ratioChannels('5.00', '4.00', '4.00'), reason: '开业试运营约定', operator: '喻巧', createdAt: '2025-12-16 11:08:16' },
+            { effectiveFrom: '2026-03-01', ratios: ratioChannels('7.00', '6.00', '6.00'), reason: '一季度经营上调', operator: '王丽', createdAt: '2026-02-26 09:40:18' },
+            { effectiveFrom: '2026-08-01', ratios: ratioChannels('9.00', '8.00', '8.00', [{ name: '团购', ratio: '8.00' }]), reason: '暑期团购单独约定', operator: '王丽', createdAt: '2026-07-28 15:12:06' },
+            { effectiveFrom: '2026-11-12', current: true, reason: '按当前产品约定执行', operator: '王丽', createdAt: '2026-11-10 11:20:08' }
+        ]
+    };
+
+    function ensureRatioHistoryMock(item) {
+        if (!item || item.repayMethod !== '比例付') return false;
+        if (!item.settleRatios || !item.settleRatios.length) return false;
+        if (Array.isArray(item.settleRatioVersions) && item.settleRatioVersions.length) return false;
+        var mock = RATIO_HISTORY_MOCK[item.code];
+        if (!mock) return false;
+        item.settleRatioVersions = mock.map(function (version) {
+            return {
+                effectiveFrom: version.effectiveFrom,
+                ratios: version.current ? copyRatios(item.settleRatios) : copyRatios(version.ratios),
+                reason: version.reason,
+                operator: version.operator,
+                createdAt: version.createdAt
+            };
+        });
+        return true;
+    }
+
+    /* 同时只留一条待生效。已到生效日的版本写回当前比例，供详情和合同继续读已生效。 */
+    function normalizeSettleRatioVersions(item) {
+        if (!item || item.repayMethod !== '比例付') return false;
+        var ratioApi = window.RbtSettleRatio;
+        if (!ratioApi || typeof ratioApi.todayText !== 'function' || typeof ratioApi.rulesOf !== 'function') return false;
+        var versions = item.settleRatioVersions;
+        if (!Array.isArray(versions) || !versions.length) return false;
+        var today = ratioApi.todayText();
+        var kept = [];
+        var pending = null;
+        versions.forEach(function (version) {
+            if (!version || !version.ratios || !version.ratios.length) return;
+            var from = String(version.effectiveFrom || '');
+            if (from && from > today) pending = version;
+            else kept.push(version);
+        });
+        var nextVersions = pending ? kept.concat([pending]) : kept;
+        var changed = JSON.stringify(nextVersions) !== JSON.stringify(versions);
+        if (changed) item.settleRatioVersions = nextVersions;
+        var rules = ratioApi.rulesOf(item);
+        if (!rules.effectiveRatios || !rules.effectiveRatios.length) return changed;
+        if (settleRatioLogText(rules.effectiveRatios) === settleRatioLogText(item.settleRatios)) return changed;
+        item.settleRatios = copyRatios(rules.effectiveRatios);
+        if (rules.effectiveFrom) {
+            ensureLogs(item);
+            pushLog(item, '结算比例已按生效日期 ' + rules.effectiveFrom + ' 切换', '系统', nowText());
+        }
+        return true;
+    }
+
+    function futureRatioVersion(item) {
+        var ratioApi = window.RbtSettleRatio;
+        var today = ratioApi && typeof ratioApi.todayText === 'function' ? ratioApi.todayText() : '';
+        var pending = null;
+        (item && item.settleRatioVersions || []).forEach(function (version) {
+            var from = version && String(version.effectiveFrom || '');
+            if (from && today && from > today) pending = version;
+        });
+        return pending;
     }
 
     function settleRatioLogText(list) {
@@ -1788,47 +1905,71 @@
         return text || '无';
     }
 
-    function updateSettleRatios(code, ratioList, operator, reason) {
+    function updateSettleRatios(code, ratioList, operator, reason, effectiveFrom) {
         var why = String(reason == null ? '' : reason).trim();
         if (!why || why.length > 100) return null;
         var ratioApi = window.RbtSettleRatio;
+        var date = String(effectiveFrom == null ? '' : effectiveFrom).trim();
+        if (!ratioApi || typeof ratioApi.isAllowedEffectiveDate !== 'function' || !ratioApi.isAllowedEffectiveDate(date)) return null;
         var settleRatios = ratioApi && typeof ratioApi.normalize === 'function' ? ratioApi.normalize(ratioList) : null;
         if (!settleRatios) return null;
         var rows = list();
         var target = findDemand(rows, code);
         if (!target || !canEditSettleRatios(target)) return null;
-        var beforeText = settleRatioLogText(target.settleRatios);
         var afterText = settleRatioLogText(settleRatios);
-        if (beforeText === afterText) return null;
+        var effectiveText = settleRatioLogText(target.settleRatios);
+        var pending = futureRatioVersion(target);
+        if (afterText === effectiveText) return null;
+        if (pending && settleRatioLogText(pending.ratios) === afterText && pending.effectiveFrom === date && String(pending.reason || '') === why) return null;
         if (!Array.isArray(target.settleRatioVersions) || !target.settleRatioVersions.length) {
-            target.settleRatioVersions = [{ effectiveFrom: '', ratios: JSON.parse(JSON.stringify(target.settleRatios || [])) }];
+            target.settleRatioVersions = [{ effectiveFrom: '', ratios: copyRatios(target.settleRatios), reason: '', operator: '', createdAt: target.createdAt || '' }];
         }
-        touchAudit(target, operator || '王丽');
-        /* 生效日取这次保存时间的次日，随配置时间变化，不写死日期或时刻。这一天之前的付款子单继续用上一版比例。 */
-        var changedOn = String(target.updatedAt || '').slice(0, 10).split('-');
-        var effectiveFrom = '';
-        if (changedOn.length >= 3) {
-            var nextDay = new Date(Number(changedOn[0]), Number(changedOn[1]) - 1, Number(changedOn[2]));
-            if (!isNaN(nextDay.getTime())) {
-                nextDay.setDate(nextDay.getDate() + 1);
-                var pad = function (n) { return n < 10 ? '0' + n : String(n); };
-                effectiveFrom = nextDay.getFullYear() + '-' + pad(nextDay.getMonth() + 1) + '-' + pad(nextDay.getDate());
-            }
-        }
-        target.settleRatioVersions.push({
-            effectiveFrom: effectiveFrom,
-            ratios: JSON.parse(JSON.stringify(settleRatios))
+        var today = ratioApi.todayText();
+        var kept = [];
+        target.settleRatioVersions.forEach(function (version) {
+            var from = version && String(version.effectiveFrom || '');
+            if (from && from > today) return;
+            if (version && version.ratios && version.ratios.length) kept.push(version);
         });
-        target.settleRatios = JSON.parse(JSON.stringify(settleRatios));
+        var beforeText = pending ? settleRatioLogText(pending.ratios) : effectiveText;
+        var beforeDate = pending ? pending.effectiveFrom : '';
+        kept.push({
+            effectiveFrom: date,
+            ratios: copyRatios(settleRatios),
+            reason: why,
+            operator: operator || '王丽',
+            createdAt: nowText()
+        });
+        target.settleRatioVersions = kept;
+        /* 待生效不覆盖当前比例，也不回写初审快照。到生效日再由读取时切换。 */
+        touchAudit(target, operator || '王丽');
         ensureLogs(target);
-        pushLog(target, '修改结算比例，原因：' + why + '。修改前：' + beforeText + '；修改后：' + afterText, target.updater, target.updatedAt);
+        var datePart = pending && beforeDate && beforeDate !== date
+            ? ('生效日期 ' + beforeDate + ' → ' + date)
+            : ('生效日期 ' + date);
+        var content = (pending ? '调整待生效结算比例，' : '修改结算比例，') + datePart +
+            '。修改前：' + beforeText + '；修改后：' + afterText + '。原因：' + why;
+        pushLog(target, content, target.updater, target.updatedAt);
         write(rows);
-        var audits = readAuditsRaw() || [];
-        var first = findAuditByDemand(audits, code, '初审');
-        if (first) {
-            first.settleRatios = settleRatios;
-            writeAudits(audits);
-        }
+        return target;
+    }
+
+    function revokePendingSettleRatio(code, operator) {
+        var rows = list();
+        var target = findDemand(rows, code);
+        if (!target || !canEditSettleRatios(target)) return null;
+        var pending = futureRatioVersion(target);
+        if (!pending) return null;
+        var ratioApi = window.RbtSettleRatio;
+        var today = ratioApi && typeof ratioApi.todayText === 'function' ? ratioApi.todayText() : '';
+        target.settleRatioVersions = (target.settleRatioVersions || []).filter(function (version) {
+            var from = version && String(version.effectiveFrom || '');
+            return !(from && today && from > today);
+        });
+        touchAudit(target, operator || '王丽');
+        ensureLogs(target);
+        pushLog(target, '撤销待生效结算比例，原定生效日期 ' + pending.effectiveFrom + '。待生效比例：' + settleRatioLogText(pending.ratios), target.updater, target.updatedAt);
+        write(rows);
         return target;
     }
 
@@ -2187,6 +2328,7 @@
         rejectAudit: rejectAudit,
         canEditSettleRatios: canEditSettleRatios,
         updateSettleRatios: updateSettleRatios,
+        revokePendingSettleRatio: revokePendingSettleRatio,
         receivables: receivables,
         deductSettlement: deductSettlement,
         deductQuote: deductQuote,

@@ -450,6 +450,7 @@
                             <a href="#" class="wh-param-tab active" data-wh-tab="out" role="tab" aria-selected="true">出库</a>
                             <a href="#" class="wh-param-tab" data-wh-tab="in" role="tab" aria-selected="false">入库</a>
                             <a href="#" class="wh-param-tab" data-wh-tab="inner" role="tab" aria-selected="false">库内</a>
+                            <a href="#" class="wh-param-tab" data-wh-tab="other" role="tab" aria-selected="false">其他</a>
                         </div>
                         <div class="wh-param-panels">
                             <div class="wh-param-panel active" data-wh-panel="out" role="tabpanel">
@@ -523,6 +524,14 @@
                             <div class="wh-param-panel" data-wh-panel="inner" role="tabpanel">
                                 <div class="wh-param-field">
                                     <span class="wh-param-empty-hint">暂无参数</span>
+                                </div>
+                            </div>
+                            <div class="wh-param-panel" data-wh-panel="other" role="tabpanel">
+                                <div class="wh-param-field">
+                                    <label class="param-checkbox-row">
+                                        <input type="checkbox" id="editParamDockJushuitan">
+                                        <span>对接聚水潭</span>
+                                    </label>
                                 </div>
                             </div>
                         </div>
@@ -622,6 +631,11 @@
                             const mode = (sortingInteractionMode.dataset.value || '').trim() || 'list';
                             row.setAttribute('data-sorting-interaction-mode', mode);
                         }
+                        const dockJushuitanCb = document.getElementById('editParamDockJushuitan');
+                        if (dockJushuitanCb) {
+                            if (dockJushuitanCb.checked) row.setAttribute('data-dock-jushuitan', 'true');
+                            else row.removeAttribute('data-dock-jushuitan');
+                        }
                         // 不写启用状态：启停改走档案申请审核，编辑弹窗不可改
                         page.updateTableRow(row, {
                             2: document.getElementById('editWarehouseName').value.trim(),
@@ -717,6 +731,10 @@
                     const modeTextMap = { task: '任务式', list: '列表式' };
                     sortingInteractionMode.dataset.value = mode;
                     sortingInteractionMode.value = modeTextMap[mode] || '列表式';
+                }
+                const dockJushuitanCb = document.getElementById('editParamDockJushuitan');
+                if (dockJushuitanCb) {
+                    dockJushuitanCb.checked = !!(row && row.getAttribute('data-dock-jushuitan') === 'true');
                 }
             }
 

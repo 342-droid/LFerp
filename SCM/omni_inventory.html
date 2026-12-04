@@ -71,7 +71,7 @@
                         <thead><tr>
                             <th><input type="checkbox" class="table-checkbox checkbox-all"></th>
                             <th>仓库</th><th>货主</th><th>商品图片</th><th>商品编码</th><th>商品条码</th><th>商品名称</th><th>商品规格</th><th>商品单位</th>
-                            <th>在途单据</th><th>在途库存</th><th>当前库存</th><th>出库预占</th><th>冻结库存</th><th>退货预占</th><th>收货差异</th>
+                            <th>在途单据</th><th>在途库存</th><th>当前库存</th><th>出库预占</th><th>冻结库存</th><th>退货预占</th><th>收货差异</th><th>可售库存</th>
                         </tr></thead>
                         <tbody id="omniInventoryTableBody"></tbody>
                     </table>
@@ -105,6 +105,10 @@
                 { value: 'increase', text: '增加' },
                 { value: 'decrease', text: '减少' }
             ];
+            // 可售库存 = 当前库存 - 出库预占 - 冻结库存
+            const sellableQty = function (row) {
+                return Number(row.current) - Number(row.outbound) - Number(row.frozen);
+            };
             const escapeHtml = function (value) {
                 return String(value == null ? '' : value).replace(/[&<>'"]/g, function (char) {
                     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char];
@@ -112,7 +116,7 @@
             };
             const render = function (data) {
                 if (!data.length) {
-                    body.innerHTML = '<tr><td colspan="16" class="empty-cell">暂无数据</td></tr>';
+                    body.innerHTML = '<tr><td colspan="17" class="empty-cell">暂无数据</td></tr>';
                     return;
                 }
                 body.innerHTML = data.map(function (row) {
@@ -123,7 +127,8 @@
                         '<td>' + escapeHtml(row.spec) + '</td><td>' + escapeHtml(row.unit) + '</td><td class="number-cell">' + row.document + '</td>' +
                         '<td class="number-cell">' + row.transit + '</td><td class="number-cell">' + row.current + '</td>' +
                         '<td class="number-cell">' + row.outbound + '</td><td class="number-cell">' + row.frozen + '</td>' +
-                        '<td class="number-cell">' + row.returned + '</td><td class="number-cell">' + Math.abs(row.difference) + '</td></tr>';
+                        '<td class="number-cell">' + row.returned + '</td><td class="number-cell">' + Math.abs(row.difference) + '</td>' +
+                        '<td class="number-cell">' + sellableQty(row) + '</td></tr>';
                 }).join('');
             };
             const filter = function () {
@@ -140,8 +145,8 @@
                 render(filter());
             });
             document.getElementById('omniExportBtn').addEventListener('click', function () {
-                const headers = ['仓库', '货主', '商品编码', '商品条码', '商品名称', '商品规格', '商品单位', '在途单据', '在途库存', '当前库存', '出库预占', '冻结库存', '退货预占', '收货差异'];
-                const data = filter().map(function (row) { return [row.warehouse, row.company, row.code, row.barcode, row.name, row.spec, row.unit, row.document, row.transit, row.current, row.outbound, row.frozen, row.returned, Math.abs(row.difference)]; });
+                const headers = ['仓库', '货主', '商品编码', '商品条码', '商品名称', '商品规格', '商品单位', '在途单据', '在途库存', '当前库存', '出库预占', '冻结库存', '退货预占', '收货差异', '可售库存'];
+                const data = filter().map(function (row) { return [row.warehouse, row.company, row.code, row.barcode, row.name, row.spec, row.unit, row.document, row.transit, row.current, row.outbound, row.frozen, row.returned, Math.abs(row.difference), sellableQty(row)]; });
                 const csv = '\ufeff' + [headers].concat(data).map(function (line) { return line.map(function (value) { return '"' + String(value).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));

@@ -86,12 +86,10 @@
                 { dataIndex: 'storeName', title: '门店', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
                 { dataIndex: 'ledger', title: '付款单号', minWidth: 168, search: { control: 'input' } },
                 { dataIndex: 'demand', title: '需求单号', minWidth: 128, search: { control: 'input' } },
-                { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'select', options: productOptions(), placeholder: '请选择' }, formatter: function (row) { return blank(row.installmentName) ? '—' : row.installmentName; } },
-                { dataIndex: 'streak', title: '连续未付款天数', minWidth: 120 },
-                { dataIndex: 'gap', title: '剩余应付金额', minWidth: 120, formatter: function (row) { return yuan(row.gap); } },
-                { dataIndex: 'progress', title: '日均付款额', minWidth: 120 },
-                { dataIndex: 'baseline', title: '生效基准', minWidth: 180 },
-                { dataIndex: 'grade', title: '付款风险等级', minWidth: 120, search: { control: 'select', options: gradeOptions, placeholder: '请选择' } },
+                { dataIndex: 'streak', title: '连续未履行天数', minWidth: 120 },
+                { dataIndex: 'gap', title: '剩余履行额', minWidth: 120, formatter: function (row) { return yuan(row.gap); } },
+                { dataIndex: 'progress', title: '日均履行进度', minWidth: 120 },
+                { dataIndex: 'grade', title: '履约风险等级', minWidth: 120, search: { control: 'select', options: gradeOptions, placeholder: '请选择' } },
                 { dataIndex: 'source', title: '数据来源', minWidth: 140, search: { control: 'select', options: sourceOptions, placeholder: '请选择' } },
                 { dataIndex: 'handleStatus', title: '工单状态', minWidth: 120, search: { control: 'select', options: handleOptions, placeholder: '请选择' } },
                 { dataIndex: 'handleCount', title: '工单条数', minWidth: 90, formatter: function (row) { return (row.handleCount || 0) + ' 条'; } },
@@ -153,7 +151,7 @@
             function openDemand(row) {
                 var item = demandItem(row);
                 if (item && window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item);
+                    window.RbtDemandDetail.open(item, { manage: true });
                 }
             }
 
@@ -204,17 +202,13 @@
                     ['付款单号', row.ledgerNo || '—'],
                     ['需求单号', row.demandCode || '—'],
                     ['数据来源', row.scene || row.source || '—'],
-                    ['连续未付款天数', row.streak],
-                    ['最近未付款日期', row.lastMiss || '—'],
-                    ['应付款', yuan(row.due)],
-                    ['实际付款', yuan(row.actual)],
-                    ['剩余应付金额', yuan(row.gap)],
-                    ['处理人', row.handleHandler || '—'],
-                    ['处理时间', row.handleAt ? String(row.handleAt).replace('T', ' ').slice(0, 19) : '—'],
-                    ['建议暂停新需求', row.handlePause ? '是' : '否'],
-                    ['日均付款额', row.progress || '—'],
-                    ['生效基准', row.baseline || '—'],
-                    ['付款风险等级', row.grade || '—'],
+                    ['连续未履行天数', row.streak],
+                    ['最近未履行日期', row.lastMiss || '—'],
+                    ['应履行', yuan(row.due)],
+                    ['实际履行', yuan(row.actual)],
+                    ['剩余履行额', yuan(row.gap)],
+                    ['日均履行进度', row.progress || '—'],
+                    ['履约风险等级', row.grade || '—'],
                     ['异常提醒', row.alert || '—']
                 ];
                 document.getElementById('rbtHandleFact').innerHTML = fact.map(function (pair) {
