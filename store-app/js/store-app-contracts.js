@@ -23,34 +23,11 @@
     return !!(window.SaLivePromoSession && window.SaLivePromoSession.isCurrentStoreDisabled());
   }
 
-  /* 停用后：待签署撤销，已签署发起作废（与 PC 启停用审核合同处置一致） */
-  function applyDisableContractDisposal(name) {
-    var api = window.LfContract;
-    if (!api || typeof api.deactivateArchive !== 'function') return;
-    var org = isSupplier && window.FybOrg ? window.FybOrg.current() : null;
-    var info =
-      !isSupplier && window.SaLivePromoSession && typeof window.SaLivePromoSession.identity === 'function'
-        ? window.SaLivePromoSession.identity()
-        : null;
-    try {
-      api.deactivateArchive(
-        {
-          kind: isSupplier ? 'supplier' : 'store',
-          id: (org && org.id) || (info && info.storeId) || '',
-          name: name
-        },
-        'ARCHIVE-DISABLE'
-      );
-    } catch (e) {
-      /* 存在待核实合同时跳过，仍展示现有任务 */
-    }
-  }
-
+  /* 【940】合同撤销／作废仅在 PC 审核执行成功后处置；App 只读展示，不在此改合同库 */
   function ensureTask(name) {
     var api = window.LfContract;
     if (!api) return [];
     var off = isArchiveDisabled();
-    if (off) applyDisableContractDisposal(name);
     var history = api.listArchiveTaskHistory ? api.listArchiveTaskHistory(name) : [];
     if (history.length) return history;
     if (off) return [];

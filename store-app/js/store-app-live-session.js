@@ -179,17 +179,7 @@
             name: storeName,
             disabled: !!off
           });
-          /* 停用同步合同：待签署撤销，已签署作废 */
-          if (off && global.LfContract && typeof global.LfContract.deactivateArchive === 'function') {
-            try {
-              global.LfContract.deactivateArchive(
-                { kind: 'store', id: storeId, name: storeName },
-                'DEMO-STORE-DISABLE'
-              );
-            } catch (err) {
-              /* ignore */
-            }
-          }
+          /* 验收开关只改实际状态；合同处置须经 PC 启停审核执行 */
         }
         location.reload();
       });

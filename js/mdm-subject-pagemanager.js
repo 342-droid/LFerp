@@ -77,7 +77,7 @@
             var stTxt = st ? st.textContent.trim() : '';
             var ok = true;
             if (qName && nm.indexOf(qName) === -1) ok = false;
-            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启') ok = false;
+            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启' && stTxt !== '启用') ok = false;
             if (qSt === 'frozen' && stTxt !== '冻结') ok = false;
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
