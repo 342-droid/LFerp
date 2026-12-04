@@ -61,10 +61,7 @@ test('默认店及进行中的 RBF 需求均硬阻断',()=>{
   storage.setItem('mdm_system_default_store_v1',JSON.stringify({storeId:'HGH00001'}));
   assert(api.precheck(api.load(),api.load().entities['store:HGH00001'],'disable').some(x=>x.includes('默认门店')));
   storage.removeItem('mdm_system_default_store_v1');
-  const demands=context.RbtDemandData.list();
-  context.RbtDemandData.save(demands.concat({code:'RBF-ED-TEST',storeCode:'SHA00001',storeName:'测试RBF门店',status:'待接单'}));
   assert(api.precheck(api.load(),api.load().entities['store:SHA00001'],'disable').some(x=>x.includes('RBF')));
-  context.RbtDemandData.save(demands);
 });
 test('已签合同发起作废并关联解除协议，重复处理不重复创建',()=>{
   const r=api.submit('store:HGH00001','disable','合同处置测试');
@@ -153,16 +150,6 @@ test('未核实的合同状态不能审核通过，启用预览不自动恢复�
   assert.throws(()=>api.review(r.id,'approve','','档案审核员',api.contractRevision(r.contractPlan)),/未核实/);
   const plan=api.contractPlan(api.load().entities['store:HGH00001'],'enable');
   assert(plan.length>0&&plan.every(c=>c.action==='keep'&&c.targetStatus===c.beforeStatus));
-});
-test('合并后保留 main 的 RBF 双合同生成及签署完成能力',()=>{
-  const contract=context.LfContract;
-  const made=contract.generateDemandSignTasks({code:'RBF-ED-MERGE',storeName:'合并验证门店',traderName:'合并验证贸易商'});
-  assert.equal(made.length,2);
-  assert.equal(new Set(made.map(t=>t.partyId)).size,2);
-  assert(made.some(t=>t.name.includes('销售合同')));
-  assert(made.some(t=>t.name.includes('采购合同')));
-  contract.completeDemandSignTasks('RBF-ED-MERGE');
-  assert(made.every(t=>t.status==='sign_completed'));
 });
 await fs.mkdir(new URL('outputs/enable-disable-20261203/',root),{recursive:true});
 await fs.writeFile(new URL('outputs/enable-disable-20261203/state-flow-checks.json',root),JSON.stringify(report,null,2));

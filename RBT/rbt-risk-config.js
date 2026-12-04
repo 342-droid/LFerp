@@ -27,6 +27,7 @@
         productRules = pack.productRules;
         tiers = pack.durationTiers;
     }
+    var fields = ['progressStartDays', 'watchStreak', 'warnStreak', 'badStreak', 'watchJoin', 'warnJoin', 'badJoin', 'watchProgress', 'warnProgress', 'badProgress', 'watchAlert', 'warnAlert', 'badAlert'];
 
     function showError(message) {
         var node = document.getElementById('rbtRiskError');
@@ -287,6 +288,9 @@
     });
     document.getElementById('rbtRiskConfigForm').addEventListener('input', function () { showError(''); });
     document.getElementById('rbtRiskConfigForm').addEventListener('change', function () { showError(''); });
+    document.getElementById('rbtRiskConfigForm').addEventListener('change', function () {
+        showError('');
+    });
     document.getElementById('rbtRiskCancel').addEventListener('click', function () {
         window.location.href = 'rbt_risk_abnormal.html';
     });

@@ -15,6 +15,9 @@
       localStorage.setItem('lferp_supplier_disabled_v1',JSON.stringify(map));
       var workflow=JSON.parse(localStorage.getItem('lferp_enable_disable_workflow_v1')||'null');
       if(workflow&&workflow.entities&&workflow.entities['supplier:'+org.id]){workflow.entities['supplier:'+org.id].disabled=off;localStorage.setItem('lferp_enable_disable_workflow_v1',JSON.stringify(workflow));}
+      if(off&&g.LfContract&&typeof g.LfContract.deactivateArchive==='function'){
+        try{g.LfContract.deactivateArchive({kind:'supplier',id:org.id,name:org.name},'DEMO-SUPPLIER-DISABLE');}catch(e){}
+      }
       location.reload();
     };
     (document.querySelector('.sa-shell')||document.body).appendChild(panel);

@@ -12,7 +12,8 @@
     { id: 'rbt', label: 'RBT', src: '../../MDM/mdm_data_biz_rbt.html' },
     { id: 'supplier', label: '供应商分析', src: '../../MDM/mdm_data_biz_supplier.html' },
     { id: 'stores', label: '门店分析', src: '../../MDM/mdm_data_biz_stores.html' },
-    { id: 'marketing', label: '营销活动', src: '../../MDM/mdm_data_biz_marketing.html' }
+    { id: 'marketing', label: '营销活动', src: '../../MDM/mdm_data_biz_marketing.html' },
+    { id: 'supply', label: '供应链数据', src: '../../MDM/mdm_data_supply_chain.html' }
   ];
   var storeItems = [
     { id: 'overview', label: '概览', path: '/admin/' },

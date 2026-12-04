@@ -100,7 +100,7 @@
   }
   function cells(row){return Array.from(row.querySelectorAll('td:not(.lf-row-no-td)'));}
   function registerRows(){
-    if(!kind||['trader','provider'].includes(kind))return;var rows=[];
+    if(!kind)return;var rows=[];
     document.querySelectorAll('#tableBody tr').forEach(function(row){var c=cells(row);if(c.length<5)return;
       var id=c[0].textContent.trim(),nameEl=c[kind==='party'?1:kind==='trader'||kind==='provider'?3:2];
       var name=(nameEl.querySelector('.subject-name-link')||nameEl.querySelector('a')||nameEl).textContent.trim();

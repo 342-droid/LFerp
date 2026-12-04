@@ -2904,8 +2904,22 @@
                 var api = window.MdmArchiveEnableDisable;
                 if (!api) return showBlocked('预检服务未就绪，请刷新重试。');
                 function warehousePrecheck() {
-                    if (!row.hasAttribute('data-disable-blocks')) row.setAttribute('data-disable-blocks', id === 'WH001' ? 'refStores:1' : id === 'WH304550231884821504' ? 'inbound:1,task:1' : '');
-                    if (!row.hasAttribute('data-disable-warns')) row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
+                    if (!row.hasAttribute('data-disable-blocks')) {
+                        row.setAttribute(
+                            'data-disable-blocks',
+                            id === 'WH001'
+                                ? 'refStores:1'
+                                : id === 'WH304550231884821504'
+                                  ? 'inbound:1,task:1'
+                                  : ''
+                        );
+                    }
+                    if (!row.hasAttribute('data-ref-stores') && id === 'WH001') {
+                        row.setAttribute('data-ref-stores', '中心店01');
+                    }
+                    if (!row.hasAttribute('data-disable-warns')) {
+                        row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
+                    }
                     return api.buildWarehousePrecheck(row);
                 }
                 check(function () {

@@ -173,11 +173,23 @@
         /* 同步写入档案停用表，便于 BD 列表后续读取同一数据源（默认店仅演示覆盖） */
         if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
           var store = getStore(storeId);
+          var storeName = (store && store.name) || '';
           global.MdmArchiveEnableDisable.setStoreDisabled({
             id: storeId,
-            name: (store && store.name) || '',
+            name: storeName,
             disabled: !!off
           });
+          /* 停用同步合同：待签署撤销，已签署作废 */
+          if (off && global.LfContract && typeof global.LfContract.deactivateArchive === 'function') {
+            try {
+              global.LfContract.deactivateArchive(
+                { kind: 'store', id: storeId, name: storeName },
+                'DEMO-STORE-DISABLE'
+              );
+            } catch (err) {
+              /* ignore */
+            }
+          }
         }
         location.reload();
       });
@@ -315,7 +327,7 @@
     var info = identity();
     var panel = document.createElement('div');
     panel.id = 'sa-lp-demo';
-    panel.className = 'sa-lp-demo';
+    panel.className = 'sa-lp-demo sa-lp-demo--live-promo';
     var storeOpts = STORES.map(function (s) {
       var off =
         global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function'

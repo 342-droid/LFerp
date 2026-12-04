@@ -202,13 +202,17 @@
     return (info && info.storeName) || '冷丰生鲜超市';
   }
 
-  /** 本店还有待签署，或还没有合同任务时，工作台显示红点。 */
+  /** 本店还有待签署，或还没有合同任务时，工作台显示红点。停用后门店合同已撤销/作废，不打红点。 */
   function syncContractDot() {
     var dot = document.getElementById('saContractDot');
     if (!dot) return;
     var storeName = currentStoreName();
     var show = true;
     try {
+      if (window.SaLivePromoSession && window.SaLivePromoSession.isCurrentStoreDisabled()) {
+        dot.hidden = true;
+        return;
+      }
       if (window.LfContract && window.LfContract.listStoreTasks) {
         var rows = window.LfContract.listStoreTasks(storeName);
         if (rows && rows.length) {

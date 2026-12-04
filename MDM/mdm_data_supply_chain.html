@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>供应链数据 - 冷丰 ERP</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-data-biz.css">
+    <link rel="stylesheet" href="../css/mdm-data-supply-chain.css">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/mdm-sidebar.js?v=20261202-sc"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button class="active">供应链数据</button></div>
+            <hr class="content-divider">
+            <div class="ldb-page sc-page" id="sc-root">
+                <header class="sc-heading">
+                    <div>
+                        <h1 class="sc-heading__title">供应链数据</h1>
+                        <p class="sc-heading__sub">一期覆盖入仓与配送履约、仓内实绩与库存、杭州／武汉仓配费用、供应商结算。路径：总览 → 专题 → 单据明细。</p>
+                    </div>
+                    <button type="button" class="btn sc-btn-secondary" data-sc-action="reset">重置演示数据</button>
+                </header>
+
+                <div class="sc-guide" role="note">
+                    <strong>可演示场景</strong>
+                    <ol>
+                        <li>采购商品分两批：及时 6 件、超时 4 件，及时率 60%，可下钻两批轨迹。</li>
+                        <li>直播会员单两包 7:50 / 8:10 整单超时；另一单少 A 2、错 B 2、受影响 1 单。</li>
+                        <li>同 SKU 两批次按剩余天数排序；安全库存 100、可用 70、缺口 30。</li>
+                        <li>武汉仓 11 月原确认 ¥8,400，+¥200 调整后 ¥8,600，原确认与调整明细可查。</li>
+                        <li>温州仓报销在 ERP 登记；企微只发待办。中台只读金额／状态，点「去 ERP 处理」进工作台。</li>
+                    </ol>
+                </div>
+
+                <div class="sc-tabs" role="tablist" aria-label="供应链专题">
+                    <button type="button" role="tab" data-sc-tab="overview" aria-selected="true">供应链总览</button>
+                    <button type="button" role="tab" data-sc-tab="fulfill" aria-selected="false">入仓与配送</button>
+                    <button type="button" role="tab" data-sc-tab="stock" aria-selected="false">仓内实绩与库存</button>
+                    <button type="button" role="tab" data-sc-tab="fee" aria-selected="false">仓配费用</button>
+                    <button type="button" role="tab" data-sc-tab="settle" aria-selected="false">供应商结算</button>
+                </div>
+
+                <div class="ldb-toolbar" id="sc-toolbar"></div>
+                <div id="sc-notice" class="sc-notice" role="status" hidden></div>
+                <div id="sc-content"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="ldb-drawer-mask" id="sc-mask"></div>
+    <aside class="ldb-drawer sc-drawer" id="sc-drawer" aria-hidden="true">
+        <header class="ldb-drawer__head">
+            <h2 class="ldb-drawer__title" id="sc-drawer-title">明细</h2>
+            <button type="button" class="ldb-drawer__close" data-sc-action="close-drawer" aria-label="关闭">×</button>
+        </header>
+        <div class="ldb-drawer__body" id="sc-drawer-body"></div>
+    </aside>
+
+    <script src="../js/common.js?v=20261202-sc"></script>
+    <script src="../js/mdm-warehouse-fee-data.js?v=20261202-review-lock"></script>
+    <script src="../js/mdm-data-supply-chain.js?v=20261202-review-lock"></script>
+</body>
+</html>

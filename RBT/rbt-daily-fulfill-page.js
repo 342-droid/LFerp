@@ -28,42 +28,42 @@
 
     OctopusPrototype.mount({
         setup: function () {
-            function productOptions() {
-                var names = [];
-                function add(name) {
-                    var text = String(name || '').trim();
-                    if (!text || names.indexOf(text) >= 0) return;
-                    names.push(text);
-                }
-                var stored = [];
-                try {
-                    var raw = sessionStorage.getItem('rbt_installment_v3');
-                    var list = raw ? JSON.parse(raw) : null;
-                    if (Array.isArray(list)) stored = list;
-                } catch (e) {}
-                if (stored.length) {
-                    stored.forEach(function (item) {
-                        if (item && item.enabled !== false) add(item.name);
-                    });
-                } else {
-                    ['开业铺货日结', '开业铺货加价', '开业铺货轻量', '门店形象日结', '开业运营日结'].forEach(add);
-                }
-                var demands = window.RbtDemandData && window.RbtDemandData.list ? window.RbtDemandData.list() : [];
-                demands.forEach(function (item) { add(item && item.installmentName); });
-                return names.map(function (name) { return { label: name, value: name }; });
-            }
-
-            function moneyFormatter(row, column, cellValue) {
-                return yuan(cellValue);
-            }
-
-            function ratioFormatter(row, column, cellValue) {
-                return blank(cellValue) ? '—' : cellValue;
-            }
-
-            function textFormatter(row, column, cellValue) {
-                return blank(cellValue) ? '—' : cellValue;
-            }
+            /* 页内模板会把 v-slot 表达式转成小写，键必须用 demandcode。值仍是 cell-demandCode，和列 dataIndex 对应。 */
+            var slots = { demandcode: 'cell-demandCode' };
+            var channelSearch = {
+                control: 'select',
+                options: [
+                    { label: 'POS', value: 'POS' },
+                    { label: '直播', value: '直播' },
+                    { label: '商城', value: '商城' },
+                    { label: '手动履约', value: '手动履约' }
+                ],
+                placeholder: '请选择渠道'
+            };
+            var columns = [
+                { dataIndex: 'date', title: '日期', minWidth: 96, search: { control: 'input', placeholder: '如 2026-11-10' } },
+                { dataIndex: 'storeName', title: '门店', minWidth: 132, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
+                { dataIndex: 'storeCode', title: '门店编码', minWidth: 108 },
+                { dataIndex: 'demandCode', title: '需求单号', minWidth: 120, search: { control: 'input' } },
+                {
+                    dataIndex: 'channel',
+                    title: '渠道',
+                    minWidth: 72,
+                    search: channelSearch
+                },
+                { dataIndex: 'turnover', title: '营业流水', minWidth: 100, align: 'right', formatter: function (row) { return yuan(row.turnover); } },
+                { dataIndex: 'commission', title: '所得佣金', minWidth: 100, align: 'right', formatter: function (row) { return yuan(row.commission); } },
+                { dataIndex: 'ratio', title: '结算比例', minWidth: 80, align: 'right' },
+                { dataIndex: 'due', title: '应履行', minWidth: 100, align: 'right', formatter: function (row) { return yuan(row.due); } },
+                { dataIndex: 'actual', title: '实际履行', minWidth: 100, align: 'right', formatter: function (row) { return yuan(row.actual); } },
+                { dataIndex: 'payMethod', title: '支付方式', minWidth: 148, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'traderName', title: '贸易商', minWidth: 116, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return blank(row.traderName) ? '—' : row.traderName; } },
+                { dataIndex: 'traderPay', title: '贸易商结款', minWidth: 108, align: 'right', formatter: function (row) { return yuan(row.traderPay); } },
+                { dataIndex: 'lengfengPay', title: '冷丰结款', minWidth: 100, align: 'right', formatter: function (row) { return yuan(row.lengfengPay); } },
+                { dataIndex: 'providerName', title: '服务商', minWidth: 96, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return blank(row.providerName) ? '—' : row.providerName; } },
+                { dataIndex: 'providerPay', title: '服务商结款', minWidth: 108, align: 'right', formatter: function (row) { return yuan(row.providerPay); } },
+                { dataIndex: 'source', title: '计算来源', minWidth: 112, align: 'left', showOverflowTooltip: true }
+            ];
 
             function matchDaily(row, params) {
                 if (!includesText(row.date, params.date)) return false;
@@ -120,15 +120,18 @@
                         dueLive: row.dueLive,
                         dueMall: row.dueMall,
                         actual: row.actual,
-                        payMethod: row.payMethod || (row.kind === 'fee' ? '放款划拨' : ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款')),
-                        settleAmount: row.settleAmount,
-                        goodsPay: row.goodsPay,
-                        feePay: row.feePay,
-                        kind: row.kind || ''
+                        payMethod: row.payMethod || (dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款',
+                        source: row.source,
+                        traderName: detail.traderName || '',
+                        traderPay: detail.traderPay,
+                        lengfengPay: detail.lengfengPay,
+                        providerName: detail.providerName || '',
+                        providerPay: detail.providerPay
                     };
                 }).filter(function (row) {
                     if (!matchDaily(row, params)) return false;
-                    if (!includesText(row.payeeName, params.payeeName)) return false;
+                    if (!includesText(row.traderName, params.traderName)) return false;
+                    if (!includesText(row.providerName, params.providerName)) return false;
                     return true;
                 });
             }
@@ -251,37 +254,22 @@
                 var detail = (source.filter(function (item) { return item.id === id; })[0]) || row || {};
                 var product = productOf(detail.demandCode);
                 return {
-                    date: detail.date || '',
-                    payNo: detail.payNo || '',
-                    settleStatus: detail.settleStatus || '',
-                    channelFlow: detail.channelFlow || '',
-                    channel: detail.channel || '',
-                    payWay: detail.payWay || detail.channel || '',
-                    payAccount: detail.payAccount || '',
-                    kind: detail.kind || '',
-                    storeName: detail.storeName || '',
-                    storeCode: detail.storeCode || '',
-                    demandCode: detail.demandCode || '',
-                    installmentName: product.installmentName || '',
-                    payeeRole: detail.payeeRole || '',
-                    payeeName: detail.payeeName || '',
-                    turnover: detail.turnover,
-                    commission: detail.commission,
-                    incomePos: detail.incomePos,
-                    incomeLive: detail.incomeLive,
-                    incomeMall: detail.incomeMall,
-                    ratioPos: detail.ratioPos,
-                    ratioLive: detail.ratioLive,
-                    ratioMall: detail.ratioMall,
-                    due: detail.due,
-                    duePos: detail.duePos,
-                    dueLive: detail.dueLive,
-                    dueMall: detail.dueMall,
-                    actual: detail.actual,
-                    payMethod: detail.payMethod || (detail.kind === 'fee' ? '放款划拨' : ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款')),
-                    settleAmount: detail.settleAmount,
-                    goodsPay: detail.goodsPay,
-                    feePay: detail.feePay
+                    date: ledger.date || detail.date || (row && row.date) || '',
+                    channel: ledger.channel || detail.channel || (row && row.channel) || '',
+                    storeName: ledger.storeName || detail.storeName || '',
+                    storeCode: ledger.storeCode || detail.storeCode || '',
+                    demandCode: ledger.demandCode || detail.demandCode || '',
+                    turnover: ledger.turnover,
+                    commission: ledger.commission,
+                    ratio: ledger.ratio,
+                    due: ledger.due,
+                    actual: ledger.actual,
+                    payMethod: ledger.payMethod || (dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款',
+                    traderName: detail.traderName || '',
+                    traderPay: detail.traderPay,
+                    lengfengPay: detail.lengfengPay,
+                    providerName: detail.providerName || '',
+                    providerPay: detail.providerPay
                 };
             }
 
@@ -362,12 +350,11 @@
                     field('需求单号', day.demandCode) +
                     field('产品', day.installmentName) +
                     field('营业流水', moneyText(day.turnover)) +
-                    field('所得收入', moneyText(day.commission)) +
-                    field('应付', moneyText(day.due)) +
-                    field('实际付款', moneyText(day.actual)) +
-                    field('已结', moneyText(day.settleAmount)) +
-                    field('货款', moneyText(day.goodsPay)) +
-                    field('服务费', moneyText(day.feePay)) +
+                    field('所得佣金', moneyText(day.commission)) +
+                    field('结算比例', day.ratio) +
+                    field('应履行', moneyText(day.due)) +
+                    field('实际履行', moneyText(day.actual)) +
+                    field('支付方式', day.payMethod || '—') +
                     '</div>' +
                     channelBody(day) +
                     '<p class="rbt-day-note">' + esc(dayNote(day)) + '</p>' +

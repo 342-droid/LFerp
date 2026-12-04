@@ -11,9 +11,11 @@
     sessionStorage.setItem('mdmBdAccountRole', AUDIT_ROLE === 'super' ? 'super' : 'bd');
   } catch (e) {}
 
-  var STATUS_TABS = ['全部', '待提交', '待审核', '待总监审核', '审核成功', '审核失败'];
+  var BIZ_STATUS_OPTIONS = ['全部', '停用', '启用'];
+  var AUDIT_STATUS_OPTIONS = ['全部', '待提交', '待审核', '待总监审核', '审核成功'];
   var stores = [];
   var statusFilter = '全部';
+  var bizStatusFilter = '全部';
   var searchQuery = '';
   var route = { name: 'list', id: null, sub: null };
 
@@ -337,19 +339,6 @@
     return stores.filter(canSee);
   }
 
-  function counts() {
-    var c = {};
-    STATUS_TABS.forEach(function (t) {
-      c[t] = 0;
-    });
-    visibleList().forEach(function (s) {
-      var d = accountDisplayStatus(s);
-      c['全部']++;
-      c[d]++;
-    });
-    return c;
-  }
-
   function matchesSearch(store) {
     var q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -361,45 +350,71 @@
     return blob.indexOf(q) >= 0;
   }
 
+  function agreementStatusLabel(store) {
+    var st = store.companyAgreementStatus || '';
+    if (!isStorePaused(store)) return st;
+    if (st === '待签署') return '已撤销';
+    if (st === '已签署') return '作废中';
+    return st;
+  }
+
   function filteredStores() {
-    var cnt = counts();
     var list = visibleList().filter(function (s) {
-      if (statusFilter === '全部') return true;
-      return accountDisplayStatus(s) === statusFilter;
+      if (statusFilter !== '全部' && accountDisplayStatus(s) !== statusFilter) return false;
+      if (bizStatusFilter === '停用' && !isStorePaused(s)) return false;
+      if (bizStatusFilter === '启用' && isStorePaused(s)) return false;
+      return true;
     });
     list = list.filter(matchesSearch);
     list.sort(function (a, b) {
+      var pa = isStorePaused(a) ? 1 : 0;
+      var pb = isStorePaused(b) ? 1 : 0;
+      if (pa !== pb) return pa - pb; /* 停用门店沉底 */
       function rank(s) {
         var d = accountDisplayStatus(s);
         if (d === '待提交') return 0;
         if (d === '待审核') return 1;
         if (d === '待总监审核') return 2;
         return 3;
-      };
+      }
       var ra = rank(a);
       var rb = rank(b);
       if (ra !== rb) return ra - rb;
       return (b.submittedAt || '').localeCompare(a.submittedAt || '');
     });
-    return { list: list, cnt: cnt };
+    return { list: list };
+  }
+
+  function filterSelectHtml(id, label, options, value) {
+    return (
+      '<label class="bd-list-filter">' +
+      '<span class="bd-list-filter__label">' +
+      escapeHtml(label) +
+      '</span>' +
+      '<select id="' +
+      id +
+      '" aria-label="' +
+      escapeHtml(label) +
+      '">' +
+      options
+        .map(function (opt) {
+          return (
+            '<option value="' +
+            escapeHtml(opt) +
+            '"' +
+            (opt === value ? ' selected' : '') +
+            '>' +
+            escapeHtml(opt) +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select></label>'
+    );
   }
 
   function renderList() {
     var fr = filteredStores();
-    var tabs = STATUS_TABS.map(function (tab) {
-      var active = tab === statusFilter ? ' bd-active' : '';
-      return (
-        '<button type="button" class="bd-status-tab' +
-        active +
-        '" data-tab="' +
-        escapeHtml(tab) +
-        '">' +
-        escapeHtml(tab) +
-        '<span class="c">' +
-        fr.cnt[tab] +
-        '</span></button>'
-      );
-    }).join('');
 
     var cards = fr.list
       .map(function (store) {
@@ -409,7 +424,9 @@
         var paused = isStorePaused(store);
         var whClass = store.warehouseNeedsAttention ? ' style="color:var(--bd-destructive);font-weight:700"' : '';
         return (
-          '<article class="bd-store-card' + (paused ? ' is-paused' : '') + '" data-id="' +
+          '<article class="bd-store-card' +
+          (paused ? ' is-paused' : '') +
+          '" data-id="' +
           store.id +
           '">' +
           '<div class="bd-store-head">' +
@@ -478,8 +495,9 @@
       '<div class="bd-search-wrap"><input type="search" placeholder="搜索门店名称、BD名称" id="bdLeadSearch" value="' +
       escapeHtml(searchQuery) +
       '"/></div>' +
-      '<div class="bd-status-tabs" id="bdStatusTabs">' +
-      tabs +
+      '<div class="bd-list-filters" id="bdListFilters">' +
+      filterSelectHtml('bdBizStatusFilter', '营业状态', BIZ_STATUS_OPTIONS, bizStatusFilter) +
+      filterSelectHtml('bdAuditStatusFilter', '审核状态', AUDIT_STATUS_OPTIONS, statusFilter) +
       '</div>' +
       '<div class="bd-store-card-list">' +
       cards +
@@ -512,7 +530,7 @@
     var statusDisplay =
       store.phase === 'awaiting_leader' && !store.companyAgreementStatus
         ? '待终审完成后自动生成'
-        : dash(store.companyAgreementStatus);
+        : dash(agreementStatusLabel(store) || store.companyAgreementStatus);
     return (
       archiveCard(
         '📄',
@@ -864,7 +882,7 @@
         '</span></div>' +
         '<div style="font-size:12px"><span style="color:var(--bd-muted)">协议状态 </span>' +
         '<span style="font-weight:700">' +
-        escapeHtml(store.companyAgreementStatus) +
+        escapeHtml(agreementStatusLabel(store)) +
         '</span></div>' +
         (store.companyAgreementNo
           ? '<button type="button" style="margin-top:10px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--bd-border);background:rgba(249,250,251,.8);cursor:pointer" data-open-contract><span style="font-size:11px;color:var(--bd-muted);display:block">协议编号</span><span style="font-family:monospace;color:var(--bd-primary);font-weight:700">' +
@@ -1219,6 +1237,20 @@
           }
           if (s.name) apiEd.setStoreDisabled({ id: s.name, name: s.name, disabled: on });
         }
+        if (on && window.LfContract && typeof window.LfContract.deactivateArchive === 'function') {
+          try {
+            window.LfContract.deactivateArchive(
+              {
+                kind: 'store',
+                id: String(s.storeCode || s.merchantUid || s.id || ''),
+                name: s.name || ''
+              },
+              'DEMO-BD-STORE-DISABLE'
+            );
+          } catch (err) {
+            /* ignore */
+          }
+        }
       });
       location.reload();
     });
@@ -1266,6 +1298,20 @@
       };
       search.onkeydown = function (e) {
         if (e.key === 'Enter') mount();
+      };
+    }
+    var bizSel = qs('#bdBizStatusFilter');
+    if (bizSel) {
+      bizSel.onchange = function () {
+        bizStatusFilter = bizSel.value || '全部';
+        mount();
+      };
+    }
+    var auditSel = qs('#bdAuditStatusFilter');
+    if (auditSel) {
+      auditSel.onchange = function () {
+        statusFilter = auditSel.value || '全部';
+        mount();
       };
     }
     var tabs = qs('#bdStatusTabs');

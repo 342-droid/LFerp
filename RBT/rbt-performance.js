@@ -31,7 +31,7 @@
 
     function statusType(status) {
         if (status === '已完成') return 'success';
-        if (status === '门店付款中' || status === '付款中' || status === '还款中') return 'warning';
+        if (status === '门店付款中' || status === '履约中' || status === '还款中') return 'warning';
         return '';
     }
 
@@ -39,29 +39,23 @@
         return blank(value) ? '—' : ('¥' + value);
     }
 
-    /* 与首页付款风险同一口径：已付款金额、剩余付款额 = 总金额 − 已付款金额、日均付款额和等级。 */
+    /* 与首页履约风险同一口径：已履行金额、剩余履行额 = 总金额 − 已履行金额、日均履行进度和等级。 */
     function withRisk(row) {
         var days = dailyApi && typeof dailyApi.daysOf === 'function' ? dailyApi.daysOf(row) : [];
         var risk = window.RbtRisk;
         var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(row) : 0;
         var fact = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(days, base, row.amount, row)
-            : { actual: '', gap: '', progress: '—', baseline: '—', grade: '—' };
+            ? risk.assessDays(days, base, row.amount)
+            : { actual: '', gap: '', progress: '—', grade: '—' };
         if (dailyApi && typeof dailyApi.performanceFact === 'function') fact = dailyApi.performanceFact(row, fact);
-        var parts = dailyApi && typeof dailyApi.settledParts === 'function'
-            ? dailyApi.settledParts(row, fact.actual)
-            : { goods: '', fee: '' };
         return Object.assign({}, row, {
             fulfilledAmount: fact.actual,
             settledGoods: parts.goods,
             settledFee: parts.fee,
             fulfillGap: fact.gap,
             fulfillProgress: fact.progress,
-            fulfillBaseline: fact.baseline || '—',
             riskGrade: fact.grade,
-            fulfillPhase: fact.phase || phase(row.status),
-            ledgerNo: dailyApi && typeof dailyApi.ledgerNo === 'function' ? dailyApi.ledgerNo(row) : '',
-            ledger: dailyApi && typeof dailyApi.ledgerNo === 'function' ? dailyApi.ledgerNo(row) : ''
+            fulfillPhase: fact.phase || phase(row.status)
         });
     }
 
@@ -114,12 +108,9 @@
                 { dataIndex: 'accountNameQuery', title: '收款账户名称', hideInTable: true, search: { control: 'input' } },
                 { dataIndex: 'accountNoQuery', title: '收款账户', hideInTable: true, search: { control: 'input' } },
                 { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
-                { dataIndex: 'fulfilledAmount', title: '已付款金额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfilledAmount); } },
-                { dataIndex: 'settledGoods', title: '已结货款', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.settledGoods); } },
-                { dataIndex: 'settledFee', title: '已结服务费', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.settledFee); } },
-                { dataIndex: 'fulfillGap', title: '剩余付款额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfillGap); } },
-                { dataIndex: 'fulfillProgress', title: '日均付款额', minWidth: 120 },
-                { dataIndex: 'fulfillBaseline', title: '生效基准', minWidth: 180 },
+                { dataIndex: 'fulfilledAmount', title: '已履行金额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfilledAmount); } },
+                { dataIndex: 'fulfillGap', title: '剩余履行额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfillGap); } },
+                { dataIndex: 'fulfillProgress', title: '日均履行进度', minWidth: 120 },
                 {
                     dataIndex: 'riskGrade',
                     title: '付款风险等级',
@@ -167,7 +158,7 @@
                     return true;
                 }).map(withRisk).filter(function (row) {
                     if (!blank(params.status)) {
-                        var want = params.status === '已完成' ? '已完成' : '付款中';
+                        var want = params.status === '已完成' ? '已完成' : '履约中';
                         if (row.fulfillPhase !== want) return false;
                     }
                     if (!blank(params.riskGrade) && row.riskGrade !== params.riskGrade) return false;

@@ -124,9 +124,9 @@
 
   function mountDemo() {
     var panel = document.createElement('div');
-    panel.className = 'sa-lp-demo';
+    panel.className = 'sa-lp-demo sa-lp-demo--handover';
     panel.id = 'sa857DemoPanel';
-    panel.style.bottom = '150px';
+    panel.setAttribute('aria-label', '店长交接验收开关');
     panel.innerHTML =
       '<div class="sa-lp-demo__title">店长交接验收开关</div>' +
       '<label class="sa-lp-demo__row">交接场景<select aria-label="交接场景">' +

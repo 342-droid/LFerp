@@ -647,7 +647,7 @@
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-metric-tip]'); if (!btn) return;
       var name = btn.getAttribute('data-metric-tip'); var ov = D().buildOverview(state.range, state.custom);
-      var tips = ov.tips || {}; var detail = /退款/.test(name) ? '仅统计商城与直播的成功退款；其退款后净营业额为这两个来源的营业额减对应退款金额。食亨账单没有退款金额。' : /人数|客户/.test(name) ? '所选周期内交易用户按人去重，首购与老客按本店历史交易区分。' : /佣金/.test(name) ? tips.storeIncome : /进货/.test(name) ? tips.proxy : tips.revenue || tips.overview;
+      var tips = ov.tips || {}; var detail = /退款|净营业额/.test(name) ? (tips.revenue || '退款金额、净营业额默认按订单归属：关联本期商城与直播支付订单的成功退款；净营业额＝商城与直播营业额−同口径退款。食亨账单无退款金额。') : /人数|客户/.test(name) ? '所选周期内交易用户按人去重，首购与老客按本店历史交易区分。' : /佣金/.test(name) ? tips.storeIncome : /进货/.test(name) ? tips.proxy : tips.revenue || tips.overview;
       $('dcSheetTitle').textContent = name; $('dcSheetBody').textContent = detail || name + '按所选统计周期汇总。'; $('dcSheet').hidden = false;
     });
     document.querySelectorAll('[data-tip]').forEach(function (btn) {

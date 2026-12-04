@@ -15,6 +15,18 @@
         { date: '2026-10-31', channel: 'POS', turnover: 760 }
     ];
     var FACTS = [
+        /* 跨年／跨月稀疏点：供贸易商「门店经营」自定义时段示例；daysOf 按支付日起滤 */
+        { date: '2025-12-20', channel: 'POS', turnover: 540 },
+        { date: '2025-12-24', channel: '直播', turnover: 360 },
+        { date: '2025-12-28', channel: '商城', turnover: 280 },
+        { date: '2025-12-31', channel: 'POS', turnover: 610 },
+        { date: '2026-01-03', channel: '直播', turnover: 390 },
+        { date: '2026-01-08', channel: '商城', turnover: 250 },
+        { date: '2026-01-12', channel: 'POS', turnover: 700 },
+        { date: '2026-10-22', channel: 'POS', turnover: 640 },
+        { date: '2026-10-25', channel: '直播', turnover: 410 },
+        { date: '2026-10-28', channel: '商城', turnover: 300 },
+        { date: '2026-10-31', channel: 'POS', turnover: 760 },
         { date: '2026-11-07', channel: 'POS', turnover: 860 },
         { date: '2026-11-08', channel: '直播', turnover: 420 },
         { date: '2026-11-09', channel: '商城', turnover: 310 },
@@ -34,6 +46,7 @@
     var COMMISSION_RATE = 0.1;
     var POS_PLATFORM_FEE_RATE = 0.1;
     /* 每日付款从营业收入里扣，支付方式固定为这一句。计算来源仍说明金额怎么算，不改成支付方式。 */
+    /* 每日履行从营业收入里扣，支付方式固定为这一句。计算来源仍说明金额怎么算，不改成支付方式。 */
     var AUTO_PAY_METHOD = '营业收入自动扣款';
 
     function phaseLabel(status) {
@@ -42,6 +55,7 @@
     }
 
     /* 手动付款按笔记录。不再读旧的汇总金额，那笔汇总会把两张原型需求都结成已完成。 */
+    /* 手动履约按笔记录。不再读旧的汇总金额，那笔汇总会把两张原型需求都结成已完成。 */
     var MANUAL_ROW_KEY = 'rbt_h5_store_manual_rows_v1';
     var SETTLED_KEY = 'rbt_fulfill_settled_v1';
 
@@ -100,6 +114,10 @@
     var DEMO_MANUAL = {
         storeCode: 'ONS00001',
         code: 'XQ00023',
+    /* 门店原型固定带一笔已支付成功的一键履约，每日履行打开就能看到。已有手动记录时不重复补。 */
+    var DEMO_MANUAL = {
+        storeCode: 'ONS00001',
+        code: 'XQ00024',
         at: '2026-11-23 09:18:26',
         cents: 10000,
         channel: '支付宝'
@@ -119,6 +137,12 @@
             channel: DEMO_MANUAL.channel
         });
         map[key] = list;
+        if (list.length) return;
+        map[key] = [{
+            at: DEMO_MANUAL.at,
+            cents: DEMO_MANUAL.cents,
+            channel: DEMO_MANUAL.channel
+        }];
         try { global.localStorage.setItem(MANUAL_ROW_KEY, JSON.stringify(map)); } catch (e) {}
     }
 
@@ -164,6 +188,7 @@
                 storeName: item.storeName || '',
                 demandCode: item.code,
                 channel: '手动付款',
+                channel: '手动履约',
                 turnover: '',
                 commission: '',
                 ratio: '—',
@@ -171,6 +196,7 @@
                 actual: amount,
                 payMethod: row.channel || '支付宝',
                 source: '手动付款',
+                source: '手动履约',
                 kind: 'manual'
             };
         });
@@ -191,6 +217,7 @@
     }
 
     /* 剩余付款额为 0，或门店端已把这笔结清：付款阶段为已完成。 */
+    /* 剩余履行额为 0，或门店端已把这笔结清：履约阶段为已完成。 */
     function phaseOf(item, remain) {
         if (!item) return '—';
         if (item.status === '已完成') return '已完成';
@@ -198,11 +225,13 @@
             if (remain != null && amountOf(remain) <= 0) return '已完成';
             if ((remain == null || amountOf(remain) <= 0) && isSettled(item.code)) return '已完成';
             return '付款中';
+            return '履约中';
         }
         return phaseLabel(item.status);
     }
 
     /* 已付款加上门店手动支付。结清后剩余付款额为 0，已付款金额等于总金额。 */
+    /* 已履行加上门店手动支付。结清后剩余履行额为 0，已履行金额等于总金额。 */
     function performanceFact(item, fact) {
         var base = fact || {};
         var total = amountOf(item && item.amount);
@@ -339,6 +368,17 @@
             if (fact.date > latest) latest = fact.date;
         });
         var auto = facts.map(function (fact) {
+        /* 只取支付日（无则创建日）及之后的营业事实，避免跨单共用造数串台 */
+        var startDay = String(item.paidAt || item.createdAt || '').slice(0, 10);
+        var endDay = '';
+        if (item.status === '已完成') {
+            endDay = String(item.updatedAt || item.paidAt || '').slice(0, 10);
+        }
+        var auto = FACTS.filter(function (fact) {
+            if (startDay && fact.date < startDay) return false;
+            if (endDay && fact.date > endDay) return false;
+            return true;
+        }).map(function (fact) {
             var turnover = Math.round(fact.turnover * scale * 100) / 100;
             var commission = postedBase(fact.channel, turnover);
             var ratio = channelRatio(item, fact.channel, fact.date);
@@ -360,6 +400,7 @@
                 actual: inflight ? '' : money(due),
                 time: inflight ? '' : settledAt(fact.date, item.code + ':' + fact.date),
                 fundStatus: inflight ? 'inflight' : 'arrived',
+                actual: money(due),
                 payMethod: AUTO_PAY_METHOD,
                 source: '获准营业事实'
             };
@@ -368,6 +409,7 @@
             row.fundStatus = 'arrived';
             return row;
         }));
+        return auto.concat(manualLedgerRows(item));
     }
 
     function rows(onlyActive) {
@@ -414,6 +456,76 @@
                 trader: (actual / 100).toFixed(2),
                 lengfeng: '0.00',
                 provider: '0.00'
+    /* 把一组履行额按贸易商、冷丰、服务商应收占比拆开。应收来自产品结算系数。一行三笔之和等于该行实际履行。 */
+    function allocateShares(item, days) {
+        var keys = ['trader', 'lengfeng', 'provider'];
+        var api = global.RbtDemandData;
+        var pack = api && typeof api.receivables === 'function' ? api.receivables(item) : null;
+        var weights = {};
+        var weightTotal = 0;
+        keys.forEach(function (key) {
+            weights[key] = Math.max(0, cents(pack && pack[key]));
+            weightTotal += weights[key];
+        });
+        var actuals = days.map(function (row) { return Math.max(0, cents(row.actual)); });
+        var pool = actuals.reduce(function (sum, value) { return sum + value; }, 0);
+        var shares = { trader: 0, lengfeng: 0, provider: 0 };
+        if (weightTotal && pool) {
+            var largest = keys[0];
+            keys.forEach(function (key) {
+                if (weights[key] >= weights[largest]) largest = key;
+            });
+            var used = 0;
+            keys.forEach(function (key) {
+                if (key === largest) return;
+                shares[key] = Math.floor(pool * weights[key] / weightTotal);
+                used += shares[key];
+            });
+            shares[largest] = pool - used;
+        }
+        var remaining = { trader: shares.trader, lengfeng: shares.lengfeng, provider: shares.provider };
+        return days.map(function (row, index) {
+            var actual = actuals[index];
+            var parts = { trader: 0, lengfeng: 0, provider: 0 };
+            if (weightTotal && pool && index === days.length - 1) {
+                keys.forEach(function (key) { parts[key] = remaining[key]; });
+            } else if (weightTotal && pool) {
+                var assigned = 0;
+                keys.forEach(function (key) {
+                    var raw = Math.floor(actual * shares[key] / pool);
+                    if (raw > remaining[key]) raw = remaining[key];
+                    parts[key] = raw;
+                    assigned += raw;
+                });
+                var short = actual - assigned;
+                var order = keys.slice().sort(function (a, b) {
+                    return shares[b] - shares[a] || weights[b] - weights[a];
+                });
+                var guard = 0;
+                while (short > 0 && guard < actual + 5) {
+                    var progressed = false;
+                    var i;
+                    for (i = 0; i < order.length && short > 0; i++) {
+                        var key = order[i];
+                        if (remaining[key] - parts[key] <= 0) continue;
+                        parts[key] += 1;
+                        short -= 1;
+                        progressed = true;
+                    }
+                    guard += 1;
+                    if (!progressed) break;
+                }
+                keys.forEach(function (key) { remaining[key] -= parts[key]; });
+            }
+            return {
+                id: row.id,
+                date: row.date,
+                time: row.time || '',
+                channel: row.channel,
+                kind: row.kind || '',
+                trader: (parts.trader / 100).toFixed(2),
+                lengfeng: (parts.lengfeng / 100).toFixed(2),
+                provider: (parts.provider / 100).toFixed(2)
             };
         });
     }
@@ -758,6 +870,7 @@
     }
 
     /* 营业流水按原口径整段拆。一键付款单独按结算系数拆，不把尾差挤进这笔手动付款。 */
+    /* 营业流水按原口径整段拆。一键履约单独按结算系数拆，不把尾差挤进这笔手动履约。 */
     function payeeSplit(item) {
         var days = daysOf(item);
         var auto = [];
@@ -777,6 +890,7 @@
     }
 
     /* 付款明细：贸易商按日一条；冷丰、服务商各一条放款划拨，不按日重复。 */
+    /* 履行明细：一行是一天、一个渠道，结款是当日实际履行拆给贸易商、冷丰、服务商的金额。 */
     function detailRows() {
         var api = global.RbtDemandData;
         var list = api && typeof api.list === 'function' ? api.list() : [];
@@ -784,6 +898,26 @@
         list.forEach(function (item) {
             if (!item || !inPerformance(item.status)) return;
             out = out.concat(upfrontFeeRows(item), traderDayRows(item));
+            var shares = {};
+            payeeSplit(item).forEach(function (share) {
+                shares[share.id || (share.date + ':' + share.channel)] = share;
+            });
+            daysOf(item).forEach(function (row) {
+                var share = shares[row.id] || shares[row.date + ':' + row.channel] || { trader: '0.00', lengfeng: '0.00', provider: '0.00' };
+                out.push({
+                    id: row.id,
+                    date: row.date,
+                    storeCode: row.storeCode,
+                    storeName: row.storeName,
+                    demandCode: row.demandCode,
+                    channel: row.channel,
+                    traderName: item.traderName || '',
+                    traderPay: share.trader,
+                    lengfengPay: share.lengfeng,
+                    providerName: item.providerName || '',
+                    providerPay: share.provider
+                });
+            });
         });
         out.sort(function (a, b) {
             if (a.date !== b.date) return a.date < b.date ? 1 : -1;
@@ -827,6 +961,8 @@
         manualCents: manualCents,
         manualRows: manualLedgerRows,
         failedRows: failedRows,
+        manualCents: manualCents,
+        manualRows: manualLedgerRows,
         appendManual: appendManual,
         phaseLabel: phaseLabel,
         phaseOf: phaseOf,

@@ -308,8 +308,35 @@ window.__PG_PRD_INDEX = {
       ]
     },
     {
+      "id": "一期经营报表",
+      "title": "【一期经营报表】",
+      "file": "一期经营报表.md",
+      "pages": [
+        "MDM/mdm_bd_workbench.html",
+        "MDM/mdm_data_biz_overview.html",
+        "MDM/mdm_data_biz_retail.html",
+        "MDM/mdm_data_biz_proxy.html",
+        "MDM/mdm_data_biz_stores.html",
+        "MDM/mdm_data_biz_store_detail.html",
+        "MDM/mdm_order_retail.html",
+        "MDM/mdm_order_proxy.html",
+        "store-app/h5/biz-bd-center.html",
+        "store-app/h5/biz-bd-commission.html",
+        "store-app/h5/biz-bd-commission-list.html",
+        "store-app/h5/biz-bd-store.html",
+        "store-app/h5/biz-center.html",
+        "store-app/h5/biz-ops.html",
+        "store-app/h5/store-orders.html",
+        "store-app/h5/restock-orders.html",
+        "store-app/h5/biz-operate.html",
+        "store-app/h5/biz-commission.html",
+        "store-app/h5/biz-supplier-home.html",
+        "store-app/h5/biz-bd-stores.html"
+      ]
+    },
+    {
       "id": "940-门店与仓库档案停启用",
-      "title": "【940】门店与仓库档案停启用",
+      "title": "【940】主体与档案启停用申请及审核",
       "file": "940-门店与仓库档案停启用.md",
       "pages": [
         "MDM/mdm_archive_store.html",
