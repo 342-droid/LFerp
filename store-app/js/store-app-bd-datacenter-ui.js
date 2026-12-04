@@ -134,6 +134,21 @@
             apiEd.setStoreDisabled({ id: s.id, name: s.name, disabled: on });
           }
         }
+        /* 与 PC BD 验收开关一致：停用时同步撤销/作废关联合同 */
+        if (on && window.LfContract && typeof window.LfContract.deactivateArchive === 'function') {
+          try {
+            window.LfContract.deactivateArchive(
+              {
+                kind: 'store',
+                id: String(keyId || s.id || ''),
+                name: s.name || ''
+              },
+              'DEMO-BD-APP-DISABLE'
+            );
+          } catch (err) {
+            /* 待核实合同等场景跳过，列表仍按停用展示 */
+          }
+        }
       });
       location.reload();
     });

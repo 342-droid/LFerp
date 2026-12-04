@@ -14,13 +14,18 @@
     return !!((m[e.id] || m[e.name] || {}).disabled) || ['已禁用','已停用','停用','禁用'].indexOf(status) >= 0;
   }
   function register(rows) {
-    var s=load();
+    var s=load(), dirty=false;
     rows.forEach(function(e) {
-      var old=s.entities[key(e)];
-      s.entities[key(e)]=Object.assign({},e,old || {}, {name:e.name,subjectName:e.subjectName || (old && old.subjectName) || '',attrs:Object.assign({},e.attrs,old && old.attrs)});
-      if (!old && legacyOff(e)) s.entities[key(e)].disabled=true;
+      var k=key(e), old=s.entities[k];
+      var next=Object.assign({},e,old || {}, {name:e.name,subjectName:e.subjectName || (old && old.subjectName) || '',attrs:Object.assign({},e.attrs,old && old.attrs)});
+      /* 无在途申请时与 legacy 直写（验收开关 / setStoreDisabled）对齐，避免 PC 列表被工作流旧状态刷回 */
+      if (!pending(s,k)) next.disabled=legacyOff(next);
+      else if (!old && legacyOff(e)) next.disabled=true;
+      if (!old || old.name!==next.name || old.subjectName!==next.subjectName || !!old.disabled!==!!next.disabled || JSON.stringify(old.attrs||{})!==JSON.stringify(next.attrs||{})) dirty=true;
+      s.entities[k]=next;
     });
-    autoReject(s); save(s);
+    if (autoReject(s)) dirty=true;
+    if (dirty) save(s);
   }
   function entities(s) { return Object.values((s || load()).entities); }
   function related(s,p) { return entities(s).filter(function(e) { return e.kind!=='party' && (e.subjectId===p.id || e.subjectName===p.name); }); }

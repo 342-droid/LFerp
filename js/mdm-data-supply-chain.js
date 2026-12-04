@@ -4,22 +4,25 @@
   var root = document.getElementById('sc-root');
   if (!root) return;
 
-  var AS_OF = '2026-12-02';
+  var demo = window.MdmSupplyChainDemo;
+  var AS_OF = demo.asOf;
   var moneyFmt = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' });
 
-  var state = {
-    tab: 'overview',
-    period: '2026-11',
-    warehouse: '',
-    supplier: '',
-    bizLine: '',
-    deliverMode: '',
-    sku: '',
-    fulfillView: 'inbound',
-    stockView: 'ops',
-    feeView: 'month',
-    drawerWide: false
-  };
+  var storeDivisions = window.StoreBizStructure.lines();
+  var divisionByStore = new Map(window.MdmDataBizData.stores.map(function (store) {
+    return [store.id, store.line];
+  }));
+  var unassignedDivision = '未归属事业线';
+
+  function defaultState() {
+    return {
+      tab: 'overview', period: '2026-11', dataMonth: '2026-11', dateMode: 'month', customRange: null,
+      warehouse: '', supplier: '', division: '', deliverMode: '', sku: '',
+      fulfillView: 'inbound', stockView: 'ops', feeView: 'month', drawerWide: false
+    };
+  }
+
+  var state = defaultState();
 
   /* ========== 演示数据（对齐四个验收场景） ========== */
 
@@ -99,8 +102,10 @@
   var fulfillOrders = [
     {
       id: 'FF-LIVE-1101',
+      shippedAt: '2026-11-29',
       type: 'platform',
-      bizLine: '直播会员',
+      storeId: 'ST-SH-01',
+      orderType: '直播会员',
       warehouse: '武汉仓',
       supplier: '',
       mode: '快递',
@@ -132,8 +137,10 @@
     },
     {
       id: 'FF-LIVE-1108',
+      shippedAt: '2026-11-28',
       type: 'platform',
-      bizLine: '直播会员',
+      storeId: 'ST-SH-01',
+      orderType: '直播会员',
       warehouse: '武汉仓',
       supplier: '',
       mode: '快递',
@@ -159,8 +166,9 @@
     },
     {
       id: 'FF-DIR-2201',
+      shippedAt: '2026-11-25',
       type: 'direct',
-      bizLine: '餐饮事业线',
+      storeId: 'ST-BJ-01',
       warehouse: '',
       supplier: '鲜达食材',
       mode: '送门店',
@@ -189,8 +197,9 @@
     },
     {
       id: 'FF-DIR-2209',
+      shippedAt: '2026-11-26',
       type: 'direct',
-      bizLine: '餐饮事业线',
+      storeId: 'ST-BJ-02',
       warehouse: '',
       supplier: '浙冷供应',
       mode: '送门店',
@@ -216,8 +225,9 @@
     },
     {
       id: 'FF-PLT-3302',
+      shippedAt: '2026-11-29',
       type: 'platform',
-      bizLine: '积分商城',
+      orderType: '积分商城',
       warehouse: '武汉仓',
       supplier: '',
       mode: '快递',
@@ -251,9 +261,9 @@
 
   // 场景3：同 SKU 两批次 + 安全库存缺口 30
   var stockOps = [
-    { wh: '杭州仓', owner: '冷丰自营', sku: 'A冷鲜牛腱', inbound: 860, planOut: 900, actualOut: 870, short: 30, billId: 'OUT-HZ-1128' },
-    { wh: '武汉仓', owner: '积分商城', sku: '积分礼盒·坚果', inbound: 520, planOut: 500, actualOut: 500, short: 0, billId: 'OUT-WH-1130' },
-    { wh: '杭州仓', owner: '冷丰自营', sku: 'B冻虾仁', inbound: 300, planOut: 280, actualOut: 260, short: 20, billId: 'OUT-HZ-1129' }
+    { wh: '杭州仓', owner: '冷丰自营', sku: 'A冷鲜牛腱', inboundAt: '2026-11-27', outboundAt: '2026-11-28', inbound: 860, planOut: 900, actualOut: 870, short: 30, billId: 'OUT-HZ-1128' },
+    { wh: '武汉仓', owner: '积分商城', sku: '积分礼盒·坚果', inboundAt: '2026-11-29', outboundAt: '2026-11-30', inbound: 520, planOut: 500, actualOut: 500, short: 0, billId: 'OUT-WH-1130' },
+    { wh: '杭州仓', owner: '冷丰自营', sku: 'B冻虾仁', inboundAt: '2026-11-28', outboundAt: '2026-11-29', inbound: 300, planOut: 280, actualOut: 260, short: 20, billId: 'OUT-HZ-1129' }
   ];
 
   var batches = [
@@ -324,49 +334,66 @@
   var settles = [
     {
       supplier: '鲜达食材',
-      settled: { count: 3, amount: 12860000 },
-      processing: { count: 1, amount: 3200000 },
-      pending: { count: 2, amount: 5600000 },
       bills: [
         {
-          id: 'ST-1001', status: '已结款', amount: 5600000, paid: 5600000,
-          payAt: '2026-11-28 15:20', expectBank: '2026-12-01', actualBank: '2026-12-01 09:12'
+          id: 'ST-1001', orderNos: ['ORD-DEMO-1001', 'ORD-DEMO-1002', 'ORD-DEMO-1003'],
+          issuedAt: '2026-11-24', status: '已结款', amount: 5600000, paid: 5600000,
+          payAt: '2026-11-28 15:20', expectBank: '2026-12-01'
         },
         {
-          id: 'ST-1008', status: '已结款', amount: 4200000, paid: 4200000,
-          payAt: '2026-11-18 11:05', expectBank: '2026-11-19', actualBank: '2026-11-19 10:01'
+          id: 'ST-1008', orderNos: ['ORD-DEMO-1008'], issuedAt: '2026-11-15', status: '已结款', amount: 4200000, paid: 4200000,
+          payAt: '2026-11-18 11:05', expectBank: '2026-11-19'
         },
         {
-          id: 'ST-1015', status: '结款中', amount: 6400000, paid: 3200000,
-          payAt: '2026-11-30 17:40', expectBank: '2026-12-01', actualBank: '', remain: 3200000
+          id: 'ST-1015', orderNos: ['ORD-DEMO-1015', 'ORD-DEMO-1016'],
+          issuedAt: '2026-11-27', status: '部分结款', amount: 6400000, paid: 3200000,
+          payAt: '2026-11-30 17:40', expectBank: '2026-12-01', remain: 3200000
         },
         {
-          id: 'ST-1020', status: '待结款', amount: 2800000, paid: 0,
-          payAt: '', expectBank: '', actualBank: ''
+          id: 'ST-1020', orderNos: ['ORD-DEMO-1020', 'ORD-DEMO-1022', 'ORD-DEMO-1023'],
+          issuedAt: '2026-11-28', amount: 2800000, paid: 0,
+          payAt: '', expectBank: '',
+          statusEvents: [{ at: '2026-11-29 10:15', status: '结款异常', reason: '收款账户异常' }]
         },
         {
-          id: 'ST-1021', status: '待结款', amount: 2800000, paid: 0,
-          payAt: '', expectBank: '', actualBank: ''
+          id: 'ST-1021', orderNos: ['ORD-DEMO-1021'], issuedAt: '2026-11-30', status: '待结款', amount: 2800000, paid: 0,
+          payAt: '', expectBank: ''
         }
       ]
     },
     {
       supplier: '浙冷供应',
-      settled: { count: 1, amount: 2100000 },
-      processing: { count: 0, amount: 0 },
-      pending: { count: 1, amount: 900000 },
       bills: [
         {
-          id: 'ST-2001', status: '已结款', amount: 2100000, paid: 2100000,
-          payAt: '2026-11-22 14:00', expectBank: '2026-11-23', actualBank: '2026-11-24 08:50'
+          id: 'ST-2001', orderNos: ['ORD-DEMO-2001'], issuedAt: '2026-11-20', status: '已结款', amount: 2100000, paid: 2100000,
+          payAt: '2026-11-22 14:00', expectBank: '2026-11-23'
         },
         {
-          id: 'ST-2011', status: '待结款', amount: 900000, paid: 0,
-          payAt: '', expectBank: '', actualBank: ''
+          id: 'ST-2007', orderNos: ['ORD-DEMO-2007', 'ORD-DEMO-2008'], issuedAt: '2026-11-24', amount: 660000, paid: 660000,
+          payAt: '2026-11-27 14:30', expectBank: '2026-11-30',
+          statusEvents: [
+            { at: '2026-11-25 11:10', status: '结款异常', reason: '付款通道返回失败' },
+            { at: '2026-11-27 14:30', status: '已结款' }
+          ]
+        },
+        {
+          id: 'ST-2011', orderNos: ['ORD-DEMO-2011'], issuedAt: '2026-11-29', status: '待结款', amount: 900000, paid: 0,
+          payAt: '', expectBank: ''
         }
       ]
     }
   ];
+
+  purchaseLines = purchaseLines.concat(demo.purchases);
+  fulfillOrders = fulfillOrders.concat(demo.fulfillment);
+  stockOps = stockOps.concat(demo.operations);
+  batches = batches.concat(demo.batches);
+  safety = safety.concat(demo.safety);
+  demo.settlements.forEach(function (sample) {
+    var existing = settles.find(function (row) { return row.supplier === sample.supplier; });
+    if (existing) existing.bills = existing.bills.concat(sample.bills);
+    else settles.push(sample);
+  });
 
   /* ========== 工具 ========== */
 
@@ -429,8 +456,8 @@
     return String(name).indexOf(q) >= 0 || String(code || '').indexOf(q) >= 0;
   }
 
-  function bizMatch(line) {
-    return !state.bizLine || state.bizLine === line;
+  function storeDivision(order) {
+    return divisionByStore.get(order.storeId) || unassignedDivision;
   }
 
   function modeMatch(mode) {
@@ -479,50 +506,107 @@
 
   /* ========== 口径计算 ========== */
 
-  function inboundStats(rows) {
+  function dayOf(value) {
+    return (value || '').slice(0, 10);
+  }
+
+  function shiftDay(day, offset) {
+    var date = new Date(day + 'T00:00:00Z');
+    date.setUTCDate(date.getUTCDate() + offset);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function monthRange(month) {
+    var from = month + '-01';
+    var following = new Date(from + 'T00:00:00Z');
+    following.setUTCMonth(following.getUTCMonth() + 1);
+    return { from: from, to: shiftDay(dayOf(following.toISOString()), -1) };
+  }
+
+  function reportRange() {
+    var range = (state.dateMode === 'custom' && state.customRange) || monthRange(state.dataMonth);
+    return { from: range.from, to: range.to > AS_OF ? AS_OF : range.to };
+  }
+
+  function inDateRange(value, range) {
+    var day = dayOf(value);
+    return Boolean(day && day >= range.from && day <= range.to);
+  }
+
+  function differencesInRange(rows, range) {
+    return rows.filter(function (row) { return inDateRange(row.confirmAt, range); });
+  }
+
+  function dailyFeeRows() {
+    var range = reportRange();
+    var months = new Set(feeModel.estimates.concat(feeState.entries).map(function (row) {
+      return row.date.slice(0, 7);
+    }));
+    Object.keys(feeState.bills).forEach(function (key) { months.add(key.slice(0, 7)); });
+    var keys = feeWarehouses();
+    return Array.from(months).filter(function (month) {
+      return month >= range.from.slice(0, 7) && month <= range.to.slice(0, 7);
+    }).flatMap(function (month) {
+      return keys.flatMap(function (key) { return feeModel.dailyData(feeState, month, key); });
+    }).filter(function (row) {
+      return inDateRange(row.date, range);
+    }).sort(function (left, right) { return right.date.localeCompare(left.date); });
+  }
+
+  function inboundStats(rows, range) {
+    range = range || reportRange();
     var valid = 0, timely = 0, late = 0, pending = 0, shortQty = 0, wrongQty = 0;
     rows.forEach(function (r) {
-      var base = r.qty - r.cancelled;
-      valid += base;
+      if (inDateRange(r.confirmDiffAt, range)) {
+        shortQty += r.shortQty;
+        wrongQty += r.wrongQty;
+      }
+      if (!inDateRange(r.deadline, range)) return;
+      valid += r.qty - r.cancelled;
       pending += r.pendingTrack;
-      shortQty += r.shortQty;
-      wrongQty += r.wrongQty;
       r.batches.forEach(function (b) {
         if (b.status === '及时') timely += b.qty;
         else if (b.status === '超时') late += b.qty;
       });
     });
-    return { valid: valid, timely: timely, late: late, pending: pending, shortQty: shortQty, wrongQty: wrongQty, rate: pct(timely, valid - pending + pending) };
+    return { valid: valid, timely: timely, late: late, pending: pending, shortQty: shortQty, wrongQty: wrongQty, rate: pct(timely, valid) };
   }
 
-  function filteredPurchases() {
+  function filteredPurchases(range) {
+    range = range || reportRange();
     return purchaseLines.filter(function (r) {
-      return whMatch(r.warehouse) && supplierMatch(r.supplier) && skuMatch(r.sku, r.skuCode);
+      return whMatch(r.warehouse) && supplierMatch(r.supplier) && skuMatch(r.sku, r.skuCode) &&
+        (inDateRange(r.deadline, range) || inDateRange(r.confirmDiffAt, range));
     });
   }
 
   function filteredFulfill(type) {
+    var range = reportRange();
     return fulfillOrders.filter(function (o) {
       if (type && o.type !== type) return false;
       if (o.warehouse && !whMatch(o.warehouse)) return false;
       if (o.supplier && !supplierMatch(o.supplier)) return false;
-      if (!bizMatch(o.bizLine)) return false;
+      if (state.tab === 'fulfill' && state.division && state.division !== storeDivision(o)) return false;
       if (!modeMatch(o.mode)) return false;
-      return true;
+      return inDateRange(o.deadline, range) || inDateRange(o.shippedAt, range) ||
+        o.short.concat(o.wrong).some(function (row) { return inDateRange(row.confirmAt, range); });
     });
   }
 
   function fulfillStats(rows) {
-    var due = rows.filter(function (o) { return o.timely !== null; });
+    var range = reportRange();
+    var due = rows.filter(function (o) { return o.timely !== null && inDateRange(o.deadline, range); });
     var timely = due.filter(function (o) { return o.timely === true; }).length;
     var pending = due.filter(function (o) { return o.pendingTrack; }).length;
-    var shipped = rows.filter(function (o) { return o.status === '已发货'; });
+    var shipped = rows.filter(function (o) { return o.status === '已发货' && inDateRange(o.shippedAt, range); });
     var signed = shipped.filter(function (o) { return o.signed; }).length;
     var shortQty = 0, wrongQty = 0, affected = 0;
     rows.forEach(function (o) {
-      o.short.forEach(function (s) { shortQty += s.qty; });
-      o.wrong.forEach(function (w) { wrongQty += w.qty; });
-      if (o.affected) affected += 1;
+      var shorts = differencesInRange(o.short, range);
+      var wrongs = differencesInRange(o.wrong, range);
+      shorts.forEach(function (s) { shortQty += s.qty; });
+      wrongs.forEach(function (w) { wrongQty += w.qty; });
+      if (shorts.length || wrongs.length) affected += 1;
     });
     var signBuckets = { '在途': 0, '部分签收': 0, '拒收': 0, '退回': 0, '暂无签收记录': 0, '已签收': 0 };
     shipped.forEach(function (o) {
@@ -545,11 +629,32 @@
 
   /* ========== 渲染：工具栏 ========== */
 
+  function periodControls() {
+    if (state.tab === 'fee' && (state.feeView === 'month' || state.warehouse === '温州仓')) {
+      return '<div class="ldb-field"><label for="sc-fee-period">账期</label>' +
+        '<input id="sc-fee-period" class="ldb-input" type="month" data-sc-filter="period" value="' + esc(state.period) + '"></div>';
+    }
+    if (state.tab === 'stock' && state.stockView !== 'ops') {
+      return '<div class="ldb-field"><span>库存快照</span><strong>' + AS_OF + '</strong></div>';
+    }
+    var range = reportRange();
+    return '<div class="ldb-field"><label for="sc-date-mode">统计时间</label>' +
+      '<select id="sc-date-mode" class="ldb-select" data-sc-filter="dateMode">' +
+      option('month', '按月', state.dateMode) + option('custom', '自定义日期', state.dateMode) + '</select></div>' +
+      (state.dateMode === 'month'
+        ? '<div class="ldb-field"><label for="sc-data-month">统计月份</label>' +
+          '<input id="sc-data-month" class="ldb-input" type="month" data-sc-filter="dataMonth" max="' +
+          AS_OF.slice(0, 7) + '" value="' + esc(state.dataMonth) + '"></div>'
+        : '<div class="ldb-custom is-open">' +
+          '<input class="ldb-input" id="sc-from" aria-label="开始日期" type="date" max="' + AS_OF + '" value="' + esc(range.from) + '">' +
+          '<span>至</span><input class="ldb-input" id="sc-to" aria-label="结束日期" type="date" max="' + AS_OF + '" value="' +
+          esc(range.to) + '"><button class="btn btn-primary" type="button" data-sc-action="apply-range">应用</button></div>');
+  }
+
   function renderToolbar() {
     els.toolbar.className = 'ldb-toolbar is-' + state.tab;
     els.toolbar.innerHTML =
-      '<div class="ldb-field"><label>账期</label>' +
-      '<input class="ldb-input" type="month" data-sc-filter="period" value="' + esc(state.period) + '"></div>' +
+      periodControls() +
       '<div class="ldb-field"><label>仓库</label>' +
       '<select class="ldb-select" data-sc-filter="warehouse">' +
       option('', '全部仓库', state.warehouse) +
@@ -560,16 +665,19 @@
       '<div class="ldb-field sc-field-extra sc-field-fulfill sc-field-settle"><label>供应商</label>' +
       '<select class="ldb-select" data-sc-filter="supplier">' +
       option('', '全部供应商', state.supplier) +
-      option('鲜达食材', '鲜达食材', state.supplier) +
-      option('浙冷供应', '浙冷供应', state.supplier) +
+      settles.map(function (row) {
+        return option(row.supplier, row.supplier, state.supplier);
+      }).join('') +
       '</select></div>' +
-      '<div class="ldb-field sc-field-extra sc-field-fulfill"><label>业务线</label>' +
-      '<select class="ldb-select" data-sc-filter="bizLine">' +
-      option('', '全部业务线', state.bizLine) +
-      option('直播会员', '直播会员', state.bizLine) +
-      option('餐饮事业线', '餐饮事业线', state.bizLine) +
-      option('积分商城', '积分商城', state.bizLine) +
-      '</select></div>' +
+      (state.tab === 'fulfill' && state.fulfillView !== 'inbound'
+        ? '<div class="ldb-field"><label for="sc-division">事业线</label>' +
+          '<select id="sc-division" class="ldb-select" data-sc-filter="division">' +
+          option('', '全部事业线', state.division) +
+          storeDivisions.concat(unassignedDivision).map(function (division) {
+            return option(division, division, state.division);
+          }).join('') +
+          '</select></div>'
+        : '') +
       '<div class="ldb-field sc-field-extra sc-field-fulfill"><label>配送方式</label>' +
       '<select class="ldb-select" data-sc-filter="deliverMode">' +
       option('', '全部方式', state.deliverMode) +
@@ -585,7 +693,7 @@
           '<button type="button" class="ldb-chip' + (state.feeView === 'daily' ? ' is-active' : '') + '" data-sc-action="fee-view" data-sc-payload=\'{"view":"daily"}\'>每日费用</button>' +
           '<button type="button" class="ldb-chip' + (state.feeView === 'month' ? ' is-active' : '') + '" data-sc-action="fee-view" data-sc-payload=\'{"view":"month"}\'>月账单</button>' +
           '</div></div>') +
-      '<div class="ldb-meta">统计时点 ' + AS_OF + ' · 演示数据</div>';
+      '<div class="ldb-meta">数据截至 ' + AS_OF + ' · 演示数据</div>';
   }
 
   /* ========== 总览 ========== */
@@ -596,7 +704,7 @@
     var direct = fulfillStats(filteredFulfill('direct'));
     var below = safety.filter(function (s) { return whMatch(s.wh) && s.below; }).length;
     var expireRisk = batches.filter(function (b) {
-      return whMatch(b.wh) && (b.remain != null && b.remain <= 30 || b.grade === '效期待核' || b.grade === '已过期');
+      return whMatch(b.wh) && ['临期', '已过期', '效期待核'].includes(b.grade);
     }).length;
     var bills = feeMonths();
     var wzRows = wzReimburse.filter(function (r) {
@@ -608,13 +716,11 @@
     var feeForecast = feeModel.sumCents(bills.map(function (row) { return { amount: row.forecast }; }));
     var feeActual = feeModel.sumCents(bills.map(function (row) { return { amount: row.actual }; }));
     var feeGap = feeModel.sumCents(bills.map(function (row) { return { amount: row.gap }; }));
-    var feePending = bills.reduce(function (total, row) { return total + (row.bill ? 0 : row.pending); }, 0);
+    var feePending = dailyFeeRows().reduce(function (total, row) { return total + (row.closed ? 0 : row.pending); }, 0);
     var wzAmountParts = wzRows.map(function (r) { return r.amount; }).filter(function (v) { return v != null; });
     var wzAmount = wzAmountParts.length ? wzAmountParts.reduce(function (s, v) { return s + v; }, 0) : null;
     var wzStatus = wzRows.length ? wzRows[0].status : '';
-    var settledSuppliers = settles.filter(function (s) {
-      return supplierMatch(s.supplier) && s.settled.count > 0;
-    }).length;
+    var settledSuppliers = settlementRows().filter(function (s) { return s.settled.count > 0; }).length;
     var onlyWz = state.warehouse === '温州仓';
     var feeKpiValue = onlyWz
       ? (wzStatus === '待提交' ? '待提交' : money(wzAmount))
@@ -622,8 +728,7 @@
     var feeKpiHint = onlyWz
       ? ('ERP 月度报销 · ' + (wzStatus || '暂无记录') + ' · 企微仅待办通知')
       : ('杭／汉预估 ' + money(feeForecast) + ' · 可比差额 ' + signedMoney(feeGap) +
-        (wzAmount != null ? ' · 温州已登记 ' + money(wzAmount) : (wzPendingRows.length ? ' · 温州待提交' : '')) +
-        (feePending ? ' · 待核 ' + feePending + ' 笔' : ''));
+        (wzAmount != null ? ' · 温州已登记 ' + money(wzAmount) : (wzPendingRows.length ? ' · 温州待提交' : '')));
 
     var kpis =
       '<div class="sc-kpi-grid">' +
@@ -653,19 +758,18 @@
       '</div><div class="sc-kpi-grid" style="margin-top:12px">' +
       kpi({
         label: '效期风险库存批次数', value: num(expireRisk),
-        hint: '含临期、过期、效期待核', alert: expireRisk > 0, clickable: true,
+        hint: '截至 ' + AS_OF + ' 的库存快照', alert: expireRisk > 0, clickable: true,
         action: 'goto', payload: { tab: 'stock', stockView: 'expire' }
       }) +
       kpi({
         label: '低于安全线商品数', value: num(below),
-        hint: '点击查看缺口明细', alert: below > 0, clickable: true,
+        hint: '截至 ' + AS_OF + ' 的库存快照', alert: below > 0, clickable: true,
         action: 'goto', payload: { tab: 'stock', stockView: 'safety', focus: 'below' }
       }) +
       kpi({
         label: onlyWz ? '温州仓月度报销' : '仓配费用 · 确认实际',
         value: feeKpiValue,
-        hint: feeKpiHint,
-        alert: feePending > 0,
+        hint: state.period + ' 账期 · ' + feeKpiHint,
         clickable: true,
         action: 'goto',
         payload: onlyWz
@@ -674,7 +778,7 @@
       }) +
       kpi({
         label: '已结算供应商', value: num(settledSuppliers) + ' 家',
-        hint: '点击查看结款中 / 待结款', clickable: true,
+        hint: '点击查看结款状态及异常', clickable: true,
         action: 'goto', payload: { tab: 'settle' }
       }) +
       '</div>';
@@ -701,12 +805,20 @@
         link('模拟企微待办 → 去 ERP', 'open-wz-erp', { period: wzPendingRows[0].period }) + '</li>');
     }
 
-    var trend = card('近 7 日入仓及时件数（演示）',
-      '<div class="sc-spark">' +
-      [40, 52, 48, 61, 55, 58, inbound.timely].map(function (v, i) {
-        var h = Math.max(8, Math.round((v / 70) * 56));
-        return '<span style="height:' + h + 'px" title="D-' + (6 - i) + ': ' + v + '"></span>';
-      }).join('') + '</div><p class="sc-hint">单位：件 · 范围 ' + esc(state.period) + (state.warehouse ? ' · ' + state.warehouse : '') + '</p>');
+    var range = reportRange();
+    var firstTrendDay = shiftDay(range.to, -6);
+    if (firstTrendDay < range.from) firstTrendDay = range.from;
+    var trendValues = [];
+    for (var day = firstTrendDay; day <= range.to; day = shiftDay(day, 1)) {
+      var dayRange = { from: day, to: day };
+      trendValues.push({ date: day, timely: inboundStats(filteredPurchases(dayRange), dayRange).timely });
+    }
+    var max = Math.max(1, ...trendValues.map(function (row) { return row.timely; }));
+    var trend = card('区间末 ' + trendValues.length + ' 日入仓及时件数',
+      '<div class="sc-spark">' + trendValues.map(function (row) {
+        var height = Math.max(2, Math.round(row.timely / max * 56));
+        return '<span style="height:' + height + 'px" title="' + esc(row.date + '：' + row.timely + ' 件') + '"></span>';
+      }).join('') + '</div><p class="sc-hint">' + esc(firstTrendDay + ' 至 ' + range.to) + '，按发货截止日</p>');
 
     var feeOverviewRows = [];
     if (!state.warehouse || state.warehouse === '杭州仓' || state.warehouse === '武汉仓') {
@@ -759,7 +871,7 @@
         ? '<ul class="sc-todo-list">' + todos.join('') + '</ul>'
         : '<p class="sc-hint">当前筛选范围内暂无待办项。</p>') +
       '<div class="ldb-grid-2">' + trend +
-      card('仓配费用速览（杭州 / 武汉 / 温州）',
+      card('仓配费用速览（' + state.period + ' 账期）',
         (feeOverviewRows.join('') || '<p class="sc-hint">本账期暂无费用</p>') +
         '<p class="sc-hint">杭州／武汉：预估、实际、差额。温州：ERP 月度报销结果只读；企微只发待办，引导回 ERP 处理。</p>') +
       '</div>';
@@ -785,22 +897,24 @@
         kpi({ label: '待核件数', value: num(st.pending), alert: st.pending > 0, clickable: true, action: 'goto', payload: { tab: 'fulfill', fulfillView: 'inbound', focus: 'pending-track' } }) +
         kpi({ label: '及时率', value: st.rate, hint: '少件 ' + st.shortQty + ' · 错件 ' + st.wrongQty }) +
         '</div>';
+      var range = reportRange();
       var list = rows.map(function (r) {
+        var due = inDateRange(r.deadline, range);
+        var confirmed = inDateRange(r.confirmDiffAt, range);
         var timely = r.batches.filter(function (b) { return b.status === '及时'; }).reduce(function (s, b) { return s + b.qty; }, 0);
         var late = r.batches.filter(function (b) { return b.status === '超时'; }).reduce(function (s, b) { return s + b.qty; }, 0);
         var valid = r.qty - r.cancelled;
         return tr([
           esc(r.id), esc(r.supplier), esc(r.warehouse),
           esc(r.sku) + '<span class="sc-sub">' + esc(r.skuCode) + '</span>',
-          [num(valid), 'sc-num'], [num(timely), 'sc-num'], [num(late), 'sc-num'],
-          [num(r.pendingTrack), 'sc-num'],
-          [pct(timely, valid), 'sc-num'],
-          [num(r.shortQty), 'sc-num'], [num(r.wrongQty), 'sc-num'],
+          [num(due ? valid : null), 'sc-num'], [num(due ? timely : null), 'sc-num'], [num(due ? late : null), 'sc-num'],
+          [num(due ? r.pendingTrack : null), 'sc-num'], [pct(timely, due ? valid : null), 'sc-num'],
+          [num(confirmed ? r.shortQty : null), 'sc-num'], [num(confirmed ? r.wrongQty : null), 'sc-num'],
           link('采购单详情', 'open-po', { id: r.id })
         ]);
       });
       els.content.innerHTML = sub + kpis +
-        '<p class="sc-meta-bar">口径：下单起 48 小时内（含正好 48h）首条有效接货轨迹计及时；分批按每包件数计；待核保留在分母。</p>' +
+        '<p class="sc-meta-bar">按采购单商品行统计。下单起 48 小时内（含正好 48 小时）的首条有效接货轨迹计及时。分批按每包件数计，待核保留在分母。及时率按发货截止日，少错件按确认日。</p>' +
         card('采购商品行', table(
           ['采购单', '供应商', '收货仓', 'SKU', { label: '有效件数', num: 1 }, { label: '及时', num: 1 }, { label: '超时', num: 1 }, { label: '待核', num: 1 }, { label: '及时率', num: 1 }, { label: '少件', num: 1 }, { label: '错件', num: 1 }, '操作'],
           list
@@ -814,7 +928,7 @@
     var title = type === 'direct' ? '供应商直配' : '平台仓配送';
     var rule = type === 'direct'
       ? '从进入待发货起考核 48 小时；应发商品发齐且全部包裹按时交出才算整单及时。'
-      : '一期对有明确时限的业务线计算及时率；直播会员以次日 8 点前实际交给物流为准。其他业务线展示发货、签收与已确认差异。';
+      : '直播会员订单以次日 8 点前实际交给物流为准。发货时限按订单类型判断。';
 
     var buckets = Object.keys(st.signBuckets).filter(function (k) { return st.signBuckets[k] > 0; })
       .map(function (k) { return k + ' ' + st.signBuckets[k]; }).join(' · ') || '—';
@@ -826,22 +940,23 @@
       kpi({ label: '少件 / 错件 / 受影响单', value: num(st.shortQty) + ' / ' + num(st.wrongQty) + ' / ' + num(st.affected), clickable: true, action: 'open-diff-list', payload: { type: type } }) +
       '</div>';
 
+    var range = reportRange();
     var list = rows.map(function (o) {
       var timelyText = o.timely === null ? '不考核' : (o.pendingTrack ? '待核' : (o.timely ? '及时' : '超时'));
       var timelyKind = o.timely === null ? 'muted' : (o.pendingTrack ? 'warn' : (o.timely ? 'ok' : 'bad'));
       return tr([
-        esc(o.id), esc(o.bizLine), esc(o.warehouse || o.supplier || '—'), esc(o.mode),
+        esc(o.id), esc(storeDivision(o)), esc(o.warehouse || o.supplier || '—'), esc(o.mode),
         esc(o.deadline || '—'), status(timelyText, timelyKind), status(o.signStatus, o.signed ? 'ok' : 'warn'),
-        [num(o.short.reduce(function (s, x) { return s + x.qty; }, 0)), 'sc-num'],
-        [num(o.wrong.reduce(function (s, x) { return s + x.qty; }, 0)), 'sc-num'],
+        [num(differencesInRange(o.short, range).reduce(function (s, x) { return s + x.qty; }, 0)), 'sc-num'],
+        [num(differencesInRange(o.wrong, range).reduce(function (s, x) { return s + x.qty; }, 0)), 'sc-num'],
         link('履约详情', 'open-ff', { id: o.id })
       ]);
     });
 
     els.content.innerHTML = sub + kpis +
-      '<p class="sc-meta-bar">' + esc(rule) + ' 签收分布：' + esc(buckets) + '</p>' +
+      '<p class="sc-meta-bar">' + esc(rule) + ' 事业线取订单关联门店的档案字段。及时率按发货截止日，签收率按已发货日，少错件按确认日。签收分布：' + esc(buckets) + '</p>' +
       card(title + '履约单', table(
-        ['履约单', '业务线', type === 'direct' ? '供应商' : '发货仓', '配送方式', '发货截止', '及时性', '签收', { label: '少件', num: 1 }, { label: '错件', num: 1 }, '操作'],
+        ['履约单', '事业线', type === 'direct' ? '供应商' : '发货仓', '配送方式', '发货截止', '及时性', '签收', { label: '少件', num: 1 }, { label: '错件', num: 1 }, '操作'],
         list
       ));
   }
@@ -857,19 +972,26 @@
       '</div>';
 
     if (state.stockView === 'ops') {
-      var rows = stockOps.filter(function (r) { return whMatch(r.wh) && skuMatch(r.sku); });
+      var range = reportRange();
+      var rows = stockOps.filter(function (r) {
+        return whMatch(r.wh) && skuMatch(r.sku, r.skuCode) &&
+          (inDateRange(r.inboundAt, range) || inDateRange(r.outboundAt, range));
+      });
       var list = rows.map(function (r) {
+        var inbound = inDateRange(r.inboundAt, range);
+        var outbound = inDateRange(r.outboundAt, range);
         return tr([
           esc(r.wh), esc(r.owner), esc(r.sku),
-          [num(r.inbound), 'sc-num'], [num(r.planOut), 'sc-num'], [num(r.actualOut), 'sc-num'],
-          [num(r.short), 'sc-num'],
-          r.short ? link('下钻出库单', 'open-stock-bill', { id: r.billId, sku: r.sku }) : '—'
+          [inbound ? num(r.inbound) + '<span class="sc-sub">' + esc(r.inboundAt) + '</span>' : '—', 'sc-num'],
+          [outbound ? num(r.planOut) + '<span class="sc-sub">' + esc(r.outboundAt) + '</span>' : '—', 'sc-num'],
+          [num(outbound ? r.actualOut : null), 'sc-num'], [num(outbound ? r.short : null), 'sc-num'],
+          outbound ? link('下钻出库单', 'open-stock-bill', { id: r.billId }) : '—'
         ]);
       });
       els.content.innerHTML = sub + card('仓内实绩（只读）', table(
         ['仓库', '货主', 'SKU', { label: '实收入库', num: 1 }, { label: '计划出库', num: 1 }, { label: '实发量', num: 1 }, { label: '短发量', num: 1 }, '操作'],
         list
-      ) + '<p class="sc-hint">短发量 = 计划量 − 实发量的正差，按商品行计算。</p>');
+      ) + '<p class="sc-hint">实收入库按收货日，计划与实发配对到出库日。短发量按商品行取计划量减实发量的正差。</p>');
       return;
     }
 
@@ -927,7 +1049,7 @@
       return whMatch(r.wh);
     });
     var current = rows.filter(function (r) { return r.period === state.period; });
-    var pending = rows.filter(function (r) { return r.status === '待提交' || r.status === '待确认'; });
+    var pending = current.filter(function (r) { return r.status === '待提交' || r.status === '待确认'; });
     var registered = current.filter(function (r) { return r.amount != null; });
     var amount = registered.reduce(function (s, r) { return s + r.amount; }, 0);
     var kpis = '<div class="sc-kpi-grid sc-kpi-grid--3">' +
@@ -950,7 +1072,7 @@
         hint: '企微只提醒，不回写报销明细'
       }) +
       '</div>';
-    var list = rows.map(function (r) {
+    var list = current.map(function (r) {
       var stKind = r.status === '已报销' || r.status === '已提交' ? 'ok' : 'warn';
       return tr([
         esc(r.period), esc(r.scope),
@@ -984,10 +1106,8 @@
       '<a href="mdm_warehouse_fee.html">杭州／武汉费用登记 →</a></div>';
 
     var wzBlock = '';
-    if (!state.warehouse) {
-      var wzList = wzReimburse.filter(function (r) {
-        return r.period === state.period || r.status === '待提交';
-      });
+    if (!state.warehouse && state.feeView === 'month') {
+      var wzList = wzReimburse.filter(function (r) { return r.period === state.period; });
       wzBlock = card('温州仓月度报销（ERP 只读）',
         (wzList.length
           ? wzList.map(function (r) {
@@ -1012,9 +1132,7 @@
     }
 
     if (state.feeView === 'daily') {
-      var dailyRows = feeWarehouses().flatMap(function (key) {
-        return feeModel.dailyData(feeState, state.period, key);
-      }).sort(function (left, right) { return right.date.localeCompare(left.date); });
+      var dailyRows = dailyFeeRows();
       var dailyList = dailyRows.map(function (d) {
         var warehouse = feeModel.warehouses[d.wh];
         return tr([
@@ -1055,10 +1173,61 @@
 
   /* ========== 供应商结算 ========== */
 
+  function settlementRows() {
+    var range = reportRange();
+    return settles.filter(function (supplier) {
+      return supplierMatch(supplier.supplier);
+    }).map(function (supplier) {
+      var result = {
+        supplier: supplier.supplier,
+        settled: { count: 0, amount: 0 },
+        processing: { count: 0, amount: 0 },
+        pending: { count: 0, amount: 0 },
+        exceptions: { count: 0, amount: 0 },
+        bills: []
+      };
+      supplier.bills.forEach(function (bill) {
+        if (bill.issuedAt > range.to) return;
+        var paidAt = dayOf(bill.payAt);
+        var paid = paidAt && paidAt <= range.to ? bill.paid : 0;
+        var remain = bill.amount - paid;
+        var events = bill.statusEvents || (bill.payAt ? [{ at: bill.payAt, status: bill.status }] : []);
+        var lastEvent = events.findLast(function (event) { return dayOf(event.at) <= range.to; });
+        var billStatus = lastEvent ? lastEvent.status : '待结款';
+        var abnormal = billStatus === '结款异常';
+        var paidInRange = inDateRange(paidAt, range);
+        if (paidInRange) {
+          result.settled.count += 1;
+          result.settled.amount += paid;
+        }
+        if (abnormal) {
+          result.exceptions.count += 1;
+          result.exceptions.amount += bill.amount;
+        } else if (remain > 0) {
+          var open = billStatus === '结款中' || billStatus === '部分结款' ? result.processing : result.pending;
+          open.count += 1;
+          open.amount += remain;
+        }
+        if (paidInRange || remain > 0 || abnormal) {
+          result.bills.push(Object.assign({}, bill, {
+            paid: paid, remain: remain,
+            status: billStatus,
+            exceptionAt: abnormal ? lastEvent.at : '',
+            exceptionReason: abnormal ? lastEvent.reason : '',
+            payAt: paid ? bill.payAt : '',
+            expectBank: paid ? bill.expectBank : ''
+          }));
+        }
+      });
+      return result;
+    }).filter(function (supplier) { return supplier.bills.length > 0; });
+  }
+
   function renderSettle() {
-    var rows = settles.filter(function (s) { return supplierMatch(s.supplier); });
+    var rows = settlementRows();
     var settledCount = rows.filter(function (s) { return s.settled.count > 0; }).length;
-    var kpis = '<div class="sc-kpi-grid sc-kpi-grid--3">' +
+    var exceptionCount = rows.reduce(function (sum, supplier) { return sum + supplier.exceptions.count; }, 0);
+    var kpis = '<div class="sc-kpi-grid">' +
       kpi({ label: '已结算供应商家数', value: num(settledCount) + ' 家' }) +
       kpi({
         label: '已结款金额', value: money(rows.reduce(function (s, r) { return s + r.settled.amount; }, 0)),
@@ -1070,6 +1239,11 @@
           money(rows.reduce(function (s, r) { return s + r.pending.amount; }, 0)),
         hint: '统计期末未付余额'
       }) +
+      kpi({
+        label: '期末结款异常', value: num(exceptionCount) + ' 单',
+        hint: '单据金额 ' + money(rows.reduce(function (sum, supplier) { return sum + supplier.exceptions.amount; }, 0)),
+        alert: exceptionCount > 0
+      }) +
       '</div>';
 
     var list = rows.map(function (s) {
@@ -1078,14 +1252,15 @@
         [num(s.settled.count), 'sc-num'], [money(s.settled.amount), 'sc-num'],
         [num(s.processing.count), 'sc-num'], [money(s.processing.amount), 'sc-num'],
         [num(s.pending.count), 'sc-num'], [money(s.pending.amount), 'sc-num'],
+        [num(s.exceptions.count), 'sc-num'], [money(s.exceptions.amount), 'sc-num'],
         link('查看台账', 'open-settle', { supplier: s.supplier })
       ]);
     });
 
     els.content.innerHTML = kpis + card('供应商结款概况', table(
-      ['供应商', { label: '已结款单数', num: 1 }, { label: '已结款金额', num: 1 }, { label: '结款中单数', num: 1 }, { label: '结款中金额', num: 1 }, { label: '待结款单数', num: 1 }, { label: '待结款金额', num: 1 }, '操作'],
+      ['供应商', { label: '已结款单数', num: 1 }, { label: '已结款金额', num: 1 }, { label: '结款中单数', num: 1 }, { label: '结款中金额', num: 1 }, { label: '待结款单数', num: 1 }, { label: '待结款金额', num: 1 }, { label: '异常单数', num: 1 }, { label: '异常单据金额', num: 1 }, '操作'],
       list
-    ) + '<p class="sc-hint">部分结款：已付计入已结款，剩余未付计入结款中。结款时间对应汇付基本户；银行卡预计到账按 T+1（下一工作日）。</p>');
+    ) + '<p class="sc-hint">对账结款单可关联多笔订单。金额、状态及异常单数按结款单统计。部分结款的已付金额计入已结款，剩余未付计入结款中。</p>');
   }
 
   /* ========== 抽屉详情 ========== */
@@ -1156,11 +1331,12 @@
         [num(w.qty), 'sc-num'], esc(w.confirmAt), '错件'
       ]);
     });
-    var timelyText = o.timely === null ? '本业务线一期不考核及时率' : (o.pendingTrack ? '待核（暂无有效轨迹，保留在分母）' : (o.timely ? '整单及时' : '整单超时'));
+    var timelyText = o.timely === null ? '该订单类型暂无发货时限' : (o.pendingTrack ? '待核（暂无有效轨迹，保留在分母）' : (o.timely ? '整单及时' : '整单超时'));
     openDrawer('履约单 ' + o.id, `
       <dl class="sc-kv">
         <div><dt>类型</dt><dd style="font-size:13px;font-weight:500">${esc(o.type === 'direct' ? '供应商直配' : '平台仓配送')}</dd></div>
-        <div><dt>业务线</dt><dd style="font-size:13px;font-weight:500">${esc(o.bizLine)}</dd></div>
+        <div><dt>事业线</dt><dd style="font-size:13px;font-weight:500">${esc(storeDivision(o))}</dd></div>
+        ${o.orderType ? `<div><dt>订单类型</dt><dd style="font-size:13px;font-weight:500">${esc(o.orderType)}</dd></div>` : ''}
         <div><dt>${o.type === 'direct' ? '供应商' : '发货仓'}</dt><dd style="font-size:13px;font-weight:500">${esc(o.warehouse || o.supplier)}</dd></div>
         <div><dt>配送方式</dt><dd style="font-size:13px;font-weight:500">${esc(o.mode)}</dd></div>
         <div><dt>进入待发货</dt><dd style="font-size:13px;font-weight:500">${esc(o.readyAt)}</dd></div>
@@ -1177,16 +1353,14 @@
   }
 
   function openDiffList(payload) {
-    var rows = fulfillOrders.filter(function (o) {
-      if (payload && payload.type && o.type !== payload.type) return false;
-      return o.short.length || o.wrong.length;
-    });
+    var range = reportRange();
+    var rows = filteredFulfill(payload && payload.type);
     var list = [];
     rows.forEach(function (o) {
-      o.short.forEach(function (s) {
+      differencesInRange(o.short, range).forEach(function (s) {
         list.push(tr([esc(o.id), '少件', esc(s.sku), [num(s.qty), 'sc-num'], esc(s.confirmAt), link('履约详情', 'open-ff', { id: o.id })]));
       });
-      o.wrong.forEach(function (w) {
+      differencesInRange(o.wrong, range).forEach(function (w) {
         list.push(tr([
           esc(o.id), '错件',
           esc(w.sku) + '<span class="sc-sub">应收 ' + esc(w.expectSku || '—') + '</span>',
@@ -1201,14 +1375,17 @@
   }
 
   function openStockBill(payload) {
-    openDrawer('出库单 ' + payload.id, `
+    var row = stockOps.find(function (item) { return item.billId === payload.id; });
+    if (!row) return;
+    openDrawer('出库单 ' + row.billId, `
       <dl class="sc-kv">
         <div><dt>单据</dt><dd style="font-size:13px;font-weight:500">${esc(payload.id)}</dd></div>
-        <div><dt>SKU</dt><dd style="font-size:13px;font-weight:500">${esc(payload.sku)}</dd></div>
+        <div><dt>SKU</dt><dd style="font-size:13px;font-weight:500">${esc(row.sku)}</dd></div>
+        <div><dt>出库日</dt><dd style="font-size:13px;font-weight:500">${esc(row.outboundAt)}</dd></div>
       </dl>
       <p class="sc-hint">演示：短发按下钻到原出库单商品行，核对计划量与实发量正差。</p>
       ${table(['商品行', { label: '计划量', num: 1 }, { label: '实发量', num: 1 }, { label: '短发', num: 1 }], [
-        tr([esc(payload.sku), ['900', 'sc-num'], ['870', 'sc-num'], ['30', 'sc-num']])
+        tr([esc(row.sku), [num(row.planOut), 'sc-num'], [num(row.actualOut), 'sc-num'], [num(row.short), 'sc-num']])
       ])}
     `);
   }
@@ -1345,15 +1522,26 @@
     window.location.href = 'mdm_warehouse_fee.html?view=wz&period=' + encodeURIComponent(payload.period || state.period);
   }
 
+  function relatedOrderCell(orderNos) {
+    var orders = Array.from(new Set((orderNos || []).filter(Boolean)));
+    if (orders.length <= 1) return esc(orders[0] || '—');
+    return '<details><summary>查看 ' + orders.length + ' 笔订单</summary>' +
+      orders.map(function (orderNo) { return '<span class="sc-sub">' + esc(orderNo) + '</span>'; }).join('') +
+      '</details>';
+  }
+
   function openSettle(payload) {
-    var s = settles.find(function (x) { return x.supplier === payload.supplier; });
+    var s = settlementRows().find(function (x) { return x.supplier === payload.supplier; });
     if (!s) return;
     var rows = s.bills.map(function (b) {
+      var kind = { '已结款': 'ok', '结款异常': 'bad', '结款中': 'warn', '部分结款': 'warn' }[b.status] || 'muted';
+      var exception = b.exceptionAt
+        ? '<span class="sc-sub">' + esc(b.exceptionReason || '异常原因待核') + '</span><span class="sc-sub">' + esc(b.exceptionAt) + '</span>'
+        : '—';
       return tr([
-        esc(b.id), status(b.status, b.status === '已结款' ? 'ok' : (b.status === '结款中' ? 'warn' : 'muted')),
-        [money(b.amount), 'sc-num'], [money(b.paid), 'sc-num'],
-        [b.remain != null ? money(b.remain) : (b.status === '待结款' ? money(b.amount) : '—'), 'sc-num'],
-        esc(b.payAt || '—'), esc(b.expectBank || '—'), esc(b.actualBank || '—')
+        esc(b.id), relatedOrderCell(b.orderNos), status(b.status, kind),
+        [money(b.amount), 'sc-num'], [money(b.paid), 'sc-num'], [money(b.remain), 'sc-num'],
+        esc(b.payAt || '—'), esc(b.expectBank || '—'), exception
       ]);
     });
     openDrawer(s.supplier + ' · 结款台账', `
@@ -1361,9 +1549,10 @@
         <div><dt>已结款</dt><dd>${num(s.settled.count)} / ${money(s.settled.amount)}</dd></div>
         <div><dt>结款中</dt><dd>${num(s.processing.count)} / ${money(s.processing.amount)}</dd></div>
         <div><dt>待结款</dt><dd>${num(s.pending.count)} / ${money(s.pending.amount)}</dd></div>
+        <div><dt>结款异常</dt><dd>${num(s.exceptions.count)} / ${money(s.exceptions.amount)}</dd></div>
       </dl>
-      ${table(['结款单', '状态', { label: '单据金额', num: 1 }, { label: '已付', num: 1 }, { label: '未付', num: 1 }, '结款时间(汇付基本户)', '银行卡预计到账(T+1)', '银行卡实际到账'], rows)}
-      <p class="sc-hint">预计到账缺来源时留空；实际到账以银行入账记录为准。</p>
+      ${table(['结款单号', '关联订单', '结款状态', { label: '单据金额', num: 1 }, { label: '已付', num: 1 }, { label: '未付', num: 1 }, '结款时间(汇付基本户)', '银行卡预计到账(T+1)', '异常原因 / 时间'], rows)}
+      <p class="sc-hint">银行卡预计到账按 T+1（下一工作日）展示，缺少预计日期时留空。</p>
     `, true);
   }
 
@@ -1400,11 +1589,20 @@
     var action = btn.getAttribute('data-sc-action');
     var payload = parsePayload(btn);
 
+    if (action === 'apply-range') {
+      var from = document.getElementById('sc-from').value;
+      var to = document.getElementById('sc-to').value;
+      if (!from || !to || from > to || to > AS_OF) {
+        notice('请选择有效的开始和结束日期，结束日期最晚为 ' + AS_OF + '。');
+        return;
+      }
+      state.customRange = { from: from, to: to };
+      notice('');
+      render();
+      return;
+    }
     if (action === 'reset') {
-      state = {
-        tab: 'overview', period: '2026-11', warehouse: '', supplier: '', bizLine: '',
-        deliverMode: '', sku: '', fulfillView: 'inbound', stockView: 'ops', feeView: 'month', drawerWide: false
-      };
+      state = defaultState();
       closeDrawer();
       notice('已重置筛选到演示默认范围（2026-11）。');
       render();
@@ -1463,7 +1661,17 @@
   root.addEventListener('change', function (event) {
     var el = event.target.closest('[data-sc-filter]');
     if (!el) return;
-    state[el.getAttribute('data-sc-filter')] = el.value;
+    var field = el.getAttribute('data-sc-filter');
+    if (!el.value && (field === 'period' || field === 'dataMonth')) {
+      el.value = state[field];
+      return;
+    }
+    if (field === 'dataMonth' && el.value > AS_OF.slice(0, 7)) {
+      el.value = state[field];
+      notice('统计月份最晚为 ' + AS_OF.slice(0, 7) + '。');
+      return;
+    }
+    state[field] = el.value;
     notice('');
     render();
   });

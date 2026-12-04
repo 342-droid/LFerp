@@ -52,6 +52,26 @@
         estimate('hz-1031-sort', 'hz', '2026-10-31', '市区分拣费', 22, '单', 2000, 44000, '22 张计费作业单 × ¥20／单', '')
     ];
 
+    // 补齐历史账期中的系统预估。人工核对与月账单仍读取浏览器里的原记录。
+    const priorEstimateDays = [
+        '2026-09-08', '2026-09-17', '2026-09-23', '2026-09-29',
+        '2026-10-05', '2026-10-11', '2026-10-17', '2026-10-23', '2026-10-27', '2026-10-29',
+        '2026-12-01', '2026-12-02'
+    ];
+    priorEstimateDays.forEach((date, index) => {
+        const boxes = 39 + index * 4;
+        const parcels = 36 + index * 5;
+        const suffix = date.slice(5);
+        estimates.push(estimate('hz-demo-' + suffix + '-in', 'hz', date, '入库费',
+            boxes, '箱', 100, boxes * 100, boxes + ' 个计费箱 × ¥1／箱', ''));
+        estimates.push(estimate('wh-demo-' + suffix + '-pack', 'wh', date, '打包基础费',
+            parcels, '单', 40, parcels * 40, parcels + ' 笔可识别打包订单 × ¥0.40／单', ''));
+        if (index % 3 === 1) {
+            estimates.push(estimate('hz-demo-' + suffix + '-points', 'hz', date, '市区配送费',
+                null, '点', null, null, '', '缺计费配送点数'));
+        }
+    });
+
     function demoState() {
         return {
             entries: [

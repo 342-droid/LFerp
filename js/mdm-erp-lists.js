@@ -1709,63 +1709,39 @@
     }
 
     function toggleStoreService(tr, pm) {
-        var api = window.MdmArchiveEnableDisable;
         var meta = storeRowMeta(tr);
-        if (!api || !meta) return;
+        if (!meta) return;
         if (tr.querySelector('.mdm-store-service-toggle.is-locked')) {
             return showToast('系统默认门店不允许停用，请先更换默认门店', 'error');
         }
-        var off = api.isStoreDisabledByMeta({id: meta.storeId, name: meta.name}) ||
+        /* 门店启停必须走「申请→审核→合同处置」；禁止再直写 setStoreDisabled */
+        var ed = window.MdmEnableDisable;
+        if (!ed) {
+            return showToast('启停用服务未就绪，请刷新页面后重试', 'error');
+        }
+        var attrs = {};
+        Array.from(tr.attributes).forEach(function (a) {
+            if (a.name.indexOf('data-') === 0) attrs[a.name] = a.value;
+        });
+        var api = window.MdmArchiveEnableDisable;
+        var off = (api && api.isStoreDisabledByMeta({ id: meta.storeId, name: meta.name })) ||
             normalizeStoreArchiveStatus(meta.storeStatus) === '停用';
-        function precheck() {
-            if (!tr.hasAttribute('data-disable-blocks')) tr.setAttribute('data-disable-blocks', '');
-            if (!tr.hasAttribute('data-disable-warns')) {
-                tr.setAttribute(
-                    'data-disable-warns',
-                    meta.storeId === 'HGH00002'
-                        ? 'pendingPay:2,fulfill:2,proxy:1,aftersale:1,bind:36,balance:128.5'
-                        : 'pendingPay:1,fulfill:1,bind:36,balance:128.5'
-                );
-            }
-            var result = api.buildStorePrecheck(tr);
-            var def = readSystemDefaultStore();
-            if (def && String(def.storeId) === meta.storeId) {
-                result.hardBlocks.unshift({ message: '系统默认门店不允许停用，请先更换默认门店' });
-            }
-            result.canDisable = result.hardBlocks.length === 0;
-            return result;
+        ed.register([{
+            kind: 'store',
+            id: meta.storeId,
+            name: meta.name,
+            subjectName: (tr.querySelectorAll('td')[1] || {}).textContent
+                ? String(tr.querySelectorAll('td')[1].textContent).trim()
+                : '',
+            disabled: !!off,
+            attrs: attrs
+        }]);
+        /* 正常由 mdm-enable-disable-ui 捕获阶段打开申请框；委托未拦截时走同一申请入口，禁止旧弹窗直写 */
+        if (window.MdmEnableDisableUi && typeof window.MdmEnableDisableUi.request === 'function') {
+            window.MdmEnableDisableUi.request('store:' + meta.storeId);
+            return;
         }
-        function enableAllowed() {
-            var text = (tr.querySelectorAll('td')[8] || {}).textContent || '';
-            var code = text.match(/WH[A-Za-z0-9–—_-]*/);
-            var warehouseId = tr.getAttribute('data-warehouse-id') || (code ? code[0] : '');
-            if (!warehouseId) return false;
-            return !api.isWarehouseDisabledByMeta({id:warehouseId}) && archiveStatus('warehouse', warehouseId, '启用') === '启用';
-        }
-        if (off && !enableAllowed()) return showToast('配送仓库不可用，请先启用仓库或更换有效配送仓', 'error');
-        api.openDialog({mode:off?'enable':'disable', entityType:'store',entityName:meta.name,
-            precheck:precheck(), recheck:precheck, onConfirm:function(payload) {
-                if (off && !enableAllowed()) return showToast('配送仓库状态已变化，无法启用','error');
-                if (!off && !precheck().canDisable) return showToast('业务状态已变化，请重新预检','error');
-                api.setStoreDisabled({id:meta.storeId,name:meta.name,disabled:!off});
-                /* 档案状态与业务启停统一：暂停写已禁用，兼容钱包保证金解冻口径 */
-                var storedStatus = off ? '已启用' : '已禁用';
-                saveArchiveStatus('store', meta.storeId, storedStatus);
-                tr.dataset.storeStatusSource = storedStatus;
-                updateArchiveStatus(pm, tr, STORE_COL.status, off ? '启用' : '停用');
-                if (window.MdmOperationLog) {
-                    window.MdmOperationLog.record(
-                        'store',
-                        meta.storeId,
-                        off ? '启用' : '停用',
-                        { '状态': off ? '停用' : '启用' },
-                        { '状态': off ? '启用' : '停用', '原因': payload.reason || '' }
-                    );
-                }
-                refreshStoreArchiveActions();
-                storeArchiveFilter(pm);
-                showToast(off ? '门店已启用' : '门店已停用', 'success');
-            }});
+        showToast('启停用须提交审核申请，请刷新页面后重试', 'error');
     }
 
     function bindSetDefaultStorePermissionToggle() {

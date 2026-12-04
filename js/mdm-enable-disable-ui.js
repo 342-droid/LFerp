@@ -109,7 +109,8 @@
       rows.push({kind:kind,id:id,name:name,subjectName:kind==='party'?'':c[1].textContent.trim(),disabled:st?/停用|禁用|冻结/.test(st.textContent):false,attrs:attrs});
       row.dataset.edEntity=kind+':'+id;
     });
-    var before=JSON.stringify(api.load().entities);if(rows.length){var changed=rows.some(function(e){var old=api.load().entities[api.key(e)];return !old||old.name!==e.name||old.subjectName!==e.subjectName;});if(changed)api.register(rows);}
+    /* 始终 register：除名称外还需把 legacy 停用态同步进工作流实体，再 applyRows */
+    if(rows.length)api.register(rows);
     applyRows();
   }
   function applyRows(){
@@ -146,6 +147,9 @@
     if(audit){['edKind','edMode','edStatus','edActor'].forEach(function(id){document.getElementById(id).onchange=function(){pageIndex=1;renderAudit();};});document.getElementById('edSearch').onclick=function(){pageIndex=1;renderAudit();};document.getElementById('edReset').onclick=function(){['edQuery','edKind','edMode','edStatus'].forEach(function(id){document.getElementById(id).value='';});pageIndex=1;renderAudit();};document.getElementById('edPrev').onclick=function(){pageIndex--;renderAudit();};document.getElementById('edNext').onclick=function(){pageIndex++;renderAudit();};renderAudit();var id=new URLSearchParams(location.search).get('request');if(id)details(id);}
     else if(kind){registerRows();var timer;var tbody=document.getElementById('tableBody');if(tbody)new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(registerRows,80);}).observe(tbody,{childList:true,subtree:true});}
   }
-  g.addEventListener('storage',function(e){if([api.KEY,'rbt_h5_fund_demand_v2'].includes(e.key)){renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);}});
+  g.addEventListener('storage',function(e){if([api.KEY,'rbt_h5_fund_demand_v2','lferp_store_disabled_v1','lferp_warehouse_disabled_v1','lferp_supplier_disabled_v1','mdm_archive_status_v1'].includes(e.key)){if(kind)registerRows();renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);}});
+  /* 同源页内变更只刷新展示，避免 register→save→再 register 循环 */
+  g.addEventListener('lferp-enable-disable-change',function(){renderAudit();applyRows();if(activeId&&document.getElementById('edModal'))details(activeId);});
+  g.MdmEnableDisableUi={request:request,registerRows:registerRows,applyRows:applyRows,details:details};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })(window);

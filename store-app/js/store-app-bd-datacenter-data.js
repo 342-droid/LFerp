@@ -399,6 +399,9 @@
       row.delta = K().deltaPack(row.value, prevVal);
     });
     rows.sort(function (a, b) {
+      var pa = a.paused ? 1 : 0;
+      var pb = b.paused ? 1 : 0;
+      if (pa !== pb) return pa - pb; /* 停用门店沉底，与 PC BD 一致 */
       if (b.value !== a.value) return b.value - a.value;
       return a.name < b.name ? -1 : 1;
     });

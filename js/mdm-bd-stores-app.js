@@ -1146,9 +1146,13 @@
           escapeHtml(s.merchantUid) +
           '</div>' +
           '<div style="margin-top:8px"><span class="bd-store-badge" style="' +
-          badgeClass(s.companyAgreementStatus === '已签署' ? '审核成功' : '待提交') +
+          badgeClass(
+            agreementStatusLabel(s) === '已签署' || s.companyAgreementStatus === '已签署'
+              ? '审核成功'
+              : '待提交'
+          ) +
           '">' +
-          escapeHtml(s.companyAgreementStatus) +
+          escapeHtml(agreementStatusLabel(s) || s.companyAgreementStatus) +
           '</span></div></div>' +
           '<button type="button" class="bd-btn bd-btn-outline" style="padding:8px 12px;font-size:12px;align-self:center;border-radius:10px;box-shadow:none" data-open-ws="' +
           s.id +
@@ -1271,9 +1275,24 @@
     if (search) {
       search.oninput = function () {
         searchQuery = search.value;
+        var start = search.selectionStart;
+        var end = search.selectionEnd;
+        mount();
+        var again = qs('#bdLeadSearch');
+        if (again) {
+          again.focus();
+          try {
+            again.setSelectionRange(start, end);
+          } catch (err) {
+            /* ignore */
+          }
+        }
       };
       search.onkeydown = function (e) {
-        if (e.key === 'Enter') mount();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          mount();
+        }
       };
     }
     var bizSel = qs('#bdBizStatusFilter');
