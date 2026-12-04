@@ -68,7 +68,7 @@
 
     /* 贸易商划转后服务费一次到账。对服务商来说收到即结束，不再按门店是否还在付款拆状态。 */
     function phaseLabel(status) {
-        if (status === '门店付款中' || status === '还款中' || status === '已完成') return '已收款';
+        if (status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成') return '已收款';
         return status || '—';
     }
 
@@ -155,7 +155,7 @@
     /* 已收款就是已结束。作废、驳回停在生成付款主单之前，不进这张列表。 */
     function collectedBid(item) {
         var status = item && item.status;
-        return status === '门店付款中' || status === '还款中' || status === '已完成';
+        return status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成';
     }
 
     function collectDemands() {

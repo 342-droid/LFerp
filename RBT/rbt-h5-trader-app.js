@@ -562,9 +562,9 @@
         return item && item.status === '已完成';
     }
 
-    /* 收款列表的跟进中只放付款中。待确认签约、待签署、待付款不在这里。 */
+    /* 付款单在进入发货中时生成。付款中包含发货中、门店付款中、还款中。待确认签约、待签署不在这里。 */
     function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
+        return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中');
     }
 
     function collectDemands(closed) {
@@ -721,7 +721,7 @@
             boardMetrics(packFunds(items), kind) + '</article>';
     }
 
-    /* 收款总览同时给出付款单和子单。付款单是进入门店付款中后的一张单；子单是它下面的结款明细。 */
+    /* 收款总览同时给出付款单和子单。付款单从进入发货中起算；子单是它下面的结款明细。发货中可以还没有子单。 */
     function renderCollectBoard() {
         var paying = collectDemands(false);
         var closed = collectDemands(true);

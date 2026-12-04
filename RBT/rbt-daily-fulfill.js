@@ -194,7 +194,7 @@
     function phaseOf(item, remain) {
         if (!item) return '—';
         if (item.status === '已完成') return '已完成';
-        if (item.status === '门店付款中' || item.status === '还款中') {
+        if (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中') {
             if (remain != null && amountOf(remain) <= 0) return '已完成';
             if ((remain == null || amountOf(remain) <= 0) && isSettled(item.code)) return '已完成';
             return '付款中';
@@ -228,12 +228,21 @@
             progress: base.progress || '—',
             baseline: base.baseline || '—',
             grade: base.grade || '—',
-            phase: phaseLabel(item && item.status)
+            phase: phaseOf(item, gap)
         };
     }
 
-    function inPerformance(status) {
+    /* 付款单在自动划款进入发货中时就有。按日自动扣款仍从门店付款中开始。 */
+    function hasPayOrder(status) {
+        return status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成';
+    }
+
+    function inDailyPay(status) {
         return status === '门店付款中' || status === '还款中' || status === '已完成';
+    }
+
+    function inPerformance(status) {
+        return hasPayOrder(status);
     }
 
     function money(value) {
@@ -315,8 +324,17 @@
     }
 
     /* 最近一个入账日已日切冻结，次日批次还没到账，不能记成已付款，也不能当成 0 元未付款。 */
+    function arrivedManualRows(item) {
+        return manualLedgerRows(item).map(function (row) {
+            row.fundStatus = 'arrived';
+            return row;
+        });
+    }
+
+    /* 发货中已有付款单，只挂手动付款。按日自动扣款从门店付款中才开始。 */
     function daysOf(item) {
-        if (!item || (item.status !== '门店付款中' && item.status !== '还款中' && item.status !== '已完成') || item.repayMethod !== '比例付') return [];
+        if (!item || !hasPayOrder(item.status) || item.repayMethod !== '比例付') return [];
+        if (!inDailyPay(item.status)) return arrivedManualRows(item);
         var scale = scaleOf(item.code);
         var facts = FACTS;
         if (item.code === 'XQ00024') {
@@ -364,10 +382,7 @@
                 source: '获准营业事实'
             };
         });
-        return auto.concat(manualLedgerRows(item).map(function (row) {
-            row.fundStatus = 'arrived';
-            return row;
-        }));
+        return auto.concat(arrivedManualRows(item));
     }
 
     function rows(onlyActive) {

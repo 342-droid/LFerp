@@ -1278,7 +1278,7 @@
 
     function repayDemands() {
         return repayViews().filter(function (item) {
-            return item && (item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
+            return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
         });
     }
 
