@@ -8096,6 +8096,444 @@
         return p;
     }
 
+    function partyAccountMoney(value) {
+        var num = Number(value || 0);
+        if (!isFinite(num)) num = 0;
+        var sign = num < 0 ? '-' : '';
+        var text = Math.abs(num).toFixed(2);
+        var parts = text.split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return sign + '¥' + parts.join('.');
+    }
+
+    /* 版式对齐门店档案账户信息。贸易商、服务商只有余额账户，不展示保证金和货款。 */
+    function panelPartyAccount(role, record) {
+        var root = el('div', 'supplier-detail-tab');
+        var wallet = window.RbtPartyWallet;
+        var snap =
+            wallet && typeof wallet.snapshot === 'function'
+                ? wallet.snapshot(role === 'provider' ? 'provider' : 'trader', record && record.name)
+                : null;
+        var balance = snap ? snap.balance : 0;
+        var withdrawable = snap ? snap.withdrawable : 0;
+        var frozen = snap ? snap.frozen : 0;
+        var inflight = snap ? snap.inflight : 0;
+        var provider = role === 'provider';
+        root.appendChild(sectionTitle('账户总计'));
+        root.appendChild(
+            summaryBar([
+                ['总金额', partyAccountMoney(balance)],
+                ['可提现金额', partyAccountMoney(withdrawable)]
+            ])
+        );
+        root.appendChild(sectionTitle('余额账户'));
+        var balanceItems = [
+            ['余额', partyAccountMoney(balance)],
+            ['可提款', partyAccountMoney(withdrawable)]
+        ];
+        if (!provider) balanceItems.push(['冻结', partyAccountMoney(frozen)]);
+        balanceItems.push(['在途', partyAccountMoney(inflight)]);
+        root.appendChild(summaryBar(balanceItems));
+        root.appendChild(
+            el(
+                'p',
+                'erp-page__note mdm-detail-note',
+                provider
+                    ? '服务商只有余额账户。在途是已绑定、尚未随划转入账的服务费，入账后才进余额。没有保证金，也不能在线充值。'
+                    : '贸易商只有余额账户。余额已含冻结。冻结是确认签约后、合同签完前按商品金额占用、待划给冷丰供应链的金额，可提款要扣掉这笔。在途是门店日结已产生、尚未到账的分成，到账后才进余额。没有保证金和货款账户。'
+            )
+        );
+        return root;
+    }
+
+    /* 贸易商、服务商只有余额账户。流水与钱包台账一致：结款入账、充值、提现、货款划转。 */
+    function panelPartyLedger(role, record) {
+        var root = el('div', 'supplier-detail-tab');
+        var provider = role === 'provider';
+        var roleKey = provider ? 'provider' : 'trader';
+        var partyName = record && record.name;
+        var typeByDir = provider
+            ? { 收入: ['服务费入账'], 支出: ['提现'] }
+            : { 收入: ['结款入账', '充值'], 支出: ['提现', '货款划转'] };
+        var typeAll = typeByDir['收入'].concat(typeByDir['支出']);
+        var enriched = [];
+
+        function mapPartyLine(row) {
+            var kind = row && row.kind;
+            var rawTitle = String((row && row.title) || '');
+            var extra = '';
+            var cut = rawTitle.indexOf(' · ');
+            var head = rawTitle;
+            if (cut >= 0) {
+                head = rawTitle.slice(0, cut);
+                extra = rawTitle.slice(cut + 3);
+            }
+            var bizType = head || '—';
+            var payWay = '—';
+            var bizNo = '—';
+            var operator = '系统';
+            var id = String((row && row.id) || '');
+            if (kind === 'receipt') {
+                bizType = provider ? '服务费入账' : '结款入账';
+                payWay = extra || '门店';
+                if (id.indexOf('receipt:fee:') === 0) bizNo = id.slice('receipt:fee:'.length) || '—';
+            } else if (kind === 'recharge') {
+                bizType = '充值';
+                payWay = head.replace(/充值$/, '') || '充值';
+                operator = provider ? '服务商' : '贸易商';
+            } else if (kind === 'withdraw') {
+                bizType = '提现';
+                payWay = '收款账户';
+                operator = provider ? '服务商' : '贸易商';
+            } else if (kind === 'transfer') {
+                bizType = '货款划转';
+                payWay = '冷丰供应链';
+                bizNo = extra || id || '—';
+            }
+            return {
+                accountType: '余额账户',
+                payWay: payWay,
+                time: (row && row.time) || '—',
+                bizType: bizType,
+                direction: row && row.dir === 'out' ? '支出' : '收入',
+                amount: Number(row && row.amount) || 0,
+                status: '成功',
+                bizNo: bizNo,
+                channelNo: '—',
+                operator: operator,
+                remark: rawTitle || '—',
+                media: []
+            };
+        }
+
+        function reloadLedgerData() {
+            var wallet = window.RbtPartyWallet;
+            var snap =
+                wallet && typeof wallet.snapshot === 'function'
+                    ? wallet.snapshot(roleKey, partyName)
+                    : null;
+            var lines = snap && snap.ledger ? snap.ledger.slice() : [];
+            var opening = snap ? Number(snap.balance) || 0 : 0;
+            lines.forEach(function (row) {
+                var amt = Number(row && row.amount) || 0;
+                opening += row && row.dir === 'out' ? amt : -amt;
+            });
+            opening = Math.round(opening * 100) / 100;
+            lines.sort(function (a, b) {
+                return String(a.time || '').localeCompare(String(b.time || ''));
+            });
+            var bal = opening;
+            enriched = lines.map(function (row) {
+                var mapped = mapPartyLine(row);
+                var before = bal;
+                var decrease = mapped.direction === '支出';
+                bal = Math.round((decrease ? before - mapped.amount : before + mapped.amount) * 100) / 100;
+                mapped.beforeText = partyAccountMoney(before);
+                mapped.afterText = partyAccountMoney(bal);
+                mapped.amountText = formatStoreLedgerAmount(
+                    decrease ? '减少' : '增加',
+                    mapped.amount,
+                    partyAccountMoney
+                );
+                return mapped;
+            });
+            enriched.sort(function (a, b) {
+                return String(b.time || '').localeCompare(String(a.time || ''));
+            });
+        }
+        reloadLedgerData();
+
+        function ledgerFilterField(labelText, control) {
+            var grp = el('div', 'store-ledger-filter__field');
+            grp.appendChild(el('label', 'store-ledger-filter__label', labelText));
+            grp.appendChild(control);
+            return grp;
+        }
+        function ledgerSelect(options, minWidth) {
+            var sel = document.createElement('select');
+            sel.className = 'store-ledger-filter__control';
+            if (minWidth) sel.style.minWidth = minWidth;
+            (options || []).forEach(function (opt) {
+                var o = document.createElement('option');
+                o.value = opt[0];
+                o.textContent = opt[1];
+                sel.appendChild(o);
+            });
+            return sel;
+        }
+        function ledgerIconBtn(label, primary, svgPath) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'store-ledger-filter__btn' + (primary ? ' store-ledger-filter__btn--primary' : '');
+            btn.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+                svgPath +
+                '</svg><span>' +
+                label +
+                '</span>';
+            return btn;
+        }
+
+        var filterPanel = el('div', 'store-ledger-filter');
+        var filterRow = el('div', 'store-ledger-filter__row');
+        var acctSelect = ledgerSelect(
+            [
+                ['', '全部'],
+                ['余额账户', '余额账户']
+            ],
+            '160px'
+        );
+        filterRow.appendChild(ledgerFilterField('账户类型', acctSelect));
+
+        var dateRange = el('div', 'store-ledger-daterange');
+        dateRange.innerHTML =
+            '<svg class="store-ledger-daterange__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+            '<rect x="3" y="5" width="18" height="16" rx="2"/>' +
+            '<path d="M3 10h18M8 3v4M16 3v4"/>' +
+            '</svg>';
+        var dateStart = document.createElement('input');
+        dateStart.type = 'date';
+        dateStart.className = 'store-ledger-daterange__input';
+        dateStart.setAttribute('aria-label', '开始日期');
+        var dateEnd = document.createElement('input');
+        dateEnd.type = 'date';
+        dateEnd.className = 'store-ledger-daterange__input';
+        dateEnd.setAttribute('aria-label', '结束日期');
+        dateRange.appendChild(dateStart);
+        dateRange.appendChild(el('span', 'store-ledger-daterange__sep', '—'));
+        dateRange.appendChild(dateEnd);
+        filterRow.appendChild(ledgerFilterField('选择日期', dateRange));
+
+        var dirSelect = ledgerSelect(
+            [
+                ['', '全部'],
+                ['收入', '收入'],
+                ['支出', '支出']
+            ],
+            '100px'
+        );
+        filterRow.appendChild(ledgerFilterField('资金方向', dirSelect));
+
+        var payWaySelect = ledgerSelect([['', '全部']], '140px');
+        filterRow.appendChild(ledgerFilterField('资金来源/去向', payWaySelect));
+        function fillPayWayOptions() {
+            var prev = String(payWaySelect.value || '');
+            var seen = { '': true };
+            payWaySelect.innerHTML = '';
+            var allOpt = document.createElement('option');
+            allOpt.value = '';
+            allOpt.textContent = '全部';
+            payWaySelect.appendChild(allOpt);
+            ['收款账户', '冷丰供应链'].forEach(function (name) {
+                if (seen[name]) return;
+                seen[name] = true;
+                var fixed = document.createElement('option');
+                fixed.value = name;
+                fixed.textContent = name;
+                payWaySelect.appendChild(fixed);
+            });
+            enriched.forEach(function (row) {
+                var name = String(row.payWay || '').trim();
+                if (!name || name === '—' || seen[name]) return;
+                seen[name] = true;
+                var opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                payWaySelect.appendChild(opt);
+            });
+            payWaySelect.value = seen[prev] ? prev : '';
+        }
+        fillPayWayOptions();
+
+        var typeSelect = ledgerSelect([], '160px');
+        filterRow.appendChild(ledgerFilterField('账变类型', typeSelect));
+        function fillBizTypeOptions(dir, keepValue) {
+            var prev = keepValue ? String(typeSelect.value || '') : '';
+            var list = dir && typeByDir[dir] ? typeByDir[dir] : typeAll;
+            typeSelect.innerHTML = '';
+            var allOpt = document.createElement('option');
+            allOpt.value = '';
+            allOpt.textContent = '全部';
+            typeSelect.appendChild(allOpt);
+            list.forEach(function (name) {
+                var opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                typeSelect.appendChild(opt);
+            });
+            typeSelect.value = prev && list.indexOf(prev) >= 0 ? prev : '';
+        }
+        fillBizTypeOptions('', false);
+        dirSelect.addEventListener('change', function () {
+            fillBizTypeOptions(dirSelect.value, false);
+        });
+
+        var statusSelect = ledgerSelect(
+            [
+                ['', '全部'],
+                ['成功', '成功'],
+                ['处理中', '处理中'],
+                ['失败', '失败']
+            ],
+            '100px'
+        );
+        filterRow.appendChild(ledgerFilterField('状态', statusSelect));
+
+        var bizInput = document.createElement('input');
+        bizInput.type = 'text';
+        bizInput.className = 'store-ledger-filter__control';
+        bizInput.placeholder = '请输入';
+        bizInput.style.minWidth = '140px';
+        filterRow.appendChild(ledgerFilterField('业务单号', bizInput));
+
+        var actions = el('div', 'store-ledger-filter__actions');
+        var searchBtn = ledgerIconBtn(
+            '查询',
+            true,
+            '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>'
+        );
+        var resetBtn = ledgerIconBtn(
+            '重置',
+            false,
+            '<path d="M4 4v6h6" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M20 20v-6h-6" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M5 19A9 9 0 0019 6.3" stroke-linecap="round"/>' +
+                '<path d="M19 5A9 9 0 005 17.7" stroke-linecap="round"/>'
+        );
+        actions.appendChild(searchBtn);
+        actions.appendChild(resetBtn);
+        filterPanel.appendChild(filterRow);
+        filterPanel.appendChild(actions);
+        root.appendChild(filterPanel);
+
+        var tableHost = el('div', 'store-wallet-ledger-host');
+        root.appendChild(tableHost);
+        var emptyHost = el('div');
+        root.appendChild(emptyHost);
+        var pageHost = el('div', 'store-ledger-page-host');
+        root.appendChild(pageHost);
+        var pageState = { page: 1, pageSize: 20 };
+        var headers = [
+            '账户类型',
+            '资金方向',
+            '资金来源/去向',
+            '账变类型',
+            '变前金额',
+            '变动金额',
+            '变后余额',
+            '发生时间',
+            '状态',
+            '业务单号',
+            '交易流水',
+            '操作人',
+            '说明'
+        ];
+
+        function rowDate(timeStr) {
+            var matched = String(timeStr || '').match(/^(\d{4}-\d{2}-\d{2})/);
+            return matched ? matched[1] : '';
+        }
+        function filteredLedgerRows() {
+            var start = (dateStart.value || '').trim();
+            var end = (dateEnd.value || '').trim();
+            var acctKw = (acctSelect.value || '').trim();
+            var payWayKw = (payWaySelect.value || '').trim();
+            var typeKw = (typeSelect.value || '').trim();
+            var dirKw = (dirSelect.value || '').trim();
+            var statusKw = (statusSelect.value || '').trim();
+            var bizKw = (bizInput.value || '').trim();
+            return enriched.filter(function (row) {
+                var day = rowDate(row.time);
+                if (acctKw && row.accountType !== acctKw) return false;
+                if (payWayKw && row.payWay !== payWayKw) return false;
+                if (start && day && day < start) return false;
+                if (end && day && day > end) return false;
+                if (dirKw && row.direction !== dirKw) return false;
+                if (typeKw && row.bizType !== typeKw) return false;
+                if (statusKw && row.status !== statusKw) return false;
+                if (bizKw && String(row.bizNo || '').indexOf(bizKw) < 0) return false;
+                return true;
+            });
+        }
+        function renderLedgerTable() {
+            empty(tableHost);
+            empty(emptyHost);
+            empty(pageHost);
+            var filtered = filteredLedgerRows();
+            var total = filtered.length;
+            var maxPage = Math.max(1, Math.ceil(total / pageState.pageSize) || 1);
+            if (pageState.page > maxPage) pageState.page = maxPage;
+            var startIdx = (pageState.page - 1) * pageState.pageSize;
+            var pageRows = filtered.slice(startIdx, startIdx + pageState.pageSize);
+            tableHost.appendChild(
+                dataTable(
+                    headers,
+                    pageRows.map(function (row) {
+                        return [
+                            row.accountType,
+                            row.direction,
+                            row.payWay,
+                            row.bizType,
+                            row.beforeText,
+                            row.amountText,
+                            row.afterText,
+                            row.time,
+                            row.status,
+                            row.bizNo,
+                            row.channelNo,
+                            row.operator,
+                            renderLedgerRemarkCell(row)
+                        ];
+                    })
+                )
+            );
+            if (!total) {
+                var box = el('div', 'store-empty store-empty--illus');
+                box.innerHTML = '<div class="store-empty__icon" aria-hidden="true"></div><div class="store-empty__text">暂无数据</div>';
+                emptyHost.appendChild(box);
+            }
+            pageHost.appendChild(
+                buildPaginationBar({
+                    total: total,
+                    page: pageState.page,
+                    pageSize: pageState.pageSize,
+                    onPage: function (p) {
+                        pageState.page = p;
+                        renderLedgerTable();
+                    },
+                    onPageSize: function (size) {
+                        pageState.pageSize = size;
+                        pageState.page = 1;
+                        renderLedgerTable();
+                    }
+                })
+            );
+        }
+        searchBtn.addEventListener('click', function () {
+            pageState.page = 1;
+            renderLedgerTable();
+        });
+        resetBtn.addEventListener('click', function () {
+            acctSelect.value = '';
+            dateStart.value = '';
+            dateEnd.value = '';
+            dirSelect.value = '';
+            payWaySelect.value = '';
+            fillBizTypeOptions('', false);
+            statusSelect.value = '';
+            bizInput.value = '';
+            pageState.page = 1;
+            renderLedgerTable();
+        });
+        renderLedgerTable();
+        root.refreshStoreLedger = function () {
+            reloadLedgerData();
+            fillPayWayOptions();
+            renderLedgerTable();
+        };
+        return root;
+    }
+
     function openTrader(tr) {
         var r = rowToTrader(tr);
         if (!r) {
@@ -8128,11 +8566,13 @@
                     (r.onboardChannel || '汇付')
             ],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'onboard'],
-            tabLabels: ['基础信息', '进件信息'],
+            tabIds: ['base', 'onboard', 'account', 'ledger'],
+            tabLabels: ['基础信息', '进件信息', '账户信息', '账变记录'],
             bodies: {
                 base: panelTraderBase(r),
-                onboard: panelTraderOnboarding(r)
+                onboard: panelTraderOnboarding(r),
+                account: panelPartyAccount('trader', r),
+                ledger: panelPartyLedger('trader', r)
             }
         });
     }
@@ -8197,11 +8637,13 @@
                     (r.onboardChannel || '汇付')
             ],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'onboard'],
-            tabLabels: ['基础信息', '进件信息'],
+            tabIds: ['base', 'onboard', 'account', 'ledger'],
+            tabLabels: ['基础信息', '进件信息', '账户信息', '账变记录'],
             bodies: {
                 base: panelProviderBase(r),
-                onboard: panelTraderOnboarding(r)
+                onboard: panelTraderOnboarding(r),
+                account: panelPartyAccount('provider', r),
+                ledger: panelPartyLedger('provider', r)
             }
         });
     }
