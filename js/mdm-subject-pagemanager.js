@@ -77,7 +77,7 @@
             var stTxt = st ? st.textContent.trim() : '';
             var ok = true;
             if (qName && nm.indexOf(qName) === -1) ok = false;
-            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启') ok = false;
+            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启' && stTxt !== '启用') ok = false;
             if (qSt === 'frozen' && stTxt !== '冻结') ok = false;
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
@@ -2083,9 +2083,8 @@
             bindColumnLabel: '绑定BD名称',
             contactPersonLabel: '联系人',
             statusOptions: [
-                { value: '开启', text: '开启' },
-                { value: '冻结', text: '冻结' },
-                { value: '禁用', text: '禁用' }
+                { value: '开启', text: '启用' },
+                { value: '禁用', text: '停用' }
             ]
         });
 

@@ -765,10 +765,7 @@
     }
 
     /* 工单按付款单记。本机提交过的用本机记录；没有提交过的，用原型里预置的历史。 */
-    var syncingReopen = false;
-
     function handleHistory(id) {
-        if (!syncingReopen) syncReturnedDemands();
         return readHandleHistory(id);
     }
 
@@ -790,62 +787,31 @@
         return String(at).slice(0, 10);
     }
 
-    /* 关闭之后又回到过正常，现在再次不是正常：自动补一张待处置，旧工单保留。仍处在同一次异常里时，关闭保持已关闭。 */
-    function returnedAfterClose(item, rows, ticket) {
-        var closedDay = ticketDay(ticket && ticket.at);
-        if (!closedDay) return false;
-        var dates = watchDates(item, rows);
-        var base = receivableOf(item);
-        var total = item && item.amount;
-        var sawNormal = false;
-        dates.forEach(function (date) {
-            if (date <= closedDay) return;
-            var fact = assessDays(rows, base, total, item, date);
-            if ((fact.grade || '正常') === '正常') sawNormal = true;
-        });
-        return sawNormal;
-    }
-
-    function syncReturnedDemands() {
-        if (syncingReopen) return;
-        var daily = global.RbtDailyFulfill;
-        if (!daily || typeof daily.daysOf !== 'function') return;
-        syncingReopen = true;
-        try {
-            activeDemands().forEach(function (item) {
-                var rows = daily.daysOf(item);
-                var fact = assessDays(rows, receivableOf(item), item.amount, item);
-                if (!fact || fact.grade === '正常' || fact.grade === '—') return;
-                var id = paymentHandleId(item.code);
-                var list = readHandleHistory(id);
-                var latest = list.length ? list[list.length - 1] : null;
-                if (!latest || latest.status !== '已关闭') return;
-                if (!returnedAfterClose(item, rows, latest)) return;
-                saveHandle(id, {
-                    status: '待处置',
-                    note: '等级恢复正常后又再次异常，自动回到待处置',
-                    measure: '',
-                    result: '',
-                    handler: '',
-                    pauseNew: false,
-                    grade: fact.grade,
-                    streak: fact.streak,
-                    gap: fact.gap
-                });
-            });
-        } finally {
-            syncingReopen = false;
-        }
-    }
-
     function paymentHandleId(demandCode) {
         return demandCode ? ('ledger:' + demandCode) : '';
     }
 
-    function handleOf(id) {
+    /* 当前这一段连续同一等级的开始日。等级变了，或中间回到过正常，就从新的一段算。 */
+    function currentGradeSince(item, grade) {
+        if (!item || !grade || grade === '正常' || grade === '—') return '';
+        var episodes = alertHistory(item);
+        var current = episodes.length ? episodes[0] : null;
+        if (!current || current.grade !== grade) return '';
+        return current.start || '';
+    }
+
+    /* 工单只对提交时的那一档等级生效。这一档还没有工单时，状态是待处置。旧工单留在历史里。 */
+    function handleOf(id, grade, since) {
         var list = handleHistory(id);
-        if (!list.length) return ticketOf({ status: '待处置' });
-        return list[list.length - 1];
+        var useEpisode = arguments.length >= 3;
+        var matched = list.filter(function (ticket) {
+            if (!grade || ticket.grade !== grade) return false;
+            if (!useEpisode) return true;
+            var day = ticketDay(ticket.at);
+            return !!since && !!day && day >= since;
+        });
+        if (!matched.length) return ticketOf({ status: '待处置' });
+        return matched[matched.length - 1];
     }
 
     function saveHandle(id, patch) {
@@ -929,7 +895,7 @@
             var item = row.item || demands[script.demandIndex] || demands[0] || null;
             var id = 'sample:' + (item && item.code ? item.code : 'none') + ':' + index;
             var handleId = paymentHandleId(item && item.code);
-            var handle = handleOf(handleId);
+            var handle = handleOf(handleId, row.grade);
             var history = handleHistory(handleId);
             return {
                 id: id,
@@ -964,7 +930,8 @@
     function ledgerRows() {
         return liveRows().filter(function (row) { return row.grade !== '正常'; }).map(function (row) {
             var id = paymentHandleId(row.demandCode);
-            var handle = handleOf(id);
+            var item = global.RbtDemandData && global.RbtDemandData.get ? global.RbtDemandData.get(row.demandCode) : null;
+            var handle = handleOf(id, row.grade, currentGradeSince(item, row.grade));
             var history = handleHistory(id);
             return {
                 id: id,

@@ -56,27 +56,27 @@
     return '../../MDM/mdm_bd_workbench.html#home';
   }
 
+  function isPausedStore(store) {
+    if (!store) return false;
+    if (window.StoreAppBdDcData && typeof window.StoreAppBdDcData.isStorePaused === 'function') {
+      return !!window.StoreAppBdDcData.isStorePaused(store);
+    }
+    if (window.MdmArchiveEnableDisable && typeof window.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function') {
+      return !!window.MdmArchiveEnableDisable.isStoreDisabledByMeta({
+        id: store.id,
+        storeId: store.id,
+        name: store.name
+      });
+    }
+    return false;
+  }
+
   function tagClass(store) {
-    if (!store.hasAlert) return '';
-    var danger = (store.alerts || []).some(function (a) {
-      return a.level === 'danger';
-    });
-    return danger ? ' is-danger' : ' is-warn';
+    return isPausedStore(store) ? ' is-paused' : '';
   }
 
   function tagText(store) {
-    return store.hasAlert ? '有预警' : '正常';
-  }
-
-  function alertSummary(store) {
-    if (store.idleDays) return '连续 ' + store.idleDays + ' 天无成交';
-    if (!store.alerts || !store.alerts.length) return '';
-    return store.alerts
-      .map(function (a) {
-        if (a.idleDays) return '连续 ' + a.idleDays + ' 天无成交';
-        return a.title;
-      })
-      .join(' · ');
+    return isPausedStore(store) ? '停用' : '';
   }
 
   var state = { filter: 'all' };
@@ -133,35 +133,31 @@
             : 'biz-bd-store.html?role=bd&from=bd-app&storeId=' +
               encodeURIComponent(sid) +
               '&returnTo=stores&range=7d');
-        var tip = alertSummary(s);
         return (
-          '<a class="sa-bd-card" href="' +
+          '<a class="sa-bd-card' +
+          (isPausedStore(s) ? ' is-paused' : '') +
+          '" href="' +
           href +
           '">' +
           '<div class="sa-bd-card__hd">' +
           '<div class="sa-bd-card__name">' +
           esc(s.name) +
           '</div>' +
-          '<span class="sa-bd-card__tag' +
-          tagClass(s) +
-          '">' +
-          tagText(s) +
-          '</span>' +
+          (tagText(s)
+            ? '<span class="sa-bd-card__tag' + tagClass(s) + '">' + tagText(s) + '</span>'
+            : '') +
           '</div>' +
           '<div class="sa-bd-card__metrics">' +
           '<div><div class="sa-bd-card__m-t">近7天营业额</div><div class="sa-bd-card__m-v">' +
           fmtInt(s.paid7d) +
           '</div></div>' +
-          '<div><div class="sa-bd-card__m-t">预警</div><div class="sa-bd-card__m-v">' +
-          (s.alertCount ? String(s.alertCount) + ' 条' : '无') +
+          '<div><div class="sa-bd-card__m-t">营业状态</div><div class="sa-bd-card__m-v">' +
+          (isPausedStore(s) ? '停用' : '启用') +
           '</div></div>' +
           '<div><div class="sa-bd-card__m-t">RBT</div><div class="sa-bd-card__m-v">' +
           esc(s.rbtStatus || '—') +
           '</div></div>' +
           '</div>' +
-          (tip
-            ? '<div class="sa-bd-card__alert">' + esc(tip) + '</div>'
-            : '') +
           '<span class="sa-bd-card__arrow" aria-hidden="true">›</span>' +
           '</a>'
         );
