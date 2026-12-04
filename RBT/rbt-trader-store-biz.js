@@ -337,7 +337,6 @@
   /** 演示「今天」；与门店一键履约演示日对齐 */
   var DEMO_AS_OF = '2026-11-23';
 
-  var CUSTOM_RANGE_PRESETS = [];
   /* 自定义时段快捷示例：跨月、跨年（须落在可查窗口内） */
   var CUSTOM_RANGE_PRESETS = [
     { id: 'cross-month', label: '跨月示例', from: '2026-10-25', to: '2026-11-15' },
@@ -491,7 +490,6 @@
       return empty;
     }
     var facts = daily && typeof daily.opsFacts === 'function' ? daily.opsFacts(demand) : [];
-    var facts = daily && typeof daily.daysOf === 'function' ? daily.daysOf(demand) : [];
     var splits = daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(demand) : [];
     var byDate = {};
     function ensureDate(date) {
@@ -620,7 +618,6 @@
         series: chSeries
       };
     });
-    var tip = frozen ? '需求已结束，经营数据已冻结，不再跟踪后续营业额。' : '';
     var rangeTip =
       '可查看 ' +
       (windowFrom || '—') +
@@ -654,9 +651,8 @@
       }),
       channels: channels,
       series: series,
-      tip: tip
       tip: frozen
-        ? rangeTip + '需求已结束，经营数据已冻结，不再跟踪后续营业数据。'
+        ? rangeTip + '需求已结束，经营数据已冻结，不再跟踪后续营业额。'
         : rangeTip
     };
   }
