@@ -556,6 +556,8 @@
       blocked: '',
       id: store.id,
       name: store.name,
+      archiveId: store.archiveId || '',
+      paused: isStorePaused(store),
       updatedAt: p.updatedAt,
       bounds: p.bounds,
       compareLabel: p.compareLabel,

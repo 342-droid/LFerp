@@ -116,7 +116,7 @@
     panel.setAttribute('aria-label', 'BD门店停用验收开关');
     panel.innerHTML =
       '<div class="sa-lp-demo__title">停用验收开关</div>' +
-      '<p class="sa-lp-demo__hint">勾选模拟档案已停用的负责门店；列表/排行显示「停用」标。BD 仅查看，不在此启停。</p>' +
+      '<p class="sa-lp-demo__hint">勾选模拟档案已停用的负责门店；列表/排行/详情标题显示「停用」标（停用店排行沉底）。BD 仅查看，不在此启停。</p>' +
       list.map(function (s) {
         return (
           '<label class="sa-lp-demo__row" style="justify-content:flex-start;gap:8px">' +
@@ -160,10 +160,21 @@
     if (active === 'comm') return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + api.href('biz-bd-center.html', {store:''}) + '" aria-label="返回总览">' + BACK_SVG + '</a><h1 class="bd-page-title">佣金明细</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
     return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">数据中心</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
   }
-  function nav(title, href) {
+  function nav(title, href, opts) {
     var el = document.getElementById('dcNav');
     if (!el) return;
-    el.innerHTML = '<a class="sa-rpt-nav__back" href="' + href + '" aria-label="返回">' + BACK_SVG + '</a><h1 class="sa-rpt-nav__title">' + esc(title) + '</h1><button type="button" class="sa-rpt-nav__link sa-dc-nav-help" data-tip aria-label="指标说明">' + HELP_SVG + '</button>';
+    var extra = opts && opts.paused ? pauseTagHtml(true) : '';
+    el.innerHTML =
+      '<a class="sa-rpt-nav__back" href="' +
+      href +
+      '" aria-label="返回">' +
+      BACK_SVG +
+      '</a><h1 class="sa-rpt-nav__title">' +
+      esc(title) +
+      extra +
+      '</h1><button type="button" class="sa-rpt-nav__link sa-dc-nav-help" data-tip aria-label="指标说明">' +
+      HELP_SVG +
+      '</button>';
   }
   function rangeBlock() {
     return '<div class="sa-dc-ranges" id="dcRanges"></div><p class="sa-dc-period" id="dcPeriod"></p>';
@@ -405,7 +416,8 @@
     }
     var data = D().storeView(s.range, customOf(), storeId, tab);
     var title = data.name || (data.blocked === 'missing' || data.blocked === 'unknown' ? '无法查看门店' : '门店');
-    nav(title, storeBackHref());
+    var paused = !data.blocked && storePaused(data);
+    nav(title, storeBackHref(), { paused: paused });
     if (data.blocked) {
       var hist = childHref('biz-bd-commission-list.html', {
         scope: 'history',
