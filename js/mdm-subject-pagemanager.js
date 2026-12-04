@@ -77,12 +77,16 @@
             var stTxt = st ? st.textContent.trim() : '';
             var ok = true;
             if (qName && nm.indexOf(qName) === -1) ok = false;
-            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启' && stTxt !== '启用') ok = false;
+            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启') ok = false;
             if (qSt === 'frozen' && stTxt !== '冻结') ok = false;
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
         });
-        pm.refreshPagination();
+        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.applyExtraListFilters === 'function') {
+            window.LfArchiveSchema.applyExtraListFilters(pm);
+        } else {
+            pm.refreshPagination();
+        }
     }
 
     /**
@@ -1008,7 +1012,10 @@
         var body = subjectDrawerNode('div', 'store-drawer__body');
         var basicTitle = subjectDrawerNode('div', 'supplier-detail-section-title', '主体信息');
         body.appendChild(basicTitle);
-        if (hasMaterials) {
+        var subjectSceneForTip = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectSceneForTip && window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
+            window.LfArchiveSchema.syncSurface(body, subjectSceneForTip, { mode: 'detail', step: 0 });
+        } else if (hasMaterials) {
             var caution = subjectDrawerNode('div', 'mdm-biz-tip');
             caution.setAttribute('role', 'note');
             caution.innerHTML = '所填信息为合同签约的控件填充字段，<strong>请谨慎填写</strong>！';
@@ -1031,6 +1038,8 @@
             grid.appendChild(cell);
         });
         body.appendChild(grid);
+        var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectScene) body.setAttribute('data-as-record-name', info.shortName || '');
 
         var materialsRoot = null;
         if (hasMaterials && materials && typeof materials.mount === 'function') {
@@ -1046,6 +1055,9 @@
             skipTip.style.marginTop = '16px';
             skipTip.innerHTML = '仓库、贸易商不维护营业执照、法人身份证、法人实名电话和整套结算信息。';
             body.appendChild(skipTip);
+        }
+        if (subjectScene && window.LfArchiveSchema && typeof window.LfArchiveSchema.paintMetricHints === 'function') {
+            window.LfArchiveSchema.paintMetricHints(body, subjectScene, info.shortName);
         }
 
         var footer = subjectDrawerNode('div', 'store-drawer__footer');
@@ -1670,6 +1682,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&
@@ -1731,6 +1746,7 @@
         if (label === '供应商') return 'supplier';
         if (label === '仓库') return 'warehouse';
         if (label === '贸易商') return 'trader';
+        if (label === '服务商') return 'provider';
         if (label === '门店') return 'store';
         return '';
     }
@@ -1752,6 +1768,9 @@
             if (archiveName) archiveName.removeAttribute('data-user-edited');
             if (kindSpec.archiveBundle.refs.entryMaterials && window.MdmEntryMaterials) {
                 window.MdmEntryMaterials.fill(kindSpec.archiveBundle.refs.entryMaterials, {});
+            }
+            if (typeof kindSpec.archiveBundle.refs.resetRbf === 'function') {
+                kindSpec.archiveBundle.refs.resetRbf();
             }
             var statusName = kindSpec.archiveBundle.refs.statusName;
             if (statusName) {
@@ -1897,7 +1916,7 @@
                     if (archiveKind !== 'warehouse' && window.MdmResourceArchiveForms.enqueueEntryAudit) {
                         var partnerMap = { franchise: '加盟店', joint: '联营店', direct: '直营店' };
                         var partnerValue = archiveRefs.partnerSel ? archiveRefs.partnerSel.value : '';
-                        window.MdmResourceArchiveForms.enqueueEntryAudit({
+                        var auditPayload = {
                             kind: archiveKind,
                             source: 'PC 创建主体',
                             subjectName: String(nameBefore || '').trim(),
@@ -1915,7 +1934,11 @@
                             region: archiveRefs.regionInp ? String(archiveRefs.regionInp.value || '').trim() : '',
                             address: archiveRefs.addressTa ? String(archiveRefs.addressTa.value || '').trim() : '',
                             shortName: bizName || String(nameBefore || '').trim()
-                        });
+                        };
+                        if (archiveKind === 'store' && typeof window.MdmResourceArchiveForms.readRbfFromRefs === 'function') {
+                            auditPayload = Object.assign(auditPayload, window.MdmResourceArchiveForms.readRbfFromRefs(archiveRefs));
+                        }
+                        window.MdmResourceArchiveForms.enqueueEntryAudit(auditPayload);
                     }
                     var archiveTip = archiveKind === 'warehouse'
                         ? '已提交首个仓库档案，可在仓库档案查看'
@@ -1944,6 +1967,7 @@
                         window.location.href = 'mdm_archive_trader.html';
                     }, 600);
                 } else if (
+                    !kindSpec.archiveBundle &&
                     kindSpec.subjectTypeLabel === '服务商' &&
                     window.MdmProviderArchiveStore &&
                     typeof window.MdmProviderArchiveStore.addFromSubject === 'function'
@@ -2059,8 +2083,9 @@
             bindColumnLabel: '绑定BD名称',
             contactPersonLabel: '联系人',
             statusOptions: [
-                { value: '开启', text: '启用' },
-                { value: '禁用', text: '停用' }
+                { value: '开启', text: '开启' },
+                { value: '冻结', text: '冻结' },
+                { value: '禁用', text: '禁用' }
             ]
         });
 
@@ -2167,6 +2192,9 @@
                 var ss = document.getElementById('qStatus');
                 if (ni) ni.value = '';
                 if (ss) ss.value = '';
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
                 filterSubjectRows(pm);
             });
         document.getElementById('btnFilterQuery') &&

@@ -200,44 +200,6 @@
   opacity: 0.4;
 }
 
-.bd-list-filters {
-  margin: 8px 16px 12px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.bd-list-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--bd-card, #fff);
-  box-shadow: inset 0 0 0 1px rgba(229, 231, 235, 0.85);
-}
-
-.bd-list-filter__label {
-  font-size: 11px;
-  color: var(--bd-muted, #8b8b8b);
-  font-weight: 600;
-}
-
-.bd-list-filter select {
-  width: 100%;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  color: var(--bd-text, #111);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 0;
-  cursor: pointer;
-  outline: none;
-}
-
 .bd-status-tabs {
   margin: 8px 16px 12px;
   padding: 4px;
@@ -375,74 +337,8 @@
   overflow: hidden;
 }
 
-.bd-store-card.is-paused {
-  opacity: 0.78;
-  filter: grayscale(0.18);
-}
-
 .bd-store-card:active {
   transform: scale(0.993);
-}
-
-.bd-chip-paused {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 6px;
-  vertical-align: middle;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 2px 8px;
-  color: #9a3412;
-  background: rgba(251, 146, 60, 0.18);
-  border: 1px solid rgba(234, 88, 12, 0.35);
-}
-
-.bd-pause-demo {
-  position: fixed;
-  left: 8px;
-  bottom: 88px;
-  z-index: 3400;
-  width: 220px;
-  padding: 10px;
-  border-radius: 10px;
-  background: #fff;
-  border: 1px solid #e8e8e8;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  font-size: 12px;
-  color: #30343b;
-}
-
-.bd-pause-demo__title {
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.bd-pause-demo__hint {
-  margin: 0 0 8px;
-  font-size: 11px;
-  color: #8a8f99;
-  line-height: 1.4;
-}
-
-.bd-pause-demo__row {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-bottom: 6px;
-  line-height: 1.35;
-}
-
-.bd-pause-demo__apply {
-  width: 100%;
-  margin-top: 4px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: #ff7019;
-  color: #fff;
-  font-size: 11px;
-  cursor: pointer;
 }
 
 .bd-store-head {

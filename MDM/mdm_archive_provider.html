@@ -6,14 +6,16 @@
     <title>冷丰WMS - 服务商档案</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/lf-mdm-from-master.css?v=20261110-trader-norm">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css?v=20261117-em-grid">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261117-archive-drawer">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261201-flow">
     <style>
         .subject-name-link { color: #2196F3; text-decoration: none; font-weight: 600; }
         .subject-name-link:hover { text-decoration: underline; color: #1976D2; }
         .mdm-archive-provider .table th.mdm-col-text,
         .mdm-archive-provider .table td.mdm-col-text { text-align: left; }
     </style>
-<link rel="stylesheet" href="../css/mdm-enable-disable.css">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -28,12 +30,6 @@
 
             <section class="search-section">
                 <form class="search-form" onsubmit="return false;">
-                    <div class="form-group">
-                        <label>主体名称</label>
-                        <div class="input-wrapper">
-                            <input type="text" id="qSubjectName" placeholder="请输入主体名称"><span class="clear-btn">×</span>
-                        </div>
-                    </div>
                     <div class="form-group">
                         <label>服务商类型</label>
                         <select id="qProviderType">
@@ -83,7 +79,6 @@
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" id="btnFilterReset">重置</button>
                         <button type="button" class="btn btn-primary" id="btnFilterQuery">查询</button>
-                        <button type="button" class="btn btn-primary" id="mdmArchiveProviderAddBtn">+ 新增服务商</button>
                     </div>
                 </form>
             </section>
@@ -93,9 +88,6 @@
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>服务商ID</th>
-                                <th class="mdm-col-text">主体名称</th>
-                                <th>主体类型</th>
                                 <th class="mdm-col-text">服务商名称</th>
                                 <th class="mdm-col-text">服务商简称</th>
                                 <th class="mdm-col-text">服务商地址</th>
@@ -103,7 +95,9 @@
                                 <th>服务商类型</th>
                                 <th>联系人姓名</th>
                                 <th>手机号码</th>
+                                <th>进件渠道</th>
                                 <th>进件状态</th>
+                                <th>余额支付</th>
                                 <th>服务商状态</th>
                                 <th>创建人</th>
                                 <th>创建时间</th>
@@ -123,26 +117,21 @@
     <script src="../js/pagination.js"></script>
     <script src="../js/form-utils.js"></script>
     <script src="../js/modal-manager.js"></script>
-    <script src="../js/page-manager.js"></script>
+    <script src="../js/page-manager.js?v=20261202-archive6"></script>
     <script src="../js/mdm-onboard-address.js?v=20260826-name-tip-wrap"></script>
     <script src="../js/mdm-store-region-cascader.js?v=20260826-name-tip-wrap"></script>
     <script src="../js/mdm-unified-onboarding-ui.js?v=20260826-name-tip-wrap"></script>
-    <script src="../js/mdm-provider-archive-store.js?v=20261117-provider"></script>
-    <script src="../js/mdm-resource-archive-forms.js?v=20261117-provider"></script>
-    <script src="../js/mdm-archive-detail-drawer.js?v=20261117-provider"></script>
-    <script src="../js/mdm-erp-lists.js?v=20261117-provider"></script>
+    <script src="../js/mdm-entry-materials.js?v=20261125-edit-steps"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
+    <script src="../js/mdm-subject-add-wizard.js?v=20261202-steps"></script>
+    <script src="../js/mdm-provider-archive-store.js?v=20261125-provider-cols"></script>
+    <script src="../js/mdm-resource-archive-forms.js?v=20261202-bring"></script>
+    <script src="../js/mdm-archive-detail-drawer.js?v=20261202-archive6"></script>
+    <script src="../js/mdm-erp-lists.js?v=20261202-filters"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         MdmErpLists.initArchiveProvider();
     });
     </script>
-<script src="../js/mdm-archive-enable-disable.js"></script>
-<script src="../js/mdm-trader-archive-store.js"></script>
-<script src="../js/contract-bodies.js"></script>
-<script src="../js/basic-settings-contract.js"></script>
-<script src="../RBT/rbt-demand-data.js"></script>
-<script src="../js/mdm-enable-disable-seed.js"></script>
-<script src="../js/mdm-enable-disable-store.js"></script>
-<script src="../js/mdm-enable-disable-ui.js"></script>
 </body>
 </html>

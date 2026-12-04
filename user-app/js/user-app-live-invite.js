@@ -674,17 +674,8 @@
     return true;
   }
 
-  function isOnLiveHomePath() {
-    return String(global.location.pathname || '').indexOf('home') >= 0;
-  }
-
   function goLiveHome(toastMsg) {
     if (toastMsg) queueToast(toastMsg);
-    /* 已在直播首页时禁止 replace 自身，否则会反复闪屏 */
-    if (isOnLiveHomePath()) {
-      flushToast();
-      return;
-    }
     global.location.replace(appendToUrl(LIVE_HOME));
   }
 
@@ -693,10 +684,6 @@
     if (toastMsg) queueToast(toastMsg);
     var cur = currentPickupId();
     if (cur && !isStoreDisabled(cur)) {
-      if (isOnLiveHomePath()) {
-        flushToast();
-        return;
-      }
       global.location.replace(appendToUrl(LIVE_HOME));
       return;
     }
@@ -706,10 +693,6 @@
       return;
     }
     if (isDefaultStoreAvailable()) {
-      if (isOnLiveHomePath()) {
-        flushToast();
-        return;
-      }
       global.location.replace(appendToUrl(LIVE_HOME));
       return;
     }
@@ -1066,8 +1049,7 @@
 
     var finalStore = storeResult.storeId;
     var finishHome = function (tip) {
-      /* entered=true 表示本轮分享流程已结算，避免首页带着 sessionId 反复跑主流程闪屏 */
-      writeProgress(Object.assign({}, progress, { entered: true, homeSettled: true, finalStoreId: finalStore || '' }));
+      writeProgress(Object.assign({}, progress, { entered: false }));
       if (storeResult.skippedBind) goCurrentLiveHomeOrSelect(tip);
       else goLiveHome(tip);
     };
@@ -1114,49 +1096,9 @@
   function consumeLanding() {
     var payload = captureFromUrl();
     if (!payload || !payload.storeId) return false;
-    /* 仅有门店参数、无场次：交给切店逻辑，不按直播落地强跳 */
-    if (!payload.sessionId) return false;
     if (!isLoggedIn()) return true;
-    var progress = readProgress();
-    var sess = resolveSession(payload);
-    var sig = payloadSig(payload, sess);
-    /* 用户从直播间主动返回后：不再强跳；首次落地仍可进房 */
-    if (progress && progress.sig === sig && progress.userLeftRoom) {
-      return true;
-    }
     runShareFlow({ payload: payload, skipLoginGate: false });
     return true;
-  }
-
-  function leaveLiveRoomToHome() {
-    var progress = readProgress() || {};
-    var payload = readSessionPayload() || {};
-    writeProgress(
-      Object.assign({}, progress, {
-        entered: true,
-        homeSettled: true,
-        userLeftRoom: true
-      })
-    );
-    try {
-      var url = new URL(LIVE_HOME, global.location.href);
-      if (payload.storeId) url.searchParams.set('storeId', payload.storeId);
-      if (payload.ch) url.searchParams.set('ch', payload.ch);
-      global.location.href = url.pathname + url.search + url.hash;
-    } catch (e) {
-      global.location.href = LIVE_HOME;
-    }
-  }
-
-  function bindLiveRoomBack() {
-    var back = document.querySelector('.ua-live-room__back');
-    if (!back || back.getAttribute('data-live-back-bound') === '1') return;
-    back.setAttribute('data-live-back-bound', '1');
-    back.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      leaveLiveRoomToHome();
-    });
   }
 
   function applyBindAfterLogin() {
@@ -1475,7 +1417,6 @@
     gateLiveRoomIfNeeded();
     var pathLive = path.indexOf('live-room') >= 0;
     var pathHome = path.indexOf('home') >= 0;
-    if (pathLive) bindLiveRoomBack();
     if (hasInvite() && isLoggedIn()) {
       var progress = readProgress();
       var payload = readSessionPayload();
@@ -1483,14 +1424,8 @@
       var sig = payloadSig(payload, sess);
       /* 仅在落地/直播页推进主流程；其他页只保留参数，避免反复强跳 */
       if (pathLive || path.indexOf('live-share') >= 0) {
-        if (!(progress && progress.userLeftRoom && progress.sig === sig)) {
-          runShareFlow({ skipLoginGate: false });
-        }
-      } else if (
-        pathHome &&
-        !(progress && progress.userLeftRoom && progress.sig === sig) &&
-        (!progress || progress.sig !== sig || !progress.entered)
-      ) {
+        runShareFlow({ skipLoginGate: false });
+      } else if (pathHome && (!progress || progress.sig !== sig || !progress.entered)) {
         runShareFlow({ skipLoginGate: false });
       } else {
         flushToast();
@@ -1507,7 +1442,6 @@
   global.UaLiveInvite = {
     captureFromUrl: captureFromUrl,
     consumeLanding: consumeLanding,
-    leaveLiveRoomToHome: leaveLiveRoomToHome,
     applyBindAfterLogin: applyBindAfterLogin,
     appendToUrl: appendToUrl,
     promotedPage: promotedPage,

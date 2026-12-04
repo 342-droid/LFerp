@@ -1,6 +1,6 @@
 /**
  * 所有主体「新增」改为分步弹窗：先配主体，再编下游档案。
- * 门店、供应商、仓库、贸易商都是两步：先主体，再下游信息。
+ * 门店、供应商、仓库、贸易商、服务商都是两步：先主体，再下游信息。
  */
 (function (global) {
     var CONTRACT_CAUTION = '所填信息为合同签约的控件填充字段，<strong>请谨慎填写</strong>！';
@@ -31,6 +31,13 @@
                 { label: '事业线' },
                 { label: '品牌名称' },
                 { label: '业务线' },
+                { sec: 'RBF联营' },
+                { label: '是否申请RBF联营' },
+                { label: 'RBF等级' },
+                { label: '门店额度' },
+                { label: '需求发布次数' },
+                { label: '保证金是否缴纳' },
+                { label: '缴纳凭证' },
                 { sec: '地址与位置' },
                 { label: '配送仓库' },
                 { label: '门店编码' },
@@ -84,9 +91,12 @@
                 { sec: '结算方式' },
                 { label: '结款方式' },
                 { label: '结算类型' },
-                { label: '结算策略', span: true },
-                { label: '结算起算节点' },
-                { label: '结算周期' }
+                { label: '零售结算策略', span: true },
+                { label: '零售起算节点' },
+                { label: '零售结算周期' },
+                { label: '代采结算策略', span: true },
+                { label: '代采起算节点' },
+                { label: '代采结算周期' }
             ]
         }
     ];
@@ -156,6 +166,38 @@
         }
     ];
 
+    var PROVIDER_STEPS = [
+        {
+            title: '主体信息',
+            items: [
+                { caution: CONTRACT_CAUTION },
+                { sec: '基础信息' },
+                { label: '主体名称', span: true, bar: true },
+                { label: '主体类型' },
+                { sec: '联系信息' },
+                { label: '联系人' },
+                { label: '手机号码' },
+                { label: '验证码' },
+                { sec: '证照与结算' },
+                { materials: true, span: true }
+            ]
+        },
+        {
+            title: '服务商信息',
+            items: [
+                { sec: '基础信息' },
+                { label: '服务商名称' },
+                { label: '服务商简称' },
+                { label: '服务商类型' },
+                { label: '服务商状态', span: true },
+                { sec: '地址' },
+                { label: '服务商地址' },
+                { label: '详细地址', span: true },
+                { map: true, span: true }
+            ]
+        }
+    ];
+
     var ARCHIVE_STORE_STEPS = [
         {
             title: '门店信息',
@@ -173,6 +215,13 @@
                 { label: '联系人' },
                 { label: '手机号码' },
                 { label: '验证码' },
+                { sec: 'RBF联营' },
+                { label: '是否申请RBF联营' },
+                { label: 'RBF等级' },
+                { label: '门店额度' },
+                { label: '需求发布次数' },
+                { label: '保证金是否缴纳' },
+                { label: '缴纳凭证' },
                 { sec: '证照与结算' },
                 { materials: true, span: true }
             ]
@@ -245,9 +294,12 @@
                 { sec: '结算方式' },
                 { label: '结款方式' },
                 { label: '结算类型' },
-                { label: '结算策略', span: true },
-                { label: '结算起算节点' },
-                { label: '结算周期' }
+                { label: '零售结算策略', span: true },
+                { label: '零售起算节点' },
+                { label: '零售结算周期' },
+                { label: '代采结算策略', span: true },
+                { label: '代采起算节点' },
+                { label: '代采结算周期' }
             ]
         }
     ];
@@ -289,23 +341,53 @@
                 { label: '主体类型' },
                 { label: '贸易商名称' },
                 { label: '贸易商简称' },
+                { label: '绑定服务商' },
                 { label: '牌照类型' },
                 { label: '业务范围' },
                 { label: '贸易商状态', span: true },
                 { label: '联系人姓名' },
                 { label: '手机号码' },
                 { label: '验证码' },
-                { sec: '证照与结算' },
-                { materials: true, span: true }
-            ]
-        },
-        {
-            title: '地址',
-            items: [
                 { sec: '地址' },
                 { label: '贸易商地址' },
                 { label: '详细地址', span: true },
                 { map: true, span: true }
+            ]
+        },
+        {
+            title: '证照与结算',
+            items: [
+                { sec: '证照与结算' },
+                { materials: true, span: true }
+            ]
+        }
+    ];
+
+    var ARCHIVE_PROVIDER_STEPS = [
+        {
+            title: '服务商信息',
+            items: [
+                { sec: '基础信息' },
+                { label: '主体名称', span: true, bar: true },
+                { label: '主体类型' },
+                { label: '服务商名称' },
+                { label: '服务商简称' },
+                { label: '服务商类型' },
+                { label: '服务商状态', span: true },
+                { label: '联系人姓名' },
+                { label: '手机号码' },
+                { label: '验证码' },
+                { sec: '地址' },
+                { label: '服务商地址' },
+                { label: '详细地址', span: true },
+                { map: true, span: true }
+            ]
+        },
+        {
+            title: '证照与结算',
+            items: [
+                { sec: '证照与结算' },
+                { materials: true, span: true }
             ]
         }
     ];
@@ -330,7 +412,22 @@
 
     function dress(modal, kind, opts) {
         opts = opts || {};
-        if (!modal || modal.getAttribute('data-subj-wiz') === '1') return;
+        if (!modal) return;
+        function sceneIdFor(kindName, options) {
+            var key = { 门店: 'store', 供应商: 'supplier', 仓库: 'warehouse', 贸易商: 'trader', 服务商: 'provider' }[kindName];
+            if (!key) return '';
+            return (options && options.archive ? 'archive.' : 'subject.') + key;
+        }
+        function layoutNow() {
+            var sceneId = sceneIdFor(kind, opts);
+            if (sceneId && global.LfArchiveSchema && typeof global.LfArchiveSchema.layoutWizard === 'function') {
+                global.LfArchiveSchema.layoutWizard(modal, sceneId);
+            }
+        }
+        if (modal.getAttribute('data-subj-wiz') === '1') {
+            layoutNow();
+            return;
+        }
         var form = modal.querySelector('.modal-form');
         var content = modal.querySelector('.modal-content');
         var footer = modal.querySelector('.modal-footer');
@@ -341,12 +438,12 @@
         form.style.maxHeight = '';
         form.style.overflow = '';
 
-        var titles = { 门店: '添加门店商家', 供应商: '添加供应商商家', 仓库: '添加仓库商家', 贸易商: '添加贸易商商家' };
+        var titles = { 门店: '添加门店商家', 供应商: '添加供应商商家', 仓库: '添加仓库商家', 贸易商: '添加贸易商商家', 服务商: '添加服务商商家' };
         var heading = modal.querySelector('.modal-title');
         if (heading && titles[kind] && !opts.keepTitle) heading.textContent = titles[kind];
 
-        var subjectRecipes = { 门店: STORE_STEPS, 供应商: SUPPLIER_STEPS, 仓库: WAREHOUSE_STEPS, 贸易商: TRADER_STEPS };
-        var archiveRecipes = { 门店: ARCHIVE_STORE_STEPS, 供应商: ARCHIVE_SUPPLIER_STEPS, 仓库: ARCHIVE_WAREHOUSE_STEPS, 贸易商: ARCHIVE_TRADER_STEPS };
+        var subjectRecipes = { 门店: STORE_STEPS, 供应商: SUPPLIER_STEPS, 仓库: WAREHOUSE_STEPS, 贸易商: TRADER_STEPS, 服务商: PROVIDER_STEPS };
+        var archiveRecipes = { 门店: ARCHIVE_STORE_STEPS, 供应商: ARCHIVE_SUPPLIER_STEPS, 仓库: ARCHIVE_WAREHOUSE_STEPS, 贸易商: ARCHIVE_TRADER_STEPS, 服务商: ARCHIVE_PROVIDER_STEPS };
         var recipe = (opts.archive ? archiveRecipes[kind] : subjectRecipes[kind]) || null;
         var archive = form.querySelector('.store-form__row')
             ? form.querySelector('.store-form__row').parentNode
@@ -384,7 +481,7 @@
         claimTree(archive || form);
         form.querySelectorAll('.modal-form-group').forEach(function (group) {
             var lab = labelOf(group);
-            if (lab === '主体类型' && kind !== '贸易商') {
+            if (lab === '主体类型' && kind !== '贸易商' && kind !== '服务商') {
                 sink.appendChild(group);
                 return;
             }
@@ -449,6 +546,18 @@
                     return;
                 }
                 var node = null;
+                if (item.settle) {
+                    var settleGroup = modal.querySelector('[data-em-group="settle"]');
+                    if (settleGroup) {
+                        var settleHost = el('div', 'subj-wiz__span');
+                        settleHost.setAttribute('data-em-settle-host', '1');
+                        var materialsRoot = settleGroup.closest('[data-entry-materials]');
+                        if (materialsRoot) materialsRoot._emSettleHost = settleHost;
+                        settleHost.appendChild(settleGroup);
+                        grid.appendChild(settleHost);
+                    }
+                    return;
+                }
                 if (item.materials) node = take(function (n) { return n.hasAttribute && n.hasAttribute('data-entry-materials'); });
                 else if (item.map) node = take(function (n) { return !!n.querySelector('.store-archive__map-mock'); });
                 else if (item.collapse) node = take(function (n) { return labelOf(n) === item.collapse; });
@@ -498,7 +607,6 @@
         } else {
             form.appendChild(sink);
         }
-
         var saveBtn = footer.querySelector('.btn-primary');
         var cancelBtn = footer.querySelector('.btn-secondary');
         if (cancelBtn) cancelBtn.classList.add('subj-wiz__cancel');
@@ -543,7 +651,10 @@
         }
 
         function clearErrors(scope) {
-            (scope || modal).querySelectorAll('.subj-wiz__err').forEach(function (node) { node.remove(); });
+            (scope || modal).querySelectorAll('.subj-wiz__err').forEach(function (node) {
+                if (node.hasAttribute('data-as-metric-hint')) return;
+                node.remove();
+            });
             (scope || modal).querySelectorAll('.is-error').forEach(function (node) { node.classList.remove('is-error'); });
         }
 
@@ -566,12 +677,14 @@
             var ok = true;
             panel.querySelectorAll('.modal-form-group, .store-form__row').forEach(function (node) {
                 if (!visibleField(node)) return;
+                if (node.getAttribute('data-as-off') === '1') return;
+                var optional = node.getAttribute('data-as-required-flag') === '0';
                 if (node.closest('.store-form__collapse') && node.classList.contains('store-form__row')) {
                     var box = node.closest('.store-form__collapse');
                     if (box.style.display === 'none') return;
                 }
                 var upload = node.querySelector('[data-upload-required-msg]');
-                if (upload && upload.getAttribute('data-upload-state') !== '1') {
+                if (upload && !optional && upload.getAttribute('data-upload-state') !== '1') {
                     mark(node, upload.getAttribute('data-upload-required-msg') || '请上传');
                     ok = false;
                     return;
@@ -579,6 +692,18 @@
                 var req = node.querySelector('[data-required-msg]');
                 if (req && !req.disabled && !String(req.value || '').trim()) {
                     mark(node, req.getAttribute('data-required-msg') || '请填写');
+                    ok = false;
+                    return;
+                }
+                var quotaInp = node.querySelector('[data-rbf-quota]');
+                if (quotaInp && !(optional && !String(quotaInp.value || '').trim()) && (!/^\d+(\.\d{1,2})?$/.test(quotaInp.value) || Number(quotaInp.value) <= 0)) {
+                    mark(node, '门店额度须大于 0，最多两位小数');
+                    ok = false;
+                    return;
+                }
+                var timesInp = node.querySelector('[data-rbf-times]');
+                if (timesInp && !(optional && !String(timesInp.value || '').trim()) && !/^[1-9]\d*$/.test(timesInp.value)) {
+                    mark(node, '需求发布次数须为大于 0 的整数');
                     ok = false;
                     return;
                 }
@@ -592,7 +717,7 @@
                     }
                 }
                 var phone = node.querySelector('input[id$="addPhone"]');
-                if (phone) {
+                if (phone && !(optional && !String(phone.value || '').replace(/\D/g, ''))) {
                     var digits = String(phone.value || '').replace(/\D/g, '');
                     if (digits.length !== 11) {
                         mark(node, '请输入11位手机号码');
@@ -601,25 +726,38 @@
                     }
                 }
                 var sms = node.querySelector('input[id$="smsCode"]');
-                if (sms && String(sms.value || '').replace(/\D/g, '').length !== 6) {
+                if (sms && !(optional && !String(sms.value || '').replace(/\D/g, '')) && String(sms.value || '').replace(/\D/g, '').length !== 6) {
                     mark(node, '请输入6位数字验证码');
                     ok = false;
                     return;
                 }
                 var named = node.querySelector('input[id$="subjectName"], input[id$="contactPerson"], input[id$="dockPerson"], input[id$="supplierAlias"]');
-                if (named && !named.disabled && !String(named.value || '').trim()) {
+                if (named && !optional && !named.disabled && !String(named.value || '').trim()) {
                     var lab = labelOf(node) || '该项';
                     mark(node, named.id.indexOf('dockPerson') >= 0 ? '请选择绑定BD' : '请输入' + lab);
                     ok = false;
                 }
             });
-            var materials = panel.querySelector('[data-entry-materials]');
-            if (materials && global.MdmEntryMaterials && typeof global.MdmEntryMaterials.validate === 'function') {
-                var entryErr = global.MdmEntryMaterials.validate(materials);
-                if (entryErr) {
-                    mark(materials, entryErr);
-                    ok = false;
+            if (global.MdmEntryMaterials && typeof global.MdmEntryMaterials.validateGroups === 'function') {
+                panel.querySelectorAll('[data-entry-materials], [data-em-settle-host]').forEach(function (chunk) {
+                    var entryErr = global.MdmEntryMaterials.validateGroups(chunk);
+                    if (entryErr) {
+                        mark(chunk, entryErr);
+                        ok = false;
+                    }
+                });
+            } else {
+                var materials = panel.querySelector('[data-entry-materials]');
+                if (materials && global.MdmEntryMaterials && typeof global.MdmEntryMaterials.validate === 'function') {
+                    var entryErr = global.MdmEntryMaterials.validate(materials);
+                    if (entryErr) {
+                        mark(materials, entryErr);
+                        ok = false;
+                    }
                 }
+            }
+            if (global.LfArchiveSchema && typeof global.LfArchiveSchema.validateHost === 'function' && !global.LfArchiveSchema.validateHost(panel)) {
+                ok = false;
             }
             return ok;
         }
@@ -635,12 +773,55 @@
             return true;
         }
 
-        stepButtons.forEach(function (btn, i) {
+        function bindStepButton(btn, stepIndex) {
             btn.addEventListener('click', function () {
-                if (i >= index) return;
-                show(i);
+                if (stepIndex >= index) return;
+                show(stepIndex);
             });
-        });
+        }
+        /* 模板里的步骤数可以和页面原来的向导不一样。这里按模板增删步骤条，字段仍留在弹窗里，随后再按模板排进去。 */
+        function syncSteps(titles) {
+            var names = titles && titles.length ? titles : ['信息'];
+            var existing = Array.prototype.filter.call(scroll.children, function (node) {
+                return node.classList && node.classList.contains('subj-wiz__panel');
+            });
+            var dest;
+            var grid;
+            while (existing.length > names.length) {
+                var extra = existing.pop();
+                dest = existing[existing.length - 1].querySelector('.subj-wiz__grid');
+                grid = extra.querySelector('.subj-wiz__grid');
+                while (grid && grid.firstChild) dest.appendChild(grid.firstChild);
+                extra.remove();
+            }
+            while (existing.length < names.length) {
+                var panel = el('div', 'subj-wiz__panel');
+                grid = el('div', 'subj-wiz__grid');
+                panel.appendChild(grid);
+                scroll.appendChild(panel);
+                existing.push(panel);
+            }
+            panels.splice(0, panels.length);
+            existing.forEach(function (panel) { panels.push(panel); });
+            stepper.innerHTML = '';
+            stepButtons.splice(0, stepButtons.length);
+            names.forEach(function (title, stepIndex) {
+                if (stepIndex > 0) stepper.appendChild(el('span', 'subj-wiz__line'));
+                var btn = el('button', 'subj-wiz__step');
+                btn.type = 'button';
+                btn.appendChild(el('span', 'subj-wiz__num', String(stepIndex + 1)));
+                btn.appendChild(document.createTextNode(title || '未命名步骤'));
+                bindStepButton(btn, stepIndex);
+                stepper.appendChild(btn);
+                stepButtons.push(btn);
+            });
+            if (!stepper.parentNode) form.insertBefore(stepper, scroll);
+            if (index >= panels.length) index = panels.length - 1;
+            if (index < 0) index = 0;
+            show(index);
+        }
+        modal.__subjWizSyncSteps = syncSteps;
+        layoutNow();
         prev.addEventListener('click', function () {
             if (index > 0) show(index - 1);
         });
@@ -651,6 +832,9 @@
                 return;
             }
             if (!validateAll()) return;
+            if (global.LfArchiveSchema && typeof global.LfArchiveSchema.capture === 'function') {
+                global.LfArchiveSchema.capture(modal, sceneIdFor(kind, opts));
+            }
             if (saveBtn) saveBtn.click();
         });
         if (partnerSel) {

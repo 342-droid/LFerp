@@ -639,16 +639,6 @@
 
   function ensureStyle() {
     if (document.getElementById('uaRgStyle')) return;
-    var existed = false;
-    try {
-      existed = Array.prototype.some.call(document.querySelectorAll('link[rel="stylesheet"]'), function (el) {
-        return String(el.getAttribute('href') || el.href || '').indexOf('user-app-register-gift.css') >= 0;
-      });
-    } catch (e) {
-      existed = false;
-    }
-    /* 首页等已静态引入时勿再插一份，否则后挂的 .ua-rg-demo 会盖住切店面板定位 */
-    if (existed) return;
     var link = document.createElement('link');
     link.id = 'uaRgStyle';
     link.rel = 'stylesheet';

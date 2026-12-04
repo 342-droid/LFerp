@@ -14,13 +14,7 @@
             .pop() || '';
     }
     const currentPage = pageBase(pathForMatch.split('/').pop()) || 'mdm_party_store';
-    const workbenchItems = [
-        { href: 'mdm_warehouse_fee.html', text: '仓库费用登记' }
-    ];
-    const isWorkbenchPage =
-        currentPage === 'mdm_workbench' ||
-        groupHasActive(workbenchItems) ||
-        currentPage === 'mdm_wz_reimburse';
+    const isWorkbenchPage = currentPage === 'mdm_workbench';
 
     function hrefMatchesCurrentPage(href) {
         var full = String(href || '');
@@ -44,10 +38,6 @@
         }
         // 会员规则说明归属「会员等级」高亮
         if (!samePath && hrefBase === 'mdm_member_level' && currentPage === 'mdm_member_level_desc') {
-            samePath = true;
-        }
-        // 温州仓报销已并入「仓库费用登记」
-        if (!samePath && hrefBase === 'mdm_warehouse_fee' && currentPage === 'mdm_wz_reimburse') {
             samePath = true;
         }
         // 单店经营详情归属「门店分析」高亮
@@ -118,7 +108,6 @@
     ];
 
     const auditItems = [
-        { href: 'mdm_audit_enable_disable.html', text: '启停用审核' },
         { href: 'mdm_audit_store_registration.html', text: '入驻审核' },
         { href: 'mdm_audit_store_registration.html#onboarding-review', text: '进件审核' }
     ];
@@ -141,10 +130,6 @@
         { href: 'mdm_data_biz_stores.html', text: '门店分析' },
         { href: 'mdm_data_biz_marketing.html', text: '营销活动' }
     ];
-    /** 平台数据中台 · 供应链数据中台 */
-    const supplyChainItems = [
-        { href: 'mdm_data_supply_chain.html', text: '供应链数据' }
-    ];
 
     function groupHasActive(items) {
         return items.some(function (item) { return hrefMatchesCurrentPage(item.href); });
@@ -165,10 +150,8 @@
     const isMarketingAuditPage = groupHasActive(marketingAuditItems);
     const isRbtAuditPage = groupHasActive(rbtAuditItems);
     const isAuditPage = groupHasActive(auditItems) || isMarketingAuditPage || isRbtAuditPage;
-    const isSupplyChainPage = groupHasActive(supplyChainItems) || currentPage === 'mdm_data_supply_chain';
     const isDataBizPage =
         groupHasActive(dataBizItems) ||
-        isSupplyChainPage ||
         /^mdm_data_biz_/i.test(currentPage) ||
         currentPage === 'mdm_data_biz_store_detail';
 
@@ -204,7 +187,8 @@
 
     var itemsHtml;
     if (isWorkbenchPage) {
-        itemsHtml = renderCollapsibleGroup('工作台', '任务管理', workbenchItems, true);
+        /** 保留 ERP 工作台侧栏，仅隐藏数据中台子入口。 */
+        itemsHtml = renderCollapsibleGroup('工作台', '任务管理', [], true);
     } else if (isAuditPage) {
         /** 顶栏「审核中心」独立入口：仅在该模块页面展示侧栏审核菜单 */
         itemsHtml =
@@ -218,10 +202,8 @@
             renderCollapsibleGroup('会员体系', '策略管理', memberSystemItems, true) +
             renderCollapsibleGroup('积分管理', '任务管理', memberPointsItems, true);
     } else if (isDataBizPage) {
-        /** 顶栏「数据中台」：经营 + 供应链，不混入商家主体／人员中心 */
-        itemsHtml =
-            renderCollapsibleGroup('经营数据中台', '任务管理', dataBizItems, !isSupplyChainPage) +
-            renderCollapsibleGroup('供应链数据中台', '任务管理', supplyChainItems, true);
+        /** 顶栏「数据中台」：经营数据中台菜单，不混入商家主体／人员中心 */
+        itemsHtml = renderCollapsibleGroup('经营数据中台', '任务管理', dataBizItems, true);
     } else {
         itemsHtml =
             renderCollapsibleGroup('商家主体', '基础信息', partyItems, isPartyPage) +

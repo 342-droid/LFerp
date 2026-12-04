@@ -1,4 +1,4 @@
-/* 结算侧栏：清分、策略、清分台账（含异常单 Tab）、供应商、承运商运费、佣金、补偿。 */
+/* 结算侧栏：清分、策略、清分台账（含异常单 Tab）、供应商、承运商运费、佣金、补偿、结算后回退。 */
 (function () {
     var wp = window.wmsPath || { page: function (f) { return f; }, asset: function (r) { return r; } };
     var currentPage = String(window.location.pathname.split('/').pop() || '').replace(/\.html$/i, '');
@@ -13,7 +13,8 @@
         supplier: '供应商结算',
         carrier: '承运商结算',
         commission: '佣金清算',
-        compensation: '补偿结款'
+        compensation: '补偿结款',
+        clawback: '结算后回退'
     };
     var params = new URLSearchParams(window.location.search);
     var view = params.get('view') || 'summary';

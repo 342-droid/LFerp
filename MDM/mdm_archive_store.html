@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="../css/lf-contract.css?v=20261112-contract-push">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css?v=20261126-store-duplicate">
-    <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261117-archive-drawer">
+    <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261128-rbf-pair">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261201-flow">
     <link rel="stylesheet" href="../css/mdm-store-duplicate-review.css?v=20261130-archive-acceptance">
     <style>
         /* 操作列加在 td 上的 .action-links 全局是 display:flex，会把单元格收成一块贴在行顶的线框。这里拉回整行高度，链接左对齐。 */
@@ -237,7 +239,6 @@
     </style>
     <link rel="stylesheet" href="../css/lf-business-tags.css?v=20260905-product-tag-sync">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
-<link rel="stylesheet" href="../css/mdm-enable-disable.css">
 </head>
 <body data-store-archive-page="1">
     <div id="sidebar-container"></div>
@@ -332,11 +333,11 @@
                         <label>门店状态</label>
                         <select id="qStoreStatus" style="height:36px;min-width:120px;border:1px solid #ddd;border-radius:3px;padding:0 8px;">
                             <option value="">全部</option>
-                            <option value="normal">启用</option>
-                            <option value="stopped">停用</option>
+                            <option value="normal">已启用</option>
+                            <option value="stopped">已冻结</option>
                         </select>
                     </div>
-                    <div class="form-group" hidden aria-hidden="true"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
+                    <div class="form-group"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
                     <div class="form-actions">
                         <label class="mdm-perm-check" title="独立权限点：无权限时列表不展示该按钮">
                             <input type="checkbox" id="qSetDefaultStorePerm">
@@ -397,7 +398,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">启用</span></td>
+                                <td><span class="status active">已启用</span></td>
                                 <td>2026-08-01 09:00:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -424,7 +425,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">启用</span></td>
+                                <td><span class="status active">已启用</span></td>
                                 <td>2026-08-18 16:20:00</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -450,7 +451,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">停用</span></td>
+                                <td><span class="status inactive">已冻结</span></td>
                                 <td>2026-04-29T22:53:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -477,7 +478,7 @@
                                 <td>进件成功</td>
                                 <td>已开通</td>
                                 <td>对公</td>
-                                <td><span class="status active">启用</span></td>
+                                <td><span class="status active">已启用</span></td>
                                 <td>2026-04-20 10:22:11</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -504,7 +505,7 @@
                                 <td>进件中</td>
                                 <td>未提交</td>
                                 <td>对公</td>
-                                <td><span class="status active">启用</span></td>
+                                <td><span class="status active">已启用</span></td>
                                 <td>2026-04-19 15:01:44</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -516,7 +517,7 @@
                                 data-settle-cycle="—"
                                 data-split="关闭"
                             >
-                                <td>HGH00003</td>
+                                <td>HGH00001</td>
                                 <td>张江快闪店</td>
                                 <td><a href="#" class="subject-name-link">张三</a></td>
                                 <td>加盟店</td>
@@ -530,7 +531,7 @@
                                 <td>未进件</td>
                                 <td>未提交</td>
                                 <td>—</td>
-                                <td><span class="status inactive">停用</span></td>
+                                <td><span class="status inactive">已冻结</span></td>
                                 <td>2026-04-18 09:33:02</td>
                                 <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
                             </tr>
@@ -545,19 +546,20 @@
     <script src="../js/pagination.js"></script>
     <script src="../js/form-utils.js"></script>
     <script src="../js/modal-manager.js"></script>
-    <script src="../js/mdm-archive-enable-disable.js?v=20261130-demo0"></script>
-    <script src="../js/page-manager.js?v=store-freeze-states"></script>
+    <script src="../js/mdm-archive-enable-disable.js?v=20261124-archive"></script>
+    <script src="../js/page-manager.js?v=20261202-archive6"></script>
     <script src="../js/mdm-onboard-address.js?v=20260826-name-tip-wrap"></script>
     <script src="../js/mdm-store-region-cascader.js?v=20260909-store-code"></script>
     <script src="../js/mdm-store-code.js?v=20260909-store-code"></script>
     <script src="../js/mdm-store-site-slot.js?v=20260910-slot"></script>
-    <script src="../js/mdm-subject-pagemanager.js?v=archive-disable-guard"></script>
+    <script src="../js/mdm-subject-pagemanager.js?v=20261202-filters"></script>
     <script src="../js/mdm-entry-materials.js?v=20261117-em-grid"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
+    <script src="../js/mdm-subject-add-wizard.js?v=20261202-steps"></script>
     <script src="../js/mdm-store-duplicate-review.js?v=20261130-archive-acceptance-code"></script>
-    <script src="../js/mdm-subject-add-wizard.js?v=20261118-857-main"></script>
     <script src="../js/mdm-unified-onboarding-ui.js?v=20261112-contract-push"></script>
     <script src="../js/store-biz-structure.js?v=20261126-config"></script>
-    <script src="../js/mdm-resource-archive-forms.js?v=20261130-store-duplicate-preview"></script>
+    <script src="../js/mdm-resource-archive-forms.js?v=20261202-bring"></script>
     <script src="../js/order-config-ui.js"></script>
     <script src="../js/store-account-config.js?v=20261112-deposit-gate"></script>
     <script src="../js/store-wallet-demo.js?v=20261124-archive"></script>
@@ -566,10 +568,10 @@
     <script src="../js/mdm-receive-address-store.js?v=20260909-store-code"></script>
     <script src="../js/contract-bodies.js?v=20261026-tpl-detail"></script>
     <script src="../js/mdm-low-margin-gate.js?v=20261119-commerce-tip"></script>
-    <script src="../js/basic-settings-contract.js?v=20261117-entry-audit"></script>
-    <script src="../js/mdm-archive-detail-drawer.js?v=20261118-no-peer"></script>
+    <script src="../js/basic-settings-contract.js?v=20261130-contract-note"></script>
+    <script src="../js/mdm-archive-detail-drawer.js?v=20261202-archive6"></script>
     <script src="../js/mdm-system-default-store.js?v=20260827-sys-default"></script>
-    <script src="../js/mdm-erp-lists.js?v=20261130-pause"></script>
+    <script src="../js/mdm-erp-lists.js?v=20261202-filters"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         MdmErpLists.initArchiveStore();
@@ -580,11 +582,5 @@
     <script src="../js/business-tag-prototype-pages.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-oplog-dict.js"></script>
     <script src="../js/mdm-oplog-drawer.js"></script>
-<script src="../js/mdm-trader-archive-store.js"></script>
-<script src="../js/mdm-provider-archive-store.js"></script>
-<script src="../RBT/rbt-demand-data.js"></script>
-<script src="../js/mdm-enable-disable-seed.js"></script>
-<script src="../js/mdm-enable-disable-store.js"></script>
-<script src="../js/mdm-enable-disable-ui.js"></script>
 </body>
 </html>

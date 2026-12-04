@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-business-tags.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
     <style>
@@ -23,6 +24,7 @@
         .rbt-period-rate-row__pair { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
         .rbt-period-rates__empty { color: #909399; font-size: 13px; line-height: 32px; }
         .rbt-rate-tip { width: 100%; margin: 6px 0 0; color: #909399; font-size: 12px; line-height: 1.6; }
+        .rbt-rate-warn { color: #f56c6c; }
         .rbt-calc__block { margin-bottom: 16px; }
         .rbt-calc__title { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #303133; }
         .rbt-calc__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -52,6 +54,31 @@
         .rbt-store-log__who { width: 120px; white-space: nowrap; }
         .rbt-store-log__time { width: 180px; white-space: nowrap; color: #606266; }
         .rbt-store-log__empty { text-align: center; color: #909399; padding: 28px 12px; }
+        .rbt-demand-table-wrap { width: 100%; overflow-x: auto; }
+        .rbt-demand-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .rbt-demand-table th,
+        .rbt-demand-table td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
+        .rbt-demand-table th { background: #f7f8fa; font-weight: 600; color: #303133; }
+        .rbt-demand-table td.is-money,
+        .rbt-demand-table th.is-money { text-align: right; }
+        .rbt-demand-table td.is-empty { text-align: center; color: #909399; }
+        .rbt-installment-pkg-link {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #1677ff;
+            font: inherit;
+            cursor: pointer;
+        }
+        .rbt-installment-pkg-link:hover { text-decoration: underline; }
+        .rbt-package-sku-table-wrap { width: 100%; overflow-x: auto; }
+        .rbt-package-sku-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .rbt-package-sku-table th,
+        .rbt-package-sku-table td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
+        .rbt-package-sku-table th { background: #f7f8fa; font-weight: 600; color: #303133; }
+        .rbt-package-sku-table td.is-money,
+        .rbt-package-sku-table th.is-money { text-align: right; }
+        .rbt-package-sku-table td.is-empty { text-align: center; color: #909399; }
     </style>
 </head>
 <body>
@@ -120,7 +147,7 @@
                                 <el-input :model-value="form.providerRate" placeholder="请输入" @input="onDecimal(form, 'providerRate', $event)"></el-input>
                             </div>
                         </div>
-                        <p class="rbt-rate-tip">{{ ratePreview(form) }}</p>
+                        <p class="rbt-rate-tip"><template v-for="(part, index) in tipParts(ratePreview(form))" :key="index"><span v-if="part.warn" class="rbt-rate-warn">{{ part.text }}</span><template v-else>{{ part.text }}</template></template></p>
                     </template>
                     <template #form-channelratio="{form}">
                         <div class="rbt-channel-ratio">
@@ -165,9 +192,9 @@
                 <el-dialog v-model="calcOpen" class="rbt-calc-dialog" title="结算测算" width="860px" append-to-body>
                     <div class="rbt-calc__block">
                         <p class="rbt-calc__title">结算系数</p>
-                        <p class="rbt-rate-tip">门店实付 = 商品金额 × 门店结算系数；贸易商所得 = 商品金额 × 贸易商结算系数；冷丰差额 = 门店实付 − 贸易商所得；服务商计提 = 商品金额 ×（服务商结算系数 − 1）；冷丰实得 = 冷丰差额 − 服务商计提。</p>
+                        <p class="rbt-rate-tip">冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。服务费 = 总金额 − 商品金额。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 服务费。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。</p>
                         <div class="rbt-calc__row">
-                            <span class="rbt-calc__label">商品金额</span>
+                            <span class="rbt-calc__label">商品包金额</span>
                             <el-input :model-value="calcForm.goods" placeholder="请输入" @input="onCalcField('goods', $event)"></el-input>
                             <span class="rbt-range__unit">元</span>
                         </div>
@@ -184,16 +211,20 @@
                             <el-input :model-value="calcForm.providerRate" placeholder="请输入" @input="onCalcField('providerRate', $event)"></el-input>
                         </div>
                         <div class="rbt-calc__result">
-                            <div><span>门店实付</span> <b>{{ calcResult.storePay }}</b></div>
-                            <div><span>贸易商所得</span> <b>{{ calcResult.traderPay }}</b></div>
-                            <div><span>冷丰差额</span> <b>{{ calcResult.gap }}</b></div>
-                            <div><span>服务商计提</span> <b>{{ calcResult.providerPay }}</b></div>
-                            <div><span>冷丰实得</span> <b>{{ calcResult.lengfeng }}</b></div>
+                            <div><span>商品金额</span> <b>{{ calcResult.goods }}</b></div>
+                            <div><span>服务费</span> <b>{{ calcResult.fee }}</b></div>
+                            <div><span>总金额</span> <b>{{ calcResult.total }}</b></div>
+                            <div><span>贸易商应付</span> <b>{{ calcResult.paid }}</b></div>
+                            <div><span>贸易商应收</span> <b>{{ calcResult.receive }}</b></div>
+                            <div><span>贸易商收益</span> <b>{{ calcResult.profit }}</b></div>
+                            <div><span>冷丰应收</span> <b>{{ calcResult.lengfengReceive }}</b></div>
+                            <div><span>服务商实收</span> <b>{{ calcResult.providerPay }}</b></div>
+                            <div><span>冷丰实收</span> <b>{{ calcResult.lengfeng }}</b></div>
                         </div>
                     </div>
                     <div class="rbt-calc__block">
                         <p class="rbt-calc__title">结算比例</p>
-                        <p class="rbt-rate-tip">当日应履行 = 当日门店实际到账 × 结算比例。POS 这一行填当日 POS 实际到账合计。已配置比例的堂食、外卖、团购按各自比例计算，并从合计里拆出；剩下没单独配置的金额才用 POS 默认比例。各行相加后，用门店实付除以当日合计，估算还完大约要多少天。未发生的日期不预造。</p>
+                        <p class="rbt-rate-tip">当日应履行 = 当日门店实际到账 × 结算比例。POS 这一行填当日 POS 实际到账合计。已配置比例的堂食、外卖、团购按各自比例计算，并从合计里拆出；剩下没单独配置的金额才用 POS 默认比例。各行相加后，用总金额除以当日合计，估算还完大约要多少天。未发生的日期不预造。</p>
                         <div class="rbt-calc__row" v-for="name in channelNames" :key="name">
                             <span class="rbt-calc__label">{{ name }}</span>
                             <el-input :model-value="calcChannel(name, 'turnover')" :placeholder="name === 'POS' ? '当日 POS 实际到账合计' : '当日门店实际到账'" @input="onCalcChannel(name, 'turnover', $event)"></el-input>
@@ -225,10 +256,10 @@
                         </div>
                         <div class="rbt-calc__result">
                             <div><span>当日合计应履行</span> <b>{{ calcResult.daily }}</b></div>
-                            <div><span>还完门店实付约</span> <b>{{ calcResult.days }}</b></div>
+                            <div><span>还完总金额约</span> <b>{{ calcResult.days }}</b></div>
                         </div>
                     </div>
-                    <p class="rbt-calc__note" v-if="calcResult.notes">{{ calcResult.notes }}</p>
+                    <p class="rbt-calc__note" v-if="calcResult.notes"><template v-for="(part, index) in tipParts(calcResult.notes)" :key="'calc-' + index"><span v-if="part.warn" class="rbt-rate-warn">{{ part.text }}</span><template v-else>{{ part.text }}</template></template></p>
                     <p class="rbt-rate-tip">只在本窗口试算，不写入产品配置。</p>
                     <template #footer>
                         <el-button @click="calcOpen = false">关闭</el-button>
@@ -239,10 +270,16 @@
     </div>
 
     <script src="rbt-fresh.js"></script>
+    <script src="rbt-demand-data.js"></script>
     <script src="../js/common.js"></script>
+    <script src="../js/business-tag-prototype-store.js"></script>
+    <script src="../js/business-tag-prototype-ui.js"></script>
+    <script src="rbt-store-data.js"></script>
     <script src="rbt-settle-ratio.js"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="rbt-installment-detail.js"></script>
-    <script src="rbt-installment.js"></script>
+    <script src="rbt-product-package-detail.js"></script>
+    <script src="rbt-product-package.js"></script>
+    <script src="rbt-installment-detail.js?v=20261128-pkg-table"></script>
+    <script src="rbt-installment.js?v=20261128-pkg-table"></script>
 </body>
 </html>

@@ -452,6 +452,7 @@
                 if (field.tip) cell.appendChild(el('div', 'em-tip', field.tip));
                 grid.appendChild(cell);
             });
+            block.setAttribute('data-em-group', group);
             block.appendChild(grid);
             root.appendChild(block);
         }
@@ -467,6 +468,19 @@
             appendGroup('法人身份证', 'legal');
             appendGroup('法人实名电话', 'phone');
             appendGroup('结算信息', 'settle');
+            relocateSettle();
+            var sceneHost = root.closest && root.closest('[data-as-scene]');
+            if (sceneHost && global.LfArchiveSchema && typeof global.LfArchiveSchema.paintMetricHints === 'function') {
+                global.LfArchiveSchema.paintMetricHints(sceneHost);
+            }
+        }
+
+        function relocateSettle() {
+            var host = root._emSettleHost;
+            if (!host) return;
+            host.innerHTML = '';
+            var block = root.querySelector('[data-em-group="settle"]');
+            if (block) host.appendChild(block);
         }
 
         function markUploaded(key) {
@@ -489,15 +503,21 @@
         return root;
     }
 
+    function collectFields(node, data) {
+        if (!node) return;
+        node.querySelectorAll('[data-em]').forEach(function (input) {
+            data[input.getAttribute('data-em')] = String(input.value || '').trim();
+        });
+        node.querySelectorAll('[data-em-upload]').forEach(function (btn) {
+            data[btn.getAttribute('data-em-upload')] = btn.getAttribute('data-upload-state') === '1';
+        });
+    }
+
     function read(root) {
         var data = emptyRecord();
         if (!root) return data;
-        root.querySelectorAll('[data-em]').forEach(function (input) {
-            data[input.getAttribute('data-em')] = String(input.value || '').trim();
-        });
-        root.querySelectorAll('[data-em-upload]').forEach(function (btn) {
-            data[btn.getAttribute('data-em-upload')] = btn.getAttribute('data-upload-state') === '1';
-        });
+        collectFields(root, data);
+        if (root._emSettleHost && !root.contains(root._emSettleHost)) collectFields(root._emSettleHost, data);
         return data;
     }
 
@@ -527,21 +547,40 @@
         });
     }
 
-    function validateRecord(data) {
+    function validateRecord(data, groups) {
         data = Object.assign(emptyRecord(), data || {});
+        function inGroup(field) {
+            return !groups || groups.indexOf(field.group) >= 0;
+        }
         var i;
         for (i = 0; i < UPLOADS.length; i++) {
+            if (!inGroup(UPLOADS[i])) continue;
             if (!data[UPLOADS[i].key]) return '请' + UPLOADS[i].label;
         }
         for (i = 0; i < TEXT_FIELDS.length; i++) {
+            if (!inGroup(TEXT_FIELDS[i])) continue;
             if (!data[TEXT_FIELDS[i].key]) return '请填写' + TEXT_FIELDS[i].label;
         }
-        if (!/^1\d{10}$/.test(data.legalRealnamePhone)) return '请填写11位法人实名电话';
+        if (inGroup({ group: 'phone' }) && !/^1\d{10}$/.test(data.legalRealnamePhone)) return '请填写11位法人实名电话';
         return '';
     }
 
     function validate(root) {
         return validateRecord(read(root));
+    }
+
+    /* 只校验容器里实际放着的资料分组，结算被拆到另一步时不会挡住上一步。 */
+    function validateGroups(container) {
+        if (!container) return '';
+        var groups = [];
+        container.querySelectorAll('[data-em-group]').forEach(function (el) {
+            var name = el.getAttribute('data-em-group');
+            if (name && groups.indexOf(name) < 0) groups.push(name);
+        });
+        if (!groups.length) return '';
+        var data = emptyRecord();
+        collectFields(container, data);
+        return validateRecord(data, groups);
     }
 
     function h5Field(label, inner) {
@@ -630,6 +669,9 @@
         name = String(name || '').trim();
         if (!name) return null;
         var own = load(kind, name);
+        if (own && String(own.licenseName || '').trim()) return own;
+        var preset = archiveBusinessDemo(kind, name);
+        if (preset) return demoRecord(preset, preset.name || name);
         if (own) return own;
         var sid = subjectIdForBusiness(kind, name);
         if (!sid) return null;
@@ -681,6 +723,22 @@
         'WH-SUB-002': { name: '合作仓-苏州', person: '孙杰', phone: '13300000000', code: '91320505MA2DEMO032', idNo: '320505198603174420', region: '江苏省 / 苏州市 / 虎丘区', addr: '苏州市虎丘区狮山路18号', bank: '中国建设银行', branch: '苏州狮山路支行', card: '6217001002000000010' },
         'WH-SUB-003': { name: '自建仓-杭州', person: '王敏', phone: '13800002210', code: '91330108MA2DEMO033', idNo: '330108199105286628', region: '浙江省 / 杭州市 / 余杭区', addr: '杭州市余杭区仓前街道文一西路1500号', bank: '浙商银行', branch: '杭州余杭支行', card: '6210190210002210011' }
     };
+
+    /** 供应商档案列表这三家打开编辑时，证照和收款账户按行上的名称、地址填满。 */
+    var ARCHIVE_BUSINESS_DEMOS = {
+        supplier: {
+            '超管创建仓库042402': { name: '小牛供应链', person: '王敏', phone: '13800002210', code: '91310115MA2SUP301', idNo: '310115198803151028', region: '上海市 / 市辖区 / 浦东新区', addr: '张江高科园区B座', bank: '中国工商银行', branch: '上海张江支行', card: '6222021002018830101' },
+            '小牛供应链': { name: '小牛供应链', person: '牛强', phone: '15900007788', code: '91320594MA2SUP302', idNo: '320506197911220018', region: '江苏省 / 苏州市 / 工业园区', addr: '工业园区星湖街328号', bank: '中国农业银行', branch: '苏州工业园区支行', card: '6228480322018830202' },
+            '珠宝集采中心': { name: '珠宝集采中心', person: '钱多多', phone: '17700009271', code: '91440303MA2SUP303', idNo: '440303198207074422', region: '广东省 / 深圳市 / 罗湖区', addr: '罗湖区水贝一路', bank: '中国银行', branch: '深圳水贝支行', card: '6216610212018830303' }
+        }
+    };
+
+    function archiveBusinessDemo(kind, name) {
+        kind = normalizeKind(kind);
+        name = String(name || '').trim();
+        var bucket = ARCHIVE_BUSINESS_DEMOS[kind];
+        return bucket && bucket[name] ? bucket[name] : null;
+    }
 
     function demoRecord(spec, name) {
         spec = spec || {};
@@ -850,6 +908,7 @@
         firstOf: firstOf,
         subjectIdForBusiness: subjectIdForBusiness,
         loadForArchive: loadForArchive,
+        archiveBusinessDemo: archiveBusinessDemo,
         saveForArchive: saveForArchive,
         mount: mount,
         viewPhoto: viewPhoto,
@@ -857,6 +916,7 @@
         fill: fill,
         validate: validate,
         validateRecord: validateRecord,
+        validateGroups: validateGroups,
         h5Section: h5Section,
         h5Root: h5Root,
         toOnboardingDefaults: toOnboardingDefaults,

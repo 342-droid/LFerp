@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 建档模板</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
+    <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
+    <style>
+        [v-cloak] { display: none; }
+        .as-list-host { min-height: 480px; margin-top: 16px; }
+    </style>
+</head>
+<body data-as-page="template">
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/basic-settings-sidebar.js"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
+            <hr class="content-divider">
+            <div id="asTemplateApp" class="as-list-host" v-cloak>
+                <vab-schema-table
+                    ref="table"
+                    :columns="columns"
+                    :request="requestRows"
+                    row-key="id"
+                    search-label-width="96px"
+                    action-column-width="88"
+                    :default-page-size="20"
+                    :auto-format-time="false">
+                    <template #actions="{row,elSize}">
+                        <el-button :size="elSize" text type="primary" @click="openEdit(row)">配置</el-button>
+                    </template>
+                </vab-schema-table>
+            </div>
+        </main>
+    </div>
+    <script src="../js/common.js"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
+    <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
+    <script src="../js/archive-schema-pages.js?v=20261203-metricauto"></script>
+</body>
+</html>

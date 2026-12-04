@@ -2,6 +2,7 @@
 (function () {
     var Vue = OctopusPrototype.Vue;
     var ref = Vue.ref;
+    var computed = Vue.computed;
     var ElMessage = OctopusPrototype.ElementPlus ? OctopusPrototype.ElementPlus.ElMessage : null;
     var dataApi = window.RbtDemandData;
 
@@ -28,12 +29,6 @@
         return blank(value) ? '—' : String(value);
     }
 
-    function receivableText(row, key) {
-        var pack = dataApi && typeof dataApi.receivables === 'function' ? dataApi.receivables(row) : null;
-        var value = pack && pack[key];
-        return blank(value) ? '—' : ('¥' + value);
-    }
-
     function esc(value) {
         return String(value == null ? '' : value)
             .replace(/&/g, '&amp;')
@@ -45,7 +40,7 @@
     function statusType(status) {
         if (status === '已完成') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'info';
-        if (status === '待审核' || status === '待确认签约' || status === '待重新确认' || status === '待付款') return 'warning';
+        if (status === '待确认签约' || status === '待重新确认' || status === '待付款' || status === '发货中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return '';
     }
@@ -61,27 +56,24 @@
             var columns = [
                 { dataIndex: 'code', title: '需求单号', minWidth: 130, search: { control: 'input' } },
                 { dataIndex: 'storeName', title: '门店', minWidth: 150, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
-                { dataIndex: 'packageName', title: '商品包', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
-                { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
-                { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
-                { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
-                { dataIndex: 'goodsAmount', title: '商品金额', minWidth: 120, formatter: function (row) { return blank(row.goodsAmount) ? '—' : ('¥' + row.goodsAmount); } },
-                { dataIndex: 'serviceFee', title: '服务费', minWidth: 120, formatter: function (row) { return blank(row.serviceFee) ? '—' : ('¥' + row.serviceFee); } },
-                { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
-                { dataIndex: 'traderReceivable', title: '贸易商应收', minWidth: 130, formatter: function (row) { return receivableText(row, 'trader'); } },
-                { dataIndex: 'lengfengReceivable', title: '冷丰应收', minWidth: 120, formatter: function (row) { return receivableText(row, 'lengfeng'); } },
-                { dataIndex: 'providerReceivable', title: '服务商应收', minWidth: 130, formatter: function (row) { return receivableText(row, 'provider'); } },
-                { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
-                { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
-                { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 140, align: 'left' },
                 {
                     dataIndex: 'status',
                     title: '状态',
                     minWidth: 110,
                     search: { control: 'select', options: statusOptions, placeholder: '请选择状态' }
                 },
-                { dataIndex: 'remark', title: '备注', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.remark); } },
+                { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.installmentName); } },
+                { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
+                { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
+                { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 140, align: 'left' },
+                { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
+                { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
+                { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
+                { dataIndex: 'goodsAmount', title: '商品金额', minWidth: 120, formatter: function (row) { return blank(row.goodsAmount) ? '—' : ('¥' + row.goodsAmount); } },
+                { dataIndex: 'serviceFee', title: '服务费', minWidth: 120, formatter: function (row) { return blank(row.serviceFee) ? '—' : ('¥' + row.serviceFee); } },
+                { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
                 { dataIndex: 'withdrawReason', title: '撤回原因', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.withdrawReason); } },
+                { dataIndex: 'remark', title: '备注', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.remark); } },
                 { dataIndex: 'creator', title: '创建人', minWidth: 100 },
                 { dataIndex: 'createdAt', title: '创建时间', minWidth: 170 },
                 { dataIndex: 'updater', title: '更新人', minWidth: 100 },
@@ -92,7 +84,7 @@
                 var matched = dataApi.list().filter(function (row) {
                     if (!includesText(row.code, params.code)) return false;
                     if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
-                    if (!includesText(row.packageName, params.packageName) && !includesText(row.packageCode, params.packageName)) return false;
+                    if (!includesText(row.installmentName, params.installmentName) && !includesText(row.installmentCode, params.installmentName)) return false;
                     if (!includesText(row.traderName, params.traderName)) return false;
                     if (!includesText(row.providerName, params.providerName) && !includesText(row.providerId, params.providerName)) return false;
                     if (!blank(params.status) && row.status !== params.status) return false;
@@ -138,7 +130,7 @@
                 refreshTable();
                 if (saved && window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
                     var drawer = document.querySelector('[data-rbt-demand-drawer]');
-                    if (drawer) window.RbtDemandDetail.open(saved);
+                    if (drawer) window.RbtDemandDetail.open(saved, { manage: true });
                 }
             }
 
@@ -185,7 +177,7 @@
             function openDetail(row) {
                 var item = dataApi.get(row && row.code) || row;
                 if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item);
+                    window.RbtDemandDetail.open(item, { manage: true });
                 }
             }
 
@@ -274,7 +266,7 @@
                 return dataApi.setStatus(code, '待付款', '冷丰供应链');
             }
 
-            /* 待签署在当前页弹出。冷丰供应链在此确认采购合同，门店和贸易商在各自端签署。 */
+            /* 待签署在当前页查看。采购合同冷丰供应链自动签，门店和贸易商在各自端签署。 */
             function goSign(row) {
                 if (!canGoSign(row) || !row.code) return;
                 var item = dataApi.get(row.code) || row;
@@ -453,6 +445,559 @@
                 if (ElMessage) ElMessage.success('撤回原因已保存');
             }
 
+            /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后直接待接单。 */
+            var createOpen = ref(false);
+            var createStoreCode = ref('');
+            var createPackageCode = ref('');
+            var createLines = ref([]);
+            var createCycle = ref('');
+            var createMethod = ref('');
+            var createPeriod = ref('');
+            var createStores = ref([]);
+            var createPackages = ref([]);
+            var createPlans = ref([]);
+            var createDemandCount = ref(0);
+            var COUNT_SKIP = { '已作废': true, '已驳回': true, '已取消': true };
+
+            function moneyCents(value) {
+                var amount = Number(String(value == null ? '' : value).replace(/,/g, '').replace(/^¥/, ''));
+                if (!isFinite(amount)) return NaN;
+                return Math.round(amount * 100);
+            }
+
+            function centsText(cents) {
+                var sign = cents < 0 ? '-' : '';
+                var abs = Math.abs(Math.round(cents));
+                var whole = String(Math.floor(abs / 100));
+                whole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                return sign + whole + '.' + String(abs % 100).padStart(2, '0');
+            }
+
+            function yuanText(cents) {
+                return isFinite(cents) ? ('¥' + centsText(cents)) : '—';
+            }
+
+            function packText(unit, spec) {
+                var unitText = unit && unit !== '—' ? unit : '';
+                var specText = spec && spec !== '—' ? spec : '';
+                if (unitText && specText) return '1' + unitText + ' ' + specText;
+                return unitText || specText || '—';
+            }
+
+            function cleanQty(value) {
+                return String(value == null ? '' : value).replace(/[^\d]/g, '').replace(/^0+(\d)/, '$1').slice(0, 3);
+            }
+
+            function cleanPrice(value) {
+                var text = String(value == null ? '' : value).replace(/[^\d.]/g, '');
+                var parts = text.split('.');
+                var whole = parts[0].replace(/^0+(\d)/, '$1');
+                if (parts.length === 1) return whole;
+                return whole + '.' + parts.slice(1).join('').slice(0, 2);
+            }
+
+            function qtyNumber(value) {
+                if (!/^\d+$/.test(String(value || ''))) return 0;
+                var qty = Number(value);
+                if (!isFinite(qty) || qty < 1 || qty > 999) return 0;
+                return qty;
+            }
+
+            function priceNumber(value) {
+                var text = String(value == null ? '' : value).trim();
+                if (!/^\d+(\.\d{1,2})?$/.test(text)) return 0;
+                var amount = Number(text);
+                return isFinite(amount) && amount > 0 ? amount : 0;
+            }
+
+            function ratePoints(rate) {
+                var num = Number(rate);
+                if (!isFinite(num)) return null;
+                return Math.round(num * 100);
+            }
+
+            /* 比例付用产品上的门店、贸易商系数。其他结算方式优先用当前期数上的一对系数。 */
+            function ratePairOf(plan, period) {
+                if (!plan) return null;
+                var store = plan.storeRate;
+                var trader = plan.traderRate;
+                if (plan.repayMethod !== '比例付') {
+                    var pair = (plan.periodRates || {})[String(period || '')];
+                    if (pair) {
+                        store = pair.store;
+                        trader = pair.trader;
+                    }
+                }
+                var storePts = ratePoints(store);
+                var traderPts = ratePoints(trader);
+                if (storePts == null || traderPts == null || storePts <= 0 || traderPts <= 0) return null;
+                /* 乘数 = 1 + 门店系数 − 贸易商系数。1.20 和 1.08 就是 ×1.12。 */
+                return { storePts: storePts, traderPts: traderPts, multPts: 100 + storePts - traderPts };
+            }
+
+            /* 需求单售卖单价 = 商品包标准售卖单价 ×（1 + 门店系数 − 贸易商系数），四舍五入到分。 */
+            function quotedUnitCents(baseText, multPts) {
+                var base = priceNumber(baseText);
+                if (!base || !(multPts > 0)) return 0;
+                return Math.round(Math.round(base * 100) * multPts / 100);
+            }
+
+            function unitCentsOf(line, multPts) {
+                if (!line) return 0;
+                if (line.priceTouched) {
+                    var typed = priceNumber(line.priceInput);
+                    return typed ? Math.round(typed * 100) : 0;
+                }
+                return quotedUnitCents(line.basePrice != null ? line.basePrice : line.priceInput, multPts);
+            }
+
+            function lineQuoteCents(line, multPts) {
+                var qty = qtyNumber(line && line.qtyInput);
+                var unit = unitCentsOf(line, multPts);
+                if (!qty || !unit) return 0;
+                return unit * qty;
+            }
+
+            function quotedGoods(lines, multPts) {
+                var goods = 0;
+                (lines || []).forEach(function (line) {
+                    goods += lineQuoteCents(line, multPts);
+                });
+                return goods;
+            }
+
+            function linesReady(lines) {
+                var ready = false;
+                var bad = false;
+                (lines || []).forEach(function (line) {
+                    var qty = qtyNumber(line && line.qtyInput);
+                    var priceReady = line && line.priceTouched
+                        ? priceNumber(line.priceInput)
+                        : priceNumber(line && line.basePrice);
+                    if (!qty || !priceReady) bad = true;
+                    else ready = true;
+                });
+                return ready && !bad;
+            }
+
+            function planCoversPackage(plan, pkg) {
+                var names = plan && plan.packages || [];
+                return names.indexOf(pkg.name) >= 0 || names.indexOf(pkg.code) >= 0;
+            }
+
+            /* 非比例付的系数在期数上。已选期数就用它，否则用该产品的第一个期数。 */
+            function matchPeriodOf(plan) {
+                var periods = plan && Array.isArray(plan.periods) ? plan.periods.map(String) : [];
+                if (periods.indexOf(String(createPeriod.value)) >= 0) return String(createPeriod.value);
+                return periods[0] || '';
+            }
+
+            function countStoreDemands(storeCode) {
+                var count = 0;
+                if (!storeCode) return 0;
+                dataApi.list().forEach(function (item) {
+                    if (!item || item.storeCode !== storeCode || COUNT_SKIP[item.status]) return;
+                    count += 1;
+                });
+                return count;
+            }
+
+            function loadCreateStore(code) {
+                createStoreCode.value = code || '';
+                createPackageCode.value = '';
+                createLines.value = [];
+                createCycle.value = '';
+                createMethod.value = '';
+                createPeriod.value = '';
+                var packageApi = window.RbtPackageData;
+                createPackages.value = code && packageApi && typeof packageApi.forStore === 'function'
+                    ? packageApi.forStore(code)
+                    : [];
+                createDemandCount.value = countStoreDemands(code);
+            }
+
+            function quotedPair(plan) {
+                return ratePairOf(plan, matchPeriodOf(plan));
+            }
+
+            /* 能挂上这个商品包、并且系数算得出售价的产品。不看出不在货款区间。 */
+            function quotablePlans(pkg, lines) {
+                if (!pkg || !linesReady(lines)) return [];
+                return createPlans.value.filter(function (plan) {
+                    if (!planCoversPackage(plan, pkg)) return false;
+                    var pair = quotedPair(plan);
+                    return !!(pair && pair.multPts > 0);
+                });
+            }
+
+            /* 货款区间对的是折算后的商品金额。每个候选产品先用自己的系数折算，再看是否落在自己的区间里。 */
+            function planInRange(plan, lines) {
+                var pair = quotedPair(plan);
+                if (!pair || !(pair.multPts > 0)) return false;
+                var goodsCents = quotedGoods(lines, pair.multPts);
+                if (!(goodsCents > 0)) return false;
+                var min = moneyCents(plan.amountMin);
+                var max = moneyCents(plan.amountMax);
+                return isFinite(min) && isFinite(max) && goodsCents >= min && goodsCents <= max;
+            }
+
+            function plansForPackage(pkg, lines) {
+                return quotablePlans(pkg, lines).filter(function (plan) {
+                    return planInRange(plan, lines);
+                });
+            }
+
+            function plansCoveringPackage(pkg) {
+                if (!pkg) return [];
+                return createPlans.value.filter(function (plan) {
+                    return planCoversPackage(plan, pkg);
+                });
+            }
+
+            function settleChoice(plans) {
+                var cycles = [];
+                var seenCycle = {};
+                plans.forEach(function (plan) {
+                    if (plan.repayCycle && !seenCycle[plan.repayCycle]) {
+                        seenCycle[plan.repayCycle] = true;
+                        cycles.push(plan.repayCycle);
+                    }
+                });
+                var cycle = cycles.indexOf(createCycle.value) >= 0
+                    ? createCycle.value
+                    : (cycles.indexOf('日结') >= 0 ? '日结' : (cycles[0] || ''));
+                var methods = [];
+                var seenMethod = {};
+                plans.forEach(function (plan) {
+                    if (plan.repayCycle === cycle && plan.repayMethod && !seenMethod[plan.repayMethod]) {
+                        seenMethod[plan.repayMethod] = true;
+                        methods.push(plan.repayMethod);
+                    }
+                });
+                var method = methods.indexOf(createMethod.value) >= 0 ? createMethod.value : (methods[0] || '');
+                var plan = null;
+                plans.some(function (item) {
+                    if (item.repayCycle === cycle && item.repayMethod === method) {
+                        plan = item;
+                        return true;
+                    }
+                    return false;
+                });
+                var periods = plan && Array.isArray(plan.periods) ? plan.periods.map(String) : [];
+                var period = periods.indexOf(String(createPeriod.value)) >= 0 ? String(createPeriod.value) : (periods[0] || '');
+                return { cycles: cycles, cycle: cycle, methods: methods, method: method, plan: plan, periods: periods, period: period };
+            }
+
+            function channelRatiosOf(plan) {
+                var api = window.RbtSettleRatio;
+                if (!api || !plan || plan.repayMethod !== '比例付' || typeof api.normalize !== 'function') return null;
+                if (plan.settleRatios && plan.settleRatios.length) return api.normalize(plan.settleRatios);
+                var fallback = typeof api.parseRatio === 'function' ? api.parseRatio(plan.periodRatio) : '';
+                if (!fallback || !api.CHANNELS) return null;
+                return api.normalize(api.CHANNELS.map(function (channel) {
+                    return { channel: channel, fallback: fallback, rows: [] };
+                }));
+            }
+
+            var createView = computed(function () {
+                var storeApi = window.RbtStoreData;
+                var code = createStoreCode.value;
+                var store = code && storeApi && typeof storeApi.get === 'function' ? storeApi.get(code) : null;
+                var quota = store && typeof storeApi.quotaOf === 'function' ? storeApi.quotaOf(store) : null;
+                var paid = store && typeof storeApi.depositPaidOf === 'function' ? storeApi.depositPaidOf(store) : false;
+                var limit = store && typeof storeApi.demandLimitOf === 'function' ? storeApi.demandLimitOf(store) : 1;
+                var block = '';
+                if (store && !paid) block = '保证金未缴纳，无法发布需求';
+                else if (store && createDemandCount.value >= limit) block = '需求次数已达上限，无法发布需求';
+                else if (store && !(quota && quota.available > 0)) block = '可用额度不足，无法发布需求';
+                var pkg = null;
+                createPackages.value.some(function (item) {
+                    if (item.code === createPackageCode.value) {
+                        pkg = item;
+                        return true;
+                    }
+                    return false;
+                });
+                var pending = false;
+                createLines.value.forEach(function (line) {
+                    var baseReady = line.priceTouched ? priceNumber(line.priceInput) : priceNumber(line.basePrice);
+                    if (!qtyNumber(line.qtyInput) || !baseReady) pending = true;
+                });
+                var quotable = pkg && !pending ? quotablePlans(pkg, createLines.value) : [];
+                var matched = quotable.filter(function (plan) { return planInRange(plan, createLines.value); });
+                /* 区间外也按候选产品把售价和结算字段算出来，只是不能发布。 */
+                var choice = settleChoice(matched.length ? matched : quotable);
+                var pair = ratePairOf(choice.plan, choice.period);
+                var multPts = pair && pair.multPts > 0 ? pair.multPts : 0;
+                var lines = createLines.value.map(function (line) {
+                    var qty = qtyNumber(line.qtyInput);
+                    var unit = multPts || line.priceTouched ? unitCentsOf(line, multPts) : 0;
+                    var cents = qty && unit ? unit * qty : 0;
+                    var priceText = line.priceTouched
+                        ? (line.priceInput ? String(line.priceInput) : '')
+                        : (unit ? (unit / 100).toFixed(2) : '—');
+                    return {
+                        code: line.code,
+                        name: line.name,
+                        pack: line.pack,
+                        canEdit: line.canEdit,
+                        canDelete: line.canDelete,
+                        qtyInput: line.qtyInput,
+                        qtyText: qty ? String(qty) : '—',
+                        priceInput: line.priceInput,
+                        priceTouched: !!line.priceTouched,
+                        priceText: priceText,
+                        amount: cents ? yuanText(cents) : '—'
+                    };
+                });
+                var goods = 0;
+                var piece = 0;
+                var kind = 0;
+                if (multPts || createLines.value.some(function (line) { return line.priceTouched; })) {
+                    createLines.value.forEach(function (line) {
+                        var cents = lineQuoteCents(line, multPts);
+                        if (!cents) {
+                            pending = true;
+                            return;
+                        }
+                        goods += cents;
+                        piece += qtyNumber(line.qtyInput);
+                        kind += 1;
+                    });
+                }
+                var total = pair && multPts && goods ? Math.round(goods * pair.traderPts / 100) : NaN;
+                var settleTip = '';
+                if (pkg && !createLines.value.length) settleTip = '请至少保留一件商品';
+                else if (pkg && pending && !multPts) settleTip = '请把商品数量和售卖单价填完整';
+                else if (pkg && !plansCoveringPackage(pkg).length) settleTip = '商品未关联产品配置';
+                else if (pkg && !matched.length && !quotable.length) settleTip = '门店系数与贸易商系数无法算出售价';
+                else if (pkg && !matched.length) settleTip = '售价不在产品配置的货款区间内';
+                else if (pkg && choice.plan && !multPts) settleTip = '门店系数与贸易商系数无法算出售价';
+                else if (pkg && pending) settleTip = '请把商品数量和售卖单价填完整';
+                else if (pkg && quota && goods > moneyCents(quota.available)) settleTip = '商品金额须小于等于可用额度';
+                else if (choice.plan && choice.plan.repayMethod === '比例付' && !channelRatiosOf(choice.plan)) settleTip = '请先在产品配置中维护各渠道结算比例';
+                return {
+                    storeCode: code,
+                    stores: createStores.value,
+                    quota: store && quota ? {
+                        total: centsText(moneyCents(quota.total)),
+                        occupied: centsText(moneyCents(quota.occupied)),
+                        available: centsText(moneyCents(quota.available)),
+                        count: createDemandCount.value + ' / ' + limit,
+                        deposit: paid ? '已缴纳' : '未缴纳'
+                    } : null,
+                    block: block,
+                    packageCode: createPackageCode.value,
+                    packageDisabled: !store || !!block,
+                    packagePlaceholder: !store ? '请先选择门店' : (createPackages.value.length ? '请选择商品包' : '该门店没有可用商品包'),
+                    packages: createPackages.value.map(function (item) {
+                        return { code: item.code, label: (item.name || item.code) + '（' + item.code + '）' };
+                    }),
+                    skus: lines,
+                    skuEmpty: pkg ? '该商品包暂无商品' : '请先选择商品包',
+                    kind: kind,
+                    piece: piece,
+                    skuAmount: goods ? yuanText(goods) : '¥0.00',
+                    product: choice.plan ? ((choice.plan.name || choice.plan.code) + '（' + (choice.plan.code || '—') + '）') : '—',
+                    cycles: choice.cycles,
+                    cycle: choice.cycle,
+                    methods: choice.methods,
+                    method: choice.method,
+                    showPeriod: !!(choice.method && choice.method !== '比例付'),
+                    periods: choice.periods,
+                    period: choice.period,
+                    goods: goods ? yuanText(goods) : '—',
+                    fee: isFinite(total) ? yuanText(total - goods) : '—',
+                    total: isFinite(total) ? yuanText(total) : '—',
+                    settleTip: block ? '' : settleTip
+                };
+            });
+
+            function createDemand() {
+                var storeApi = window.RbtStoreData;
+                var stores = storeApi && typeof storeApi.list === 'function' ? storeApi.list() : [];
+                createStores.value = stores.filter(function (item) {
+                    return item && item.code && item.enabled !== false;
+                }).map(function (item) {
+                    return { code: item.code, label: (item.name || item.code) + '（' + item.code + '）' };
+                });
+                var installmentApi = window.RbtInstallmentData;
+                createPlans.value = installmentApi && typeof installmentApi.list === 'function' ? installmentApi.list() : [];
+                loadCreateStore('');
+                createOpen.value = true;
+            }
+
+            function onCreateStore(event) {
+                loadCreateStore(event && event.target ? event.target.value : '');
+            }
+
+            function onCreatePackage(event) {
+                var code = event && event.target ? event.target.value : '';
+                createPackageCode.value = code;
+                createCycle.value = '';
+                createMethod.value = '';
+                createPeriod.value = '';
+                var pkg = null;
+                createPackages.value.some(function (item) {
+                    if (item.code === code) {
+                        pkg = item;
+                        return true;
+                    }
+                    return false;
+                });
+                createLines.value = pkg ? (pkg.skus || []).map(function (line) {
+                    var base = line.salePrice && line.salePrice !== '—' ? String(line.salePrice).replace(/,/g, '') : '';
+                    return {
+                        code: line.code,
+                        name: line.name || line.code,
+                        pack: packText(line.unit, line.spec),
+                        canEdit: line.canEdit === '是',
+                        canDelete: line.canDelete === '是',
+                        qtyInput: line.qty && line.qty !== '—' ? String(line.qty) : '',
+                        basePrice: base,
+                        priceInput: base,
+                        priceTouched: false
+                    };
+                }) : [];
+            }
+
+            function patchCreateLine(code, field, value) {
+                createLines.value = createLines.value.map(function (line) {
+                    if (line.code !== code) return line;
+                    var next = Object.assign({}, line);
+                    next[field] = value;
+                    return next;
+                });
+            }
+
+            function onCreateQty(code, event) {
+                patchCreateLine(code, 'qtyInput', cleanQty(event && event.target ? event.target.value : ''));
+            }
+
+            function onCreatePrice(code, event) {
+                var next = cleanPrice(event && event.target ? event.target.value : '');
+                createLines.value = createLines.value.map(function (line) {
+                    if (line.code !== code) return line;
+                    return Object.assign({}, line, { priceInput: next, priceTouched: true });
+                });
+            }
+
+            function onCreateRemove(code) {
+                createLines.value = createLines.value.filter(function (line) { return line.code !== code; });
+            }
+
+            function onCreateCycle(event) {
+                createCycle.value = event && event.target ? event.target.value : '';
+                createMethod.value = '';
+                createPeriod.value = '';
+            }
+
+            function onCreateMethod(event) {
+                createMethod.value = event && event.target ? event.target.value : '';
+                createPeriod.value = '';
+            }
+
+            function onCreatePeriod(event) {
+                createPeriod.value = event && event.target ? event.target.value : '';
+            }
+
+            function nextDemandCode(rows) {
+                var max = 0;
+                (rows || []).forEach(function (item) {
+                    var matched = String(item && item.code || '').match(/^XQ(\d+)$/);
+                    if (matched) max = Math.max(max, parseInt(matched[1], 10));
+                });
+                return 'XQ' + String(max + 1).padStart(5, '0');
+            }
+
+            function publishCreate() {
+                var view = createView.value;
+                if (!createStoreCode.value) {
+                    if (ElMessage) ElMessage.error('请选择门店');
+                    return;
+                }
+                if (view.block) {
+                    if (ElMessage) ElMessage.error(view.block);
+                    return;
+                }
+                if (!createPackageCode.value) {
+                    if (ElMessage) ElMessage.error('请选择商品包');
+                    return;
+                }
+                if (view.settleTip) {
+                    if (ElMessage) ElMessage.error(view.settleTip);
+                    return;
+                }
+                if (!view.cycle || !view.method || (view.showPeriod && !view.period)) {
+                    if (ElMessage) ElMessage.error('请补齐结算周期、结算方式和结算期数');
+                    return;
+                }
+                var pkg = null;
+                createPackages.value.some(function (item) {
+                    if (item.code === createPackageCode.value) {
+                        pkg = item;
+                        return true;
+                    }
+                    return false;
+                });
+                var choice = settleChoice(plansForPackage(pkg, createLines.value));
+                var plan = choice.plan;
+                var pair = ratePairOf(plan, choice.period);
+                if (!pair || pair.multPts <= 0) {
+                    if (ElMessage) ElMessage.error('门店系数与贸易商系数无法算出售价');
+                    return;
+                }
+                var goods = quotedGoods(createLines.value, pair.multPts);
+                var total = Math.round(goods * pair.traderPts / 100);
+                var ratios = plan && plan.repayMethod === '比例付' ? channelRatiosOf(plan) : null;
+                var storeApi = window.RbtStoreData;
+                var store = storeApi && typeof storeApi.get === 'function' ? storeApi.get(createStoreCode.value) : null;
+                if (!store || !plan) {
+                    if (ElMessage) ElMessage.error('发布信息不完整');
+                    return;
+                }
+                var when = dataApi.nowText();
+                var rows = dataApi.list();
+                var created = {
+                    code: nextDemandCode(rows),
+                    storeCode: store.code,
+                    storeName: store.name || store.code,
+                    packageCode: pkg.code,
+                    packageName: pkg.name || pkg.code,
+                    skus: createLines.value.map(function (line) {
+                        return {
+                            code: line.code,
+                            name: line.name,
+                            salePrice: (unitCentsOf(line, pair.multPts) / 100).toFixed(2),
+                            qty: qtyNumber(line.qtyInput)
+                        };
+                    }),
+                    goodsAmount: centsText(goods).replace(/,/g, ''),
+                    serviceFee: centsText(total - goods).replace(/,/g, ''),
+                    amount: centsText(total).replace(/,/g, ''),
+                    installmentCode: plan.code,
+                    installmentName: plan.name || plan.code,
+                    repayCycle: choice.cycle,
+                    repayMethod: choice.method,
+                    repayPeriod: choice.method === '比例付' ? '' : String(choice.period),
+                    settleRatios: ratios ? JSON.parse(JSON.stringify(ratios)) : [],
+                    dailyAmount: '',
+                    status: '待接单',
+                    quotaHeld: false,
+                    creator: '平台',
+                    createdAt: when,
+                    updater: '平台',
+                    updatedAt: when,
+                    logs: [{ time: when, operator: '平台', content: '平台代门店发布需求' }]
+                };
+                if (typeof dataApi.occupyDemandQuota === 'function') dataApi.occupyDemandQuota(created);
+                rows.unshift(created);
+                dataApi.save(rows);
+                createOpen.value = false;
+                refreshTable();
+                if (ElMessage) ElMessage.success('需求已发布');
+            }
+
             document.addEventListener('visibilitychange', function () {
                 if (document.visibilityState === 'visible') refreshTable();
             });
@@ -505,7 +1050,19 @@
                 openWithdrawReasons: openWithdrawReasons,
                 addWithdrawReason: addWithdrawReason,
                 removeWithdrawReason: removeWithdrawReason,
-                saveWithdrawReasonConfig: saveWithdrawReasonConfig
+                saveWithdrawReasonConfig: saveWithdrawReasonConfig,
+                createOpen: createOpen,
+                createView: createView,
+                createDemand: createDemand,
+                onCreateStore: onCreateStore,
+                onCreatePackage: onCreatePackage,
+                onCreateQty: onCreateQty,
+                onCreatePrice: onCreatePrice,
+                onCreateRemove: onCreateRemove,
+                onCreateCycle: onCreateCycle,
+                onCreateMethod: onCreateMethod,
+                onCreatePeriod: onCreatePeriod,
+                publishCreate: publishCreate
             };
         }
     }, '#rbtDemandApp', {

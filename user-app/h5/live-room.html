@@ -6,14 +6,13 @@
   <title>黑灯直播间 · 用户 APP</title>
   <link rel="stylesheet" href="../css/user-app-shell.css">
   <link rel="stylesheet" href="../css/user-app-profile.css">
-  <link rel="stylesheet" href="../css/user-app-shop.css?v=20260924-live-demos">
+  <link rel="stylesheet" href="../css/user-app-shop.css?v=20261124-live-soldout-hint">
   <link rel="stylesheet" href="../../css/lf-live-comment-level.css?v=20260909-cmt-lv">
   <link rel="stylesheet" href="../css/user-app-live-entry-fx.css">
   <link rel="stylesheet" href="../css/user-app-feedback.css">
   <link rel="stylesheet" href="../css/user-app-live-invite.css?v=20261111-live-share">
   <link rel="stylesheet" href="../css/user-app-live-bag.css?v=20261017-cash-copy">
   <link rel="stylesheet" href="../css/user-app-live-cash-rain.css?v=20261014-limit-copy">
-<script src="../../js/lf-supplier-availability.js"></script>
 </head>
 <body class="user-app-body">
   <div class="ua-mobile-shell ua-live-room-page">
@@ -150,7 +149,10 @@
                 <span class="ua-gd-info__price" id="goodsDetailPrice"></span>
                 <span class="ua-gd-info__origin" id="goodsDetailOrigin" hidden></span>
               </div>
-              <span class="ua-gd-info__sold" id="goodsDetailSold"></span>
+              <span class="ua-gd-info__sold-col">
+                <span class="ua-gd-info__sold" id="goodsDetailSold"></span>
+                <span class="ua-gd-info__soldout" id="goodsDetailSoldOut" hidden>已售罄</span>
+              </span>
             </div>
             <h1 class="ua-gd-info__title" id="goodsDetailTitle"></h1>
             <p class="ua-gd-info__service" id="goodsDetailService"></p>
@@ -363,7 +365,7 @@
   <script src="../js/user-app-wx-pay-auth.js?v=20261023-auth-day"></script>
   <script src="../../js/store-account-config.js?v=20261112-deposit-gate"></script>
   <script src="../../js/mdm-low-margin-gate.js?v=20261117-restrict-scheme"></script>
-  <script src="../js/user-app-shop.js?v=20261204-demo-panels"></script>
+  <script src="../js/user-app-shop.js?v=20261124-live-soldout-hint"></script>
   <script src="../../js/mdm-marketing-cash-redpack-store.js?v=20261016-hide-transfer"></script>
   <script src="../../js/mdm-marketing-cash-redpack-tpl-store.js?v=20261015-amt-200"></script>
   <script src="../js/user-app-live-watch-reward.js?v=20261118-mkt-live"></script>
@@ -372,8 +374,8 @@
   <script src="../js/user-app-live-cash-rain.js?v=20261118-mkt-live"></script>
   <script src="../../js/mdm-system-default-store.js?v=20260904-livepromo"></script>
   <script src="../js/user-app-switch-address.js?v=20260827-sys-default"></script>
-  <script src="../js/user-app-store-switch.js?v=20261130-pause"></script>
-  <script src="../js/user-app-live-invite.js?v=20261202-live-back2"></script>
+  <script src="../js/user-app-store-switch.js?v=20261111-live-share"></script>
+  <script src="../js/user-app-live-invite.js?v=20261111-ex-home"></script>
   <script src="../../js/pg-prd-float.js?v=20260924-prd-all"></script>
   <script>
     UAShop.initLiveRoomPage();
@@ -383,6 +385,5 @@
     if (window.UaLiveSignin) window.UaLiveSignin.init();
     if (window.UaLiveCashRain) window.UaLiveCashRain.init();
   </script>
-<script src="../../js/app-demo-panels.js?v=20261204-sides"></script>
 </body>
 </html>

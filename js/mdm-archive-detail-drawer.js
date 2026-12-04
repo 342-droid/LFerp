@@ -2965,9 +2965,9 @@
     function storeHeroTags(store) {
         var tags = [];
         var st = store.storeStatus;
-        if (st === '启用' || st === '已启用' || st === '正常') tags.push({ kind: 'green', label: '启用' });
-        else if (['已冻结', '冻结', '已禁用', '停用', '已停用'].indexOf(st) !== -1) {
-            tags.push({ kind: 'gray', label: '停用' });
+        if (st === '已启用' || st === '正常') tags.push({ kind: 'green', label: '已启用' });
+        else if (['已冻结', '冻结', '已禁用', '停用'].indexOf(st) !== -1) {
+            tags.push({ kind: 'gray', label: '已冻结' });
         }
         if (store.opStatus && store.opStatus !== '—') {
             tags.push({ kind: 'gray', label: store.opStatus });
@@ -6105,33 +6105,37 @@
                 store.payMethodLabel ? store.payMethodLabel(sc.payMethod) : '先货后款'
             )
         );
-        grid.appendChild(
-            detailCell(
-                '结算策略',
-                store.strategyLabel
-                    ? store.strategyLabel(sc.followPlatform)
-                    : sc.followPlatform === false
-                      ? '供应商独立配置'
-                      : '平台通用配置'
-            )
-        );
-        grid.appendChild(
-            detailCell(
-                '结算起算节点',
-                store.triggerLabel ? store.triggerLabel(sc.trigger) : sc.trigger || '—'
-            )
-        );
-        grid.appendChild(
-            detailCell(
-                '结算周期',
-                store.cycleLabel ? store.cycleLabel(sc.cycle) : sc.cycle || '—'
-            )
-        );
+        function appendLine(line) {
+            var procure = line === 'procure';
+            var follow = procure ? sc.followProcure !== false : sc.followRetail !== false;
+            var trigger = procure ? sc.procureTrigger : sc.retailTrigger;
+            var cycle = procure ? sc.procureCycle : sc.retailCycle;
+            var strategy = store.lineStrategyLabel
+                ? store.lineStrategyLabel(line, follow)
+                : follow
+                  ? '跟随平台'
+                  : '独立配置';
+            grid.appendChild(detailCell(procure ? '代采结算策略' : '零售结算策略', strategy));
+            grid.appendChild(
+                detailCell(
+                    procure ? '代采起算节点' : '零售起算节点',
+                    store.triggerLabel ? store.triggerLabel(trigger) : trigger || '—'
+                )
+            );
+            grid.appendChild(
+                detailCell(
+                    procure ? '代采结算周期' : '零售结算周期',
+                    store.cycleLabel ? store.cycleLabel(cycle) : cycle || '—'
+                )
+            );
+        }
+        appendLine('retail');
+        appendLine('procure');
         viewHost.appendChild(grid);
         card.appendChild(el(
             'p',
             'erp-page__note mdm-detail-note supplier-settle-contract-tip',
-            '结算条款写入「资金清分结算合同」。变更后走结算补充协议：旧结算合同保留不整份作废；补充协议约定生效日与新旧条款衔接，已生成清分按旧条款，新入池按新条款。'
+            '零售、代采的起算和周期分开配置。跟随对应业态平台默认的，平台改该业态后自动同步。变更后走结算补充协议：旧结算合同保留不整份作废；补充协议约定生效日与新旧条款衔接，已生成清分按旧条款，新入池按新条款。'
         ));
         return card;
     }
@@ -6427,7 +6431,6 @@
                 settleAmount: '—',
                 related: 'ST_357556279620669440',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-31 13:58:02',
                 exception: '—'
             },
@@ -6448,7 +6451,6 @@
                 settleAmount: '—',
                 related: 'ST_2086759712106688514',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-16 09:10:00',
                 exception: '—'
             },
@@ -6469,7 +6471,6 @@
                 settleAmount: '0.24',
                 related: 'ST_2088198765544431618',
                 triggerNode: '售后期结束',
-                poolStatus: '已入池',
                 orderTime: '2026-10-13 10:22:00',
                 exception: '—'
             },
@@ -6490,7 +6491,6 @@
                 settleAmount: '1.50',
                 related: 'ST_351310165011607552',
                 triggerNode: '订单履约确认后',
-                poolStatus: '已入池',
                 orderTime: '2026-10-30 18:05:11',
                 exception: '—'
             },
@@ -6511,7 +6511,6 @@
                 settleAmount: '—',
                 related: '—',
                 triggerNode: '售后期结束',
-                poolStatus: '待入池',
                 orderTime: '2026-10-08 14:20:00',
                 exception: '—'
             },
@@ -6532,7 +6531,6 @@
                 settleAmount: '—',
                 related: 'ST_358643443066482688',
                 triggerNode: '订单履约确认后',
-                poolStatus: '未入池',
                 orderTime: '2026-09-10 11:05:00',
                 exception: '未配置供应商结算账户或结算主体'
             }
@@ -6542,18 +6540,106 @@
             if (sname && row.supplier === sname) return true;
             return false;
         });
-        return matched.length ? matched : all.filter(function (row) {
+        var base = matched.length ? matched : all.filter(function (row) {
             return row.supplierId === 'SUP20188301';
         });
+        var owner = base[0] || { supplierId: sid || 'SUP20188301', supplier: sname || '超管创建仓库042402' };
+        return preSettleRefundClearingRows(owner.supplierId, owner.supplier).concat(base);
+    }
+
+    /* 结算前退款样例：每个供应商的清分明细都能直接看到。净额 > 0 待结算；净额 = 0 结算关闭。 */
+    function preSettleRefundClearingRows(supplierId, supplier) {
+        return [
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900101',
+                lineNo: 'ORD-261129900101-1',
+                orderType: '零售',
+                product: '芒果干',
+                qty: 1,
+                goods: '2.56',
+                deduct: '0.00',
+                net: '1.20',
+                clearStatus: '已清分',
+                settleStatus: '待结算',
+                postingStatus: '待入账',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                orderTime: '2026-11-29 09:20:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900102',
+                lineNo: 'ORD-261129900102-1',
+                orderType: '代采',
+                product: '低糖养乐多',
+                qty: 1,
+                goods: '14.00',
+                deduct: '0.00',
+                net: '8.40',
+                clearStatus: '已清分',
+                settleStatus: '待结算',
+                postingStatus: '待入账',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                orderTime: '2026-11-29 09:40:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900103',
+                lineNo: 'ORD-261129900103-1',
+                orderType: '零售',
+                product: '芒果干',
+                qty: 1,
+                goods: '2.56',
+                deduct: '0.00',
+                net: '0.00',
+                clearStatus: '已清分',
+                settleStatus: '结算关闭',
+                postingStatus: '—',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                orderTime: '2026-11-29 10:10:00',
+                exception: '—'
+            },
+            {
+                supplierId: supplierId,
+                supplier: supplier,
+                orderNo: 'ORD-261129900104',
+                lineNo: 'ORD-261129900104-1',
+                orderType: '代采',
+                product: '低糖养乐多',
+                qty: 1,
+                goods: '14.00',
+                deduct: '0.00',
+                net: '0.00',
+                clearStatus: '已清分',
+                settleStatus: '结算关闭',
+                postingStatus: '—',
+                settleAmount: '—',
+                related: '—',
+                triggerNode: '订单履约确认后',
+                orderTime: '2026-11-29 10:30:00',
+                exception: '—'
+            }
+        ];
     }
 
     function settleStatusTagHtml(v) {
         var text = String(v || '—');
         var safe = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        if (/已结款|已入账|已清分|已入池/.test(text)) {
+        if (/已结款|已入账|已清分/.test(text)) {
             return { html: '<span class="status active">' + safe + '</span>' };
         }
-        if (/异常|失败|未入池/.test(text)) {
+        if (/异常|失败/.test(text)) {
             return { html: '<span class="status inactive">' + safe + '</span>' };
         }
         return safe;
@@ -6566,15 +6652,14 @@
             el(
                 'p',
                 'erp-page__note mdm-detail-note',
-                '本页展示该供应商订单行的采购款清分明细（货款入池），与门店「佣金/分佣」无关。链路：清分 → 结算/结款 → 入账；结款单汇总请到结算中心「供应商结算」查看。'
+                '链路：清分 → 结算/结款 → 入账；结款单汇总请到结算中心「供应商结算」查看。'
             )
         );
 
         var state = {
             query: '',
             clearStatus: '',
-            settleStatus: '',
-            poolStatus: ''
+            settleStatus: ''
         };
         var summaryHost = el('div');
         var tableHost = el('div');
@@ -6598,7 +6683,6 @@
             return listSupplierClearingDemo(r).filter(function (row) {
                 if (state.clearStatus && row.clearStatus !== state.clearStatus) return false;
                 if (state.settleStatus && row.settleStatus !== state.settleStatus) return false;
-                if (state.poolStatus && row.poolStatus !== state.poolStatus) return false;
                 if (state.query) {
                     var q = state.query.toLowerCase();
                     var blob = (row.orderNo + ' ' + row.lineNo + ' ' + row.product).toLowerCase();
@@ -6647,7 +6731,6 @@
                 '扣减合计',
                 '净额',
                 '起算节点',
-                '入池状态',
                 '清分状态',
                 '结算状态',
                 '入账状态',
@@ -6667,7 +6750,6 @@
                     moneyText(row.deduct),
                     moneyText(row.net),
                     row.triggerNode || '—',
-                    settleStatusTagHtml(row.poolStatus),
                     settleStatusTagHtml(row.clearStatus),
                     settleStatusTagHtml(row.settleStatus),
                     settleStatusTagHtml(row.postingStatus),
@@ -6722,26 +6804,13 @@
             ['结款中', '结款中'],
             ['部分结款', '部分结款'],
             ['已结款', '已结款'],
-            ['结款失败', '结款失败']
+            ['结款失败', '结款失败'],
+            ['结算关闭', '结算关闭']
         ].forEach(function (opt) {
             var o = document.createElement('option');
             o.value = opt[0];
             o.textContent = opt[1];
             settleSel.appendChild(o);
-        });
-
-        var poolSel = document.createElement('select');
-        poolSel.className = 'store-ledger-filter__control';
-        [
-            ['', '全部'],
-            ['待入池', '待入池'],
-            ['已入池', '已入池'],
-            ['未入池', '未入池']
-        ].forEach(function (opt) {
-            var o = document.createElement('option');
-            o.value = opt[0];
-            o.textContent = opt[1];
-            poolSel.appendChild(o);
         });
 
         var btnQuery = mkBtn('查询', true);
@@ -6750,25 +6819,21 @@
             state.query = String(qInp.value || '').trim();
             state.clearStatus = clearSel.value;
             state.settleStatus = settleSel.value;
-            state.poolStatus = poolSel.value;
             render();
         });
         btnReset.addEventListener('click', function () {
             qInp.value = '';
             clearSel.value = '';
             settleSel.value = '';
-            poolSel.value = '';
             state.query = '';
             state.clearStatus = '';
             state.settleStatus = '';
-            state.poolStatus = '';
             render();
         });
 
         filterBar.appendChild(filterField('关键词', qInp));
         filterBar.appendChild(filterField('清分状态', clearSel));
         filterBar.appendChild(filterField('结算状态', settleSel));
-        filterBar.appendChild(filterField('入池状态', poolSel));
         var actWrap = el('div', 'store-ledger-filter__actions');
         actWrap.appendChild(btnQuery);
         actWrap.appendChild(btnReset);
@@ -7772,7 +7837,87 @@
         });
     }
 
+    function rowToTraderPage(tr) {
+        var id = tr.getAttribute('data-trader-id') || '';
+        var stored =
+            window.MdmTraderArchiveStore && typeof window.MdmTraderArchiveStore.get === 'function'
+                ? window.MdmTraderArchiveStore.get(id)
+                : null;
+        var c = tr.querySelectorAll('td');
+        var fromCells = {
+            id: id,
+            name: cellPlain(c[0]),
+            shortName: cellPlain(c[1]),
+            region: cellPlain(c[2]),
+            detailAddr: cellPlain(c[3]),
+            boundProvider: cellPlain(c[4]),
+            contact: cellPlain(c[5]),
+            phone: cellPlain(c[6]),
+            onboardChannel: cellPlain(c[7]) || '汇付',
+            onboardStatus: cellPlain(c[8]),
+            balancePay: cellPlain(c[9]) || '未发起',
+            status: cellStatus(c[10]),
+            createdBy: cellPlain(c[11]),
+            createdAt: cellPlain(c[12]),
+            updatedBy: cellPlain(c[13]),
+            updatedAt: cellPlain(c[14])
+        };
+        if (!stored) {
+            return Object.assign(fromCells, { subjectName: '', subjectType: '贸易商' });
+        }
+        return Object.assign({}, stored, fromCells, {
+            id: stored.id || id,
+            subjectName: stored.subjectName || '',
+            subjectType: '贸易商',
+            onboardChannel: stored.onboardChannel || fromCells.onboardChannel || '汇付',
+            balancePay: stored.balancePay || fromCells.balancePay || '未发起'
+        });
+    }
+
+    function rowToProviderPage(tr) {
+        var id = tr.getAttribute('data-provider-id') || '';
+        var stored =
+            window.MdmProviderArchiveStore && typeof window.MdmProviderArchiveStore.get === 'function'
+                ? window.MdmProviderArchiveStore.get(id)
+                : null;
+        var c = tr.querySelectorAll('td');
+        var providerType = cellPlain(c[4]);
+        var fromCells = {
+            id: id,
+            name: cellPlain(c[0]),
+            shortName: cellPlain(c[1]),
+            region: cellPlain(c[2]),
+            detailAddr: cellPlain(c[3]),
+            boundProvider: providerType,
+            providerType: providerType,
+            contact: cellPlain(c[5]),
+            phone: cellPlain(c[6]),
+            onboardChannel: cellPlain(c[7]) || '汇付',
+            onboardStatus: cellPlain(c[8]),
+            balancePay: cellPlain(c[9]) || '未发起',
+            status: cellStatus(c[10]),
+            createdBy: cellPlain(c[11]),
+            createdAt: cellPlain(c[12]),
+            updatedBy: cellPlain(c[13]),
+            updatedAt: cellPlain(c[14])
+        };
+        if (!stored) {
+            return Object.assign(fromCells, { subjectName: '', subjectType: '服务商' });
+        }
+        return Object.assign({}, stored, fromCells, {
+            id: stored.id || id,
+            subjectName: stored.subjectName || '',
+            subjectType: '服务商',
+            providerType: stored.providerType || fromCells.providerType,
+            boundProvider: stored.providerType || fromCells.providerType,
+            onboardChannel: stored.onboardChannel || fromCells.onboardChannel || '汇付',
+            balancePay: stored.balancePay || fromCells.balancePay || '未发起'
+        });
+    }
+
     function rowToTrader(tr) {
+        if (tr && tr.getAttribute('data-trader-id')) return rowToTraderPage(tr);
+        if (tr && tr.getAttribute('data-provider-id')) return rowToProviderPage(tr);
         var c = tr.querySelectorAll('td');
         if (c.length < 16) return null;
         return {
@@ -7799,9 +7944,6 @@
         var p = el('div', 'supplier-detail-tab');
         p.appendChild(sectionTitle('基础信息'));
         var grid = el('div', 'supplier-detail-grid');
-        grid.appendChild(detailCell('贸易商ID', r.id));
-        grid.appendChild(detailCell('主体名称', r.subjectName));
-        grid.appendChild(detailCell('主体类型', r.subjectType || '贸易商'));
         grid.appendChild(detailCell('贸易商名称', r.name));
         grid.appendChild(detailCell('贸易商简称', r.shortName));
         grid.appendChild(detailCell('贸易商地址', r.region));
@@ -7809,7 +7951,9 @@
         grid.appendChild(detailCell('绑定服务商', r.boundProvider || '冷丰'));
         grid.appendChild(detailCell('联系人姓名', r.contact));
         grid.appendChild(detailCell('手机号码', r.phone));
+        grid.appendChild(detailCell('进件渠道', r.onboardChannel || '汇付'));
         grid.appendChild(detailCellTagged('进件状态', r.onboardStatus, true));
+        grid.appendChild(detailCell('余额支付', r.balancePay || '未发起'));
         grid.appendChild(detailCellTagged('贸易商状态', r.status, true));
         grid.appendChild(detailCell('创建人', r.createdBy));
         grid.appendChild(detailCell('创建时间', r.createdAt));
@@ -7977,7 +8121,12 @@
             heroName: r.shortName && r.shortName !== '—' ? r.shortName : r.name,
             heroTags: tags,
             sourceRow: tr,
-            metaLines: ['贸易商ID：' + r.id + ' · 所属组织：' + r.subjectName],
+            metaLines: [
+                '绑定服务商：' +
+                    (r.boundProvider || '冷丰') +
+                    ' · 进件渠道：' +
+                    (r.onboardChannel || '汇付')
+            ],
             wideClass: 'store-drawer--supplier-wide',
             tabIds: ['base', 'onboard'],
             tabLabels: ['基础信息', '进件信息'],
@@ -7992,9 +8141,6 @@
         var p = el('div', 'supplier-detail-tab');
         p.appendChild(sectionTitle('基础信息'));
         var grid = el('div', 'supplier-detail-grid');
-        grid.appendChild(detailCell('服务商ID', r.id));
-        grid.appendChild(detailCell('主体名称', r.subjectName));
-        grid.appendChild(detailCell('主体类型', '服务商'));
         grid.appendChild(detailCell('服务商名称', r.name));
         grid.appendChild(detailCell('服务商简称', r.shortName));
         grid.appendChild(detailCell('服务商地址', r.region));
@@ -8002,7 +8148,9 @@
         grid.appendChild(detailCell('服务商类型', r.providerType));
         grid.appendChild(detailCell('联系人姓名', r.contact));
         grid.appendChild(detailCell('手机号码', r.phone));
+        grid.appendChild(detailCell('进件渠道', r.onboardChannel || '汇付'));
         grid.appendChild(detailCellTagged('进件状态', r.onboardStatus, true));
+        grid.appendChild(detailCell('余额支付', r.balancePay || '未发起'));
         grid.appendChild(detailCellTagged('服务商状态', r.status, true));
         grid.appendChild(detailCell('创建人', r.createdBy));
         grid.appendChild(detailCell('创建时间', r.createdAt));
@@ -8028,6 +8176,8 @@
                 r.subjectType = '服务商';
                 r.name = stored.name || r.name;
                 r.shortName = stored.shortName || r.shortName;
+                r.onboardChannel = stored.onboardChannel || r.onboardChannel || '汇付';
+                r.balancePay = stored.balancePay || r.balancePay || '未发起';
                 r.license = stored.license || {};
                 r.permit = stored.permit || {};
             }
@@ -8040,7 +8190,12 @@
             title: '服务商详情',
             heroName: r.shortName && r.shortName !== '—' ? r.shortName : r.name,
             heroTags: tags,
-            metaLines: ['服务商ID：' + r.id + ' · 所属组织：' + r.subjectName],
+            metaLines: [
+                '服务商类型：' +
+                    (r.providerType || '—') +
+                    ' · 进件渠道：' +
+                    (r.onboardChannel || '汇付')
+            ],
             wideClass: 'store-drawer--supplier-wide',
             tabIds: ['base', 'onboard'],
             tabLabels: ['基础信息', '进件信息'],

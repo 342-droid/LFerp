@@ -477,7 +477,6 @@
 
   function addMultipleToCart(goCheckout) {
     var p = state.product;
-    if (window.LfSupplierAvailability && !window.LfSupplierAvailability.guard(p.supplier)) return;
     var selected = calcSelectedSpecs();
     if (!selected.length) {
       window.alert('请选择规格数量');

@@ -624,31 +624,29 @@
         hydrateArchiveWarehouseSelect(selectEl, selectedName, '请选择入库仓库');
     }
 
-    /** 结算信息关键字段是否变更（结款方式 / 策略 / 起算 / 周期） */
+    /** 结算信息关键字段是否变更（结款方式 / 零售 / 代采） */
     function isSupplierSettleChanged(before, after) {
         if (!before || !after) return !!after;
-        if (Boolean(before.followPlatform) !== Boolean(after.followPlatform)) return true;
         if (String(before.payMethod || '') !== String(after.payMethod || '')) return true;
-        if (!after.followPlatform) {
-            if (String(before.trigger || '') !== String(after.trigger || '')) return true;
-            if (String(before.cycle || '') !== String(after.cycle || '')) return true;
+        if (Boolean(before.followRetail) !== Boolean(after.followRetail)) return true;
+        if (Boolean(before.followProcure) !== Boolean(after.followProcure)) return true;
+        if (!after.followRetail) {
+            if (String(before.retailTrigger || '') !== String(after.retailTrigger || '')) return true;
+            if (String(before.retailCycle || '') !== String(after.retailCycle || '')) return true;
+        }
+        if (!after.followProcure) {
+            if (String(before.procureTrigger || '') !== String(after.procureTrigger || '')) return true;
+            if (String(before.procureCycle || '') !== String(after.procureCycle || '')) return true;
         }
         return false;
     }
 
     function settleSummaryText(cfg) {
         if (!cfg || !window.LFSettleCycleStore) return '—';
-        var S = window.LFSettleCycleStore;
-        var parts = [
-            S.payMethodLabel ? S.payMethodLabel(cfg.payMethod) : cfg.payMethod,
-            S.strategyLabel ? S.strategyLabel(cfg.followPlatform) : '',
-            cfg.followPlatform
-                ? '跟随平台'
-                : (S.triggerLabel ? S.triggerLabel(cfg.trigger) : cfg.trigger) +
-                  ' / ' +
-                  (S.cycleLabel ? S.cycleLabel(cfg.cycle) : cfg.cycle)
-        ];
-        return parts.filter(Boolean).join(' · ');
+        if (typeof window.LFSettleCycleStore.describeSupplier === 'function') {
+            return window.LFSettleCycleStore.describeSupplier(cfg);
+        }
+        return '—';
     }
 
     /**
@@ -1156,6 +1154,179 @@
         refresh();
     }
 
+    /* 与门店准入「新增准入门店」同一套填法：等级下拉 A–D，额度最多两位小数，次数为正整数，保证金选「是」后上传凭证。 */
+    function rbfMoneyControl(placeholder, unit) {
+        var wrap = document.createElement('div');
+        wrap.className = 'rbf-unit-field';
+        var input = txt(placeholder, '');
+        var mark = document.createElement('span');
+        mark.className = 'rbf-unit';
+        mark.textContent = unit;
+        wrap.appendChild(input);
+        wrap.appendChild(mark);
+        return { wrap: wrap, input: input };
+    }
+
+    function rbfYesNo(name, hidden, onPick) {
+        var rr = document.createElement('div');
+        rr.className = 'store-radio-row';
+        ['是', '否'].forEach(function (label) {
+            var lb = document.createElement('label');
+            var inp = document.createElement('input');
+            inp.type = 'radio';
+            inp.name = name;
+            inp.value = label;
+            inp.addEventListener('change', function () {
+                hidden.value = label;
+                if (onPick) onPick(label);
+            });
+            lb.appendChild(inp);
+            lb.appendChild(document.createTextNode(' ' + label));
+            rr.appendChild(lb);
+        });
+        return rr;
+    }
+
+    function mountRbfApplyFields(body, refs) {
+        var stamp = String(Date.now());
+        var applyHidden = document.createElement('input');
+        applyHidden.type = 'hidden';
+        applyHidden.setAttribute('data-required-msg', '请选择是否申请RBF联营');
+        var applyCtl = document.createElement('div');
+        applyCtl.appendChild(rbfYesNo('rbf-apply-' + stamp, applyHidden, syncRbf));
+        applyCtl.appendChild(applyHidden);
+        var applyRow = formRow('是否申请RBF联营', true, applyCtl);
+        body.appendChild(applyRow);
+
+        var levelSel = sel(
+            [
+                { value: '', label: '请选择' },
+                { value: 'A', label: 'A' },
+                { value: 'B', label: 'B' },
+                { value: 'C', label: 'C' },
+                { value: 'D', label: 'D' }
+            ],
+            ''
+        );
+        levelSel.setAttribute('data-required-msg', '请选择RBF等级');
+        var levelRow = formRow('RBF等级', true, levelSel);
+
+        var quota = rbfMoneyControl('请输入门店额度', '元');
+        quota.input.setAttribute('data-required-msg', '请输入门店额度');
+        quota.input.setAttribute('data-rbf-quota', '1');
+        quota.input.addEventListener('input', function () {
+            var text = String(quota.input.value || '').replace(/[^\d.]/g, '');
+            var parts = text.split('.');
+            if (parts.length > 2) text = parts[0] + '.' + parts.slice(1).join('');
+            parts = text.split('.');
+            if (parts[1] && parts[1].length > 2) text = parts[0] + '.' + parts[1].slice(0, 2);
+            quota.input.value = text;
+        });
+        var quotaRow = formRow('门店额度', true, quota.wrap);
+
+        var times = rbfMoneyControl('请输入需求发布次数', '次');
+        times.input.value = '1';
+        times.input.setAttribute('data-required-msg', '请输入需求发布次数');
+        times.input.setAttribute('data-rbf-times', '1');
+        times.input.addEventListener('input', function () {
+            times.input.value = String(times.input.value || '').replace(/\D/g, '').replace(/^0+/, '');
+        });
+        var timesRow = formRow('需求发布次数', true, times.wrap);
+
+        var depositHidden = document.createElement('input');
+        depositHidden.type = 'hidden';
+        depositHidden.setAttribute('data-required-msg', '请选择保证金是否缴纳');
+        var depositCtl = document.createElement('div');
+        depositCtl.appendChild(rbfYesNo('rbf-deposit-' + stamp, depositHidden, syncRbf));
+        depositCtl.appendChild(depositHidden);
+        var depositRow = formRow('保证金是否缴纳', true, depositCtl);
+
+        var file = document.createElement('input');
+        file.type = 'file';
+        file.accept = 'image/*,.pdf';
+        var fileName = document.createElement('span');
+        fileName.style.cssText = 'color:#606266;font-size:13px;';
+        fileName.textContent = '支持图片或 PDF，不超过 800KB';
+        var fileMark = document.createElement('input');
+        fileMark.type = 'hidden';
+        fileMark.setAttribute('data-upload-required-msg', '请上传保证金缴纳凭证');
+        var fileWrap = document.createElement('div');
+        fileWrap.className = 'rbt-deposit-file';
+        fileWrap.style.cssText = 'display:none;align-items:center;gap:8px;min-height:36px;flex-wrap:wrap;';
+        fileWrap.appendChild(file);
+        fileWrap.appendChild(fileName);
+        fileWrap.appendChild(fileMark);
+        var voucherHint = document.createElement('span');
+        voucherHint.style.cssText = 'color:#606266;font-size:13px;line-height:36px;';
+        voucherHint.textContent = '选择「是」后上传凭证';
+        var voucherCtl = document.createElement('div');
+        voucherCtl.appendChild(fileWrap);
+        voucherCtl.appendChild(voucherHint);
+        var voucherRow = formRow('缴纳凭证', false, voucherCtl);
+        file.addEventListener('change', function () {
+            var picked = file.files && file.files[0];
+            if (!picked) {
+                fileMark.value = '';
+                fileMark.setAttribute('data-upload-state', '0');
+                fileName.textContent = '支持图片或 PDF，不超过 800KB';
+                return;
+            }
+            if (picked.size > 800 * 1024) {
+                file.value = '';
+                fileMark.value = '';
+                fileMark.setAttribute('data-upload-state', '0');
+                fileName.textContent = '支持图片或 PDF，不超过 800KB';
+                if (typeof showToast === 'function') showToast('凭证文件请控制在 800KB 以内', 'error');
+                return;
+            }
+            fileMark.value = picked.name || '缴纳凭证';
+            fileMark.setAttribute('data-upload-state', '1');
+            fileName.textContent = '已选择：' + (picked.name || '缴纳凭证');
+        });
+
+        var extraRows = [levelRow, quotaRow, timesRow, depositRow];
+        extraRows.concat([voucherRow]).forEach(function (row) {
+            row.style.display = 'none';
+            body.appendChild(row);
+        });
+
+        function rowOn(row, on) {
+            row.style.display = on ? '' : 'none';
+        }
+        function syncRbf() {
+            var apply = applyHidden.value === '是';
+            extraRows.forEach(function (row) { rowOn(row, apply); });
+            var needFile = apply && depositHidden.value === '是';
+            rowOn(voucherRow, needFile);
+            fileWrap.style.display = needFile ? 'flex' : 'none';
+            voucherHint.style.display = 'none';
+            if (needFile) fileMark.setAttribute('data-upload-required-msg', '请上传保证金缴纳凭证');
+            else fileMark.removeAttribute('data-upload-required-msg');
+        }
+
+        refs.rbfApplyInp = applyHidden;
+        refs.rbfLevelSel = levelSel;
+        refs.rbfQuotaInp = quota.input;
+        refs.rbfTimesInp = times.input;
+        refs.rbfDepositInp = depositHidden;
+        refs.rbfVoucherInp = fileMark;
+        /* 打开弹窗时主体页会清空输入。次数默认 1，单选也要收回。 */
+        refs.resetRbf = function () {
+            applyCtl.querySelectorAll('input[type="radio"]').forEach(function (inp) { inp.checked = false; });
+            depositCtl.querySelectorAll('input[type="radio"]').forEach(function (inp) { inp.checked = false; });
+            applyHidden.value = '';
+            depositHidden.value = '';
+            levelSel.selectedIndex = 0;
+            quota.input.value = '';
+            times.input.value = '1';
+            file.value = '';
+            fileMark.value = '';
+            fileMark.setAttribute('data-upload-state', '0');
+            fileName.textContent = '支持图片或 PDF，不超过 800KB';
+            syncRbf();
+        };
+    }
+
     function createStoreFormBundle(options) {
         var opts = options || {};
         var optsInitialVenuePhotos = opts.initialVenuePhotos || {};
@@ -1250,6 +1421,7 @@
         refs.storeTypeInp.setAttribute('data-required-msg', '请输入门店类型');
         body.appendChild(formRow('门店类型', true, refs.storeTypeInp));
         mountStoreBizFields(body, refs);
+        if (opts.rbfFields) mountRbfApplyFields(body, refs);
         refs.warehouseSel = sel([], '');
         refs.warehouseSel.setAttribute('data-required-msg', '请选择配送仓库');
         body.appendChild(formRow('配送仓库', true, refs.warehouseSel));
@@ -1440,7 +1612,7 @@
     }
 
     function buildStoreAddBody(initialVenuePhotos) {
-        return createStoreFormBundle({ initialVenuePhotos: initialVenuePhotos || {} }).body;
+        return createStoreFormBundle({ initialVenuePhotos: initialVenuePhotos || {}, rbfFields: true }).body;
     }
 
     function createSupplierFormBundle(options) {
@@ -1463,12 +1635,6 @@
         refs.shortNameInp.setAttribute('data-supplier-alias', '1');
         refs.shortNameInp.setAttribute('data-required-msg', '请输入供应商别名');
         body.appendChild(formRow('供应商别名', true, refs.shortNameInp));
-        var aliasTip = document.createElement('div');
-        aliasTip.className = 'store-form__tip';
-        aliasTip.style.cssText = 'margin:-4px 0 12px 168px;font-size:12px;color:#999;line-height:1.5;';
-        aliasTip.textContent =
-            '必填，最多20个字符（10个汉字），汉字计2、英文/数字计1。由平台运营维护，用于 C 端供应商标题。存量未填列表显示「-」，编辑时若为空会按名称预填，提示「请填写对外简称」。';
-        body.appendChild(aliasTip);
         refs.typeSel = sel(
             [
                 { value: '', label: '请选择供应商类型' },
@@ -1521,42 +1687,16 @@
             radioGroup('结算类型', true, kind + '-settle', [['order', '订单结算']], 'order')
         );
 
-        /* 结算策略 →（独立配置时）起算节点 + 周期 */
+        /* 零售、代采各一套：跟随对应业态的平台默认，或本供应商独立配置 */
         var platCfg =
             window.LFSettleCycleStore && window.LFSettleCycleStore.loadConfig
                 ? window.LFSettleCycleStore.loadConfig()
-                : { trigger: 'fulfill', cycle: '1' };
-        var settleStrategyName = kind + '-settle-strategy';
-        /* 枚举：平台通用配置 | 供应商独立配置 */
-        refs.settleStrategyRow = radioGroup(
-            '结算策略',
-            true,
-            settleStrategyName,
-            [
-                ['inherit', '平台通用配置'],
-                ['override', '供应商独立配置']
-            ],
-            'inherit'
-        );
-        var strategyTip = document.createElement('div');
-        strategyTip.className = 'store-archive__coord-hint';
-        strategyTip.style.marginTop = '6px';
-        strategyTip.textContent =
-            '平台通用配置：起算节点与周期随结算中心「通用配置」同步，平台变更后自动生效（已生成清分不变）。独立配置：本供应商单独维护，不再随平台默认变更。';
-        refs.settleStrategyRow.querySelector('.store-form__control').appendChild(strategyTip);
-        body.appendChild(refs.settleStrategyRow);
-
-        refs.settleTriggerSel = sel(
-            [
-                { value: '', label: '请选择起算节点' },
-                { value: 'fulfill', label: '订单履约确认后' },
-                { value: 'aftersale', label: '售后期结束' }
-            ],
-            platCfg.trigger || 'fulfill'
-        );
-        refs.settleTriggerSel.setAttribute('data-required-msg', '请选择结算起算节点');
-        refs.settleTriggerRow = formRow('结算起算节点', true, refs.settleTriggerSel);
-        body.appendChild(refs.settleTriggerRow);
+                : {
+                      retailTrigger: 'fulfill',
+                      retailCycle: '1',
+                      procureTrigger: 'aftersale',
+                      procureCycle: '7'
+                  };
         var cycleOpts = [{ value: '', label: '请选择结算周期' }].concat(
             (window.LFSettleCycleStore && window.LFSettleCycleStore.CYCLE_OPTIONS) || [
                 { value: '1', label: '1天' },
@@ -1566,52 +1706,129 @@
                 { value: 'month', label: '自然月1日' }
             ]
         );
-        refs.settleCycleSel = sel(cycleOpts, platCfg.cycle || '1');
-        refs.settleCycleSel.setAttribute('data-required-msg', '请选择结算周期');
-        refs.settleCycleRow = formRow('结算周期', true, refs.settleCycleSel);
-        body.appendChild(refs.settleCycleRow);
+        var settleLines = {};
 
-        function readSettleStrategy() {
-            var checked = refs.settleStrategyRow.querySelector(
-                'input[name="' + settleStrategyName + '"]:checked'
-            );
-            return checked && checked.value === 'override' ? 'override' : 'inherit';
+        function currentPlatCfg() {
+            return window.LFSettleCycleStore && window.LFSettleCycleStore.loadConfig
+                ? window.LFSettleCycleStore.loadConfig()
+                : platCfg;
         }
 
-        function setSettleStrategy(mode) {
-            var val = mode === 'override' ? 'override' : 'inherit';
-            var radios = refs.settleStrategyRow.querySelectorAll(
-                'input[name="' + settleStrategyName + '"]'
-            );
-            for (var i = 0; i < radios.length; i++) {
-                radios[i].checked = radios[i].value === val;
+        function lineEffective(cfg, line) {
+            var store = window.LFSettleCycleStore;
+            var procure = line === 'procure';
+            if (store && store.effectiveTrigger && store.effectiveCycle) {
+                return {
+                    trigger: store.effectiveTrigger(cfg, line),
+                    cycle: store.effectiveCycle(cfg, line)
+                };
             }
+            return {
+                trigger: procure ? (cfg && cfg.procureTrigger) || 'aftersale' : (cfg && cfg.retailTrigger) || 'fulfill',
+                cycle: procure ? (cfg && cfg.procureCycle) || '7' : (cfg && cfg.retailCycle) || '1'
+            };
         }
 
-        function applySettleStrategyUI() {
-            var inherit = readSettleStrategy() === 'inherit';
-            var cfg =
-                window.LFSettleCycleStore && window.LFSettleCycleStore.loadConfig
-                    ? window.LFSettleCycleStore.loadConfig()
-                    : platCfg;
-            if (inherit) {
-                refs.settleTriggerSel.value = cfg.trigger || 'fulfill';
-                refs.settleCycleSel.value = cfg.cycle || '1';
+        function appendSettleLine(line) {
+            var procure = line === 'procure';
+            var strategyName = kind + '-' + line + '-settle-strategy';
+            var strategyText = procure ? '代采结算策略' : '零售结算策略';
+            var triggerText = procure ? '代采起算节点' : '零售起算节点';
+            var cycleText = procure ? '代采结算周期' : '零售结算周期';
+            var inheritText = procure ? '跟随代采平台默认' : '跟随零售平台默认';
+            var platLine = lineEffective(platCfg, line);
+            var platTrigger = platLine.trigger;
+            var platCycle = platLine.cycle;
+            var strategyRow = radioGroup(
+                strategyText,
+                true,
+                strategyName,
+                [
+                    ['inherit', inheritText],
+                    ['override', '独立配置']
+                ],
+                'inherit'
+            );
+            var strategyTip = document.createElement('div');
+            strategyTip.className = 'store-archive__coord-hint';
+            strategyTip.style.marginTop = '6px';
+            strategyTip.textContent = procure
+                ? '跟随代采平台默认：起算节点与周期随结算中心「代采订单策略」同步。独立配置只作用于该供应商的代采订单。已生成清分不变。'
+                : '跟随零售平台默认：起算节点与周期随结算中心「零售订单策略」同步。独立配置只作用于该供应商的零售订单。已生成清分不变。';
+            strategyRow.querySelector('.store-form__control').appendChild(strategyTip);
+            body.appendChild(strategyRow);
+
+            var triggerSel = sel(
+                [
+                    { value: '', label: '请选择起算节点' },
+                    { value: 'fulfill', label: '订单履约确认后' },
+                    { value: 'aftersale', label: '售后期结束' }
+                ],
+                platTrigger
+            );
+            triggerSel.setAttribute('data-required-msg', '请选择' + triggerText);
+            var triggerRow = formRow(triggerText, true, triggerSel);
+            body.appendChild(triggerRow);
+
+            var cycleSel = sel(cycleOpts, platCycle);
+            cycleSel.setAttribute('data-required-msg', '请选择' + cycleText);
+            var cycleRow = formRow(cycleText, true, cycleSel);
+            body.appendChild(cycleRow);
+
+            function readMode() {
+                var checked = strategyRow.querySelector(
+                    'input[name="' + strategyName + '"]:checked'
+                );
+                return checked && checked.value === 'override' ? 'override' : 'inherit';
             }
-            /* 隐藏时禁用，跳过必填校验 */
-            refs.settleTriggerSel.disabled = inherit;
-            refs.settleCycleSel.disabled = inherit;
-            refs.settleTriggerRow.style.display = inherit ? 'none' : '';
-            refs.settleCycleRow.style.display = inherit ? 'none' : '';
+
+            function setMode(mode) {
+                var val = mode === 'override' ? 'override' : 'inherit';
+                var radios = strategyRow.querySelectorAll('input[name="' + strategyName + '"]');
+                for (var i = 0; i < radios.length; i++) {
+                    radios[i].checked = radios[i].value === val;
+                }
+            }
+
+            function apply() {
+                var inherit = readMode() === 'inherit';
+                var cfg = currentPlatCfg();
+                if (inherit) {
+                    var live = lineEffective(cfg, line);
+                    triggerSel.value = live.trigger;
+                    cycleSel.value = live.cycle;
+                }
+                /* 隐藏时禁用，跳过必填校验 */
+                triggerSel.disabled = inherit;
+                cycleSel.disabled = inherit;
+                triggerRow.style.display = inherit ? 'none' : '';
+                cycleRow.style.display = inherit ? 'none' : '';
+            }
+
+            var radios = strategyRow.querySelectorAll('input[name="' + strategyName + '"]');
+            for (var si = 0; si < radios.length; si++) {
+                radios[si].addEventListener('change', apply);
+            }
+            apply();
+            settleLines[line] = {
+                readMode: readMode,
+                setMode: setMode,
+                apply: apply,
+                triggerSel: triggerSel,
+                cycleSel: cycleSel
+            };
         }
 
-        var strategyRadios = refs.settleStrategyRow.querySelectorAll(
-            'input[name="' + settleStrategyName + '"]'
-        );
-        for (var si = 0; si < strategyRadios.length; si++) {
-            strategyRadios[si].addEventListener('change', applySettleStrategyUI);
-        }
-        applySettleStrategyUI();
+        appendSettleLine('retail');
+        appendSettleLine('procure');
+        refs.enableSettleSelects = function () {
+            ['retail', 'procure'].forEach(function (line) {
+                var item = settleLines[line];
+                if (!item) return;
+                item.triggerSel.disabled = false;
+                item.cycleSel.disabled = false;
+            });
+        };
 
         function fillFromArchiveRow(tr) {
             var c = tr.querySelectorAll('td');
@@ -1626,27 +1843,34 @@
             if (!shortName && tr.getAttribute('data-short-name')) {
                 shortName = String(tr.getAttribute('data-short-name') || '').trim();
             }
-            /* 历史空别名：预填供应商名称，提示填写对外简称 */
+            /* 历史空别名：预填供应商名称 */
             refs.shortNameInp.value = shortName || nameVal;
-            if (!shortName && nameVal) {
-                aliasTip.textContent = '请填写对外简称';
-            }
             refs.regionInp.value = cellPlainText(c[4]);
             if (refs.detailTa) refs.detailTa.value = cellPlainText(c[5]);
             var tmap = { 品牌商: 'brand', 代理商: 'agent', 个人: 'person' };
             refs.typeSel.value = tmap[cellPlainText(c[6])] || '';
             refs.contactInp.value = cellPlainText(c[7]);
-            if (refs.phoneInp) refs.phoneInp.value = cellPlainText(c[8]);
-            refs.verifyInp.value = '';
+            var phoneShown = cellPlainText(c[8]);
+            var demo = window.MdmEntryMaterials && window.MdmEntryMaterials.archiveBusinessDemo
+                ? window.MdmEntryMaterials.archiveBusinessDemo('supplier', nameVal)
+                : null;
+            if (refs.phoneInp) {
+                refs.phoneInp.value = /^1\d{10}$/.test(phoneShown) ? phoneShown : ((demo && demo.phone) || phoneShown);
+            }
+            refs.verifyInp.value = '123456';
             var sid = cellPlainText(c[0]);
             var sname = cellPlainText(c[2]);
             if (window.LFSettleCycleStore && window.LFSettleCycleStore.getSupplier) {
                 var sc = window.LFSettleCycleStore.getSupplier(sid, sname);
-                setSettleStrategy(sc.followPlatform === false ? 'override' : 'inherit');
-                refs.settleTriggerSel.value = sc.trigger || 'fulfill';
-                refs.settleCycleSel.value = sc.cycle || '1';
+                settleLines.retail.setMode(sc.followRetail === false ? 'override' : 'inherit');
+                settleLines.procure.setMode(sc.followProcure === false ? 'override' : 'inherit');
+                settleLines.retail.triggerSel.value = sc.retailTrigger || 'fulfill';
+                settleLines.retail.cycleSel.value = sc.retailCycle || '1';
+                settleLines.procure.triggerSel.value = sc.procureTrigger || 'aftersale';
+                settleLines.procure.cycleSel.value = sc.procureCycle || '7';
                 setPayMethod(sc.payMethod || 'goods_first');
-                applySettleStrategyUI();
+                settleLines.retail.apply();
+                settleLines.procure.apply();
             }
             hydrateArchiveMaterials(refs, 'supplier', refs.nameInp ? refs.nameInp.value : '');
         }
@@ -1667,11 +1891,13 @@
         }
 
         refs.readSettleCycle = function () {
-            var inherit = readSettleStrategy() === 'inherit';
             return {
-                trigger: refs.settleTriggerSel.value || 'fulfill',
-                cycle: refs.settleCycleSel.value || '1',
-                followPlatform: inherit,
+                followRetail: settleLines.retail.readMode() === 'inherit',
+                followProcure: settleLines.procure.readMode() === 'inherit',
+                retailTrigger: settleLines.retail.triggerSel.value || 'fulfill',
+                retailCycle: settleLines.retail.cycleSel.value || '1',
+                procureTrigger: settleLines.procure.triggerSel.value || 'aftersale',
+                procureCycle: settleLines.procure.cycleSel.value || '7',
                 payMethod: readPayMethod()
             };
         };
@@ -1802,30 +2028,43 @@
 
         function fillFromArchiveRow(tr) {
             var c = tr.querySelectorAll('td');
+            var col = {
+                subject: -1,
+                name: 0,
+                shortName: 1,
+                region: 2,
+                detail: 3,
+                extra: 4,
+                contact: 5,
+                phone: 6,
+                status: 10
+            };
             var id =
                 tr.getAttribute(isProvider ? 'data-provider-id' : 'data-trader-id') || cellPlainText(c[0]);
             var stored = archiveApi && archiveApi.get ? archiveApi.get(id) : null;
-            ensureSubjectOption((stored && stored.subjectName) || cellPlainText(c[1]));
+            ensureSubjectOption(
+                (stored && stored.subjectName) || (col.subject >= 0 ? cellPlainText(c[col.subject]) : '')
+            );
             refs.subjectTypeInp.value = noun;
-            refs.nameInp.value = dashToEmpty((stored && stored.name) || cellPlainText(c[3]));
-            refs.shortNameInp.value = dashToEmpty((stored && stored.shortName) || cellPlainText(c[4]));
+            refs.nameInp.value = dashToEmpty((stored && stored.name) || cellPlainText(c[col.name]));
+            refs.shortNameInp.value = dashToEmpty((stored && stored.shortName) || cellPlainText(c[col.shortName]));
             if (refs.providerTypeSel) {
-                refs.providerTypeSel.value = dashToEmpty((stored && stored.providerType) || cellPlainText(c[7]));
+                refs.providerTypeSel.value = dashToEmpty((stored && stored.providerType) || cellPlainText(c[col.extra]));
             }
             if (refs.boundSel) {
-                var bound = dashToEmpty((stored && stored.boundProvider) || cellPlainText(c[7]));
+                var bound = dashToEmpty((stored && stored.boundProvider) || cellPlainText(c[col.extra]));
                 refs.boundSel.value = bound;
                 if (refs.boundSel.value !== bound) refs.boundSel.value = '';
             }
-            refs.regionInp.value = dashToEmpty((stored && stored.region) || cellPlainText(c[5]));
-            if (refs.detailTa) refs.detailTa.value = dashToEmpty((stored && stored.detailAddr) || cellPlainText(c[6]));
-            if (refs.phoneInp) refs.phoneInp.value = dashToEmpty((stored && stored.phone) || cellPlainText(c[9]));
-            refs.contactInp.value = dashToEmpty((stored && stored.contact) || cellPlainText(c[8]));
-            var status = dashToEmpty((stored && stored.status) || (c[11] && cellPlainText(c[11]))) || '正常';
+            refs.regionInp.value = dashToEmpty((stored && stored.region) || cellPlainText(c[col.region]));
+            if (refs.detailTa) refs.detailTa.value = dashToEmpty((stored && stored.detailAddr) || cellPlainText(c[col.detail]));
+            if (refs.phoneInp) refs.phoneInp.value = dashToEmpty((stored && stored.phone) || cellPlainText(c[col.phone]));
+            refs.contactInp.value = dashToEmpty((stored && stored.contact) || cellPlainText(c[col.contact]));
+            var status = dashToEmpty((stored && stored.status) || (c[col.status] && cellPlainText(c[col.status]))) || '正常';
             body.querySelectorAll('input[name="' + refs.statusName + '"]').forEach(function (inp) {
                 inp.checked = inp.value === status;
             });
-            hydrateArchiveMaterials(refs, 'trader', refs.nameInp.value);
+            hydrateArchiveMaterials(refs, isProvider ? 'provider' : 'trader', refs.nameInp.value);
         }
 
         function collect() {
@@ -2192,6 +2431,7 @@
     }
 
     function firstArchiveBanner(kind) {
+        if (window.LfArchiveSchema) return null;
         var tip = document.createElement('div');
         tip.className = 'mdm-biz-tip';
         tip.setAttribute('role', 'note');
@@ -2248,6 +2488,18 @@
             if (up.getAttribute('data-upload-state') !== '1') {
                 return up.getAttribute('data-upload-required-msg') || '请上传必填照片';
             }
+        }
+        var quotaInp = bundle.body.querySelector('[data-rbf-quota]');
+        var quotaRow = quotaInp && quotaInp.closest ? quotaInp.closest('.store-form__row') : null;
+        if (quotaInp && quotaRow && quotaRow.style.display !== 'none') {
+            if (!/^\d+(\.\d{1,2})?$/.test(quotaInp.value) || Number(quotaInp.value) <= 0) {
+                return '门店额度须大于 0，最多两位小数';
+            }
+        }
+        var timesInp = bundle.body.querySelector('[data-rbf-times]');
+        var timesRow = timesInp && timesInp.closest ? timesInp.closest('.store-form__row') : null;
+        if (timesInp && timesRow && timesRow.style.display !== 'none') {
+            if (!/^[1-9]\d*$/.test(timesInp.value)) return '需求发布次数须为大于 0 的整数';
         }
         var warehouse = bundle.refs && (bundle.refs.warehouseSel || bundle.refs.inboundWarehouseSel);
         if (warehouse && warehouse.disabled) return '正在读取仓库档案，请稍后重试';
@@ -2306,8 +2558,7 @@
             window.MdmSupplierArchiveStore.upsert({ id: id, name: name, shortName: shortName });
         }
         if (window.LFSettleCycleStore && refs.readSettleCycle) {
-            if (refs.settleTriggerSel) refs.settleTriggerSel.disabled = false;
-            if (refs.settleCycleSel) refs.settleCycleSel.disabled = false;
+            if (refs.enableSettleSelects) refs.enableSettleSelects();
             window.LFSettleCycleStore.saveSupplier(id, name, refs.readSettleCycle());
         }
         var row = {
@@ -2383,6 +2634,30 @@
         return true;
     }
 
+    function commitFirstProvider(subject, bundle) {
+        var refs = bundle.refs || {};
+        copySubjectIntoArchive('provider', subject, refs);
+        var providerName = refs.nameInp ? String(refs.nameInp.value || '').trim() : '';
+        saveSubjectMaterials(subject, 'provider', providerName, refs.entryMaterials);
+        if (!bundle.collect) return false;
+        var payload = bundle.collect();
+        payload.subjectId = subject.id || '';
+        payload.subjectName = subject.name || payload.subjectName;
+        payload.subjectType = '服务商';
+        payload.contact = subject.contact || payload.contact;
+        payload.phone = subject.phone || payload.phone;
+        if (!window.MdmProviderArchiveStore || typeof window.MdmProviderArchiveStore.add !== 'function') {
+            if (typeof showToast === 'function') showToast('服务商档案存储未加载', 'error');
+            return false;
+        }
+        var created = window.MdmProviderArchiveStore.add(payload);
+        if (!created) {
+            if (typeof showToast === 'function') showToast('服务商档案未写入，请检查必填项', 'error');
+            return false;
+        }
+        return true;
+    }
+
     function buildFirstArchive(kind) {
         if (kind === 'warehouse') {
             var warehouseBundle = createWarehouseFormBundle();
@@ -2396,9 +2671,15 @@
             traderBundle.kind = kind;
             return traderBundle;
         }
+        if (kind === 'provider') {
+            var providerBundle = createTraderFormBundle('provider');
+            hideLabeledRows(providerBundle.body, ['主体名称', '主体类型', '手机号码', '验证码', '联系人姓名']);
+            providerBundle.kind = kind;
+            return providerBundle;
+        }
         var bundle = kind === 'supplier'
             ? createSupplierFormBundle({ includeInboundWarehouse: true })
-            : createStoreFormBundle({});
+            : createStoreFormBundle({ rbfFields: true });
         if (kind !== 'supplier' && bundle.refs.warehouseSel) {
             hydrateArchiveWarehouseSelect(bundle.refs.warehouseSel, '', '请选择配送仓库');
         }
@@ -2406,7 +2687,8 @@
             ? ['主体名称', '供应商别名', '手机号码', '验证码', '联系人']
             : ['主体名称', '联系人', '手机号码', '验证码', '绑定BD'];
         hideLabeledRows(bundle.body, hide);
-        bundle.body.insertBefore(firstArchiveBanner(kind), bundle.body.firstChild);
+        var firstBanner = firstArchiveBanner(kind);
+        if (firstBanner) bundle.body.insertBefore(firstBanner, bundle.body.firstChild);
         bundle.kind = kind;
         return bundle;
     }
@@ -2420,6 +2702,21 @@
         return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
     }
 
+    function readRbfPayload(refs) {
+        refs = refs || {};
+        var apply = refs.rbfApplyInp ? String(refs.rbfApplyInp.value || '').trim() : '';
+        var payload = { rbfApply: apply };
+        if (apply !== '是') return payload;
+        payload.rbfLevel = refs.rbfLevelSel ? String(refs.rbfLevelSel.value || '').trim() : '';
+        payload.rbfQuota = refs.rbfQuotaInp ? String(refs.rbfQuotaInp.value || '').trim() : '';
+        payload.rbfTimes = refs.rbfTimesInp ? String(refs.rbfTimesInp.value || '').trim() : '';
+        payload.rbfDeposit = refs.rbfDepositInp ? String(refs.rbfDepositInp.value || '').trim() : '';
+        if (payload.rbfDeposit === '是') {
+            payload.rbfVoucherName = refs.rbfVoucherInp ? String(refs.rbfVoucherInp.value || '').trim() : '';
+        }
+        return payload;
+    }
+
     /* 门店、供应商、贸易商新建后进入入驻审核。仓库不进审核、不签合同。 */
     function enqueueEntryAudit(opts) {
         opts = opts || {};
@@ -2429,7 +2726,9 @@
         if (subjectType !== '门店' && subjectType !== '供应商' && subjectType !== '贸易商' && subjectType !== '服务商') {
             return null;
         }
-        var prefix = subjectType === '供应商' ? 'WF-SUP-' : (subjectType === '门店' ? 'WF-STORE-' : 'WF-TRD-');
+        var prefix = subjectType === '供应商'
+            ? 'WF-SUP-'
+            : (subjectType === '门店' ? 'WF-STORE-' : (subjectType === '服务商' ? 'WF-PRV-' : 'WF-TRD-'));
         var list = [];
         try {
             list = JSON.parse(localStorage.getItem(ENTRY_AUDIT_KEY) || '[]');
@@ -2455,6 +2754,12 @@
             storeType: opts.storeType || '',
             warehouse: opts.warehouse || '',
             bizLines: opts.bizLines || '',
+            rbfApply: opts.rbfApply || '',
+            rbfLevel: opts.rbfApply === '是' ? (opts.rbfLevel || '') : '',
+            rbfQuota: opts.rbfApply === '是' ? (opts.rbfQuota || '') : '',
+            rbfTimes: opts.rbfApply === '是' ? (opts.rbfTimes || '') : '',
+            rbfDeposit: opts.rbfApply === '是' ? (opts.rbfDeposit || '') : '',
+            rbfVoucherName: opts.rbfApply === '是' && opts.rbfDeposit === '是' ? (opts.rbfVoucherName || '') : '',
             auditStatus: '待审核',
             mdmStatus: '未生成',
             createdBy: '当前用户',
@@ -2473,12 +2778,14 @@
         readVenuePhotos: readVenuePhotos,
         enqueueEntryAudit: enqueueEntryAudit,
         entryAuditTip: ENTRY_AUDIT_TIP,
+        readRbfFromRefs: readRbfPayload,
         buildFirstArchive: buildFirstArchive,
         validateFirstArchive: validateFirstArchive,
         commitFirstArchive: function (kind, subject, bundle) {
             if (kind === 'supplier') return commitFirstSupplier(subject, bundle);
             if (kind === 'warehouse') return commitFirstWarehouse(subject, bundle);
             if (kind === 'trader') return commitFirstTrader(subject, bundle);
+            if (kind === 'provider') return commitFirstProvider(subject, bundle);
             return commitFirstStore(subject, bundle);
         },
         takeFirstStores: function () { return takeQueue(FIRST_STORE_KEY); },
@@ -2487,7 +2794,7 @@
         writeVenuePhotos: writeVenuePhotos,
         syncVenuePhotosFromOnboarding: syncVenuePhotosFromOnboarding,
         openStoreAdd: function () {
-            var bundle = createStoreFormBundle({});
+            var bundle = createStoreFormBundle({ rbfFields: true });
             hydrateArchiveWarehouseSelect(bundle.refs.warehouseSel, '', '请选择配送仓库');
             if (bundle.refs.partnerSel && !bundle.refs.partnerSel.value) {
                 bundle.refs.partnerSel.value = 'franchise';
@@ -2507,7 +2814,7 @@
                 var partnerValue = refs.partnerSel && refs.partnerSel.value;
                 var partnerLabel = partnerMap[partnerValue] || partnerValue || '—';
                 persistArchiveMaterials(refs, 'store', name);
-                enqueueEntryAudit({
+                enqueueEntryAudit(Object.assign({
                     kind: 'store',
                     source: 'PC 创建门店',
                     subjectName: selectedLabel(refs.subjectSel),
@@ -2524,7 +2831,7 @@
                     bizLines: refs.bizHidden ? refs.bizHidden.value : '',
                     region: region,
                     address: refs.addressTa ? String(refs.addressTa.value || '').trim() : ''
-                });
+                }, readRbfPayload(refs)));
                 return ENTRY_AUDIT_TIP;
             }, null, '门店');
         },
@@ -2548,14 +2855,9 @@
                 (storeId || '—') +
                 '）';
             body.appendChild(info);
-            var originalPhoneInp = txt('', originalPhone);
-            originalPhoneInp.disabled = true;
-            originalPhoneInp.setAttribute('aria-label', '原店长手机号');
-            originalPhoneInp.style.background = '#f5f5f5';
-            body.appendChild(formRow('原店长手机号', false, originalPhoneInp));
             var phoneRowWrap = smsRow();
             var phoneInp = phoneRowWrap.querySelector('input');
-            phoneInp.value = '';
+            phoneInp.value = originalPhone;
             phoneInp.placeholder = '请输入接任店长手机号';
             phoneInp.setAttribute('aria-label', '接任店长手机号');
             phoneInp.setAttribute('data-required-msg', '请输入接任店长手机号');
@@ -2574,6 +2876,11 @@
             function isPhoneChanged() {
                 return String(phoneInp.value || '').trim() !== originalPhone;
             }
+            function syncVerifyVisibility() {
+                verifyRow.style.display = isPhoneChanged() ? '' : 'none';
+            }
+            syncVerifyVisibility();
+            phoneInp.addEventListener('input', syncVerifyVisibility);
             function validatePhoneChange() {
                 var toast = function (m) {
                     if (typeof showToast === 'function') showToast(m, 'error');
@@ -2819,20 +3126,6 @@
                 },
                 '门店'
             );
-            var editBackdrop = document.querySelector('.store-archive-modal-backdrop[data-mdm-archive-form="1"]');
-            var editFooter = editBackdrop && editBackdrop.querySelector('.erp-modal__footer, .modal-footer');
-            if (editFooter) {
-                var previewBtn = document.createElement('button');
-                previewBtn.type = 'button';
-                previewBtn.className = 'erp-btn';
-                previewBtn.textContent = '预览疑似重复提示';
-                previewBtn.addEventListener('click', function () {
-                    showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
-                        if (typeof showToast === 'function') showToast('示例预览不会保存资料', 'success');
-                    });
-                });
-                editFooter.insertBefore(previewBtn, editFooter.firstChild);
-            }
             if (new URLSearchParams(window.location.search).get('previewDuplicate') === '1') {
                 showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
                     if (typeof showToast === 'function') showToast('界面预览不会保存资料', 'success');
@@ -2929,7 +3222,8 @@
                     return false;
                 }
                 if (typeof onSaved === 'function') onSaved(updated);
-            });
+                persistArchiveMaterials(bundle.refs, 'provider', payload.name);
+            }, null, '服务商');
         },
         openSupplierAdd: function () {
             var bundle = createSupplierFormBundle({ includeInboundWarehouse: true });
@@ -2959,8 +3253,7 @@
                     }
                 }
                 if (window.LFSettleCycleStore && bundle.refs && bundle.refs.readSettleCycle) {
-                    if (bundle.refs.settleTriggerSel) bundle.refs.settleTriggerSel.disabled = false;
-                    if (bundle.refs.settleCycleSel) bundle.refs.settleCycleSel.disabled = false;
+                    if (bundle.refs.enableSettleSelects) bundle.refs.enableSettleSelects();
                     window.LFSettleCycleStore.saveSupplier(supplierId, name, bundle.refs.readSettleCycle());
                 }
                 var typeMap = { brand: '品牌商', agent: '代理商', person: '个人' };
@@ -2999,7 +3292,7 @@
             var cells = tr.querySelectorAll('td');
             var supplierId = cells[0] ? cellPlainText(cells[0]) : '';
             var supplierName = cells[2] ? cellPlainText(cells[2]) : '';
-            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName);
+            var inboundWarehouse = readSupplierInboundWarehouseBinding(supplierId, supplierName) || '沪南一号仓';
             var bundle = createSupplierFormBundle({
                 includeInboundWarehouse: true,
                 initialInboundWarehouse: inboundWarehouse
@@ -3061,8 +3354,7 @@
                 var settleAfter = null;
                 if (window.LFSettleCycleStore && bundle.refs && bundle.refs.readSettleCycle) {
                     /* 禁用态 select 不进 required 校验，保存前临时启用以读值 */
-                    if (bundle.refs.settleTriggerSel) bundle.refs.settleTriggerSel.disabled = false;
-                    if (bundle.refs.settleCycleSel) bundle.refs.settleCycleSel.disabled = false;
+                    if (bundle.refs.enableSettleSelects) bundle.refs.enableSettleSelects();
                     var nextSettle = bundle.refs.readSettleCycle();
                     settleChanged = isSupplierSettleChanged(settleBefore, nextSettle);
                     window.LFSettleCycleStore.saveSupplier(

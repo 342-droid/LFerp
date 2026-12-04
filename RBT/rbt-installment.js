@@ -6,9 +6,10 @@
     var computed = Vue.computed;
     var ElMessage = octopus && octopus.ElementPlus ? octopus.ElementPlus.ElMessage : null;
     var KEY = 'rbt_installment_v3';
-    var PACKAGE_KEY = 'rbt_product_package_v1';
+    var PACKAGE_KEY = 'rbt_product_package_v2';
     var REPAY_CYCLES = ['日结'];
     var REPAY_METHODS = ['比例付'];
+    var LENG_WARN = '冷丰实收不能小于或等于0';
 
     function migrateEnumLabels(item) {
         if (!item) return false;
@@ -124,19 +125,19 @@
         return [
             {
                 code: 'FQ00001',
-                name: '生鲜周转分期',
+                name: '开业铺货日结',
                 repayCycle: '日结',
                 repayMethod: '比例付',
                 periodRatio: '10.00',
-                storeRate: '1.60',
-                traderRate: '1.20',
-                providerRate: '1.05',
+                storeRate: '1.20',
+                traderRate: '1.08',
+                providerRate: '1.02',
                 periods: [],
                 periodRates: {},
                 settleRatios: defaultSettleRatios('10.00'),
                 amountMin: '20.00',
                 amountMax: '50000',
-                packages: ['周末生鲜包'],
+                packages: ['汉言开业铺货包'],
                 creator: '王丽',
                 createdAt: '2026-08-02 10:12:00',
                 updater: '王丽',
@@ -144,13 +145,13 @@
             },
             {
                 code: 'FQ00004',
-                name: '生鲜周转周还',
+                name: '开业铺货加价',
                 repayCycle: '日结',
                 repayMethod: '比例付',
                 periodRatio: '10.00',
-                storeRate: '1.70',
-                traderRate: '1.30',
-                providerRate: '1.05',
+                storeRate: '1.20',
+                traderRate: '1.08',
+                providerRate: '1.02',
                 periods: [],
                 periodRates: {},
                 settleRatios: defaultSettleRatios('10.00'),
@@ -164,12 +165,12 @@
             },
             {
                 code: 'FQ00005',
-                name: '生鲜周转日结',
+                name: '开业铺货轻量',
                 repayCycle: '日结',
                 repayMethod: '比例付',
                 periodRatio: '10.00',
-                storeRate: '1.30',
-                traderRate: '1.10',
+                storeRate: '1.20',
+                traderRate: '1.08',
                 providerRate: '1.02',
                 periods: [],
                 periodRates: {},
@@ -184,19 +185,19 @@
             },
             {
                 code: 'FQ00002',
-                name: '肉类备货分期',
+                name: '门店形象日结',
                 repayCycle: '日结',
                 repayMethod: '比例付',
                 periodRatio: '8.00',
-                storeRate: '1.80',
-                traderRate: '1.40',
-                providerRate: '1.08',
+                storeRate: '1.20',
+                traderRate: '1.08',
+                providerRate: '1.02',
                 periods: [],
                 periodRates: {},
                 settleRatios: defaultSettleRatios('8.00'),
                 amountMin: '50.00',
                 amountMax: '100000',
-                packages: ['肉类组合包'],
+                packages: ['门店形象配置包'],
                 creator: '张宁',
                 createdAt: '2026-08-04 14:30:00',
                 updater: '张宁',
@@ -204,19 +205,19 @@
             },
             {
                 code: 'FQ00003',
-                name: '果蔬短周期',
+                name: '开业运营日结',
                 repayCycle: '日结',
                 repayMethod: '比例付',
                 periodRatio: '10.00',
-                storeRate: '1.50',
-                traderRate: '1.20',
-                providerRate: '1.04',
+                storeRate: '1.20',
+                traderRate: '1.08',
+                providerRate: '1.02',
                 periods: [],
                 periodRates: {},
                 settleRatios: defaultSettleRatios('10.00'),
                 amountMin: '5.00',
-                amountMax: '20000',
-                packages: ['果蔬尝鲜包'],
+                amountMax: '30000',
+                packages: ['开业运营服务包'],
                 creator: '李萌',
                 createdAt: '2026-08-06 11:08:00',
                 updater: '李萌',
@@ -275,26 +276,30 @@
         return '1.00';
     }
 
-    /* 示例系数按分账关系重写。只改仍停在旧示例上的记录，门店系数不动。 */
+    /* 演示产品统一为门店 1.20、贸易商 1.08、服务商 1.02。只改仍停在旧示例系数上的记录。 */
+    var DEMO_RATES = { store: '1.20', trader: '1.08', provider: '1.02' };
     var DEMO_RATE_FIX = {
-        FQ00001: { store: '1.60', trader: '1.20', provider: '1.05', previous: [['1.50', '1.40'], ['1.00', '0.60']] },
-        FQ00004: { store: '1.70', trader: '1.30', provider: '1.05', previous: [['1.60', '1.50'], ['1.00', '0.70']] },
-        FQ00005: { store: '1.30', trader: '1.10', provider: '1.02', previous: [['1.20', '1.10'], ['0.80', '0.50']] },
-        FQ00002: { store: '1.80', trader: '1.40', provider: '1.08', previous: [['1.70', '1.60'], ['1.10', '0.70']] },
-        FQ00003: { store: '1.50', trader: '1.20', provider: '1.04', previous: [['1.40', '1.30'], ['0.90', '0.60']] }
+        FQ00001: [['1.60', '1.20', '1.05'], ['1.60', '1.50', '1.40'], ['1.60', '1.00', '0.60']],
+        FQ00004: [['1.70', '1.30', '1.05'], ['1.70', '1.60', '1.50'], ['1.70', '1.00', '0.70']],
+        FQ00005: [['1.30', '1.10', '1.02'], ['1.30', '1.20', '1.10'], ['1.30', '0.80', '0.50']],
+        FQ00002: [['1.80', '1.40', '1.08'], ['1.80', '1.70', '1.60'], ['1.80', '1.10', '0.70']],
+        FQ00003: [['1.50', '1.20', '1.04'], ['1.50', '1.40', '1.30'], ['1.50', '0.90', '0.60']]
     };
 
     function migrateRateSum(item) {
-        var demo = DEMO_RATE_FIX[item.code];
-        if (demo && String(item.storeRate) === demo.store) {
+        var previous = DEMO_RATE_FIX[item.code];
+        if (previous) {
+            var store = String(item.storeRate || '');
             var trader = String(item.traderRate || '');
             var provider = String(item.providerRate || '');
-            var hit = blank(item.providerRate) || demo.previous.some(function (pair) {
-                return pair[0] === trader && pair[1] === provider;
+            var current = store === DEMO_RATES.store && trader === DEMO_RATES.trader && provider === DEMO_RATES.provider;
+            var hit = !current && previous.some(function (pair) {
+                return pair[0] === store && pair[1] === trader && (blank(provider) || pair[2] === provider);
             });
-            if (hit && (trader !== demo.trader || provider !== demo.provider)) {
-                item.traderRate = demo.trader;
-                item.providerRate = demo.provider;
+            if (hit) {
+                item.storeRate = DEMO_RATES.store;
+                item.traderRate = DEMO_RATES.trader;
+                item.providerRate = DEMO_RATES.provider;
                 return true;
             }
         }
@@ -305,24 +310,44 @@
         return false;
     }
 
-    /* 按商品金额 10000 试算三方分账，方便配置时对照。 */
+    /* 新增、编辑里按商品包金额 50000 试算，和结算测算同一套口径。 */
     function ratePreview(form) {
-        var rule = '门店实付 = 商品金额 × 门店结算系数；贸易商所得 = 商品金额 × 贸易商结算系数；差额归冷丰，服务商按系数超出 1 的部分从冷丰差额计提。';
+        var rule = '冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。服务费 = 总金额 − 商品金额。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 服务费。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。';
         if (!form || !validDecimal(form.storeRate) || !validDecimal(form.traderRate) || !validDecimal(form.providerRate)) return rule;
-        var goods = 10000;
-        var storePay = goods * Number(form.storeRate);
-        var traderPay = goods * Number(form.traderRate);
-        var gap = storePay - traderPay;
-        var providerPay = goods * (Number(form.providerRate) - 1);
-        var lengfeng = gap - providerPay;
+        var api = window.RbtDemandData;
+        var quote = api && typeof api.packageQuote === 'function'
+            ? api.packageQuote(50000, form.storeRate, form.traderRate, form.providerRate)
+            : null;
+        if (!quote) return rule;
         function yuan(value) {
-            return value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
-        return '按商品金额 10,000 元试算：门店实付 ' + yuan(storePay) +
-            '，贸易商所得 ' + yuan(traderPay) +
-            '，冷丰差额 ' + yuan(gap) +
-            '，服务商计提 ' + yuan(providerPay) +
-            '，冷丰实得 ' + yuan(lengfeng) + '。';
+        /* 冷丰系数小于等于 0 时算不出金额；算得出但冷丰实收小于等于 0 时，试算数字仍展示，并跟上提示。 */
+        if (quote.blocked) return LENG_WARN;
+        var sentence = '按商品包金额 50,000 元试算：商品金额 ' + yuan(quote.goods) +
+            '，服务费 ' + yuan(quote.fee) +
+            '，总金额 ' + yuan(quote.total) +
+            '，贸易商应付 ' + yuan(quote.paid) +
+            '，贸易商应收 ' + yuan(quote.receive) +
+            '，贸易商收益 ' + yuan(quote.profit) +
+            '，冷丰应收 ' + yuan(quote.lengfengReceive) +
+            '，服务商实收 ' + yuan(quote.providerPay) +
+            '，冷丰实收 ' + yuan(quote.lengfeng) + '。';
+        if (!(Number(quote.lengfeng) > 0)) sentence += LENG_WARN;
+        return sentence;
+    }
+
+    /* 试算说明里只把「冷丰实收不能小于或等于0」标红，前后的金额说明保持原色。 */
+    function tipParts(text) {
+        var raw = text == null ? '' : String(text);
+        if (!raw || raw.indexOf(LENG_WARN) < 0) return [{ text: raw, warn: false }];
+        var chunks = raw.split(LENG_WARN);
+        var parts = [];
+        chunks.forEach(function (chunk, index) {
+            if (chunk) parts.push({ text: chunk, warn: false });
+            if (index < chunks.length - 1) parts.push({ text: LENG_WARN, warn: true });
+        });
+        return parts;
     }
 
     /* 旧单值结算系数迁成门店/贸易商/服务商；旧费率区间仍先按期插值。 */
@@ -409,8 +434,16 @@
                 exists[item.code] = true;
                 changed = true;
             });
+            var packageRename = { '周末生鲜包': '汉言开业铺货包', '肉类组合包': '门店形象配置包', '果蔬尝鲜包': '开业运营服务包' };
             list.forEach(function (item) {
                 if (!item) return;
+                if (Array.isArray(item.packages)) {
+                    var nextPackages = item.packages.map(function (name) { return packageRename[name] || name; });
+                    if (nextPackages.join('\n') !== item.packages.join('\n')) {
+                        item.packages = nextPackages;
+                        changed = true;
+                    }
+                }
                 if (migrateEnumLabels(item)) changed = true;
                 if (dropFixedPay(item)) changed = true;
                 if (item.repayMethod === '比例付') {
@@ -459,12 +492,21 @@
                     item.repayCycle = '日结';
                     changed = true;
                 }
-                if (item.name === '生鲜周转日付') {
-                    item.name = '生鲜周转日结';
+                var productRename = {
+                    FQ00001: { '生鲜周转分期': '开业铺货日结' },
+                    FQ00004: { '生鲜周转周还': '开业铺货加价', '生鲜周转比例付': '开业铺货加价' },
+                    FQ00005: { '生鲜周转日结': '开业铺货轻量', '生鲜周转日付': '开业铺货轻量' },
+                    FQ00002: { '肉类备货分期': '门店形象日结' },
+                    FQ00003: { '果蔬短周期': '开业运营日结' }
+                };
+                var nextName = productRename[item.code] && productRename[item.code][item.name];
+                if (nextName) {
+                    item.name = nextName;
                     changed = true;
                 }
                 if (migratePeriodRates(item)) changed = true;
                 if (applyDemoAmountFloor(item)) changed = true;
+                if (applyOpsPackageCeiling(item)) changed = true;
                 if (ensureLogs(item)) changed = true;
             });
             /* 同一商品包可挂多条分期，但同一结算周期+结算方式只能保留最早一条上的关联。 */
@@ -508,6 +550,15 @@
         return true;
     }
 
+    /* 开业运营服务包商品金额是 30000，货款上限仍停在 20000 时整包下不了单。 */
+    function applyOpsPackageCeiling(item) {
+        if (!item || item.code !== 'FQ00003') return false;
+        var max = String(item.amountMax == null ? '' : item.amountMax);
+        if (max !== '20000' && max !== '20000.00') return false;
+        item.amountMax = '30000';
+        return true;
+    }
+
     function write(list) {
         sessionStorage.setItem(KEY, JSON.stringify(list));
     }
@@ -529,7 +580,7 @@
                 return list.filter(function (item) { return item && item.enabled !== false; }).map(function (item) { return item.name; }).filter(Boolean);
             }
         } catch (e) {}
-        return ['周末生鲜包', '肉类组合包', '果蔬尝鲜包'];
+        return ['汉言开业铺货包', '门店形象配置包', '开业运营服务包'];
     }
 
     function packageText(row) {
@@ -628,6 +679,9 @@
                 return false;
             });
             return found;
+        },
+        list: function () {
+            return read().filter(function (item) { return item && item.enabled !== false; });
         }
     };
 
@@ -645,7 +699,7 @@
                 return channels;
             }
             var calcForm = ref({
-                goods: '10000', storeRate: '', traderRate: '', providerRate: '',
+                goods: '50000', storeRate: '', traderRate: '', providerRate: '',
                 channels: emptyCalcChannels(), posPick: '', posNewTurnover: '', posNewRatio: '', posSubs: []
             });
             var posSubPick = ref('');
@@ -888,7 +942,7 @@
                     rateRange: rateText(current),
                     settleRatios: current.settleRatios || [],
                     amountRange: amountText(current),
-                    packages: packageText(current),
+                    packageNames: Array.isArray(current.packages) ? current.packages.filter(Boolean) : [],
                     creator: show(current.creator),
                     createdAt: show(current.createdAt),
                     updater: show(current.updater),
@@ -995,13 +1049,12 @@
                         ElMessage.error('服务商结算系数不能低于1');
                         return false;
                     }
-                    if (rateCents(values.traderRate) > rateCents(values.storeRate)) {
-                        ElMessage.error('贸易商结算系数不能大于门店结算系数');
-                        return false;
-                    }
-                    /* 服务商计提 = 商品金额 × (服务商系数 - 1)，不能超过冷丰差额 = 商品金额 × (门店系数 - 贸易商系数)。 */
-                    if (rateCents(values.providerRate) - 100 > rateCents(values.storeRate) - rateCents(values.traderRate)) {
-                        ElMessage.error('服务商计提不能超过冷丰差额');
+                    var quoteApi = window.RbtDemandData;
+                    var quote = quoteApi && typeof quoteApi.packageQuote === 'function'
+                        ? quoteApi.packageQuote(50000, values.storeRate, values.traderRate, values.providerRate)
+                        : null;
+                    if (!quote || quote.blocked || !(Number(quote.lengfeng) > 0)) {
+                        ElMessage.error(LENG_WARN);
                         return false;
                     }
                     var ratioApi = window.RbtSettleRatio;
@@ -1337,13 +1390,19 @@
                 if (storeOk && store < 1) notes.push('门店结算系数不能低于1');
                 if (traderOk && trader < 1) notes.push('贸易商结算系数不能低于1');
                 if (providerOk && provider < 1) notes.push('服务商结算系数不能低于1');
-                if (storeOk && traderOk && trader > store) notes.push('贸易商结算系数不能大于门店结算系数');
-                var storePay = goodsOk && storeOk ? goods * store : null;
-                var traderPay = goodsOk && traderOk ? goods * trader : null;
-                var gap = storePay != null && traderPay != null ? storePay - traderPay : null;
-                var providerPay = goodsOk && providerOk ? goods * (provider - 1) : null;
-                if (gap != null && providerPay != null && providerPay > gap + 0.000001) notes.push('服务商计提不能超过冷丰差额');
-                var lengfeng = gap != null && providerPay != null ? gap - providerPay : null;
+                var quote = goodsOk && storeOk && traderOk && providerOk && window.RbtDemandData && typeof window.RbtDemandData.packageQuote === 'function'
+                    ? window.RbtDemandData.packageQuote(goods, form.storeRate, form.traderRate, form.providerRate)
+                    : null;
+                if (quote && (quote.blocked || !(Number(quote.lengfeng) > 0))) notes.push(LENG_WARN);
+                var quotedGoods = quote && !quote.blocked ? quote.goods : null;
+                var fee = quote && !quote.blocked ? quote.fee : null;
+                var total = quote && !quote.blocked ? quote.total : null;
+                var paid = quote && !quote.blocked ? quote.paid : null;
+                var receive = quote && !quote.blocked ? quote.receive : null;
+                var profit = quote && !quote.blocked ? quote.profit : null;
+                var providerPay = quote && !quote.blocked ? quote.providerPay : null;
+                var lengfengReceive = quote && !quote.blocked ? quote.lengfengReceive : null;
+                var lengfeng = quote && !quote.blocked ? quote.lengfeng : null;
                 var daily = null;
                 var split = posSplit();
                 if (split.overflow) notes.push('二级渠道到账合计不能超过 POS 当日实际到账');
@@ -1365,12 +1424,16 @@
                     var subDue = posSubDue(row);
                     if (subDue != null) daily = (daily || 0) + subDue;
                 });
-                var days = storePay != null && daily > 0 ? (storePay / daily).toFixed(2) + ' 天' : '—';
+                var days = total != null && daily > 0 ? (total / daily).toFixed(2) + ' 天' : '—';
                 return {
-                    storePay: yuanText(storePay),
-                    traderPay: yuanText(traderPay),
-                    gap: yuanText(gap),
+                    goods: yuanText(quotedGoods),
+                    fee: yuanText(fee),
+                    total: yuanText(total),
+                    paid: yuanText(paid),
+                    receive: yuanText(receive),
+                    profit: yuanText(profit),
                     providerPay: yuanText(providerPay),
+                    lengfengReceive: yuanText(lengfengReceive),
                     lengfeng: yuanText(lengfeng),
                     daily: yuanText(daily),
                     days: days,
@@ -1432,6 +1495,7 @@
                 toggleEnabled: toggleEnabled,
                 beforeSubmit: beforeSubmit,
                 ratePreview: ratePreview,
+                tipParts: tipParts,
                 addInstallment: addInstallment,
                 updateInstallment: updateInstallment,
                 refreshTable: refreshTable

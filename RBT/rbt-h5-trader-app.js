@@ -4,8 +4,8 @@
     var tab = 'hall';
     var screen = 'home';
     var hallFilter = 'pending';
+    var detailCode = '';
     var signCode = '';
-    var signSummaryOpen = false;
     var collectFilter = 'open';
     var collectCode = '';
     var fundTab = 'base';
@@ -16,6 +16,19 @@
     var bizTo = '';
     var bizFocusDate = '';
     var bizPreset = '';
+    var overviewMode = '30';
+    var overviewFrom = '';
+    var overviewTo = '';
+    var walletPane = 'main';
+    var walletMethod = '';
+    var walletSheet = '';
+    var walletBind = { cardNo: '', bankId: '', phone: '', sms: '', sheet: '', modal: '' };
+    var walletTab = 'all';
+    var walletRange = '30';
+    var walletFrom = '';
+    var walletTo = '';
+    var walletTimeOpen = false;
+    var walletDraft = '';
 
     function esc(value) {
         return String(value == null ? '' : value)
@@ -31,6 +44,10 @@
         var phone = document.getElementById('rbtH5Phone');
         if (phone && phone.classList.contains('is-app')) {
             if (title) title.textContent = text || '收款';
+        } else if (title) {
+            title.textContent = screen === 'hall'
+                ? '需求大厅'
+                : (screen === 'detail' ? '需求详情' : (screen === 'sign' ? '合同签署' : (text || '贸易商端')));
         }
         if (head) head.textContent = text || '';
     }
@@ -39,9 +56,12 @@
     function backTarget() {
         if (!account) return '';
         if (screen === 'collect-bill') return 'collect';
+        if (screen === 'detail') return 'hall-back';
         if (screen === 'sign') return 'hall';
         if (screen === 'password') return 'mine';
-        if (screen === 'collect' || screen === 'hall') return 'home';
+        if (screen === 'wallet' && walletPane === 'bind') return 'wallet-recharge';
+        if (screen === 'wallet' && walletPane !== 'main') return 'wallet-main';
+        if (screen === 'collect' || screen === 'hall' || screen === 'wallet') return 'home';
         return '';
     }
 
@@ -52,9 +72,32 @@
     }
 
     function goBack(target) {
+        if (target === 'wallet-recharge') {
+            walletPane = 'recharge';
+            walletSheet = '';
+            screen = 'wallet';
+            tab = 'hall';
+            render();
+            return;
+        }
+        if (target === 'wallet-main') {
+            walletPane = 'main';
+            screen = 'wallet';
+            tab = 'hall';
+            render();
+            return;
+        }
+        if (target === 'hall-back') {
+            screen = 'hall';
+            tab = 'hall';
+            render();
+            return;
+        }
         screen = target || 'home';
         if (screen === 'hall') hallFilter = 'accepted';
-        if (screen === 'collect') collectFilter = collectFilter === 'closed' ? 'closed' : 'open';
+        if (screen === 'collect' && collectFilter !== 'board') {
+            collectFilter = collectFilter === 'closed' ? 'closed' : 'open';
+        }
         tab = screen === 'mine' || screen === 'password' ? 'mine' : 'hall';
         render();
     }
@@ -129,11 +172,12 @@
         });
     }
 
-    function skuText(item) {
-        return (item.skus || []).map(function (sku) {
-            var name = sku.name || sku.code || '';
-            return sku.qty != null && sku.qty !== '' ? name + '×' + sku.qty : name;
-        }).filter(Boolean).join('、') || '—';
+    function lineAmount(line) {
+        var qty = Number(line && line.qty);
+        var price = Number(line && line.salePrice);
+        if (!isFinite(qty) || qty < 1) qty = 1;
+        if (!isFinite(price)) return '—';
+        return yuanText((Math.round(price * qty * 100) / 100).toFixed(2));
     }
 
     function centsOf(value) {
@@ -150,19 +194,24 @@
         return sign + Math.floor(abs / 100) + '.' + String(abs % 100).padStart(2, '0');
     }
 
-    /* 大厅总金额用需求单的贸易商应收，服务费按这个总金额减商品金额。 */
+    /* 大厅收益 = 应收 − 应付。应付是确认签约时要支付并冻结的金额，等于商品金额。应收等于需求总金额，即商品金额 × 贸易商系数。 */
     function hallAmounts(item) {
         var goods = item && item.goodsAmount ? String(item.goodsAmount) : '';
-        var api = window.RbtDemandData;
-        var pack = api && typeof api.receivables === 'function' ? api.receivables(item) : null;
-        var total = pack && pack.trader ? String(pack.trader) : '';
         var goodsCents = centsOf(goods);
-        var totalCents = centsOf(total);
-        var fee = goodsCents == null || totalCents == null ? '' : fromCents(totalCents - goodsCents);
+        var totalCents = centsOf(item && item.amount);
+        if (totalCents == null && goodsCents != null) {
+            var api = window.RbtDemandData;
+            var rates = api && typeof api.settlementRates === 'function' ? api.settlementRates(item) : null;
+            var traderPts = rates && rates.trader ? Math.round(Number(rates.trader) * 100) : null;
+            if (traderPts > 0) totalCents = Math.round(goodsCents * traderPts / 100);
+        }
+        var receive = totalCents != null ? fromCents(totalCents) : '';
+        var profit = goodsCents != null && totalCents != null ? fromCents(totalCents - goodsCents) : '';
         return {
             goods: goods || '—',
-            fee: fee || '—',
-            total: total || '—'
+            paid: goods || '—',
+            profit: profit || '—',
+            total: receive || '—'
         };
     }
 
@@ -184,40 +233,129 @@
                 '<button type="button" class="rbt-hall-card__btn" data-confirm-deal="' + code + '">确认签约</button>';
         }
         if (item.status === '待签署') return '<button type="button" class="rbt-hall-card__btn" data-sign="' + code + '">去签署</button>';
-        if (item.status === '待付款') {
-            return '<button type="button" class="rbt-hall-card__btn is-ghost" data-pay-offline="' + code + '">线下支付</button>' +
-                '<button type="button" class="rbt-hall-card__btn" data-pay-online="' + code + '">在线支付</button>';
+        return '';
+    }
+
+    function hallStatus(item, accepted) {
+        var status = accepted ? (item.status || '已接单') : '待接单';
+        var statusClass = status === '已完成' ? ' is-done' : (status === '已作废' || status === '已驳回' ? ' is-off' : '');
+        return { text: status, className: statusClass };
+    }
+
+    function hallSummary(item, accepted) {
+        var status = hallStatus(item, accepted);
+        var amounts = hallAmounts(item);
+        return '<article class="rbt-hall-card">' +
+            '<div class="rbt-hall-card__top"><h2 class="rbt-hall-card__name">' + esc(item.storeName || '—') + '</h2>' +
+            '<span class="rbt-hall-card__status' + status.className + '">' + esc(status.text) + '</span></div>' +
+            '<p class="rbt-hall-card__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageName || '—') + ' ' + esc(item.packageCode || '—') + '</p>' +
+            '<div class="rbt-hall-card__total"><span>收益</span><b>' + esc(yuanText(amounts.profit)) + '</b></div>' +
+            '<div class="rbt-hall-card__grid">' +
+            hallCell('应付', yuanText(amounts.paid)) +
+            hallCell('应收', yuanText(amounts.total)) +
+            hallCell('结算周期', item.repayCycle || '—') +
+            hallCell('结算方式', item.repayMethod || '—') +
+            '</div>';
+    }
+
+    function renderHallCard(item, accepted) {
+        var actions = hallActions(item, accepted);
+        var code = esc(item && item.code || '');
+        return hallSummary(item, accepted).replace(
+            '<article class="rbt-hall-card">',
+            '<article class="rbt-hall-card" data-demand="' + code + '">'
+        ) +
+            (actions ? '<div class="rbt-hall-card__foot">' + actions + '</div>' : '') +
+            '</article>';
+    }
+
+    function renderHallSkus(item) {
+        var lines = (item && item.skus) || [];
+        if (!lines.length) return '<p class="rbt-hall-sheet__empty">暂无商品</p>';
+        return lines.map(function (line) {
+            var qty = Number(line && line.qty);
+            if (!isFinite(qty) || qty < 1) qty = 1;
+            var price = line && line.salePrice != null && line.salePrice !== '' ? yuanText(line.salePrice) : '—';
+            return '<div class="rbt-hall-sku">' +
+                '<div class="rbt-hall-sku__main"><strong>' + esc((line && (line.name || line.code)) || '—') + '</strong>' +
+                '<p>' + esc((line && line.code) || '—') + '</p></div>' +
+                '<div class="rbt-hall-sku__side"><b>' + esc(lineAmount(line)) + '</b><span>x' + qty + ' ' + esc(price) + '</span></div>' +
+                '</div>';
+        }).join('');
+    }
+
+    /* 比例付不展示结算比例。其他结算方式在详情里展示期数。 */
+    function renderHallSettle(item) {
+        if (item && item.repayMethod && item.repayMethod !== '比例付') {
+            return '<section class="rbt-hall-sheet"><h3>结算期数</h3>' +
+                '<p class="rbt-hall-sheet__text">' + esc(item.repayPeriod || '—') + '期</p></section>';
         }
         return '';
     }
 
-    function renderHallCard(item, accepted) {
-        var status = accepted ? (item.status || '已接单') : '待接单';
-        var statusClass = status === '已完成' ? ' is-done' : (status === '已作废' || status === '已驳回' ? ' is-off' : '');
-        var amounts = hallAmounts(item);
-        var ratio = item.repayMethod === '比例付' ? ratioText(item) : '';
-        var extra = ratio && ratio !== '—'
-            ? '<div class="rbt-hall-card__block"><span>结算比例</span><p>' + esc(ratio) + '</p></div>'
-            : (item.repayMethod && item.repayMethod !== '比例付'
-                ? '<div class="rbt-hall-card__block"><span>结算期数</span><p>' + esc(item.repayPeriod || '—') + '期</p></div>'
-                : '');
-        var actions = hallActions(item, accepted);
-        return '<article class="rbt-hall-card">' +
-            '<div class="rbt-hall-card__top"><h2 class="rbt-hall-card__name">' + esc(item.storeName || '—') + '</h2>' +
-            '<span class="rbt-hall-card__status' + statusClass + '">' + esc(status) + '</span></div>' +
-            '<p class="rbt-hall-card__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageName || '—') + ' ' + esc(item.packageCode || '—') + '</p>' +
-            '<div class="rbt-hall-card__total"><span>总金额</span><b>' + esc(yuanText(amounts.total)) + '</b></div>' +
-            '<div class="rbt-hall-card__grid">' +
-            hallCell('商品金额', yuanText(amounts.goods)) +
-            hallCell('服务费', yuanText(amounts.fee)) +
-            hallCell('结算周期', item.repayCycle || '—') +
-            hallCell('结算方式', item.repayMethod || '—') +
-            '</div>' +
-            '<div class="rbt-hall-card__block"><span>商品</span><p>' + esc(skuText(item)) + '</p></div>' +
-            extra +
-            '<div class="rbt-hall-card__foot"><div class="rbt-hall-card__time"><p>创建时间 ' + esc(item.createdAt || '—') + '</p>' +
-            (accepted ? '<p>接单时间 ' + esc(item.acceptedAt || '—') + '</p>' : '') +
-            '</div><div class="rbt-hall-card__actions">' + actions + '</div></div></article>';
+    /* 待签署及之后展示关联合同；已签署可查看正文，待签署可去签署。 */
+    function hallContractStatusClass(status) {
+        if (status === '已签署') return ' is-done';
+        if (status === '已作废') return ' is-off';
+        return '';
+    }
+
+    function renderHallContracts(item) {
+        var api = window.RbtDemandData;
+        if (!item || !api || typeof api.signContracts !== 'function') return '';
+        if (typeof api.hasContractStatus === 'function' && !api.hasContractStatus(item.status) && !item.contractsVoided) {
+            return '';
+        }
+        var contracts = api.signContracts(item) || [];
+        if (!contracts.length) {
+            return '<section class="rbt-hall-sheet"><h3>关联合同</h3>' +
+                '<p class="rbt-hall-sheet__empty">暂无关联合同</p></section>';
+        }
+        var canSign = item.status === '待签署';
+        var rows = contracts.map(function (contract) {
+            var status = (contract && contract.signStatus) || '待签署';
+            var openable = status === '已签署';
+            var signable = status === '待签署' && canSign;
+            var clickable = openable || signable;
+            var tag = clickable ? 'button' : 'div';
+            var attrs = openable
+                ? ' type="button" class="rbt-hall-contract" data-contract-open="' + esc(contract.key) + '"'
+                : (signable
+                    ? ' type="button" class="rbt-hall-contract" data-sign="' + esc(item.code) + '"'
+                    : ' class="rbt-hall-contract is-static"');
+            return '<' + tag + attrs + '>' +
+                '<span class="rbt-hall-contract__name">' + esc((contract && contract.name) || '合同') + '</span>' +
+                '<span class="rbt-hall-contract__status' + hallContractStatusClass(status) + '">' + esc(status) + '</span>' +
+                (clickable ? '<span class="rbt-hall-contract__chev" aria-hidden="true">›</span>' : '') +
+                '</' + tag + '>';
+        }).join('');
+        return '<section class="rbt-hall-sheet"><h3>关联合同</h3>' + rows + '</section>';
+    }
+
+    function renderHallDetail(item) {
+        var accepted = !!(item.traderName && item.traderName === traderName());
+        return hallSummary(item, accepted) +
+            '<p class="rbt-hall-card__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
+            (accepted && item.acceptedAt
+                ? '<p class="rbt-hall-card__meta">接单时间 ' + esc(item.acceptedAt) + '</p>'
+                : '') +
+            '</article>' +
+            '<section class="rbt-hall-sheet"><h3>商品明细</h3>' + renderHallSkus(item) + '</section>' +
+            renderHallContracts(item) +
+            renderHallSettle(item);
+    }
+
+    function demandByCode(code) {
+        if (!code) return null;
+        var found = null;
+        demandRows().some(function (item) {
+            if (item && item.code === code) {
+                found = item;
+                return true;
+            }
+            return false;
+        });
+        return found;
     }
 
     function syncHomeChrome() {
@@ -226,7 +364,7 @@
         var on = tab === 'hall' && screen === 'home';
         if (phone) {
             phone.classList.toggle('is-home', on);
-            phone.classList.toggle('is-hall', screen === 'hall');
+            phone.classList.toggle('is-hall', screen === 'hall' || screen === 'detail');
             phone.classList.toggle('is-sign', screen === 'sign');
         }
         if (scroll) scroll.classList.toggle('is-home', on);
@@ -254,32 +392,15 @@
             '<button type="button" class="rbt-h5-tool" data-entry="collect">' +
             '<span class="rbt-h5-tool__icon" style="background:' + orange + '">' + hall + '</span>' +
             '<span>收款</span></button>' +
+            '<button type="button" class="rbt-h5-tool" data-entry="wallet">' +
+            '<span class="rbt-h5-tool__icon" style="background:' + orange + '">' +
+            svgIcon('<rect x="3" y="6" width="18" height="13" rx="2" stroke="#fff" stroke-width="1.6"/><path d="M3 10h18" stroke="#fff" stroke-width="1.6"/><circle cx="16.5" cy="14.5" r="1.2" fill="#fff"/>') +
+            '</span><span>钱包</span></button>' +
             '</div></section></div>';
     }
 
-    function ratioPercent(value) {
-        var num = Number(String(value == null ? '' : value).replace('%', ''));
-        if (!isFinite(num)) return '';
-        return num.toFixed(2) + '%';
-    }
-
-    /* 基础信息只列渠道和比例，不带「默认比例」和类目。 */
-    function ratioText(item) {
-        var api = window.RbtSettleRatio;
-        if (item && item.repayMethod === '比例付' && api && typeof api.viewOf === 'function') {
-            var view = api.viewOf(item) || [];
-            var text = view.map(function (channel) {
-                var percent = ratioPercent(channel.fallback);
-                return percent ? (channel.channel + ' ' + percent) : '';
-            }).filter(Boolean).join('；');
-            if (text) return text;
-        }
-        var period = item && item.repayPeriod ? ratioPercent(item.repayPeriod) : '';
-        return period || (item && item.repayPeriod ? String(item.repayPeriod) : '—');
-    }
-
     function phaseLabel(status) {
-        if (status === '门店付款中' || status === '还款中') return '履约中';
+        if (status === '门店付款中' || status === '还款中') return '付款中';
         return status || '—';
     }
 
@@ -288,12 +409,12 @@
         return '¥' + value;
     }
 
-    /* 已结款是已经结清的营业日拆给贸易商的金额。最近一天结算单未确定，明细行仍记待结款。 */
+    /* 已结款是门店已经到账、整笔记给贸易商的金额。已冻结和在途仍是待结款。最近一天结算单未确定，明细行仍记待结款。
+       结款不按渠道拆开：同一天多渠道合成一笔。平台服务费、服务商服务费在划转时一次结清，不进这里。 */
     function traderSettled(item) {
         var daily = window.RbtDailyFulfill;
         var rows = daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(item) : [];
         if (!rows.length) return { total: '', pending: '', shares: [] };
-        var latest = '';
         var facts = {};
         if (typeof daily.daysOf === 'function') {
             daily.daysOf(item).forEach(function (row) {
@@ -308,37 +429,101 @@
                 time: row.time || fact.time || '',
                 channel: row.channel,
                 kind: row.kind || '',
-                amount: row.trader,
+                amount: manual ? row.trader : (fact.actual || fact.due || row.trader),
                 turnover: manual ? '' : (fact.turnover || ''),
                 commission: manual ? '' : (fact.commission || ''),
                 ratio: manual ? '' : (fact.ratio || ''),
                 actual: fact.actual || fact.due || '',
-                payMethod: fact.payMethod || ''
+                payMethod: fact.payMethod || '',
+                fundStatus: manual ? 'arrived' : (fact.fundStatus || '')
             };
-        }).filter(function (row) {
+        });
+        if (typeof daily.failedRows === 'function') {
+            daily.failedRows(item).forEach(function (row) {
+                shares.push({
+                    date: row.date,
+                    time: row.time || '',
+                    channel: row.channel,
+                    kind: 'manual',
+                    amount: row.due || '',
+                    turnover: '',
+                    payMethod: row.payMethod || '',
+                    fundStatus: 'failed',
+                    stage: 'failed'
+                });
+            });
+        }
+        shares = shares.filter(function (row) {
             if (row.kind !== 'manual') return true;
             return Math.round(Number(row.amount) * 100) > 0;
         });
-        shares.forEach(function (row) {
-            if (row.kind === 'manual') return;
-            if (row.date > latest) latest = row.date;
-        });
-        var done = item && item.status === '已完成';
         var settledCents = 0;
         var pendingCents = 0;
         shares.forEach(function (row) {
             var cents = Math.round(Number(row.amount) * 100);
             if (!isFinite(cents)) cents = 0;
-            /* 一键履约已经付过，按结算系数拆完即已结款。最近一个营业日仍等结算单。 */
-            row.stage = !done && row.kind !== 'manual' && row.date === latest ? 'pending' : 'due';
+            if (row.fundStatus === 'failed') {
+                row.stage = 'failed';
+                return;
+            }
+            var open = row.fundStatus === 'inflight' || row.fundStatus === 'frozen' || row.fundStatus === 'missing' || row.fundStatus === 'pending_freeze';
+            row.stage = row.kind !== 'manual' && open ? 'pending' : 'due';
             if (row.stage === 'pending') pendingCents += cents;
             else settledCents += cents;
         });
         return {
             total: (settledCents / 100).toFixed(2),
-            pending: done ? '' : (pendingCents / 100).toFixed(2),
-            shares: shares
+            pending: (pendingCents / 100).toFixed(2),
+            shares: mergeWalletShares(shares)
         };
+    }
+
+    /* 同一天的 POS、商城、直播合成一笔佣金余额结款。一键付款仍单独成行。 */
+    function mergeWalletShares(rows) {
+        var grouped = {};
+        var order = [];
+        rows.forEach(function (row) {
+            if (!row || row.kind === 'manual') {
+                order.push(row);
+                return;
+            }
+            var key = row.date || '';
+            if (!grouped[key]) {
+                grouped[key] = {
+                    date: row.date,
+                    time: row.time || '',
+                    kind: '',
+                    amountCents: 0,
+                    turnoverCents: 0,
+                    commissionCents: 0,
+                    actualCents: 0,
+                    stage: row.stage || 'due'
+                };
+                order.push(grouped[key]);
+            }
+            var bucket = grouped[key];
+            bucket.amountCents += centsOf(row.amount) || 0;
+            bucket.turnoverCents += centsOf(row.turnover) || 0;
+            bucket.commissionCents += centsOf(row.commission) || 0;
+            bucket.actualCents += centsOf(row.actual) || 0;
+            if (row.stage === 'pending') bucket.stage = 'pending';
+        });
+        return order.map(function (row) {
+            if (!row || row.kind === 'manual') return row;
+            return {
+                date: row.date,
+                time: row.time,
+                channel: '',
+                kind: '',
+                amount: fromCents(row.amountCents),
+                turnover: fromCents(row.turnoverCents),
+                commission: fromCents(row.commissionCents),
+                ratio: '',
+                actual: fromCents(row.actualCents),
+                payMethod: '营业收入',
+                stage: row.stage
+            };
+        });
     }
 
     var TRADER_ACCOUNTS = {
@@ -360,18 +545,11 @@
         var settled = traderSettled(item);
         var settledText = settled.total;
         var pending = pendingOf(amounts.total, settledText);
-        /* 已结束的单已经结清：已结款等于应收，待结款为 0。 */
-        if (closedBid(item)) {
-            var due = centsOf(amounts.total);
-            if (due != null) {
-                settledText = fromCents(due);
-                pending = fromCents(0);
-            }
-        }
         return {
             receivable: amounts.total,
             goods: amounts.goods,
-            fee: amounts.fee,
+            paid: amounts.paid,
+            profit: amounts.profit,
             settled: settledText,
             pending: pending,
             shares: settled.shares,
@@ -379,13 +557,14 @@
         };
     }
 
+    /* 作废只发生在待接单、待确认签约、待重新确认、待签署。驳回也停在生成付款主单之前。这两种没有付款主单，不进收款。 */
     function closedBid(item) {
-        return item && (item.status === '已完成' || item.status === '已作废' || item.status === '已驳回');
+        return item && item.status === '已完成';
     }
 
-    /* 收款列表的跟进中只放履约中。待确认签约、待签署、待付款不在这里。 */
+    /* 付款单在进入发货中时生成。付款中包含发货中、门店付款中、还款中。待确认签约、待签署不在这里。 */
     function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
+        return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中');
     }
 
     function collectDemands(closed) {
@@ -406,27 +585,220 @@
         return any ? fromCents(total) : '';
     }
 
+    function collectTabs() {
+        function tab(id, label) {
+            return '<button type="button" data-collect-view="' + id + '"' +
+                (collectFilter === id ? ' class="is-on"' : '') + '>' + label + '</button>';
+        }
+        return '<div class="rbt-fund__tabs" role="tablist">' +
+            tab('open', '付款中') + tab('closed', '已完成') + tab('board', '数据总览') +
+            '</div>';
+    }
+
+    /* 付款子单：同一张付款主单、同一天的自动扣款合成一笔；手动付款单独一笔。结款失败也是一笔子单。 */
+    function settleShares(item) {
+        return (fundOf(item).shares || []).filter(function (share) {
+            return centsOf(share.amount) != null;
+        });
+    }
+
+    /* 子单状态只有结款结果，和结款卡片一致：已结款、在途、结款失败。没有待签署、付款中、已完成。 */
+    function shareState(share) {
+        if (share.stage === 'failed' || share.fundStatus === 'failed') return 'failed';
+        if (share.stage === 'pending') return 'pending';
+        return 'due';
+    }
+
+    function tallyShares(items) {
+        var stat = {
+            count: 0,
+            due: 0, pending: 0, failed: 0,
+            dueCents: 0, pendingCents: 0, failedCents: 0,
+            auto: 0, manual: 0,
+            autoCents: 0, manualCents: 0
+        };
+        items.forEach(function (item) {
+            settleShares(item).forEach(function (share) {
+                var cents = centsOf(share.amount) || 0;
+                var state = shareState(share);
+                stat.count += 1;
+                stat[state] += 1;
+                stat[state + 'Cents'] += cents;
+                if (share.kind === 'manual') {
+                    stat.manual += 1;
+                    stat.manualCents += cents;
+                } else {
+                    stat.auto += 1;
+                    stat.autoCents += cents;
+                }
+            });
+        });
+        return stat;
+    }
+
+    function packFunds(items) {
+        var funds = items.map(function (item) { return fundOf(item); });
+        var count = 0;
+        items.forEach(function (item) {
+            count += settleShares(item).length;
+        });
+        return {
+            orders: items.length,
+            shares: count,
+            receivable: sumMoney(funds, 'receivable'),
+            settled: sumMoney(funds, 'settled'),
+            pending: sumMoney(funds, 'pending')
+        };
+    }
+
+    function pendingText(value, kind) {
+        if (value) return yuan(value);
+        if (kind === 'paying' || kind === 'other') return '未产生';
+        if (kind === 'closed' || kind === 'done' || kind === 'void' || kind === 'reject') return '无';
+        return '—';
+    }
+
+    function moneyMetrics(pack, kind) {
+        return '<div><span>应收</span><b>' + esc(pack.receivable ? yuan(pack.receivable) : '—') + '</b></div>' +
+            '<div><span>已结款</span><b>' + esc(pack.settled ? yuan(pack.settled) : '未产生') + '</b></div>' +
+            '<div><span>待结款</span><b>' + esc(pendingText(pack.pending, kind)) + '</b></div>';
+    }
+
+    function boardMetrics(pack, kind) {
+        return '<div class="rbt-board-metrics">' +
+            '<div><span>付款单</span><b>' + pack.orders + ' 笔</b></div>' +
+            '<div><span>子单</span><b>' + pack.shares + ' 笔</b></div>' +
+            moneyMetrics(pack, kind) +
+            '</div>';
+    }
+
+    function stateHint(stat) {
+        var hint = [];
+        if (stat.due) hint.push('已结款 ' + stat.due + ' 笔');
+        if (stat.pending) hint.push('在途 ' + stat.pending + ' 笔');
+        if (stat.failed) hint.push('结款失败 ' + stat.failed + ' 笔');
+        return hint.join(' · ') || '暂无子单';
+    }
+
+    /* 按结款状态只统计这一档子单。应收是这些子单的金额；已结款是其中已到账的；待结款是其中还没到账的。结款失败的钱没有到账，记在待结款。 */
+    function statusPack(items, state) {
+        var seen = {};
+        var orders = 0;
+        var shares = 0;
+        var cents = 0;
+        items.forEach(function (item) {
+            var hit = false;
+            settleShares(item).forEach(function (share) {
+                if (shareState(share) !== state) return;
+                var amount = centsOf(share.amount);
+                if (amount == null) return;
+                hit = true;
+                shares += 1;
+                cents += amount;
+            });
+            if (!hit) return;
+            var key = item.code || '';
+            if (seen[key]) return;
+            seen[key] = true;
+            orders += 1;
+        });
+        var amount = cents ? fromCents(cents) : '';
+        if (state === 'due') return { orders: orders, shares: shares, receivable: amount, settled: amount, pending: '' };
+        return { orders: orders, shares: shares, receivable: amount, settled: '', pending: amount };
+    }
+
+    function statusCard(label, pack, kind) {
+        return '<article class="rbt-board-card"><header><strong>' + esc(label) + '</strong></header>' +
+            boardMetrics(pack, kind) + '</article>';
+    }
+
+    function moneyText(cents) {
+        return cents ? yuan(fromCents(cents)) : '未产生';
+    }
+
+    function orderCard(label, items, kind) {
+        return '<article class="rbt-board-card"><header><strong>' + esc(label) + '</strong></header>' +
+            boardMetrics(packFunds(items), kind) + '</article>';
+    }
+
+    /* 收款总览同时给出付款单和子单。付款单从进入发货中起算；子单是它下面的结款明细。发货中可以还没有子单。 */
+    function renderCollectBoard() {
+        var paying = collectDemands(false);
+        var closed = collectDemands(true);
+        var masters = paying.concat(closed);
+        var total = packFunds(masters);
+        var tally = tallyShares(masters);
+        var statusRows = [
+            { label: '已结款', pack: statusPack(masters, 'due'), kind: 'done' },
+            { label: '在途', pack: statusPack(masters, 'pending'), kind: 'paying' }
+        ];
+        var failedPack = statusPack(masters, 'failed');
+        if (failedPack.shares) statusRows.push({ label: '结款失败', pack: failedPack, kind: 'paying' });
+        var statusHtml = statusRows.map(function (row) {
+            return statusCard(row.label, row.pack, row.kind);
+        }).join('');
+        var stores = {};
+        var storeOrder = [];
+        masters.forEach(function (item) {
+            var name = item.storeName || '—';
+            if (!stores[name]) {
+                stores[name] = { name: name, items: [] };
+                storeOrder.push(stores[name]);
+            }
+            stores[name].items.push(item);
+        });
+        var storeRows = storeOrder.map(function (row) {
+            var pack = packFunds(row.items);
+            var payingOrders = 0;
+            var doneOrders = 0;
+            row.items.forEach(function (item) {
+                if (fulfillingBid(item)) payingOrders += 1;
+                else if (closedBid(item)) doneOrders += 1;
+            });
+            var orderHint = [];
+            if (payingOrders) orderHint.push('付款中 ' + payingOrders + ' 笔付款单');
+            if (doneOrders) orderHint.push('已完成 ' + doneOrders + ' 笔付款单');
+            var shareHint = stateHint(tallyShares(row.items)).replace(/笔/g, '笔子单');
+            return {
+                name: row.name,
+                hint: orderHint.concat(shareHint && shareHint !== '暂无子单' ? [shareHint] : []).join(' · '),
+                pack: pack,
+                receivableCents: centsOf(pack.receivable) || 0
+            };
+        }).sort(function (a, b) {
+            return b.receivableCents - a.receivableCents || a.name.localeCompare(b.name, 'zh');
+        });
+        var storeHtml = storeRows.length ? storeRows.map(function (row) {
+            return '<article class="rbt-board-store"><header><strong>' + esc(row.name) + '</strong><em>付款单 ' +
+                row.pack.orders + ' 笔 · 子单 ' + row.pack.shares + ' 笔</em></header><p>' + esc(row.hint) + '</p>' +
+                '<div class="rbt-board-metrics">' + moneyMetrics(row.pack, 'mixed') + '</div></article>';
+        }).join('') : '<p class="rbt-h5-empty">暂无门店数据</p>';
+        setHead('收款');
+        return '<div class="rbt-fund">' + collectTabs() +
+            '<div class="rbt-board">' +
+            '<h2>平台合计</h2>' +
+            '<section class="rbt-board__total">' + boardMetrics(total, 'paying') + '</section>' +
+            '<h2>按付款单</h2>' +
+            orderCard('付款中', paying, 'paying') +
+            orderCard('已完成', closed, 'done') +
+            '<h2>按结款状态</h2>' + statusHtml +
+            '<h2>按门店</h2>' + storeHtml +
+            '<h2>结款构成</h2>' +
+            '<section class="rbt-board__total">' +
+            '<div class="rbt-board-metrics">' +
+            '<div><span>自动扣款子单</span><b>' + tally.auto + ' 笔</b></div>' +
+            '<div><span>自动扣款金额</span><b>' + esc(moneyText(tally.autoCents)) + '</b></div>' +
+            '<div><span>手动付款子单</span><b>' + tally.manual + ' 笔</b></div>' +
+            '<div><span>手动付款金额</span><b>' + esc(moneyText(tally.manualCents)) + '</b></div>' +
+            '</div></section></div></div>';
+    }
+
     function renderCollect() {
+        if (collectFilter === 'board') return renderCollectBoard();
         var closed = collectFilter === 'closed';
         var rows = collectDemands(closed);
-        var funds = rows.map(function (item) { return fundOf(item); });
-        var receivable = sumMoney(funds, 'receivable');
-        var settled = sumMoney(funds, 'settled');
-        var pending = sumMoney(funds, 'pending');
         setHead('收款');
-        return '<div class="rbt-fund">' +
-            '<div class="rbt-fund__tabs" role="tablist">' +
-            '<button type="button" data-collect-view="open"' + (closed ? '' : ' class="is-on"') + '>履约中</button>' +
-            '<button type="button" data-collect-view="closed"' + (closed ? ' class="is-on"' : '') + '>已结束</button>' +
-            '</div>' +
-            '<div class="rbt-fund__summary">' +
-            '<p class="rbt-fund__summary-name">汇总</p>' +
-            '<div class="rbt-fund__summary-metrics">' +
-            '<div><span>笔数</span><b>' + rows.length + '</b></div>' +
-            '<div><span>应收</span><b>' + esc(receivable ? yuan(receivable) : '—') + '</b></div>' +
-            '<div><span>已结款</span><b>' + esc(settled ? yuan(settled) : '未产生') + '</b></div>' +
-            '<div><span>待结款</span><b>' + esc(pending ? yuan(pending) : (closed ? '无' : '未产生')) + '</b></div>' +
-            '</div></div>' +
+        return '<div class="rbt-fund">' + collectTabs() +
             (rows.length ? rows.map(function (item) {
                 var fund = fundOf(item);
                 var tagClass = item.status === '已完成' ? ' is-done' : (item.status === '已作废' || item.status === '已驳回' ? ' is-off' : '');
@@ -439,7 +811,7 @@
                     '<div><span>已结款</span><b>' + esc(fund.settled ? yuan(fund.settled) : '未产生') + '</b></div>' +
                     '<div><span>待结款</span><b>' + esc(fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) + '</b></div>' +
                     '</div></button>';
-            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已结束的接单' : '暂无履约中的接单') + '</div>') +
+            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已完成的接单' : '暂无付款中的接单') + '</div>') +
             '</div>';
     }
 
@@ -453,6 +825,21 @@
             if (!found || row.time < found) found = row.time;
         });
         return found;
+    }
+
+    /* 两份合同都签完的最晚时间，就是合同内容生效的时间。 */
+    function effectTimeOf(item) {
+        var api = window.RbtDemandData;
+        if (!item || !api || typeof api.signContracts !== 'function') return '';
+        var contracts = api.signContracts(item) || [];
+        if (!contracts.length || contracts.some(function (contract) { return !contract || contract.signStatus !== '已签署'; })) return '';
+        var latest = '';
+        contracts.forEach(function (contract) {
+            (contract.parties || []).forEach(function (party) {
+                if (party && party.signedAt && party.signedAt > latest) latest = party.signedAt;
+            });
+        });
+        return latest;
     }
 
     /* 贸易商签的是销售合同和采购合同。只列出已经签完的。 */
@@ -566,8 +953,15 @@
     }
 
     function openContract(key) {
-        var item = acceptedDemands().filter(function (row) { return row.code === collectCode; })[0];
-        var contract = traderSignedContracts(item).filter(function (row) { return row.key === key; })[0];
+        var item = demandByCode(detailCode) || demandByCode(collectCode) ||
+            acceptedDemands().filter(function (row) { return row.code === collectCode; })[0];
+        var api = window.RbtDemandData;
+        var contracts = item && api && typeof api.signContracts === 'function'
+            ? api.signContracts(item)
+            : traderSignedContracts(item);
+        var contract = (contracts || []).filter(function (row) {
+            return row && row.key === key && row.signStatus === '已签署';
+        })[0];
         var node = document.getElementById('rbtH5Contract');
         if (!item || !contract || !node) return;
         var signers = (contract.parties || []).map(function (party) {
@@ -591,7 +985,7 @@
         node.hidden = false;
     }
 
-    /* 已结款的结款时间是营业日次日 08:00:00，只写月日时分秒。一键履约用实际支付时间。待结款还没结，时间用 -。 */
+    /* 结款时间取成功凭据上的真实时间，只写月日时分秒。在途、结款失败写 -。 */
     function paidClock(raw) {
         var matched = String(raw || '').match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2}:\d{2})/);
         if (!matched) return '';
@@ -604,9 +998,9 @@
         return Number(parts[1]) + '月' + Number(parts[2]) + '日';
     }
 
-    function shareChannel(row) {
-        if (row && row.kind === 'manual') return '手动履约';
-        return (row && row.channel) || '—';
+    function shareTitle(row) {
+        var day = monthDay(row && row.date);
+        return day + (row && row.kind === 'manual' ? ' · 手动付款' : ' · 自动扣款');
     }
 
     function opsMoney(value) {
@@ -614,25 +1008,28 @@
         return yuan(value);
     }
 
-    function opsFact(label, value) {
-        return '<span><i>' + esc(label) + '</i><b>' + esc(value) + '</b></span>';
+    function opsFact(label, value, kind) {
+        return '<span class="rbt-ops__fact' + (kind ? ' is-' + kind : '') + '"><i>' + esc(label) + '</i><b>' + esc(value) + '</b></span>';
     }
 
     function renderShareCards(shares) {
-        return '<p class="rbt-ops__note">当日实际履行 = 所得佣金 × 渠道结算比例。我的结款是这笔实际履行按贸易商结算系数拆出的份额。</p>' +
-            shares.map(function (row) {
+        return shares.map(function (row) {
+                var failedRow = row.stage === 'failed' || row.fundStatus === 'failed';
                 var pendingRow = row.stage === 'pending';
-                var when = pendingRow ? '-' : (row.kind === 'manual' ? (paidClock(row.time) || settleClock(row.date)) : settleClock(row.date));
+                var manual = row.kind === 'manual';
+                var when = failedRow || pendingRow ? '-' : (paidClock(row.time) || '-');
+                var account = '钱包余额';
+                if (manual) {
+                    account = String(row.payMethod || '').trim();
+                    if (account === '余额账户') account = '钱包';
+                    if (account !== '支付宝' && account !== '微信' && account !== '钱包') account = '';
+                }
+                var facts = (manual ? '' : opsFact('营业额', opsMoney(row.turnover), 'amount')) +
+                    (account ? opsFact('付款账户', account, 'pay') : '');
                 return '<article class="rbt-ops">' +
-                    '<header class="rbt-ops__head"><b>' + esc(monthDay(row.date) + ' · ' + shareChannel(row)) + '</b>' +
-                    '<em class="' + (pendingRow ? '' : 'is-due') + '">' + (pendingRow ? '待结款' : '已结款') + '</em></header>' +
-                    '<div class="rbt-ops__grid">' +
-                    opsFact('营业流水', opsMoney(row.turnover)) +
-                    opsFact('所得佣金', opsMoney(row.commission)) +
-                    opsFact('结算比例', row.ratio || '—') +
-                    opsFact('当日实际履行', opsMoney(row.actual)) +
-                    opsFact('支付方式', row.payMethod || '—') +
-                    '</div>' +
+                    '<header class="rbt-ops__head"><b>' + esc(shareTitle(row)) + '</b>' +
+                    '<em class="' + (failedRow ? 'is-fail' : (pendingRow ? '' : 'is-due')) + '">' + (failedRow ? '结款失败' : (pendingRow ? '在途' : '已结款')) + '</em></header>' +
+                    (facts ? '<div class="rbt-ops__grid">' + facts + '</div>' : '') +
                     '<footer class="rbt-ops__foot">' +
                     '<span><i>结款时间</i><b>' + esc(when) + '</b></span>' +
                     '<span><i>我的结款</i><b class="is-mine">' + esc(yuan(row.amount)) + '</b></span>' +
@@ -719,8 +1116,7 @@
         return index % step === 0;
     }
 
-    /* 营业额单折线；圆点可点选单日高亮；跨月／跨年轴签换样式 */
-    function renderBizChart(series, focusDate) {
+    /* 营业额单折线；圆点可点选单日高亮；跨月／跨年轴签换样式 */    function renderBizChart(series, focusDate) {
         if (!series || !series.length) {
             return '<div class="rbt-biz-chart rbt-biz-chart--empty">该时段暂无曲线数据</div>';
         }
@@ -824,7 +1220,7 @@
                 );
             })
             .join('');
-        var metricLabel = bizChannel === '直播' || bizChannel === '商城' ? '预计收入' : '营业额';
+        var metricLabel = '营业额';
         var spanCls =
             mode === 'year' ? ' rbt-biz-chart--cross-year' : mode === 'month' ? ' rbt-biz-chart--cross-month' : '';
         return (
@@ -850,8 +1246,7 @@
             '</span></div>' +
             '<p class="rbt-biz-chart__hint">点击趋势图可高亮当日</p>' +
             '</div>'
-        );
-    }
+        );    }
 
     function renderCollectBiz(item) {
         var api = window.RbtTraderStoreBiz;
@@ -894,9 +1289,7 @@
             .join('');
         var rangePick =
             bizRangeMode === 'custom'
-                ? '<div class="rbt-biz-presets">' +
-                  (presetChips || '') +
-                  '</div>' +
+                ? (presetChips ? '<div class="rbt-biz-presets">' + presetChips + '</div>' : '') +
                   '<div class="rbt-biz-dates">' +
                   '<label>开始<input type="date" data-biz-from value="' +
                   esc(bizFrom || pack.windowFrom || '') +
@@ -912,15 +1305,8 @@
                   '" max="' +
                   esc(pack.windowTo || '') +
                   '"></label>' +
-                  '<button type="button" class="rbt-biz-apply" data-biz-apply>应用</button>' +
-                  '</div>' +
-                  (bizFrom && bizTo
-                      ? '<p class="rbt-biz-window">已选时段：' +
-                        esc(bizFrom) +
-                        ' 至 ' +
-                        esc(bizTo) +
-                        '</p>'
-                      : '')
+                  '<button type="button" class="rbt-biz-apply" data-biz-apply>查询</button>' +
+                  '</div>'
                 : '<p class="rbt-biz-window">总览区间：' +
                   esc(pack.windowFrom || '—') +
                   ' 至 ' +
@@ -933,10 +1319,10 @@
                 '" data-biz-channel="' + esc(ch.id) + '">' + esc(ch.label) + '</button>';
         }).join('');
         var posChannel = null;
-        var estimateCards = [];
+        var otherCards = [];
         (pack.channels || []).forEach(function (ch) {
             if (ch.id === 'POS') posChannel = ch;
-            else estimateCards.push(ch);
+            else otherCards.push(ch);
         });
         var posCard = '';
         if (posChannel) {
@@ -971,7 +1357,7 @@
                 moduleHtml +
                 '</article>';
         }
-        var estimateHtml = estimateCards
+        var otherHtml = otherCards
             .map(function (ch) {
                 return (
                     '<article class="rbt-biz-channel rbt-biz-channel--estimate">' +
@@ -979,7 +1365,7 @@
                     esc(ch.label) +
                     '</header>' +
                     '<div class="rbt-biz-channel__metric">' +
-                    '<span>预计收入</span><b>' +
+                    '<span>营业额</span><b>' +
                     esc(bizMoney(ch.turnoverTotal)) +
                     '</b></div>' +
                     '</article>'
@@ -988,21 +1374,30 @@
             .join('');
         var channelCards =
             posCard +
-            (estimateHtml
-                ? '<div class="rbt-biz-channels__estimate">' + estimateHtml + '</div>'
+            (otherHtml
+                ? '<div class="rbt-biz-channels__estimate">' + otherHtml + '</div>'
                 : '');
+        var focusBits = (pack.focusChannels || []).map(function (ch) {
+            return '<div class="rbt-biz-focus__ch"><em>' + esc(ch.label) + '</em>' +
+                '<span>' + esc(bizMoney(ch.turnover)) + '</span></div>';
+        }).join('');
+        var dateText = pack.focusDate ? monthDay(pack.focusDate) : '—';
         var clearDay = bizFocusDate
             ? '<button type="button" class="rbt-biz-clear" data-biz-clear-day>清除单日高亮</button>'
             : '';
+        var tipHtml = pack.tip ? '<p class="rbt-ops__note">' + esc(pack.tip) + '</p>' : '';
         return '<section class="rbt-biz">' +
-            '<p class="rbt-ops__note">' + esc(pack.tip || '') + '</p>' +
+            tipHtml +
             rangeChips + rangePick +
-            '<div class="rbt-biz-summary rbt-biz-summary--single">' +
-            '<div><span>' + (bizRangeMode === 'custom' ? '时段营业额' : '门店营业额') + '</span><b>' +
+            '<div class="rbt-biz-hero"><span>' + (bizRangeMode === 'custom' ? '时段营业额' : '门店营业额') + '</span><b>' +
             esc(bizMoney(pack.turnoverTotal)) + '</b></div>' +
-            '</div>' +
             '<div class="rbt-biz-channels">' + channelCards + '</div>' +
-            '<p class="rbt-biz-estimate-note">直播、商城展示金额均为预计收入，经退款、平台结算后，最终到账金额以实际结算单为准；该部分收入不计入门店当期实收。</p>' +
+            '<div class="rbt-biz-focus">' +
+            '<header><span>' + esc((pack.focusLabel || '当日') + ' · ' + dateText) + '</span>' +
+            (pack.frozen ? '<i class="is-frozen">已冻结</i>' : '') + '</header>' +
+            '<div class="rbt-biz-focus__total"><span>营业额 <b>' + esc(bizMoney(pack.focusTurnover)) + '</b></span></div>' +
+            (pack.hasSeries || bizFocusDate ? focusBits : '<p class="rbt-bill__empty">该时段暂无拆分数据</p>') +
+            '</div>' +
             '<div class="rbt-biz-curve">' +
             '<div class="rbt-biz-curve__head"><strong>经营曲线</strong>' +
             '<div class="rbt-biz-chips">' + channelChips + '</div>' + clearDay + '</div>' +
@@ -1010,46 +1405,36 @@
             '</div></section>';
     }
 
-    function settleClock(date) {
-        var parts = String(date || '').split('-');
-        if (parts.length < 3) return '';
-        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (isNaN(day.getTime())) return '';
-        day.setDate(day.getDate() + 1);
-        return (day.getMonth() + 1) + '月' + day.getDate() + '日 08:00:00';
+    function billLine(label, value, extra) {
+        return '<div class="rbt-bill__line' + (extra ? ' ' + extra : '') + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
     }
 
     function renderCollectBill(item) {
         var fund = fundOf(item);
         var payee = fund.account || { accountName: '—', accountNo: '—' };
         setHead('资金明细');
-        var lines = [
-            ['门店', item.storeName || '—'],
-            ['商品金额', yuan(fund.goods)],
-            ['服务费', yuan(fund.fee)],
-            ['结算比例', ratioText(item)],
-            ['接单时间', item.acceptedAt || '—'],
-            ['支付时间', payTimeOf(item) || '—'],
-            ['已结款', fund.settled ? yuan(fund.settled) : '未产生'],
-            ['待结款', fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')],
-            ['收款账户名称', payee.accountName || '—'],
-            ['收款账户', payee.accountNo || '—']
-        ];
+        var baseSheet =
+            billLine('门店', item.storeName || '—') +
+            billLine('商品金额（原价）', yuan(fund.goods)) +
+            billLine('应收', fund.receivable && fund.receivable !== '—' ? yuan(fund.receivable) : '—') +
+            billLine('接单时间', item.acceptedAt || '—') +
+            billLine('支付时间', payTimeOf(item) || '—') +
+            billLine('签署时间', effectTimeOf(item) || '—') +
+            billLine('已结款', fund.settled ? yuan(fund.settled) : '未产生') +
+            billLine('待结款', fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) +
+            billLine('收款账户名称', payee.accountName || '—') +
+            billLine('收款账户', payee.accountNo || '—');
+        if (fundTab === 'overview') fundTab = 'share';
         var shares = fund.shares.slice().reverse();
-        var detail = shares.length
-            ? renderShareCards(shares)
-            : '<p class="rbt-bill__empty">暂无结款明细</p>';
         var sheet =
             fundTab === 'share'
-                ? '<section class="rbt-bill__sheet' + (shares.length ? '' : ' rbt-bill__sheet--blank') + '">' + detail + '</section>'
+                ? renderShareSheet(shares)
                 : fundTab === 'biz'
-                    ? '<section class="rbt-bill__sheet">' + renderCollectBiz(item) + '</section>'
-                    : '<section class="rbt-bill__sheet">' +
-                        lines.map(function (line) {
-                            return '<div class="rbt-bill__line"><span>' + esc(line[0]) + '</span><b>' + esc(line[1]) + '</b></div>';
-                        }).join('') +
-                        renderSignedContracts(item) +
-                        '</section>';
+                        ? '<section class="rbt-bill__sheet">' + renderCollectBiz(item) + '</section>'
+                        : '<section class="rbt-bill__sheet">' +
+                            baseSheet +
+                            renderSignedContracts(item) +
+                            '</section>';
         return '<section class="rbt-bill__head">' +
             '<div class="rbt-bill__top"><span class="rbt-bill__code">' + esc(item.code) + '</span><span class="rbt-bill__tag">' +
             esc(phaseLabel(item.status)) + '</span></div>' +
@@ -1068,32 +1453,447 @@
             sheet;
     }
 
+    /* 本单结款：时间选择在汇总卡片上方，同时筛汇总和下面这一单的结款卡片。已结款是已到账的当日支付加提前支付。 */
+    function shareInRange(share) {
+        var wallet = window.RbtPartyWallet;
+        var date = wallet && wallet.queryDate ? wallet.queryDate(share) : ((share && share.date) || '');
+        if (wallet && wallet.dateInRange) return wallet.dateInRange(date, overviewMode, overviewFrom, overviewTo);
+        return overviewMode === 'all';
+    }
+
+    function renderShareSheet(shares) {
+        var waiting = overviewMode === 'custom' && (!overviewFrom || !overviewTo);
+        var shown = waiting ? [] : (shares || []).filter(shareInRange);
+        var pendingCents = 0;
+        var dailyCents = 0;
+        var manualCents = 0;
+        shown.forEach(function (share) {
+            var cents = centsOf(share.amount);
+            if (cents == null) return;
+            if (share.stage === 'failed' || share.fundStatus === 'failed') return;
+            if (share.stage === 'pending') pendingCents += cents;
+            else if (share.kind === 'manual') manualCents += cents;
+            else dailyCents += cents;
+        });
+        function money(cents) {
+            if (waiting) return '—';
+            return yuan(fromCents(cents));
+        }
+        function chip(id, label) {
+            return '<button type="button" class="rbt-party-chip' + (overviewMode === id ? ' is-on' : '') + '" data-ov-mode="' + id + '">' + label + '</button>';
+        }
+        var dates = overviewMode === 'custom'
+            ? '<div class="rbt-party-dates">' +
+                '<label>开始<input type="date" data-ov-from value="' + esc(overviewFrom || '') + '"></label>' +
+                '<label>结束<input type="date" data-ov-to value="' + esc(overviewTo || '') + '"></label>' +
+                '<button type="button" class="rbt-party-apply" data-ov-apply>查询</button></div>'
+            : '';
+        var cards = waiting
+            ? '<p class="rbt-bill__empty">选择起止日期后查询</p>'
+            : (shown.length ? renderShareCards(shown) : '<p class="rbt-bill__empty">该时段暂无结款</p>');
+        return '<section class="rbt-bill__sheet rbt-share-page">' +
+            '<div class="rbt-share-range">' +
+            '<div class="rbt-party-chips">' +
+            chip('7', '近7天') + chip('30', '近30天') + chip('all', '全部') + chip('custom', '自定义') +
+            '</div>' + dates +
+            '</div>' +
+            '<section class="rbt-share-board">' +
+            '<div class="rbt-share-board__metrics">' +
+            '<div><span>已结款</span><b>' + esc(money(dailyCents + manualCents)) + '</b></div>' +
+            '<div><span>待结款</span><b>' + esc(money(pendingCents)) + '</b></div>' +
+            '<div><span>自动扣款</span><b>' + esc(money(dailyCents)) + '</b></div>' +
+            '<div><span>手动付款</span><b>' + esc(money(manualCents)) + '</b></div>' +
+            '</div></section>' +
+            '<section class="rbt-share-detail"><h3>结款明细</h3>' + cards + '</section></section>';
+    }
+
+    function closeRechargeTip() {
+        document.querySelectorAll('[data-recharge-tip]').forEach(function (node) {
+            node.remove();
+        });
+    }
+
+    /* 贸易商不在线充值。点充值只提示线下对公转到自己的结算账户，并列出贸易商结算账户。 */
+    function openRechargeTip() {
+        var phone = document.getElementById('rbtH5Phone');
+        if (!phone) return;
+        closeRechargeTip();
+        var mine = traderName();
+        var rows = Object.keys(TRADER_ACCOUNTS).map(function (name) {
+            var row = TRADER_ACCOUNTS[name] || {};
+            var current = name === mine ? '<em class="rbt-recharge-tip__mine">当前</em>' : '';
+            return '<div class="rbt-recharge-tip__item"><strong>' + esc(row.accountName || name) + current + '</strong>' +
+                '<span>账号 ' + esc(row.accountNo || '—') + '</span></div>';
+        }).join('');
+        var mask = document.createElement('div');
+        mask.className = 'rbt-h5-pay-mask';
+        mask.setAttribute('data-recharge-tip', '1');
+        mask.innerHTML =
+            '<div class="rbt-accept-dialog" role="dialog" aria-modal="true" aria-labelledby="rbtRechargeTipTitle">' +
+            '<h2 id="rbtRechargeTipTitle">对公转账</h2>' +
+            '<p>请线下对公转账到自己的结算账户。</p>' +
+            '<div class="rbt-recharge-tip__list">' + (rows || '<p>暂无结算账户</p>') + '</div>' +
+            '<div class="rbt-accept-dialog__actions">' +
+            '<button type="button" class="is-go" data-recharge-tip-ok>知道了</button>' +
+            '</div></div>';
+        mask.addEventListener('click', function (event) {
+            if (event.target === mask || event.target.closest('[data-recharge-tip-ok]')) closeRechargeTip();
+        });
+        phone.appendChild(mask);
+    }
+
+    function renderWallet() {
+        if (walletPane === 'recharge') walletPane = 'main';
+        var titles = { withdraw: '提现', bind: '绑定银行卡' };
+        setHead(titles[walletPane] || '钱包');
+        var wallet = window.RbtPartyWallet;
+        if (!wallet || typeof wallet.walletHtml !== 'function') return '<div class="rbt-h5-empty">钱包不可用</div>';
+        return wallet.walletHtml({
+            role: 'trader',
+            name: traderName(),
+            pane: walletPane,
+            method: walletMethod,
+            sheet: walletSheet,
+            bind: walletBind,
+            holder: traderName(),
+            tab: walletTab,
+            range: walletRange,
+            from: walletFrom,
+            to: walletTo,
+            timeOpen: walletTimeOpen,
+            account: TRADER_ACCOUNTS[traderName()] || null,
+            draft: walletDraft
+        });
+    }
+
+    function validAmount(raw) {
+        return /^\d+(\.\d{1,2})?$/.test(raw) && Number(raw) > 0;
+    }
+
+    function closePartyPwd() {
+        var node = document.getElementById('rbtPartyPwd');
+        if (node) node.remove();
+    }
+
+    function openPartyPwd(amountText, onOk) {
+        var phone = document.getElementById('rbtH5Phone');
+        if (!phone) return;
+        closePartyPwd();
+        var pwd = '';
+        var node = document.createElement('div');
+        node.id = 'rbtPartyPwd';
+        node.className = 'rbt-party-pwd';
+        function paint() {
+            var boxes = '';
+            var i;
+            for (i = 0; i < 6; i++) boxes += '<span' + (i < pwd.length ? ' class="is-on"' : '') + '></span>';
+            var boxNode = node.querySelector('.rbt-party-pwd__boxes');
+            if (boxNode) boxNode.innerHTML = boxes;
+        }
+        node.innerHTML = '<div class="rbt-party-pwd__mask" data-party-pwd-close></div>' +
+            '<div class="rbt-party-pwd__panel" role="dialog" aria-modal="true" aria-label="请输入支付密码">' +
+            '<div class="rbt-party-pwd__bar"><strong>请输入支付密码</strong><button type="button" data-party-pwd-close aria-label="关闭">×</button></div>' +
+            '<div class="rbt-party-pwd__body"><p class="rbt-party-pwd__amount">' + esc(amountText) + '</p>' +
+            '<div class="rbt-party-pwd__boxes"></div><p class="rbt-party-pwd__error"></p>' +
+            '<p class="rbt-party-pwd__hint">未单独设置时，演示密码为 123456</p></div>' +
+            '<div class="rbt-party-pwd__keys">' +
+            '123456789'.split('').map(function (num) {
+                return '<button type="button" data-party-key="' + num + '">' + num + '</button>';
+            }).join('') +
+            '<button type="button" disabled></button><button type="button" data-party-key="0">0</button>' +
+            '<button type="button" data-party-key="del">删除</button></div></div>';
+        node.addEventListener('click', function (event) {
+            event.stopPropagation();
+            if (event.target.closest('[data-party-pwd-close]')) {
+                closePartyPwd();
+                return;
+            }
+            var keyBtn = event.target.closest('[data-party-key]');
+            if (!keyBtn) return;
+            var key = keyBtn.getAttribute('data-party-key');
+            if (key === 'del') pwd = pwd.slice(0, -1);
+            else if (pwd.length < 6) pwd += key;
+            paint();
+            if (pwd.length < 6) return;
+            var wallet = window.RbtPartyWallet;
+            var result = wallet && wallet.verifyPassword ? wallet.verifyPassword(pwd) : { ok: false };
+            if (!result || !result.ok) {
+                pwd = '';
+                paint();
+                var error = node.querySelector('.rbt-party-pwd__error');
+                if (error) error.textContent = '密码输入错误，请重新输入';
+                return;
+            }
+            closePartyPwd();
+            onOk();
+        });
+        phone.appendChild(node);
+        paint();
+    }
+
+    function applyPartyRange(kind) {
+        var fromName = kind === 'overview' ? '[data-ov-from]' : '[data-wallet-from]';
+        var toName = kind === 'overview' ? '[data-ov-to]' : '[data-wallet-to]';
+        var from = String((document.querySelector(fromName) || {}).value || '');
+        var to = String((document.querySelector(toName) || {}).value || '');
+        if (!from || !to) {
+            toast('请选择起止日期');
+            return;
+        }
+        if (from > to) {
+            toast('开始日期不能晚于结束日期');
+            return;
+        }
+        if (kind === 'overview') {
+            overviewMode = 'custom';
+            overviewFrom = from;
+            overviewTo = to;
+        } else {
+            walletRange = 'custom';
+            walletFrom = from;
+            walletTo = to;
+            walletTimeOpen = false;
+        }
+        render();
+    }
+
+    function readBindFields() {
+        var card = document.querySelector('[data-wallet-bind="cardNo"]');
+        var phone = document.querySelector('[data-wallet-bind="phone"]');
+        var sms = document.querySelector('[data-wallet-bind="sms"]');
+        if (card) walletBind.cardNo = String(card.value || '').replace(/\D/g, '').slice(0, 19);
+        if (phone) walletBind.phone = String(phone.value || '').replace(/\D/g, '').slice(0, 11);
+        if (sms) walletBind.sms = String(sms.value || '').replace(/\D/g, '').slice(0, 6);
+    }
+
+    function syncBindSubmit() {
+        var button = document.querySelector('[data-wallet-bind-submit]');
+        var api = window.RbtPartyWallet;
+        if (button && api && api.bindReady) button.disabled = !api.bindReady(walletBind);
+    }
+
+    function handleBindClick(event) {
+        if (screen !== 'wallet' || walletPane !== 'bind') return false;
+        var api = window.RbtPartyWallet;
+        if (event.target.closest('[data-wallet-holder-info]')) {
+            readBindFields();
+            walletBind.modal = 'holder';
+            walletBind.sheet = '';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-bank-open]')) {
+            readBindFields();
+            walletBind.sheet = 'bank';
+            walletBind.modal = '';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-bind-close]')) {
+            readBindFields();
+            walletBind.sheet = '';
+            walletBind.modal = '';
+            render();
+            return true;
+        }
+        var bankBtn = event.target.closest('[data-wallet-bank]');
+        if (bankBtn) {
+            readBindFields();
+            walletBind.bankId = bankBtn.getAttribute('data-wallet-bank') || '';
+            walletBind.sheet = '';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-sms]')) {
+            readBindFields();
+            if (!/^\d{11}$/.test(walletBind.phone)) {
+                toast('请输入银行预留手机号');
+                return true;
+            }
+            toast('验证码已发送（演示码 123456）');
+            return true;
+        }
+        if (event.target.closest('[data-wallet-bind-submit]')) {
+            readBindFields();
+            var result = api && api.bindCard ? api.bindCard(traderName(), walletBind) : { ok: false };
+            if (!result || !result.ok) {
+                toast((result && result.message) || '绑定银行卡失败，请重新绑定。');
+                return true;
+            }
+            walletMethod = 'card:' + result.card.id;
+            walletBind = { cardNo: '', bankId: '', phone: '', sms: '', sheet: '', modal: '' };
+            walletPane = 'recharge';
+            walletSheet = '';
+            toast('绑定成功');
+            render();
+            return true;
+        }
+        return false;
+    }
+
+    function submitPartyRecharge(role, name, raw, wallet) {
+        var issue = wallet.rechargeIssue ? wallet.rechargeIssue(name, walletMethod, raw) : '';
+        if (issue) {
+            toast(issue);
+            return;
+        }
+        var method = wallet.rechargeMethod ? wallet.rechargeMethod(name, walletMethod) : null;
+        var channel = method && method.channel ? method.channel : '支付宝';
+        var methodId = method && method.id ? method.id : walletMethod;
+        function finish() {
+            var result = wallet.recharge(role, name, raw, methodId);
+            if (!result || !result.ok) {
+                toast((result && result.message) || '充值失败');
+                return;
+            }
+            walletDraft = '';
+            walletPane = 'main';
+            toast('充值成功');
+            render();
+        }
+        if (methodId === 'alipay' || methodId === 'wechat') {
+            toast('正在跳转' + channel + '，请在' + channel + '完成密码验证');
+            setTimeout(finish, 600);
+            return;
+        }
+        finish();
+    }
+
+    function handlePartyClick(event) {
+        var modeBtn = event.target.closest('[data-ov-mode]');
+        if (modeBtn && screen === 'collect-bill') {
+            overviewMode = modeBtn.getAttribute('data-ov-mode') || '30';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-ov-apply]')) {
+            applyPartyRange('overview');
+            return true;
+        }
+        var go = event.target.closest('[data-wallet-go]');
+        if (go && screen === 'wallet') {
+            if (go.getAttribute('data-wallet-go') === 'recharge') {
+                openRechargeTip();
+                return true;
+            }
+            walletPane = 'withdraw';
+            walletDraft = '';
+            walletSheet = '';
+            walletTimeOpen = false;
+            render();
+            return true;
+        }
+        var keyBtn = event.target.closest('[data-wallet-key]');
+        if (keyBtn && screen === 'wallet') {
+            var amountApi = window.RbtPartyWallet;
+            walletDraft = amountApi && amountApi.editAmount ? amountApi.editAmount(walletDraft, keyBtn.getAttribute('data-wallet-key')) : walletDraft;
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-method-open]') && screen === 'wallet') {
+            walletSheet = 'method';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-sheet-close]') && screen === 'wallet') {
+            walletSheet = '';
+            render();
+            return true;
+        }
+        var pick = event.target.closest('[data-wallet-pick]');
+        if (pick && screen === 'wallet') {
+            walletMethod = pick.getAttribute('data-wallet-pick') || '';
+            walletSheet = '';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-add-card]') && screen === 'wallet') {
+            walletBind = { cardNo: '', bankId: '', phone: '', sms: '', sheet: '', modal: '' };
+            walletPane = 'bind';
+            walletSheet = '';
+            render();
+            return true;
+        }
+        if (handleBindClick(event)) return true;
+        if (event.target.closest('[data-wallet-all]') && screen === 'wallet') {
+            var snapApi = window.RbtPartyWallet;
+            var snap = snapApi && snapApi.snapshot ? snapApi.snapshot('trader', traderName()) : null;
+            walletDraft = snap ? Number(snap.withdrawable || 0).toFixed(2) : '';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-time]') && screen === 'wallet') {
+            walletTimeOpen = !walletTimeOpen;
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-time-close]') && screen === 'wallet') {
+            walletTimeOpen = false;
+            render();
+            return true;
+        }
+        var tabBtn = event.target.closest('[data-wallet-tab]');
+        if (tabBtn && screen === 'wallet') {
+            walletTab = tabBtn.getAttribute('data-wallet-tab') || 'all';
+            render();
+            return true;
+        }
+        var rangeBtn = event.target.closest('[data-wallet-range]');
+        if (rangeBtn && screen === 'wallet') {
+            walletRange = rangeBtn.getAttribute('data-wallet-range') || '30';
+            walletTimeOpen = walletRange === 'custom';
+            render();
+            return true;
+        }
+        if (event.target.closest('[data-wallet-apply]')) {
+            applyPartyRange('wallet');
+            return true;
+        }
+        var submit = event.target.closest('[data-wallet-submit]');
+        if (!submit) return false;
+        var raw = walletDraft;
+        if (!validAmount(raw)) {
+            toast('请填写金额，最多两位小数');
+            return true;
+        }
+        var wallet = window.RbtPartyWallet;
+        if (!wallet) return true;
+        if (submit.getAttribute('data-wallet-submit') === 'recharge') {
+            submitPartyRecharge('trader', traderName(), raw, wallet);
+            return true;
+        }
+        walletDraft = raw;
+        openPartyPwd('¥' + Number(raw).toFixed(2), function () {
+            walletDraft = '';
+            var result = wallet.withdraw('trader', traderName(), raw);
+            if (!result || !result.ok) {
+                toast((result && result.message) || '提现失败');
+                return;
+            }
+            walletPane = 'main';
+            toast('提现已提交');
+            render();
+        });
+        return true;
+    }
+
     function render() {
         var scroll = document.getElementById('rbtH5Scroll');
         if (!scroll || !account) return;
-        scroll.classList.toggle('is-collect', tab === 'hall' && screen === 'collect');
+        if (window.RbtPartyWallet && window.RbtPartyWallet.clearTimeSheet) window.RbtPartyWallet.clearTimeSheet();
+        scroll.classList.toggle('is-collect', tab === 'hall' && (screen === 'collect' || screen === 'wallet'));
         closeContract();
         syncHomeChrome();
         syncHeadBack();
         if (tab === 'hall' && screen === 'sign') {
             setHead('合同签署');
             var signing = window.RbtDemandData && window.RbtDemandData.get(signCode);
-            var payActions = signing && signing.status === '待付款'
-                ? '<section class="rbt-sign-card">' +
-                  '<h2>支付</h2>' +
-                  '<p>合同已签署，请选择支付方式。</p>' +
-                  '<button type="button" class="rbt-h5-accept" data-pay-online="' + esc(signing.code) + '">在线支付</button>' +
-                  '<button type="button" class="rbt-h5-withdraw" data-pay-offline="' + esc(signing.code) + '">线下支付</button>' +
-                  '</section>'
-                : '';
             scroll.innerHTML = (window.RbtContractSign
                 ? window.RbtContractSign.render(signing, { role: 'trader', name: traderName(), phone: account.phone }, {
                     layout: 'trader',
-                    summaryOpen: signSummaryOpen,
                     amounts: signing ? hallAmounts(signing) : {}
                 })
-                : '<div class="rbt-h5-empty">合同签署页不可用</div>') +
-                payActions;
+                : '<div class="rbt-h5-empty">合同签署页不可用</div>');
             return;
         }
         if (tab === 'hall' && screen === 'collect-bill') {
@@ -1106,6 +1906,11 @@
         }
         if (tab === 'hall' && screen === 'collect') {
             scroll.innerHTML = renderCollect();
+            return;
+        }
+        if (tab === 'hall' && screen === 'wallet') {
+            scroll.innerHTML = renderWallet();
+            if (window.RbtPartyWallet && window.RbtPartyWallet.pinTimeSheet) window.RbtPartyWallet.pinTimeSheet();
             return;
         }
         if (tab === 'hall' && screen === 'home') {
@@ -1143,6 +1948,22 @@
         if (tab === 'assets') {
             setHead('资产台账');
             scroll.innerHTML = '<div class="rbt-h5-empty">暂无资产台账</div>';
+            return;
+        }
+        if (tab === 'hall' && screen === 'detail') {
+            setHead('需求详情');
+            var detailItem = null;
+            demandRows().some(function (item) {
+                if (item && item.code === detailCode) {
+                    detailItem = item;
+                    return true;
+                }
+                return false;
+            });
+            scroll.innerHTML = detailItem
+                ? renderHallDetail(detailItem)
+                : '<div class="rbt-h5-empty">需求单不存在</div>';
+            scroll.scrollTop = 0;
             return;
         }
         setHead('需求大厅');
@@ -1200,7 +2021,7 @@
         mask.innerHTML =
             '<div class="rbt-accept-dialog" role="dialog" aria-modal="true" aria-labelledby="rbtAcceptDoneTitle">' +
             '<h2 id="rbtAcceptDoneTitle">接单成功</h2>' +
-            '<p>确定接单成功，需您在「已接单」里确认签约，一个需求单只能由一个贸易商接单</p>' +
+            '<p>确定接单成功，需您在「已接单」里确认签约。</p>' +
             '<div class="rbt-accept-dialog__actions">' +
             '<button type="button" class="is-later" data-accept-later>稍后处理</button>' +
             '<button type="button" class="is-go" data-accept-go>去已接单确认</button>' +
@@ -1303,14 +2124,14 @@
         });
     }
 
-    /* 余额不够时拦住确认签署。我知道了不改状态。 */
+    /* 余额不够时拦住确认签约。我知道了不改状态，也不生成合同、不冻结。 */
     function openBalanceShort(check) {
         var phone = document.getElementById('rbtH5Phone');
         if (!phone) return;
         closeBalanceShort();
         var text = check && check.reason === 'amount'
             ? '暂时无法核对商品金额，请稍后再试'
-            : '当前余额 ¥' + moneyLabel(check && check.balance) + '，本单需支付商品金额 ¥' + moneyLabel(check && check.need) + '。余额不足，请尽快充值后再确认签署。';
+            : '当前余额 ¥' + moneyLabel(check && check.balance) + '，本单需支付 ¥' + moneyLabel(check && check.need) + '。余额不足，请尽快充值后再确认签约。';
         var mask = document.createElement('div');
         mask.className = 'rbt-h5-pay-mask';
         mask.setAttribute('data-balance-short', '1');
@@ -1319,10 +2140,15 @@
             '<h2 id="rbtBalanceTitle">余额不足</h2>' +
             '<p>' + esc(text) + '</p>' +
             '<div class="rbt-accept-dialog__actions">' +
-            '<button type="button" class="is-go" data-balance-ok>我知道了</button>' +
+            '<button type="button" class="is-later" data-balance-ok>我知道了</button>' +
+            '<button type="button" class="is-go" data-balance-recharge>去充值</button>' +
             '</div></div>';
         mask.addEventListener('click', function (event) {
             if (event.target.closest('[data-balance-ok]')) closeBalanceShort();
+            if (event.target.closest('[data-balance-recharge]')) {
+                closeBalanceShort();
+                openRechargeTip();
+            }
         });
         phone.appendChild(mask);
     }
@@ -1340,7 +2166,7 @@
         return true;
     }
 
-    /* 确认签约前先说明会生成两份合同。稍后处理不改状态；去签署才确认并进入签署页。 */
+    /* 确认签约前先说明会生成两份合同。余额够本单实付才确认并冻结，随后进入签署页。 */
     function openConfirmSign(code) {
         var phone = document.getElementById('rbtH5Phone');
         if (!phone) return;
@@ -1381,7 +2207,6 @@
                 tab = 'hall';
                 screen = 'sign';
                 hallFilter = 'accepted';
-                signSummaryOpen = false;
                 render();
             }
         });
@@ -1401,49 +2226,36 @@
         });
     }
 
-    function finishPay(code, method) {
-        var api = window.RbtDemandData;
-        var result = api && typeof api.payDemand === 'function'
-            ? api.payDemand(code, method, { name: traderName(), phone: account && account.phone })
-            : { ok: false };
-        if (result && result.ok) toast(method === 'offline' ? '已确认线下支付，需求进入门店付款中' : '支付完成，需求进入门店付款中');
-        else toast('当前不能支付');
-        render();
-    }
-
-    function closeOfflinePay() {
-        document.querySelectorAll('[data-pay-dialog]').forEach(function (node) {
-            node.remove();
-        });
-    }
-
-    /* 线下支付先确认。取消不改状态。 */
-    function openOfflinePay(code) {
-        var phone = document.getElementById('rbtH5Phone');
-        if (!phone) return;
-        closeOfflinePay();
-        var mask = document.createElement('div');
-        mask.className = 'rbt-h5-pay-mask';
-        mask.setAttribute('data-pay-dialog', '1');
-        mask.innerHTML =
-            '<div class="rbt-h5-pay-dialog" role="dialog" aria-modal="true">' +
-            '<p>请进行线下打款，相关信息请联系平台处理</p>' +
-            '<div class="rbt-h5-pay-dialog__actions">' +
-            '<button type="button" data-pay-cancel>取消</button>' +
-            '<button type="button" data-pay-ok>确认</button>' +
-            '</div></div>';
-        phone.appendChild(mask);
-        mask.addEventListener('click', function (event) {
-            if (event.target.closest('[data-pay-cancel]')) {
-                closeOfflinePay();
-                return;
+    document.getElementById('rbtH5App').addEventListener('input', function (event) {
+        var input = event.target.closest('[data-wallet-bind]');
+        if (!input || screen !== 'wallet') return;
+        var key = input.getAttribute('data-wallet-bind');
+        var digits = String(input.value || '').replace(/\D/g, '');
+        if (key === 'cardNo') {
+            digits = digits.slice(0, 19);
+            input.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+            walletBind.cardNo = digits;
+            if (!walletBind.bankId && window.RbtPartyWallet && window.RbtPartyWallet.detectBank) {
+                var bank = window.RbtPartyWallet.detectBank(digits);
+                var nameNode = document.querySelector('[data-wallet-bank-open] span');
+                var bankBtn = document.querySelector('[data-wallet-bank-open]');
+                if (bank && nameNode) {
+                    walletBind.bankId = bank.id;
+                    nameNode.textContent = bank.name;
+                    if (bankBtn) bankBtn.classList.remove('is-empty');
+                }
             }
-            if (event.target.closest('[data-pay-ok]')) {
-                closeOfflinePay();
-                finishPay(code, 'offline');
-            }
-        });
-    }
+        } else if (key === 'phone') {
+            digits = digits.slice(0, 11);
+            input.value = digits;
+            walletBind.phone = digits;
+        } else {
+            digits = digits.slice(0, 6);
+            input.value = digits;
+            walletBind.sms = digits;
+        }
+        syncBindSubmit();
+    });
 
     document.getElementById('rbtH5App').addEventListener('click', function (event) {
         var contractClose = event.target.closest('[data-contract-close]');
@@ -1463,30 +2275,13 @@
         var confirmDeal = event.target.closest('[data-confirm-deal]');
         var withdraw = event.target.closest('[data-withdraw]');
         var sign = event.target.closest('[data-sign]');
-        var summaryToggle = event.target.closest('[data-sign-summary]');
         var confirmSign = event.target.closest('[data-confirm-sign]');
-        var payOnline = event.target.closest('[data-pay-online]');
-        var payOffline = event.target.closest('[data-pay-offline]');
         var changePassword = event.target.closest('[data-change-password]');
         var savePassword = event.target.closest('[data-save-password]');
         var back = event.target.closest('[data-back]');
         var logout = event.target.closest('[data-logout]');
-        if (payOnline) {
-            finishPay(payOnline.getAttribute('data-pay-online'), 'online');
-            return;
-        }
-        if (payOffline) {
-            openOfflinePay(payOffline.getAttribute('data-pay-offline'));
-            return;
-        }
-        if (summaryToggle) {
-            signSummaryOpen = !signSummaryOpen;
-            render();
-            return;
-        }
         if (confirmSign) {
             var signedCode = confirmSign.getAttribute('data-confirm-sign');
-            if (blockIfBalanceShort(signedCode)) return;
             var signApi = window.RbtDemandData;
             var signResult = signApi && typeof signApi.signDemand === 'function'
                 ? signApi.signDemand(signedCode, traderActor(), confirmSign.getAttribute('data-contract-key'))
@@ -1495,7 +2290,7 @@
                 openBalanceShort(signResult);
                 return;
             }
-            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，请选择支付方式');
+            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，系统已自动划款，需求进入发货中');
             else if (signResult && signResult.ok) toast('签署成功');
             else if (signResult && signResult.reason === 'signed') toast('你已签署');
             else toast('当前不能签署');
@@ -1507,7 +2302,6 @@
             tab = 'hall';
             screen = 'sign';
             hallFilter = 'accepted';
-            signSummaryOpen = false;
             render();
             return;
         }
@@ -1529,6 +2323,16 @@
             collectFilter = 'open';
             render();
             return;
+        }
+        if (entry && entry.getAttribute('data-entry') === 'wallet') {
+            tab = 'hall';
+            screen = 'wallet';
+            walletPane = 'main';
+            render();
+            return;
+        }
+        if (screen === 'wallet' || (screen === 'collect-bill' && fundTab === 'share')) {
+            if (handlePartyClick(event)) return;
         }
         if (confirmDeal) {
             openConfirmSign(confirmDeal.getAttribute('data-confirm-deal'));
@@ -1555,6 +2359,15 @@
             render();
             return;
         }
+        var demandCard = event.target.closest('[data-demand]');
+        if (demandCard && screen === 'hall' && !event.target.closest('.rbt-hall-card__btn')) {
+            detailCode = demandCard.getAttribute('data-demand') || '';
+            if (!detailCode) return;
+            tab = 'hall';
+            screen = 'detail';
+            render();
+            return;
+        }
         if (changePassword) {
             screen = 'password';
             render();
@@ -1574,7 +2387,8 @@
         var collectView = event.target.closest('[data-collect-view]');
         var collectBtn = event.target.closest('[data-collect]');
         if (collectView) {
-            collectFilter = collectView.getAttribute('data-collect-view') === 'closed' ? 'closed' : 'open';
+            var collectViewId = collectView.getAttribute('data-collect-view');
+            collectFilter = collectViewId === 'closed' || collectViewId === 'board' ? collectViewId : 'open';
             tab = 'hall';
             screen = 'collect';
             render();

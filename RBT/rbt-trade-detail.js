@@ -1,4 +1,4 @@
-/* RBT 采购单 / 销售单详情抽屉。 */
+/* RBT 交易单详情抽屉。 */
 (function () {
     function esc(value) {
         return String(value == null || value === '' ? '—' : value)
@@ -95,9 +95,8 @@
             textCell('单号', item.code) +
             statusCell('状态', item.status) +
             linkCell('来源需求单', item.demandCode, 'data-rbt-open-demand', item.demandCode) +
-            textCell('买方', item.buyerName) +
-            textCell('卖方', item.sellerName) +
-            textCell('付款方', item.payorName) +
+            textCell('付款方', item.buyerName) +
+            textCell('收款方', item.sellerName) +
             textCell('收货方', item.receiveName) +
             textCell('实际发货方', item.shipperName) +
             textCell('总金额', money(item.amount)) +
@@ -136,7 +135,7 @@
                 var demand = demandApi.get(code);
                 if (!demand) return;
                 closeDrawer();
-                detailApi.open(demand);
+                detailApi.open(demand, { manage: true });
             });
         });
     }

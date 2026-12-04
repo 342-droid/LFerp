@@ -334,6 +334,10 @@
             ];
 
             function requestRows(params) {
+                var demandApi = window.RbtDemandData;
+                if (demandApi && typeof demandApi.rebuildStoreOccupiedAmounts === 'function') {
+                    demandApi.rebuildStoreOccupiedAmounts();
+                }
                 var matched = dataApi.list().filter(function (row) {
                     if (!includesText(row.code, params.code)) return false;
                     if (!includesText(row.name, params.name)) return false;
@@ -455,7 +459,7 @@
 
             function openTags() {
                 if (window.BusinessTagPrototypeUI && typeof window.BusinessTagPrototypeUI.openManager === 'function') {
-                    window.BusinessTagPrototypeUI.openManager('RBT_STORE', '门店标签库');
+                    window.BusinessTagPrototypeUI.openManager('RBT_STORE', '门店标签库', '已绑定门店');
                 }
             }
 

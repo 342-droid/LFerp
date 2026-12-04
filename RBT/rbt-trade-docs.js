@@ -1,4 +1,4 @@
-/* 贸易商付款完成、进入门店付款中后生成三张交易单，不再生成采购单、销售单和入库单。 */
+/* 确认发货完成、进入门店付款中后按需求单明细生成上游、下游两张交易单。不再生成冷丰服务费。 */
 (function () {
     var KEY = 'rbt_trade_docs_v2';
     var LF_SUPPLY = { code: 'LF-SUPPLY', name: '冷丰供应链' };
@@ -108,8 +108,7 @@
         });
         return {
             up: 'JY' + pad5(max + 1),
-            down: 'JY' + pad5(max + 2),
-            fee: 'JY' + pad5(max + 3)
+            down: 'JY' + pad5(max + 2)
         };
     }
 
@@ -127,49 +126,28 @@
     }
 
     function isFeeLine(line) {
-        return !!(line && line.name === '服务费');
+        return !!(line && (line.fee || line.name === '服务费' || line.name === '冷丰实收' || line.name === '服务商实收'));
     }
 
-    function goodsLine(sku) {
+    /* 数量、单价都取需求明细。下游再把单价乘贸易商系数，四舍五入到分，金额 = 新单价 × 数量。 */
+    function goodsLine(sku, rate) {
         var qty = Number(sku && sku.qty);
         if (!isFinite(qty) || qty < 0) qty = 0;
         var originCents = centsOf(sku && sku.salePrice);
+        var unit = rate == null ? originCents : ratedUnitCents(originCents, rate);
         return {
             code: sku && sku.code || '',
             name: sku && sku.name || '',
             qty: qty,
-            salePrice: fromCents(originCents),
-            amount: fromCents(originCents * qty)
+            salePrice: fromCents(unit),
+            amount: fromCents(unit * qty)
         };
     }
 
     /* 服务费是商品明细中的一行，不是单据字段。数量按 1，售价即这笔差额。 */
-    function feeLine(cents) {
-        var amount = fromCents(cents);
-        return { code: '', name: '服务费', qty: 1, salePrice: amount, amount: amount };
-    }
-
-    function feeCentsOf(skus, mode, rates) {
-        var total = 0;
-        (skus || []).forEach(function (sku) {
-            var qty = Number(sku && sku.qty);
-            if (!isFinite(qty) || qty < 0) qty = 0;
-            var originCents = centsOf(sku && sku.salePrice);
-            var traderUnit = rates ? ratedUnitCents(originCents, rates.trader) : originCents;
-            var storeUnit = rates ? ratedUnitCents(originCents, rates.store) : originCents;
-            var feeUnit = 0;
-            if (mode === 'trader') feeUnit = traderUnit - originCents;
-            if (mode === 'gap') feeUnit = storeUnit - traderUnit;
-            if (feeUnit > 0) total += feeUnit * qty;
-        });
-        return total;
-    }
-
-    function buildLines(skus, mode, rates) {
-        if (mode === 'gap') return [feeLine(feeCentsOf(skus, 'gap', rates))];
-        var lines = (skus || []).map(goodsLine);
-        if (mode === 'trader') lines.push(feeLine(feeCentsOf(skus, 'trader', rates)));
-        return lines;
+    function feeLine(cents, name) {
+        var amount = fromCents(Math.max(0, cents || 0));
+        return { code: '', name: name || '服务费', qty: 1, salePrice: amount, amount: amount, fee: true };
     }
 
     function partyFields(storeCode, storeName, payorName, shipperName) {
@@ -223,7 +201,15 @@
     }
 
     function hasSet(found) {
-        return !!(found && found.up && found.down && found.fee);
+        return !!(found && found.up && found.down);
+    }
+
+    function traderRateOf(demand) {
+        var rates = window.RbtDemandData && typeof window.RbtDemandData.settlementRates === 'function'
+            ? window.RbtDemandData.settlementRates(demand)
+            : null;
+        var rate = rates ? Number(rates.trader) : NaN;
+        return isFinite(rate) && rate > 0 ? rate : null;
     }
 
     function buildSet(demand, operator, store) {
@@ -233,9 +219,7 @@
         var traderName = demand.traderName || '接单贸易商';
         var storeName = demand.storeName || '需求门店';
         var storeCode = demand.storeCode || '';
-        var rates = window.RbtDemandData && typeof window.RbtDemandData.settlementRates === 'function'
-            ? window.RbtDemandData.settlementRates(demand)
-            : null;
+        var traderRate = traderRateOf(demand);
         var base = {
             demandCode: demand.code,
             storeCode: storeCode,
@@ -244,9 +228,9 @@
             createdAt: when,
             creator: who
         };
+        var sourceSkus = demand.skus || [];
         var upParties = partyFields(storeCode, storeName, traderName, LF_SUPPLY.name);
         var downParties = partyFields(storeCode, storeName, storeName, LF_SUPPLY.name);
-        var feeParties = partyFields(storeCode, storeName, storeName, '');
         return {
             up: makeDoc(Object.assign({}, base, upParties, {
                 code: codes.up,
@@ -254,22 +238,14 @@
                 buyerName: traderName,
                 sellerCode: LF_SUPPLY.code,
                 sellerName: LF_SUPPLY.name
-            }), buildLines(demand.skus, 'origin', rates)),
+            }), sourceSkus.map(function (sku) { return goodsLine(sku, null); })),
             down: makeDoc(Object.assign({}, base, downParties, {
                 code: codes.down,
                 docType: DOC_DOWN,
                 buyerCode: storeCode,
                 buyerName: storeName,
                 sellerName: traderName
-            }), buildLines(demand.skus, 'trader', rates)),
-            fee: makeDoc(Object.assign({}, base, feeParties, {
-                code: codes.fee,
-                docType: DOC_FEE,
-                buyerCode: storeCode,
-                buyerName: storeName,
-                sellerCode: LF_SUPPLY.code,
-                sellerName: LF_SUPPLY.name
-            }), buildLines(demand.skus, 'gap', rates))
+            }), sourceSkus.map(function (sku) { return goodsLine(sku, traderRate); }))
         };
     }
 
@@ -279,7 +255,7 @@
         var found = docsOf(store, demand.code);
         if (hasSet(found)) return { created: false, demandCode: demand.code, set: found };
         var set = buildSet(demand, operator, store);
-        store.trades.push(set.up, set.down, set.fee);
+        store.trades.push(set.up, set.down);
         writeStore(store);
         return { created: true, demandCode: demand.code, set: set };
     }
@@ -302,14 +278,80 @@
         });
     }
 
+    function qtyKey(qty) {
+        var num = Number(qty);
+        return isFinite(num) ? String(num) : '';
+    }
+
+    function linesSignature(lines) {
+        return (lines || []).map(function (line) {
+            return [
+                String(line && line.code || ''),
+                String(line && line.name || ''),
+                qtyKey(line && line.qty),
+                fromCents(centsOf(line && line.salePrice)),
+                fromCents(centsOf(line && line.amount))
+            ].join('|');
+        }).join('\n');
+    }
+
+    function sameLines(left, right) {
+        return linesSignature(left) === linesSignature(right);
+    }
+
+    /* 清掉已不存在的单、旧食品明细、冷丰服务费，以及和当前需求明细不一致的上游、下游。 */
+    function replaceStaleTrades(demands) {
+        var store = readStore();
+        var generatable = {};
+        (demands || []).forEach(function (item) {
+            if (canGenerate(item)) generatable[item.code] = item;
+        });
+        var drop = {};
+        (store.trades || []).forEach(function (row) {
+            if (!row) return;
+            var demand = generatable[row.demandCode];
+            var legacy = (row.lines || []).some(function (line) {
+                return line && /^SKU100/.test(String(line.code || ''));
+            });
+            if (row.docType === DOC_FEE || !demand || legacy) drop[row.demandCode || row.code] = true;
+        });
+        Object.keys(generatable).forEach(function (code) {
+            if (drop[code]) return;
+            var found = docsOf(store, code);
+            if (!hasSet(found)) {
+                if (found.up || found.down || found.fee) drop[code] = true;
+                return;
+            }
+            var fresh = buildSet(generatable[code], '', { trades: store.trades });
+            if (!sameLines(found.up.lines, fresh.up.lines) ||
+                !sameLines(found.down.lines, fresh.down.lines) ||
+                found.up.payorName !== fresh.up.payorName ||
+                found.down.payorName !== fresh.down.payorName) {
+                drop[code] = true;
+            }
+        });
+        var codes = Object.keys(drop);
+        if (!codes.length) return;
+        store.trades = (store.trades || []).filter(function (row) {
+            return row && codes.indexOf(row.demandCode) < 0;
+        });
+        writeStore(store);
+    }
+
+    function currentDemands() {
+        var api = window.RbtDemandData;
+        return api && typeof api.list === 'function' ? api.list() : [];
+    }
+
     function listTrades() {
-        if (window.RbtDemandData && typeof window.RbtDemandData.list === 'function') {
-            ensureForPassedDemands(window.RbtDemandData.list());
-        }
+        var demands = currentDemands();
+        replaceStaleTrades(demands);
+        ensureForPassedDemands(demands);
         return sortRows(readStore().trades);
     }
 
     function getTrade(code) {
+        listTrades();
         var found = null;
         readStore().trades.some(function (row) {
             if (row && row.code === code) {
@@ -322,8 +364,9 @@
     }
 
     function docsOfDemand(demandCode) {
+        listTrades();
         var found = docsOf(readStore(), demandCode);
-        return [found.up, found.down, found.fee].filter(Boolean);
+        return [found.up, found.down].filter(Boolean);
     }
 
     window.RbtTradeDocs = {

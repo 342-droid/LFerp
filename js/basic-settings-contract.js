@@ -15,7 +15,8 @@
   var SCENES = [
     { id: 'store', name: '门店合作', partyType: '门店', partyKind: 'corp', partyHint: '企业/个体户', fill: ['门店名称', '统一社会信用代码', '经营负责人', '门店地址', '联系电话'] },
     { id: 'supplier', name: '供应商合作', partyType: '供应商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
-    { id: 'trader', name: '贸易商合作', partyType: '贸易商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] }
+    { id: 'trader', name: '贸易商合作', partyType: '贸易商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
+    { id: 'demand', name: 'RBT需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] }
   ];
 
   var FILL_CODES = {
@@ -31,7 +32,15 @@
     '结款方式': 'pay_method',
     '结算策略': 'settle_strategy',
     '结算起算节点': 'settle_trigger',
-    '结算周期': 'settle_cycle'
+    '结算周期': 'settle_cycle',
+    '零售结算策略': 'retail_settle_strategy',
+    '零售起算节点': 'retail_settle_trigger',
+    '零售结算周期': 'retail_settle_cycle',
+    '代采结算策略': 'procure_settle_strategy',
+    '代采起算节点': 'procure_settle_trigger',
+    '代采结算周期': 'procure_settle_cycle',
+    '需求单号': 'demand_code',
+    '商品金额': 'goods_amount'
   };
 
   var SEALS = [
@@ -128,7 +137,7 @@
     {
       id: 'STPL-SUP-003', name: '冷丰平台供应商结算信息变更补充协议', scene: 'supplier', launch: 'supplement', signInOrder: true,
       actors: corpActors('供应商'),
-      fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话', '结款方式', '结算策略', '结算起算节点', '结算周期'],
+      fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话', '结款方式', '零售结算策略', '零售起算节点', '零售结算周期', '代采结算策略', '代采起算节点', '代采结算周期'],
       docs: [
         { id: 'DOC-SUP-SETTLE', name: '冷丰平台供应商结算信息变更补充协议', bodyId: 'TPL007' }
       ]
@@ -139,6 +148,28 @@
       fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'],
       docs: [
         { id: 'DOC-TRD-IN', name: '冷丰平台贸易商入驻合作协议', bodyId: 'TPL009' }
+      ]
+    },
+    {
+      id: 'STPL-RBT-SALE', name: '销售合同签署模板', scene: 'demand', launch: 'confirm', signInOrder: true,
+      actors: [
+        { actorId: '门店', role: '门店', actorType: 'corp', signMode: 'manual', keyword: '甲方签署' },
+        { actorId: '贸易商', role: '贸易商', actorType: 'corp', signMode: 'manual', keyword: '乙方签署' }
+      ],
+      fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'],
+      docs: [
+        { id: 'DOC-RBT-SALE', name: '销售合同', bodyId: 'TPL001' }
+      ]
+    },
+    {
+      id: 'STPL-RBT-BUY', name: '采购合同签署模板', scene: 'demand', launch: 'confirm', signInOrder: true,
+      actors: [
+        { actorId: '贸易商', role: '贸易商', actorType: 'corp', signMode: 'manual', keyword: '甲方签署' },
+        { actorId: '冷丰供应链', role: '冷丰供应链', actorType: 'corp', signMode: 'auto', keyword: '乙方签署' }
+      ],
+      fill: ['需求单号', '贸易商名称', '商品金额'],
+      docs: [
+        { id: 'DOC-RBT-BUY', name: '采购合同', bodyId: 'TPL004' }
       ]
     }
   ];
@@ -187,6 +218,7 @@
       status: 'on',
       autoStart: remote.launch === 'auto',
       autoStartOnboard: false,
+      autoStartConfirm: remote.launch === 'confirm',
       kind: remote.launch === 'supplement' ? 'supplement' : '',
       signInOrder: !!remote.signInOrder,
       actors: (remote.actors || []).map(function (actor) { return Object.assign({}, actor); }),
@@ -224,7 +256,9 @@
         Object.assign({ id: 'TPL003' }, cloneRemote(remoteOfId('STPL-SUP-IN'))),
         Object.assign({ id: 'TPL008' }, cloneRemote(remoteOfId('STPL-SUP-MAN'))),
         Object.assign({ id: 'TPL007' }, cloneRemote(remoteOfId('STPL-SUP-003'))),
-        Object.assign({ id: 'TPL009' }, cloneRemote(remoteOfId('STPL-TRD-IN')))
+        Object.assign({ id: 'TPL009' }, cloneRemote(remoteOfId('STPL-TRD-IN'))),
+        Object.assign({ id: 'TPL010' }, cloneRemote(remoteOfId('STPL-RBT-SALE'))),
+        Object.assign({ id: 'TPL011' }, cloneRemote(remoteOfId('STPL-RBT-BUY')))
       ],
       parties: [
         { id: 'P001', type: 'store', partnerDivision: '加盟店', name: '鲜丰水果文一西路店', identNo: '91330106MA2A11111A', contact: '周敏 138****2201', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XF-001', authAt: '2026-08-18 11:20' },
@@ -234,7 +268,9 @@
         { id: 'P011', type: 'store', partnerDivision: '直营店', name: '中心店01', identNo: '91330106MA2E55555E', contact: '牛店长 13812348001', identStatus: 'done', authStatus: 'none', fadadaId: '', authAt: '' },
         { id: 'P012', type: 'store', partnerDivision: '加盟店', name: '蒋村公交站店', identNo: '91330106MA2F66666F', contact: '赵启 13700001111', identStatus: 'done', authStatus: 'done', fadadaId: 'C-JC-012', authAt: '2026-10-12 11:00' },
         { id: 'P013', type: 'store', partnerDivision: '联营店', name: '西溪湿地南门店', identNo: '91330106MA2G77777G', contact: '陈夏 13600002222', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XX-013', authAt: '2026-10-08 10:12' },
-        { id: 'P014', type: 'supplier', name: '华东辅料仓配', identNo: '91330100MA2H88888H', contact: '周宁 13500003333', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HD-014', authAt: '2026-09-20 09:00' }
+        { id: 'P014', type: 'supplier', name: '华东辅料仓配', identNo: '91330100MA2H88888H', contact: '周宁 13500003333', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HD-014', authAt: '2026-09-20 09:00' },
+        { id: 'P901', type: 'store', name: '西湖中心生鲜店', identNo: '91330106MA2J99999J', contact: '喻巧 13800002023', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XH-901', authAt: '2026-10-18 09:20' },
+        { id: 'P902', type: 'trader', name: '杭州鲜达贸易有限公司', identNo: '91330100MA2K10101K', contact: '鲜达 13800001001', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XD-902', authAt: '2026-10-18 10:00' }
       ],
       tasks: [
         { id: 'CT20260826001', name: '鲜丰水果文一西路店 · 冷丰品牌合作合同、冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P001', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND', 'DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-08-18 14:02', deadline: '2026-08-25 14:02', finishedAt: '2026-08-18 16:20', fadadaTaskId: 'ST-88001', signUrl: '' },
@@ -244,7 +280,9 @@
         { id: 'CT20261027001', name: '中心店01 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P011', status: 'sign_progress', platformSign: 'failed', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-10-26 09:30', deadline: '2026-11-16 09:30', finishedAt: '', fadadaTaskId: 'ST-88011', signUrl: '' },
         { id: 'CT20261027002', name: '蒋村公交站店 · 冷丰品牌合作合同、冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P012', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-10-12 11:20', deadline: '2026-10-19 11:20', finishedAt: '2026-10-13 16:05', fadadaTaskId: 'ST-88012', signUrl: '' },
         { id: 'CT20261027003', name: '西溪湿地南门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '联营店', partyId: 'P013', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND'], initiator: '李泽峰', createdAt: '2026-10-08 14:10', deadline: '2026-10-15 14:10', finishedAt: '', fadadaTaskId: 'ST-88013', signUrl: '', abolishTaskId: '' },
-        { id: 'CT20261027004', name: '华东辅料仓配 · 冷丰平台供应商入驻合作协议、冷丰平台供应商资金清分结算合同', scene: 'supplier', templateId: 'TPL003', partyId: 'P014', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN', 'DOC-SUP-CLEAR'], initiator: '采购-周宁', createdAt: '2026-09-28 10:00', deadline: '2026-10-05 10:00', finishedAt: '2026-10-18 09:40', fadadaTaskId: 'ST-88014', signUrl: '' }
+        { id: 'CT20261027004', name: '华东辅料仓配 · 冷丰平台供应商入驻合作协议、冷丰平台供应商资金清分结算合同', scene: 'supplier', templateId: 'TPL003', partyId: 'P014', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN', 'DOC-SUP-CLEAR'], initiator: '采购-周宁', createdAt: '2026-09-28 10:00', deadline: '2026-10-05 10:00', finishedAt: '2026-10-18 09:40', fadadaTaskId: 'ST-88014', signUrl: '' },
+        { id: 'CT20261128001', name: 'XQ00023 · 采购合同', scene: 'demand', templateId: 'TPL011', agreementNames: '采购合同', partyId: 'P902', partyNames: '杭州鲜达贸易有限公司、冷丰供应链', actorParties: { '贸易商': '杭州鲜达贸易有限公司', '冷丰供应链': '冷丰供应链' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-BUY'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23002', signUrl: '', bizRef: 'rbt-demand:XQ00023:purchase' },
+        { id: 'CT20261128002', name: 'XQ00023 · 销售合同', scene: 'demand', templateId: 'TPL010', agreementNames: '销售合同', partyId: 'P901', partyNames: '西湖中心生鲜店、杭州鲜达贸易有限公司', actorParties: { '门店': '西湖中心生鲜店', '贸易商': '杭州鲜达贸易有限公司' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-SALE'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23001', signUrl: '', bizRef: 'rbt-demand:XQ00023:sale' }
       ]
     };
   }
@@ -282,6 +320,9 @@
   }
 
   function scopeExtraLabel(tpl) {
+    if (tpl && tpl.scene === 'demand') {
+      return '<div class="ct-field-tip" style="margin:2px 0 0">确认签约后</div>';
+    }
     if (!tpl || tpl.scene !== 'store') return '';
     var bits = [];
     var lines = nameList(tpl.bizLines);
@@ -289,8 +330,8 @@
     if (lines.length) bits.push(lines.join('、'));
     if (brands.length) bits.push(brands.join('、'));
     var launch = [];
-    if (tpl.autoStart !== false && tpl.kind !== 'supplement') launch.push('入驻审核后');
-    if (tpl.autoStartOnboard) launch.push('进件成功后');
+    if (tpl.autoStart === false && tpl.autoStartOnboard) launch.push('进件成功后');
+    else if (tpl.kind !== 'supplement') launch.push('入驻审核后');
     if (!launch.length && tpl.kind !== 'supplement') launch.push('手动发起');
     if (launch.length) bits.push(launch.join('、'));
     return bits.length ? '<div class="ct-field-tip" style="margin:2px 0 0">' + esc(bits.join(' · ')) + '</div>' : '';
@@ -401,13 +442,14 @@
       if (item.name && names.indexOf(item.name) < 0) names.push(item.name);
     });
     var current = preferred != null ? preferred : sel.value;
-    if (current && current !== SCOPE_ALL && names.indexOf(current) < 0) names.push(current);
-    var options = [{ value: SCOPE_ALL, label: SCOPE_ALL }].concat(names.map(function (name) {
+    if (current === SCOPE_ALL) current = '';
+    if (current && names.indexOf(current) < 0) names.push(current);
+    var options = names.map(function (name) {
       return { value: name, label: name };
-    }));
+    });
     var next = current && options.some(function (item) { return item.value === current; })
       ? current
-      : (names[0] || SCOPE_ALL);
+      : (names[0] || '');
     fillSelect(sel, options, next);
   }
 
@@ -425,7 +467,7 @@
       data.catalogVersion = CATALOG_VERSION;
       saveStore(data);
     }
-    return stripUserRegisterScene(ensureTraderCoopTemplate(ensureSettleSupplementTemplate(data)));
+    return stripUserRegisterScene(ensureRbtDemandTemplates(ensureTraderCoopTemplate(ensureSettleSupplementTemplate(data))));
   }
 
   /** 用户注册已不走合同管理：清掉历史模板、主体和签署任务，不影响门店、供应商数据。 */
@@ -455,6 +497,49 @@
     if (!remote) return data;
     data.templates.push(Object.assign({ id: 'TPL007' }, cloneRemote(remote)));
     saveStore(data);
+    return data;
+  }
+
+  /** 已落库环境补上 RBT 两份需求合同。销售、采购签署方不同，各一份模板。不重置已有任务。 */
+  function ensureRbtDemandTemplates(data) {
+    if (!data || !Array.isArray(data.templates)) return data;
+    var changed = false;
+    [
+      { id: 'TPL010', remoteId: 'STPL-RBT-SALE' },
+      { id: 'TPL011', remoteId: 'STPL-RBT-BUY' }
+    ].forEach(function (item) {
+      var has = data.templates.some(function (tpl) {
+        return tpl && (tpl.id === item.id || tpl.remoteId === item.remoteId);
+      });
+      if (has) return;
+      var remote = remoteOfId(item.remoteId);
+      if (!remote) return;
+      data.templates.push(Object.assign({ id: item.id }, cloneRemote(remote)));
+      changed = true;
+    });
+    data.templates.forEach(function (tpl) {
+      if (!tpl || tpl.scene !== 'demand') return;
+      if (!tpl.signInOrder) {
+        tpl.signInOrder = true;
+        changed = true;
+      }
+      if (tpl.remoteId === 'STPL-RBT-SALE' || tpl.id === 'TPL010') {
+        (tpl.actors || []).forEach(function (actor) {
+          if (!actor || actor.actorId !== '门店' || actor.role === '门店') return;
+          actor.role = '门店';
+          changed = true;
+        });
+      }
+      if (tpl.remoteId !== 'STPL-RBT-BUY' && tpl.id !== 'TPL011') return;
+      (tpl.actors || []).forEach(function (actor) {
+        if (!actor || (actor.actorId !== '冷丰供应链' && actor.role !== '冷丰供应链')) return;
+        if (actor.signMode === 'auto') return;
+        actor.signMode = 'auto';
+        changed = true;
+      });
+    });
+    if (!Array.isArray(data.tasks)) data.tasks = [];
+    if (changed) saveStore(data);
     return data;
   }
 
@@ -508,15 +593,29 @@
       data.parties.push(party);
       changed = true;
     });
+    data.tasks.forEach(function (task) {
+      if (!task || task.scene !== 'demand' || !task.partyNames) return;
+      var first = String(task.partyNames).split('、')[0];
+      var type = String(task.bizRef || '').indexOf(':purchase') >= 0 ? 'trader' : 'store';
+      var party = (data.parties || []).filter(function (item) {
+        return item && item.type === type && item.name === first;
+      })[0];
+      if (party && task.partyId !== party.id) {
+        task.partyId = party.id;
+        changed = true;
+      }
+    });
     var taskIds = {};
     data.tasks.forEach(function (task) { taskIds[task.id] = true; });
     fresh.tasks.forEach(function (task) {
       if (taskIds[task.id]) return;
-      if (String(task.id).indexOf('CT20261027') !== 0) return;
+      if (String(task.id).indexOf('CT20261027') !== 0 && String(task.id).indexOf('CT20261128') !== 0) return;
+      if (data.tasks.some(function (row) { return row && row.bizRef && row.bizRef === task.bizRef; })) return;
       data.tasks.push(task);
       changed = true;
     });
     data.tasks.forEach(function (task) {
+      if (!state || !state.templates) return;
       if (!task || isUserContractRecord(task)) return;
       var before = task.signUrl;
       var beforeMap = JSON.stringify(task.actorSignUrls || {});
@@ -809,17 +908,20 @@
     document.body.style.overflow = 'hidden';
   }
 
+  function readDocs(docs, fallbackName, fallbackId) {
+    var shown = docs && docs.length ? docs : [{ name: fallbackName || '合同', bodyId: fallbackId || '' }];
+    return shown.map(function (doc) {
+      var body = contractBodyOf({ id: doc.bodyId, name: doc.name });
+      return { name: doc.name, body: body || '这份文档的正文在法大大模板中，本系统不维护条款。' };
+    });
+  }
+
   function openTemplateContract(tpl) {
     if (!tpl) return;
-    var docs = docsOfTpl(tpl);
-    var shown = docs.length ? docs : [{ name: tpl.name, bodyId: tpl.id }];
     openContractDocs({
       eyebrow: '合同模板 · ' + sceneOf(tpl.scene).name,
       meta: '模板正文，乙方留空，只供查阅',
-      docs: shown.map(function (doc) {
-        var body = contractBodyOf({ id: doc.bodyId, name: doc.name });
-        return { name: doc.name, body: body || '这份文档的正文在法大大模板中，本系统不维护条款。' };
-      })
+      docs: readDocs(docsOfTpl(tpl), tpl.name, tpl.id)
     });
   }
 
@@ -1452,11 +1554,28 @@
     var box = document.getElementById('ctDocList');
     if (!box) return;
     var docs = remote && remote.docs ? remote.docs : [];
+    box._remoteDocs = docs;
+    box._remoteScene = remote ? remote.scene : '';
     box.innerHTML = docs.length
-      ? docs.map(function (doc) {
-        return '<div>' + esc(doc.name) + ' <span class="ct-field-tip">' + esc(doc.id) + '</span></div>';
+      ? docs.map(function (doc, index) {
+        return '<div><button type="button" class="ct-link" data-remote-doc="' + index + '">' + esc(doc.name) + '</button> <span class="ct-field-tip">' + esc(doc.id) + '</span></div>';
       }).join('')
       : '<span class="ct-field-tip">该签署模板没有文档</span>';
+    if (!box.getAttribute('data-bound')) {
+      box.setAttribute('data-bound', '1');
+      box.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-remote-doc]');
+        if (!btn) return;
+        var list = box._remoteDocs || [];
+        if (!list.length) return;
+        openContractDocs({
+          eyebrow: '合同模板 · ' + sceneOf(box._remoteScene).name,
+          meta: '模板正文，乙方留空，只供查阅',
+          index: Number(btn.getAttribute('data-remote-doc')) || 0,
+          docs: readDocs(list)
+        });
+      });
+    }
   }
 
   function paintRemote(remoteId) {
@@ -1473,14 +1592,28 @@
     }
     var auto = document.getElementById('ctAutoStart');
     var onboard = document.getElementById('ctAutoStartOnboard');
+    var confirmLaunchBox = document.getElementById('ctAutoStartConfirm');
     var supplement = !!(remote && remote.launch === 'supplement');
-    if (auto && remote) {
-      auto.checked = remote.launch === 'auto';
-      auto.disabled = supplement;
+    var confirmLaunch = !!(remote && remote.launch === 'confirm');
+    var sceneId = (document.getElementById('ctTplScene') || {}).value || '';
+    if (order && (sceneId === 'demand' || confirmLaunch)) {
+      order.checked = true;
+      order.disabled = true;
     }
-    if (onboard && remote) {
-      if (supplement) onboard.checked = false;
-      onboard.disabled = supplement;
+    syncStoreLaunchInputs(sceneId, supplement || confirmLaunch);
+    if (auto && remote && !supplement && !confirmLaunch && sceneId === 'store') {
+      auto.checked = true;
+    } else if (auto && remote) {
+      auto.checked = remote.launch === 'auto';
+      auto.disabled = supplement || confirmLaunch;
+    }
+    if (onboard && remote && (supplement || confirmLaunch)) {
+      onboard.checked = false;
+      onboard.disabled = true;
+    }
+    if (confirmLaunchBox && remote) {
+      confirmLaunchBox.checked = confirmLaunch;
+      confirmLaunchBox.disabled = !confirmLaunch;
     }
     var launchReq = document.getElementById('ctLaunchReq');
     var launchTip = document.getElementById('ctLaunchTip');
@@ -1488,8 +1621,48 @@
     if (launchTip) {
       launchTip.textContent = supplement
         ? '补充协议在结算信息变更确认后发起，不在这里勾选。'
-        : '入驻审核后、进件成功后至少选一项。';
+        : (confirmLaunch
+          ? '确认签约且贸易商余额覆盖商品金额后，销售合同、采购合同各生成一条签署任务。余额不足不生成。'
+          : (sceneId === 'store' ? '以上两项选一项。' : '入驻审核后、进件成功后至少选一项。'));
     }
+    syncDemandLaunch(confirmLaunch);
+  }
+
+  /* 门店合作的两条发起规则只能留一条。其它场景仍可两项都勾。 */
+  function syncStoreLaunchInputs(sceneId, locked) {
+    var auto = document.getElementById('ctAutoStart');
+    var onboard = document.getElementById('ctAutoStartOnboard');
+    if (!auto || !onboard) return;
+    var exclusive = sceneId === 'store' && !locked;
+    auto.type = exclusive ? 'radio' : 'checkbox';
+    onboard.type = exclusive ? 'radio' : 'checkbox';
+    if (exclusive) {
+      auto.name = 'ctLaunchWhen';
+      onboard.name = 'ctLaunchWhen';
+      auto.disabled = false;
+      onboard.disabled = false;
+    } else {
+      auto.removeAttribute('name');
+      onboard.removeAttribute('name');
+    }
+  }
+
+  function paintSavedLaunch(tpl) {
+    var auto = document.getElementById('ctAutoStart');
+    var onboard = document.getElementById('ctAutoStartOnboard');
+    var sceneId = (document.getElementById('ctTplScene') || {}).value || '';
+    if (!auto || !onboard || !tpl || sceneId !== 'store') return;
+    if (tpl.autoStart === false && tpl.autoStartOnboard) onboard.checked = true;
+    else auto.checked = true;
+  }
+
+  function syncDemandLaunch(confirmLaunch) {
+    var auditLabel = document.getElementById('ctAutoStartLabel');
+    var onboardLabel = document.getElementById('ctAutoStartOnboardLabel');
+    var confirmLabel = document.getElementById('ctAutoStartConfirmLabel');
+    if (auditLabel) auditLabel.hidden = !!confirmLaunch;
+    if (onboardLabel) onboardLabel.hidden = !!confirmLaunch;
+    if (confirmLabel) confirmLabel.hidden = !confirmLaunch;
   }
 
   function applySceneDefaults(sceneId, keepRemote) {
@@ -1517,6 +1690,8 @@
     document.getElementById('ctAutoStart').checked = tpl ? !!tpl.autoStart : true;
     var onboardBox = document.getElementById('ctAutoStartOnboard');
     if (onboardBox) onboardBox.checked = tpl ? !!tpl.autoStartOnboard : false;
+    var confirmBox = document.getElementById('ctAutoStartConfirm');
+    if (confirmBox) confirmBox.checked = tpl ? !!tpl.autoStartConfirm : false;
     document.getElementById('ctSignOrder').checked = tpl ? !!tpl.signInOrder : true;
     var statusOn = document.getElementById('ctTplOn');
     var statusOff = document.getElementById('ctTplOff');
@@ -1524,8 +1699,12 @@
     else statusOn.checked = true;
     applySceneDefaults(tpl ? tpl.scene : 'store', tpl ? tpl.remoteId : '');
     paintTplName(tpl ? tpl.scene : 'store', tpl ? tpl.name : '');
-    if (tpl && tpl.autoStart === false) document.getElementById('ctAutoStart').checked = false;
-    if (onboardBox && tpl) onboardBox.checked = !!tpl.autoStartOnboard;
+    if ((tpl ? tpl.scene : 'store') === 'store') paintSavedLaunch(tpl || { autoStart: true, autoStartOnboard: false });
+    else {
+      if (tpl && tpl.autoStart === false) document.getElementById('ctAutoStart').checked = false;
+      if (onboardBox && tpl) onboardBox.checked = !!tpl.autoStartOnboard;
+    }
+    if (confirmBox && tpl) confirmBox.checked = !!tpl.autoStartConfirm;
     renderBizLineChecks();
     writeChecked('ctBizLine', scopeChoice(tpl ? tpl.bizLines : []));
     renderBrandChecks();
@@ -1577,10 +1756,23 @@
       paintRemote(this.value);
       var remote = remoteOfId(this.value);
       if (remote && remote.partnerTypes) writePartnerTypes(remote.partnerTypes);
-      if (!tpl) paintTplName(document.getElementById('ctTplScene').value, remote ? remote.name : '');
+      if (remote) paintTplName(document.getElementById('ctTplScene').value, remote.name);
+    });
+    document.getElementById('ctTplName').addEventListener('change', function () {
+      var sceneId = (document.getElementById('ctTplScene') || {}).value || '';
+      var name = this.value;
+      if (!name || name === SCOPE_ALL) return;
+      var remote = REMOTE_TEMPLATES.filter(function (item) {
+        return item.scene === sceneId && item.name === name;
+      })[0];
+      if (!remote) return;
+      var remoteSel = document.getElementById('ctRemoteTpl');
+      if (remoteSel && remoteSel.value !== remote.id) remoteSel.value = remote.id;
+      paintRemote(remote.id);
+      if (remote.partnerTypes) writePartnerTypes(remote.partnerTypes);
     });
     if (viewMode) {
-      document.querySelectorAll('#ctTplScene, #ctTplName, #ctRemoteTpl, #ctTplOn, #ctTplOff, #ctAutoStart, #ctAutoStartOnboard, #ctSignOrder').forEach(function (el) {
+      document.querySelectorAll('#ctTplScene, #ctTplName, #ctRemoteTpl, #ctTplOn, #ctTplOff, #ctAutoStart, #ctAutoStartOnboard, #ctAutoStartConfirm, #ctSignOrder').forEach(function (el) {
         el.disabled = true;
       });
       document.querySelectorAll('#ctStorePartnerType input, #ctBizLine input, #ctBrandName input, #ctActorBody input, #ctActorBody select, #ctFillList input').forEach(function (el) {
@@ -1631,9 +1823,16 @@
       if (scene === 'store' && !bizLines.length) return toast('请选择事业线', 'error');
       if (scene === 'store' && !brandNames.length) return toast('请选择品牌名称', 'error');
       var remote = remoteOfId(remoteId);
-      if (remote && remote.launch !== 'supplement') {
-        var launchOn = document.getElementById('ctAutoStart').checked || !!(document.getElementById('ctAutoStartOnboard') || {}).checked;
-        if (!launchOn) return toast('请选择发起规则', 'error');
+      var confirmLaunch = !!(remote && remote.launch === 'confirm');
+      var auditOn = !!(document.getElementById('ctAutoStart') || {}).checked;
+      var onboardOn = !!(document.getElementById('ctAutoStartOnboard') || {}).checked;
+      if (scene === 'store' && remote && !confirmLaunch && remote.launch !== 'supplement') {
+        if (auditOn === onboardOn) return toast('以上两项选一项', 'error');
+      } else if (remote && !confirmLaunch && remote.launch !== 'supplement') {
+        if (!auditOn && !onboardOn) return toast('请选择发起规则', 'error');
+      }
+      if (confirmLaunch && !(document.getElementById('ctAutoStartConfirm') || {}).checked) {
+        return toast('请选择发起规则', 'error');
       }
       if (!remote || !remote.docs || !remote.docs.length) return toast('该签署模板没有文档，无法保存', 'error');
       if ((remote.actors || []).some(function (actor) { return !actor.actorId; })) {
@@ -1645,8 +1844,9 @@
         remoteId: remoteId,
         remoteName: remote.name,
         status: document.getElementById('ctTplOn').checked ? 'on' : 'off',
-        autoStart: remote.launch === 'supplement' ? false : document.getElementById('ctAutoStart').checked,
-        autoStartOnboard: remote.launch === 'supplement' ? false : !!(document.getElementById('ctAutoStartOnboard') || {}).checked,
+        autoStart: scene === 'store' ? auditOn : (remote.launch === 'supplement' || remote.launch === 'confirm' ? false : auditOn),
+        autoStartOnboard: scene === 'store' ? (onboardOn && !auditOn) : (remote.launch === 'supplement' || remote.launch === 'confirm' ? false : onboardOn),
+        autoStartConfirm: remote.launch === 'confirm' ? !!(document.getElementById('ctAutoStartConfirm') || {}).checked : false,
         kind: remote.launch === 'supplement' ? 'supplement' : '',
         signInOrder: !!remote.signInOrder,
         actors: remote.actors.map(function (actor) { return Object.assign({}, actor); }),
@@ -1757,7 +1957,7 @@
       if (qScene && t.scene !== qScene) return false;
       if (qKw) {
         var party = findParty(t.partyId);
-        var blob = [t.id, t.name, t.fadadaTaskId, party && party.name].join(' ');
+        var blob = [t.id, t.name, t.fadadaTaskId, t.partyNames, t.demandCode, party && party.name, taskPartyList(t).join(' ')].join(' ');
         if (blob.indexOf(qKw) < 0) return false;
       }
       return true;
@@ -1772,12 +1972,11 @@
       return;
     }
     tb.innerHTML = rows.map(function (t) {
-      var party = findParty(t.partyId);
       return '<tr data-id="' + esc(t.id) + '">' +
         '<td><button type="button" class="ct-link" data-act="view">' + esc(t.id) + '</button></td>' +
         '<td><button type="button" class="ct-link" data-act="read">' + esc(t.name) + '</button></td>' +
         '<td>' + esc(sceneOf(t.scene).name) + '</td>' +
-        '<td>' + esc(party ? party.name : '—') + '</td>' +
+        '<td class="ct-party-col">' + taskPartyHtml(t) + '</td>' +
         '<td>' + tagHtml(TASK_STATUS, displayStatus(t)) + '</td>' +
         '<td>' + esc(t.initiator) + '</td>' +
         '<td>' + esc(t.createdAt) + '</td>' +
@@ -1786,6 +1985,53 @@
         '<td class="erp-actions-cell"><span class="ct-ops">' + taskOpsHtml(t) + '</span></td></tr>';
     }).join('');
     refreshRowNo();
+  }
+
+  function taskPartyList(task) {
+    if (!task) return [];
+    var actors = taskActors(task);
+    var party = findParty(task.partyId);
+    var seen = {};
+    var names = [];
+    function push(name) {
+      name = String(name || '').trim();
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      names.push(name);
+    }
+    actors.forEach(function (actor) {
+      var named = task.actorParties && (task.actorParties[actor.actorId] || task.actorParties[actor.role]);
+      if (named) {
+        push(named);
+        return;
+      }
+      if (actor.actorId === '冷丰供应链' || actor.role === '冷丰供应链') {
+        push('冷丰供应链');
+        return;
+      }
+      if (actor.signMode === 'auto' || actor.actorId === '甲方' || actor.role === '平台方') {
+        push((state.config && state.config.corpName) || '平台方');
+        return;
+      }
+      if (party) push(party.name);
+      else push(actor.role);
+    });
+    if (!names.length && task.partyNames) String(task.partyNames).split('、').forEach(push);
+    if (!names.length && party) push(party.name);
+    return names;
+  }
+
+  function taskPartyHtml(task) {
+    var names = taskPartyList(task);
+    if (!names.length) return '—';
+    return '<div class="ct-party-cell">' + names.map(function (name) {
+      return '<div class="ct-party-cell__name">' + esc(name) + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function taskPartyText(task) {
+    var names = taskPartyList(task);
+    return names.length ? names.join('、') : '—';
   }
 
   function taskOpsHtml(task) {
@@ -2181,7 +2427,7 @@
 
   /* 未设任何自动触发、且不是结算变更确认后下发的协议，才在发起页标成手动发起。 */
   function isManualOnlyTpl(tpl) {
-    return !!(tpl && tpl.autoStart === false && !tpl.autoStartOnboard && !isSettleConfirmTpl(tpl));
+    return !!(tpl && tpl.autoStart === false && !tpl.autoStartOnboard && !tpl.autoStartConfirm && !isSettleConfirmTpl(tpl));
   }
 
   /* 入驻审核通过，或进件成功，按模板上的发起规则各取一份。 */
@@ -2191,6 +2437,8 @@
     return state.templates.filter(function (t) {
       if (t.scene !== sceneId || t.status !== 'on') return false;
       if (isSettleConfirmTpl(t)) return false;
+      if (sceneId === 'demand') return trigger === 'confirm' && !!t.autoStartConfirm;
+      if (trigger === 'confirm') return false;
       if (trigger === 'onboard') {
         if (!t.autoStartOnboard) return false;
       } else if (t.autoStart === false) return false;
@@ -2312,6 +2560,41 @@
     return task;
   }
 
+  function demandKindOf(tpl) {
+    if (!tpl || tpl.scene !== 'demand') return '';
+    if (tpl.remoteId === 'STPL-RBT-BUY') return 'purchase';
+    var docs = docsOfTpl(tpl);
+    if (docs.some(function (doc) { return doc && doc.name === '采购合同'; })) return 'purchase';
+    return 'sale';
+  }
+
+  function showTaskRow(id, on) {
+    var row = document.getElementById(id);
+    if (row) row.style.display = on ? '' : 'none';
+  }
+
+  function fillTypedParty(selectId, type, selected, emptyLabel) {
+    var sel = document.getElementById(selectId);
+    if (!sel) return;
+    var seen = {};
+    var list = state.parties.filter(function (party) {
+      if (!party || party.type !== type || seen[party.name]) return false;
+      seen[party.name] = true;
+      return true;
+    });
+    fillSelect(sel, [{ value: '', label: emptyLabel }].concat(list.map(function (party) {
+      var mark = party.authStatus === 'done' ? '已授权' : ((AUTH_STATUS[party.authStatus] || AUTH_STATUS.none).label);
+      return { value: party.id, label: party.name + '（' + mark + '）' };
+    })), selected || '');
+  }
+
+  function partyIdByName(type, name) {
+    var found = state.parties.filter(function (party) {
+      return party && party.type === type && party.name === name;
+    })[0];
+    return found ? found.id : '';
+  }
+
   function readTaskTemplateId() {
     var picked = document.querySelector('#ctTaskTpl input:checked');
     return picked ? picked.value : '';
@@ -2337,7 +2620,8 @@
 
   function launchTagHtml(item) {
     var tags = [];
-    if (item && item.autoStart !== false) tags.push('<span class="ct-tag ct-tag--ok">入驻审核后</span>');
+    if (item && item.autoStartConfirm) tags.push('<span class="ct-tag ct-tag--ok">确认签约后</span>');
+    if (item && item.autoStart !== false && !item.autoStartConfirm) tags.push('<span class="ct-tag ct-tag--ok">入驻审核后</span>');
     if (item && item.autoStartOnboard) tags.push('<span class="ct-tag ct-tag--ok">进件成功后</span>');
     if (!tags.length) tags.push('<span class="ct-tag ct-tag--muted">手动发起</span>');
     return tags.join('');
@@ -2357,9 +2641,12 @@
     }
     box.innerHTML = list.map(function (item) {
       var checked = item.id === selected ? ' checked' : '';
-      var tag = isSettleConfirmTpl(item)
-        ? '<span class="ct-tag ct-tag--info">变更确认后触发</span>'
-        : launchTagHtml(item);
+      /* 手动发起不看确认签约有没有点过，需求模板不带「确认签约后」标记。 */
+      var tag = sceneId === 'demand'
+        ? ''
+        : (isSettleConfirmTpl(item)
+          ? '<span class="ct-tag ct-tag--info">变更确认后触发</span>'
+          : launchTagHtml(item));
       return '<label class="pts-rule-check-label"><input type="radio" name="ctTaskTplPick" value="' + esc(item.id) + '"' + checked + '> ' + esc(item.name) + tag + '</label>';
     }).join('');
     paintTaskDocs(findTpl(selected));
@@ -2388,12 +2675,98 @@
     return findParty(document.getElementById('ctTaskParty').value);
   }
 
+  function findDemandRecord(code) {
+    var typed = String(code || '').trim();
+    if (!typed) return null;
+    var lower = typed.toLowerCase();
+    function match(list) {
+      var found = null;
+      (list || []).some(function (item) {
+        if (item && String(item.code || '').toLowerCase() === lower) {
+          found = item;
+          return true;
+        }
+        return false;
+      });
+      return found;
+    }
+    try {
+      var raw = sessionStorage.getItem('rbt_h5_fund_demand_v2');
+      if (raw) return match(JSON.parse(raw));
+    } catch (e) {}
+    var api = window.RbtDemandData;
+    if (api && typeof api.list === 'function') return match(api.list());
+    return null;
+  }
+
+  function demandContractSigned(demand, kind) {
+    if (!demand || demand.status === '已作废') return false;
+    var api = window.RbtDemandData;
+    var signedOnDemand = false;
+    if (api && typeof api.signContracts === 'function') {
+      api.signContracts(demand).some(function (contract) {
+        if (contract && contract.key === kind && contract.signStatus === '已签署') signedOnDemand = true;
+      });
+    }
+    var ref = 'rbt-demand:' + demand.code + ':' + kind;
+    var signedTask = state.tasks.some(function (task) {
+      return task && task.bizRef === ref && displayStatus(task) === 'sign_completed';
+    });
+    return signedOnDemand || signedTask;
+  }
+
+  function demandContractProgress(demand, kind) {
+    if (!demand || demandContractSigned(demand, kind)) return null;
+    var ref = 'rbt-demand:' + demand.code + ':' + kind;
+    return state.tasks.filter(function (task) {
+      if (!task || task.bizRef !== ref) return false;
+      var shown = displayStatus(task);
+      return shown === 'sign_progress' || shown === 'overdue' || shown === 'voiding';
+    })[0] || null;
+  }
+
+  function lockDemandParty(selectId, type, name, emptyLabel) {
+    var sel = document.getElementById(selectId);
+    fillTypedParty(selectId, type, '', emptyLabel);
+    if (!sel) return null;
+    sel.disabled = true;
+    if (!name) return null;
+    var existing = state.parties.filter(function (party) {
+      return party.type === type && party.name === name;
+    })[0];
+    if (existing) {
+      fillTypedParty(selectId, type, existing.id, emptyLabel);
+      sel.value = existing.id;
+      sel.disabled = true;
+      return existing;
+    }
+    var opt = document.createElement('option');
+    opt.value = 'demand-name';
+    opt.textContent = name;
+    sel.appendChild(opt);
+    sel.value = opt.value;
+    return { id: '', name: name, type: type, pending: true };
+  }
+
+  function paintDemandTip(text, tone) {
+    var tip = document.getElementById('ctTaskDemandTip');
+    if (!tip) return;
+    tip.textContent = text || '';
+    tip.style.color = tone === 'bad' ? '#cf1322' : (tone === 'ok' ? '#389e0d' : '#999');
+  }
+
   function syncTaskName() {
-    var party = currentTaskParty();
     var tpl = findTpl(readTaskTemplateId());
     var names = docsOfTpl(tpl).map(function (doc) { return doc.name; });
     var input = document.getElementById('ctTaskName');
-    if (!input || !party || !names.length) return;
+    if (!input || !names.length) return;
+    if (tpl && tpl.scene === 'demand') {
+      var code = String((document.getElementById('ctTaskDemandCode') || {}).value || '').trim();
+      input.value = (code || '需求') + ' · ' + names.join('、');
+      return;
+    }
+    var party = currentTaskParty();
+    if (!party) return;
     input.value = party.name + ' · ' + names.join('、');
   }
 
@@ -2405,17 +2778,88 @@
     }), retry ? retry.scene : 'store');
     var partnerSel = document.getElementById('ctTaskPartner');
     if (partnerSel) partnerSel.value = retry && retry.storePartnerType ? retry.storePartnerType : '加盟店';
-    function syncPartnerRow(sceneId) {
-      var row = document.getElementById('ctTaskPartnerRow');
-      if (row) row.style.display = sceneId === 'store' ? '' : 'none';
+    var prefill = retry && retry.scene === 'demand' ? {
+      code: retry.demandCode || '',
+      store: partyIdByName('store', (retry.actorParties || {})['门店'] || ''),
+      trader: partyIdByName('trader', (retry.actorParties || {})['贸易商'] || '')
+    } : { code: '', store: '', trader: '' };
+    var demandCode = document.getElementById('ctTaskDemandCode');
+    if (demandCode) demandCode.value = prefill.code;
+    function syncDemandRows(sceneId) {
+      var demand = sceneId === 'demand';
+      var purchase = demand && demandKindOf(findTpl(readTaskTemplateId())) === 'purchase';
+      showTaskRow('ctTaskPartnerRow', sceneId === 'store');
+      showTaskRow('ctTaskPartyRow', !demand);
+      showTaskRow('ctTaskDemandRow', demand);
+      showTaskRow('ctTaskStoreRow', demand && !purchase);
+      showTaskRow('ctTaskTraderRow', demand);
+      showTaskRow('ctTaskSupplyRow', purchase);
+      var tip = document.getElementById('ctTaskTplTip');
+      if (tip) {
+        tip.textContent = demand
+          ? '销售合同由门店与贸易商签。采购合同由贸易商手动签，冷丰供应链自动签。输入需求单号后带出门店和贸易商；该份合同没有生效中的已签订合同时可以发起。'
+          : '一次只选一份模板。自动触发默认选中。补充协议标为变更确认后触发，也可以在这里改选后补发。';
+      }
     }
     function refreshByScene(selectedIds) {
       var sceneId = document.getElementById('ctTaskScene').value;
-      syncPartnerRow(sceneId);
       fillTplOptions(sceneId, selectedIds);
-      fillPartyOptions(sceneId, retry && retry.scene === sceneId ? retry.partyId : '');
+      syncDemandRows(sceneId);
+      if (sceneId === 'demand') {
+        fillTypedParty('ctTaskStore', 'store', prefill.store, '请选择门店');
+        fillTypedParty('ctTaskTrader', 'trader', prefill.trader, '请选择贸易商');
+      } else {
+        fillPartyOptions(sceneId, retry && retry.scene === sceneId ? retry.partyId : '');
+      }
       updatePartyHint();
       syncTaskName();
+      if (sceneId === 'demand') applyDemandLookup();
+    }
+    function applyDemandLookup() {
+      if (document.getElementById('ctTaskScene').value !== 'demand') return null;
+      var code = String((demandCode || {}).value || '').trim();
+      var purchase = demandKindOf(findTpl(readTaskTemplateId())) === 'purchase';
+      var label = purchase ? '采购合同' : '销售合同';
+      if (!code) {
+        lockDemandParty('ctTaskStore', 'store', '', '输入需求单号后带出');
+        lockDemandParty('ctTaskTrader', 'trader', '', '输入需求单号后带出');
+        prefill.store = '';
+        prefill.trader = '';
+        paintDemandTip('');
+        return null;
+      }
+      var demand = findDemandRecord(code);
+      if (!demand) {
+        lockDemandParty('ctTaskStore', 'store', '', '输入需求单号后带出');
+        lockDemandParty('ctTaskTrader', 'trader', '', '输入需求单号后带出');
+        prefill.store = '';
+        prefill.trader = '';
+        paintDemandTip('需求单不存在', 'bad');
+        return { missing: true };
+      }
+      var parties = {
+        storeName: String(demand.storeName || '').trim(),
+        traderName: String(demand.traderName || '').trim()
+      };
+      var storeParty = lockDemandParty('ctTaskStore', 'store', parties.storeName, '输入需求单号后带出');
+      var trader = lockDemandParty('ctTaskTrader', 'trader', parties.traderName, '输入需求单号后带出');
+      prefill.store = storeParty ? storeParty.id : '';
+      prefill.trader = trader ? trader.id : '';
+      var who = '门店：' + (parties.storeName || '—') + '；贸易商：' + (parties.traderName || '—');
+      if (demandContractSigned(demand, purchase ? 'purchase' : 'sale')) {
+        paintDemandTip('该需求的' + label + '已签订，生效中，不能再发起。' + who, 'bad');
+        return { demand: demand, blocked: 'signed', storeParty: storeParty, trader: trader };
+      }
+      if (demandContractProgress(demand, purchase ? 'purchase' : 'sale')) {
+        paintDemandTip('该需求的' + label + '正在签署，不能再发起。' + who, 'bad');
+        return { demand: demand, blocked: 'progress', storeParty: storeParty, trader: trader };
+      }
+      if (!parties.traderName || (!purchase && !parties.storeName)) {
+        paintDemandTip('需求单存在，尚未签订生效中的' + label + '。' + who, 'bad');
+        return { demand: demand, blocked: 'party', storeParty: storeParty, trader: trader };
+      }
+      paintDemandTip('需求单存在，尚未签订生效中的' + label + '，可以发起。' + who, 'ok');
+      return { demand: demand, storeParty: storeParty, trader: trader };
     }
     refreshByScene(retry ? retry.templateId : '');
     if (retry) {
@@ -2423,6 +2867,8 @@
     }
     document.getElementById('ctTaskScene').addEventListener('change', function () {
       retry = null;
+      prefill = { code: '', store: '', trader: '' };
+      if (demandCode) demandCode.value = '';
       document.getElementById('ctTaskName').value = '';
       refreshByScene('');
     });
@@ -2434,7 +2880,36 @@
     }
     document.getElementById('ctTaskTpl').addEventListener('change', function () {
       paintTaskDocs(findTpl(readTaskTemplateId()));
+      syncDemandRows(document.getElementById('ctTaskScene').value);
+      if (document.getElementById('ctTaskScene').value === 'demand') applyDemandLookup();
       syncTaskName();
+    });
+    if (demandCode) {
+      var demandTimer = 0;
+      function queueDemandLookup() {
+        prefill.code = demandCode.value;
+        window.clearTimeout(demandTimer);
+        demandTimer = window.setTimeout(function () {
+          applyDemandLookup();
+          syncTaskName();
+        }, 200);
+      }
+      demandCode.addEventListener('input', queueDemandLookup);
+      demandCode.addEventListener('change', function () {
+        window.clearTimeout(demandTimer);
+        prefill.code = demandCode.value;
+        applyDemandLookup();
+        syncTaskName();
+      });
+    }
+    ['ctTaskStore', 'ctTaskTrader'].forEach(function (id) {
+      var sel = document.getElementById(id);
+      if (!sel) return;
+      sel.addEventListener('change', function () {
+        if (id === 'ctTaskStore') prefill.store = sel.value;
+        if (id === 'ctTaskTrader') prefill.trader = sel.value;
+        syncTaskName();
+      });
     });
     document.getElementById('ctTaskParty').addEventListener('change', function () {
       var party = findParty(this.value);
@@ -2457,15 +2932,48 @@
       if (block) return toast(block, 'error');
       var docs = docsOfTpl(tpl);
       var agreementLabel = docs.map(function (doc) { return doc.name; }).join('、');
-      var partyId = document.getElementById('ctTaskParty').value;
-      if (!partyId) return toast('请选择签署相对方', 'error');
-      var party = findParty(partyId);
-      var name = String(document.getElementById('ctTaskName').value || '').trim();
-      if (!name && party) {
-        name = party.name + ' · ' + agreementLabel;
-        document.getElementById('ctTaskName').value = name;
+      var demand = scene === 'demand';
+      var purchase = demand && demandKindOf(tpl) === 'purchase';
+      var party = null;
+      var actorParties = null;
+      var partyNames = '';
+      var demandNo = '';
+      var bizRef = '';
+      if (demand) {
+        demandNo = String((document.getElementById('ctTaskDemandCode') || {}).value || '').trim();
+        if (!demandNo) return toast('请填写需求单号', 'error');
+        var looked = applyDemandLookup();
+        if (!looked || looked.missing || !looked.demand) return toast('需求单不存在', 'error');
+        if (looked.blocked === 'signed') return toast('该需求的' + agreementLabel + '已签订，生效中，不能再发起', 'error');
+        if (looked.blocked === 'progress') return toast('该需求的' + agreementLabel + '正在签署，不能再发起', 'error');
+        var trader = looked.trader && looked.trader.pending
+          ? upsertParty({ type: 'trader', name: looked.trader.name, authStatus: 'done' })
+          : looked.trader;
+        if (!trader) return toast('该需求单还没有贸易商', 'error');
+        var storeParty = purchase ? null : looked.storeParty;
+        if (storeParty && storeParty.pending) {
+          storeParty = upsertParty({ type: 'store', name: storeParty.name, authStatus: 'done' });
+        }
+        if (!purchase && !storeParty) return toast('该需求单没有门店', 'error');
+        var key = purchase ? 'purchase' : 'sale';
+        bizRef = 'rbt-demand:' + looked.demand.code + ':' + key;
+        demandNo = looked.demand.code;
+        actorParties = purchase
+          ? { '贸易商': trader.name, '冷丰供应链': '冷丰供应链' }
+          : { '门店': storeParty.name, '贸易商': trader.name };
+        partyNames = purchase ? (trader.name + '、冷丰供应链') : (storeParty.name + '、' + trader.name);
+        party = purchase ? trader : storeParty;
+      } else {
+        var partyId = document.getElementById('ctTaskParty').value;
+        if (!partyId) return toast('请选择签署相对方', 'error');
+        party = findParty(partyId);
+        if (!party) return toast('请选择签署相对方', 'error');
       }
+      var name = String(document.getElementById('ctTaskName').value || '').trim();
+      if (!name && demand) name = demandNo + ' · ' + agreementLabel;
+      if (!name && party) name = party.name + ' · ' + agreementLabel;
       if (!name) return toast('请填写合同名称', 'error');
+      document.getElementById('ctTaskName').value = name;
       var sms = document.getElementById('ctTaskSms').checked;
       var deadlineInput = normalizeDeadline(document.getElementById('ctTaskDeadline').value);
       var createdAt = nowText();
@@ -2477,15 +2985,19 @@
         agreementNames: agreementLabel,
         storePartnerType: scene === 'store' && partnerSel ? partnerSel.value : '',
         partyId: party.id,
+        partyNames: partyNames,
+        actorParties: actorParties,
+        demandCode: demandNo,
         status: 'sign_progress',
         platformSign: 'pending',
         signedDocIds: [],
-        initiator: '当前用户',
+        initiator: demand ? '手动发起' : '当前用户',
         createdAt: createdAt,
         deadline: deadlineInput || addDaysText(createdAt, 7),
         finishedAt: '',
         fadadaTaskId: 'ST-' + Date.now().toString().slice(-6),
         signUrl: '',
+        bizRef: bizRef,
         sms: sms,
         notifyType: sms ? ['start'] : []
       };
@@ -2521,7 +3033,7 @@
     set('ctKvFdd', esc(task.fadadaTaskId || '尚未同步'));
     set('ctKvScene', esc(sceneOf(task.scene).name));
     set('ctKvTpl', esc((tpl ? tpl.name : '—') + (docs.length ? '（' + docs.map(function (doc) { return doc.name; }).join('、') + '）' : '')));
-    set('ctKvParty', esc(party ? party.name : '—'));
+    set('ctKvParty', esc(task.partyNames || (party ? party.name : '—')));
     set('ctKvInitiator', esc(task.initiator));
     set('ctKvCreated', esc(task.createdAt));
     set('ctKvDeadline', esc(deadlineText(task)));
@@ -2538,7 +3050,8 @@
       } else if (shown === 'sign_completed') st = tagHtml(TASK_STATUS, 'sign_completed');
       else if (shown === 'cancelled' || shown === 'terminated' || shown === 'voided' || shown === 'voiding' || shown === 'overdue') st = tagHtml(TASK_STATUS, shown);
       else st = '<span class="ct-tag ct-tag--info">待签署</span>';
-      var who = isPlatform ? state.config.corpName : (party ? party.name : actor.role);
+      var named = task.actorParties && task.actorParties[actor.actorId];
+      var who = named || (isPlatform ? state.config.corpName : (party ? party.name : actor.role));
       var mode = actor.signMode === 'auto' ? '自动签' : '手动签';
       var canCopy = shown === 'sign_progress' || shown === 'sign_completed';
       var linkCell = canCopy
@@ -2575,9 +3088,17 @@
     var logs = [
       { t: task.createdAt, d: '创建签署任务' + (task.fadadaTaskId ? '，法大大任务号 ' + task.fadadaTaskId : '') + '（回调 sign-task-start）' }
     ];
-    if (task.platformSign === 'failed') logs.push({ t: task.createdAt, d: '平台自动签失败（回调 sign-task-sign-failed）' });
-    else if (task.platformSign === 'signed' || task.status === 'sign_completed') logs.push({ t: task.createdAt, d: '平台方自动签成功（回调 sign-task-signed）' });
-    else logs.push({ t: task.createdAt, d: '等待平台自动签回调，创建成功时不视为已签署' });
+    var autoSignWho = ((tpl && tpl.actors) || []).filter(function (actor) {
+      return actor.signMode === 'auto';
+    }).map(function (actor) {
+      var namedWho = task.actorParties && task.actorParties[actor.actorId];
+      if (namedWho) return namedWho;
+      if (actor.actorId === '甲方' || actor.role === '平台方') return '平台方';
+      return actor.role || '平台方';
+    }).join('、');
+    if (autoSignWho && task.platformSign === 'failed') logs.push({ t: task.createdAt, d: autoSignWho + '自动签失败（回调 sign-task-sign-failed）' });
+    else if (autoSignWho && (task.platformSign === 'signed' || task.status === 'sign_completed')) logs.push({ t: task.createdAt, d: autoSignWho + '自动签成功（回调 sign-task-signed）' });
+    else if (autoSignWho) logs.push({ t: task.createdAt, d: '等待' + autoSignWho + '自动签回调，创建成功时不视为已签署' });
     if (task.reissueNote) logs.push({ t: task.updatedAt || task.createdAt, d: task.reissueNote });
     if (task.status === 'sign_completed') logs.push({ t: task.finishedAt, d: '全部文档签署完成（回调 sign-task-finished）' });
     if (task.status === 'terminated' || task.status === 'rejected') logs.push({ t: task.finishedAt, d: '对方拒签，任务已终止（回调 sign-task-sign-rejected）' });
@@ -2795,8 +3316,6 @@
     var scene = opts.scene;
     var partyName = String(opts.name || '').trim();
     if (!scene || scene === 'user' || !partyName) return null;
-    var offMap=JSON.parse(localStorage.getItem(scene==='supplier'?'lferp_supplier_disabled_v1':'lferp_store_disabled_v1')||'{}');
-    if((offMap[partyName]||{}).disabled)return null;
     var bizRef = opts.bizRef || '';
     if (bizRef) {
       var existing = state.tasks.filter(function (t) {
@@ -2940,7 +3459,6 @@
   }
 
   function markTemplateSigned(taskId, tplId) {
-    state = loadStore();
     var task = findTask(taskId);
     if (!task || !tplId) return null;
     if (taskIsClosed(task.status)) return task;
@@ -2955,10 +3473,6 @@
     if (ids.every(function (id) { return signed.indexOf(id) >= 0; })) {
       task.status = 'sign_completed';
       task.finishedAt = nowText();
-      if(task.kind==='abolish' && task.originalTaskId){
-        var original=state.tasks.find(function(t){return t.id===task.originalTaskId;});
-        if(original && original.status==='voiding'){original.status='voided';original.finishedAt=task.finishedAt;}
-      }
       var party = findParty(task.partyId);
       if (party && party.authStatus !== 'done') {
         party.authStatus = 'done';
@@ -3016,12 +3530,13 @@
   function renderPartyTaskPanel(scene, name) {
     var wrap = document.createElement('div');
     wrap.className = 'supplier-detail-tab';
-    var note = document.createElement('p');
-    note.className = 'erp-page__note mdm-detail-note';
     var gate = scene === 'store' ? storeCommerceLabel(name) : null;
-    note.textContent = '列出推送给「' + (name || '—') + '」的签署任务。查看、催签、延期、撤销、下载、作废与合同管理的签署任务相同。'
-      + (gate ? '经营限制状态：' + gate.text + '。' + gate.title : '');
-    wrap.appendChild(note);
+    if (gate) {
+      var note = document.createElement('p');
+      note.className = 'erp-page__note mdm-detail-note';
+      note.textContent = '经营限制状态：' + gate.text + '。' + gate.title;
+      wrap.appendChild(note);
+    }
     var table = document.createElement('table');
     table.className = 'table';
     var tasks = partyTasks(scene, name);
@@ -3049,63 +3564,123 @@
     return wrap;
   }
 
-  function archiveContractPlan(entity, mode) {
-    if(!entity || ['store','supplier','party'].indexOf(entity.kind)<0)return [];
-    var partyIds=state.parties.filter(function(p){
-      return p.archiveId===entity.id || p.subjectId===entity.id || p.id===entity.id || p.name===entity.name;
-    }).map(function(p){return p.id;});
-    return state.tasks.filter(function(task){
-      return task.kind!=='abolish' && (partyIds.indexOf(task.partyId)>=0 || task.archiveId===entity.id || task.subjectId===entity.id);
-    }).map(function(task){
-      var shown=displayStatus(task), meta=TASK_STATUS[shown], beforeLabel=meta?meta.label:(shown||'状态未知');
-      var action='keep', actionLabel='保持原状态', targetStatus=task.status, targetLabel=beforeLabel, finalLabel=beforeLabel;
-      if(mode==='disable'){
-        if(task.status==='sign_completed'){
-          action='abolish';actionLabel='发起作废';targetStatus='voiding';targetLabel='作废中';finalLabel='已作废（解除协议签完后）';
-        }else if(['sign_progress','overdue','draft','wait_auth'].indexOf(task.status)>=0){
-          action='cancel';actionLabel='撤销签署任务';targetStatus='cancelled';targetLabel='已撤销';finalLabel='已撤销';
-        }else if(task.status==='voiding'){
-          actionLabel='沿用已有作废流程';finalLabel='已作废（解除协议签完后）';
-        }else if(['cancelled','terminated','voided'].indexOf(task.status)>=0){
-          actionLabel='保留记录，不重复处理';
-        }else{
-          action='verify';actionLabel='核实合同状态后处理';targetLabel='待核实';finalLabel='待核实';
-        }
-      }else actionLabel='启用不自动恢复或重签合同';
-      var abolish=task.abolishTaskId && state.tasks.find(function(t){return t.id===task.abolishTaskId;});
-      var party=state.parties.find(function(p){return p.id===task.partyId;});
-      return {id:task.id,name:task.name,partyName:party?party.name:entity.name,beforeStatus:task.status,beforeLabel:beforeLabel,action:action,actionLabel:actionLabel,targetStatus:targetStatus,targetLabel:targetLabel,finalLabel:finalLabel,abolishTaskId:task.abolishTaskId||'',abolishStatus:abolish?abolish.status:'',abolishLabel:abolish?((TASK_STATUS[displayStatus(abolish)]||{}).label||abolish.status):''};
-    }).sort(function(a,b){return a.id.localeCompare(b.id);});
+  function demandTasksOf(code) {
+    var prefix = 'rbt-demand:' + String(code || '').trim() + ':';
+    if (prefix === 'rbt-demand::') return [];
+    return state.tasks.filter(function (task) {
+      return task && String(task.bizRef || '').indexOf(prefix) === 0;
+    });
+  }
+
+  /* 确认签约成功后生成两条签署任务。销售合同和采购合同签署方不同，不能合成一条。 */
+  function generateDemandSignTasks(opts) {
+    opts = opts || {};
+    var code = String(opts.code || '').trim();
+    var storeName = String(opts.storeName || '').trim();
+    var traderName = String(opts.traderName || '').trim();
+    if (!code || !storeName || !traderName) return [];
+    ensureRbtDemandTemplates(state);
+    var specs = [
+      {
+        remoteId: 'STPL-RBT-SALE',
+        key: 'sale',
+        title: '销售合同',
+        templateId: 'TPL010',
+        partyType: 'store',
+        partyName: storeName,
+        partyNames: storeName + '、' + traderName,
+        actorParties: { '门店': storeName, '贸易商': traderName },
+        docId: 'DOC-RBT-SALE'
+      },
+      {
+        remoteId: 'STPL-RBT-BUY',
+        key: 'purchase',
+        title: '采购合同',
+        templateId: 'TPL011',
+        partyType: 'trader',
+        partyName: traderName,
+        partyNames: traderName + '、冷丰供应链',
+        actorParties: { '贸易商': traderName, '冷丰供应链': '冷丰供应链' },
+        docId: 'DOC-RBT-BUY'
+      }
+    ];
+    var made = [];
+    specs.forEach(function (spec) {
+      var bizRef = 'rbt-demand:' + code + ':' + spec.key;
+      var existing = state.tasks.filter(function (task) {
+        return task && task.bizRef === bizRef && !taskIsClosed(task.status);
+      })[0];
+      if (existing) {
+        made.push(existing);
+        return;
+      }
+      var tpl = state.templates.filter(function (item) {
+        return item && item.status === 'on' && item.remoteId === spec.remoteId && item.autoStartConfirm;
+      })[0];
+      if (!tpl) return;
+      var party = upsertParty({
+        type: spec.partyType,
+        name: spec.partyName,
+        authStatus: 'done'
+      });
+      var createdAt = nowText();
+      var task = {
+        id: nextTaskId(),
+        name: code + ' · ' + spec.title,
+        scene: 'demand',
+        templateId: tpl.id || spec.templateId,
+        agreementNames: spec.title,
+        partyId: party.id,
+        partyNames: spec.partyNames,
+        actorParties: spec.actorParties,
+        demandCode: code,
+        status: 'sign_progress',
+        platformSign: 'pending',
+        signedDocIds: [],
+        initiator: '确认签约',
+        createdAt: createdAt,
+        deadline: addDaysText(createdAt, 7),
+        finishedAt: '',
+        fadadaTaskId: 'ST-RBT' + Date.now().toString().slice(-6),
+        signUrl: '',
+        bizRef: bizRef,
+        sms: true,
+        notifyType: ['start']
+      };
+      syncTaskSignUrls(task);
+      state.tasks.unshift(task);
+      made.push(task);
+    });
+    if (made.length) saveStore(state);
+    return made;
+  }
+
+  function completeDemandSignTasks(code) {
+    var changed = false;
+    demandTasksOf(code).forEach(function (task) {
+      if (!task || task.status === 'sign_completed' || taskIsClosed(task.status)) return;
+      task.status = 'sign_completed';
+      task.platformSign = 'signed';
+      task.finishedAt = nowText();
+      task.signedDocIds = taskDocs(task).map(function (doc) { return doc.id; });
+      changed = true;
+    });
+    if (changed) saveStore(state);
+  }
+
+  function voidDemandSignTasks(code) {
+    var changed = false;
+    demandTasksOf(code).forEach(function (task) {
+      if (!task || task.status === 'voided' || task.status === 'sign_completed') return;
+      if (task.status !== 'sign_progress' && task.status !== 'overdue') return;
+      task.status = 'voided';
+      task.finishedAt = nowText();
+      changed = true;
+    });
+    if (changed) saveStore(state);
   }
 
   global.LfContract = {
-    previewArchiveChange: function(entity,mode){
-      state=loadStore();
-      return archiveContractPlan(entity,mode);
-    },
-    listArchiveTaskHistory: function(name) {
-      state=loadStore();
-      var ids=state.parties.filter(function(p){return p.name===name;}).map(function(p){return p.id;});
-      return state.tasks.filter(function(t){return ids.indexOf(t.partyId)>=0;});
-    },
-    /* 档案停用：按签署主体关联任务，撤销未签完任务，已签完发起解除协议。 */
-    deactivateArchive: function (entity, requestId) {
-      state = loadStore();
-      var plan=archiveContractPlan(entity,'disable');
-      if(plan.some(function(p){return p.action==='verify';}))throw Error('存在状态未核实的合同，请核实后重试');
-      var results=[];
-      plan.forEach(function(item){
-        var task=state.tasks.find(function(t){return t.id===item.id;});
-        if(item.action === 'abolish'){
-          var at=nowText();
-          var abolish={id:nextTaskId(),name:'解除协议 · '+task.name,scene:task.scene,kind:'abolish',templateId:'',docs:[{id:'DOC-ABOLISH',name:'解除协议',bodyId:''}],partyId:task.partyId,status:'sign_progress',platformSign:'pending',signedDocIds:[],initiator:'档案停用审核',createdAt:at,deadline:addDaysText(at,7),finishedAt:'',fadadaTaskId:'ST-ABO'+Date.now().toString().slice(-6),signUrl:'',originalTaskId:task.id,archiveRequestId:requestId};
-          syncTaskSignUrls(abolish);task.status='voiding';task.abolishTaskId=abolish.id;state.tasks.unshift(abolish);
-        } else if(item.action==='cancel'){task.status='cancelled';task.finishedAt=nowText();task.signUrl='';task.actorSignUrls={};}
-        task.archiveRequestIds=Array.from(new Set((task.archiveRequestIds||[]).concat(requestId)));
-        results.push(Object.assign({},item,{status:task.status,statusLabel:(TASK_STATUS[displayStatus(task)]||{}).label||task.status,abolishTaskId:task.abolishTaskId||'',processedAt:nowText()}));
-      });
-      saveStore(state);return results;
-    },
     htmlSignUrl: htmlSignUrl,
     fadadaSignUrl: fadadaSignUrl,
     fadadaEmbedUrl: fadadaEmbedUrl,
@@ -3114,6 +3689,9 @@
     htmlSceneUrl: function (sceneId) { return htmlPageUrl('scene=' + encodeURIComponent(sceneId || '')); },
     copyText: copyText,
     generateCoopTask: generateCoopTask,
+    generateDemandSignTasks: generateDemandSignTasks,
+    completeDemandSignTasks: completeDemandSignTasks,
+    voidDemandSignTasks: voidDemandSignTasks,
     issueSupplierSettleSupplement: issueSupplierSettleSupplement,
     signUserByRegister: signUserByRegister,
     listStoreTasks: listStoreTasks,
