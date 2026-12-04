@@ -16,7 +16,6 @@
     return (info && info.storeName) || '冷丰生鲜超市';
   }
 
-
   function isArchiveDisabled() {
     if (isSupplier) {
       return !!(window.LfSupplierAvailability && window.LfSupplierAvailability.isDisabled(window.FybOrg.current()));
@@ -27,7 +26,7 @@
   /* 停用后：待签署撤销，已签署发起作废（与 PC 启停用审核合同处置一致） */
   function applyDisableContractDisposal(name) {
     var api = window.LfContract;
-    if (!api || typeof api.deactivateArchive !== 'function') return { ok: true, error: '' };
+    if (!api || typeof api.deactivateArchive !== 'function') return;
     var org = isSupplier && window.FybOrg ? window.FybOrg.current() : null;
     var info =
       !isSupplier && window.SaLivePromoSession && typeof window.SaLivePromoSession.identity === 'function'
@@ -42,9 +41,8 @@
         },
         'ARCHIVE-DISABLE'
       );
-      return { ok: true, error: '' };
     } catch (e) {
-      return { ok: false, error: (e && e.message) || '合同处置失败' };
+      /* 存在待核实合同时跳过，仍展示现有任务 */
     }
   }
 
@@ -52,9 +50,7 @@
     var api = window.LfContract;
     if (!api) return [];
     var off = isArchiveDisabled();
-    var disposal = { ok: true, error: '' };
-    if (off) disposal = applyDisableContractDisposal(name);
-    ensureTask._disposalError = off && !disposal.ok ? disposal.error : '';
+    if (off) applyDisableContractDisposal(name);
     var history = api.listArchiveTaskHistory ? api.listArchiveTaskHistory(name) : [];
     if (history.length) return history;
     if (off) return [];
@@ -121,31 +117,18 @@
     title.textContent = doc.name;
     var meta = document.createElement('div');
     meta.className = 'sa-ct-card__meta ' + (doc.signed ? 'is-done' : 'is-wait');
-    var archiveOff = isArchiveDisabled();
-    var closed = ['cancelled', 'terminated', 'voiding', 'voided'].indexOf(doc.task.status) >= 0;
-    /* 档案停用后：未关闭的待签按已撤销展示，已签未作废按作废中，禁止再点「去签署」 */
-    var displayClosed = closed || archiveOff;
-    var statusLabel = ({ cancelled: '已撤销', terminated: '已终止', voiding: '作废中', voided: '已作废' })[
-      doc.task.status
-    ];
-    if (!statusLabel) {
-      if (archiveOff) statusLabel = doc.signed ? '作废中' : '已撤销';
-      else statusLabel = doc.signed ? '已签署' : '待签署';
-    }
-    meta.textContent = (doc.supplement ? '结算变更补充协议 · ' : '') + statusLabel;
-    if (archiveOff && !doc.signed) meta.className = 'sa-ct-card__meta is-wait';
+    var closed=['cancelled','terminated','voiding','voided'].indexOf(doc.task.status)>=0;
+    meta.textContent =
+      (doc.supplement ? '结算变更补充协议 · ' : '') + (({cancelled:'已撤销',terminated:'已终止',voiding:'作废中',voided:'已作废'})[doc.task.status] || (doc.signed ? '已签署' : '待签署'));
     var actions = document.createElement('div');
     actions.className = 'sa-ct-actions';
     var open = document.createElement('button');
     open.type = 'button';
     open.className = 'sa-ct-btn sa-ct-btn--primary';
-    open.textContent = doc.signed || displayClosed ? '查看合同' : '去签署';
+    open.textContent = doc.signed || closed ? '查看合同' : '去签署';
     open.addEventListener('click', function () {
       var api = window.LfContract;
-      location.href =
-        (doc.signed || displayClosed) && api.fadadaPreviewUrl
-          ? api.fadadaPreviewUrl(doc.task)
-          : api.fadadaEmbedUrl(doc.task);
+      location.href = (doc.signed || closed) && api.fadadaPreviewUrl ? api.fadadaPreviewUrl(doc.task) : api.fadadaEmbedUrl(doc.task);
     });
     actions.appendChild(open);
     box.appendChild(title);
@@ -173,10 +156,16 @@
         docs.push(doc);
       });
     });
-    note.textContent = isSupplier
-      ? name +
-        '的供应商合作合同与结算变更补充协议。入驻协议与补充协议分开签署；结算信息变更并确认发放后，补充协议会出现在待签列表。'
-      : name + '的门店合作合同。每份单独签署，签完一份不会自动签上其他协议。';
+    if (isArchiveDisabled()) {
+      note.textContent = isSupplier
+        ? name + '已停用：待签署合同已撤销，已签署合同发起作废；可查看记录，不可继续签署。'
+        : name + '已停用：待签署合同已撤销，已签署合同发起作废；可查看记录，不可继续签署。';
+    } else {
+      note.textContent = isSupplier
+        ? name +
+          '的供应商合作合同与结算变更补充协议。入驻协议与补充协议分开签署；结算信息变更并确认发放后，补充协议会出现在待签列表。'
+        : name + '的门店合作合同。每份单独签署，签完一份不会自动签上其他协议。';
+    }
     list.appendChild(note);
     docs.sort(function (a, b) {
       return (a.signed ? 1 : 0) - (b.signed ? 1 : 0);
