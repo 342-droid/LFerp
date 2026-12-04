@@ -922,6 +922,7 @@
   }
 
   function layoutLiveRoomLeftDemos() {
+    if (global.LfAppDemoPanels) { global.LfAppDemoPanels.refresh(); return; }
     var selectors = leftDemoSelectors();
     if (!selectors) return;
     var nodes = selectors.map(function (sel) {

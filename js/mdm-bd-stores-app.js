@@ -1153,7 +1153,6 @@
   }
 
   function mountBdPauseDemo() {
-    if (new URLSearchParams(location.search).get("enableDisableDemo") !== "1") return;
     if (document.getElementById('sa-bd-mgmt-pause-demo')) return;
     var approved = stores.filter(function (s) {
       return s && s.phase === 'approved';

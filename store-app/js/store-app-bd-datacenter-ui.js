@@ -88,7 +88,6 @@
   }
 
   function mountBdPauseDemo() {
-    if (new URLSearchParams(location.search).get("enableDisableDemo") !== "1") return;
     if (document.getElementById('sa-bd-pause-demo')) return;
     var list = (D().currentStores ? D().currentStores() : []).filter(function (s) {
       return s && s.scope !== 'history';

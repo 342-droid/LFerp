@@ -141,7 +141,6 @@
   }
 
   function mountPauseDemoPanel() {
-    if (new URLSearchParams(location.search).get("enableDisableDemo") !== "1") return;
     if (document.getElementById('sa-store-pause-demo')) return;
     var info = identity();
     var demo = readPauseDemo();
