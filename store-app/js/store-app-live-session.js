@@ -4,6 +4,8 @@
  */
 (function (global) {
   var KEY = 'sa_live_promo_session_v1';
+  /* 丰银宝本店停用验收（不依赖 C 端是否允许暂停默认店） */
+  var PAUSE_DEMO_KEY = 'sa_store_pause_demo_v1';
   /* 与门店档案编码一致 */
   var STAFF_STORE_ID = 'HGH00002';
   var LEGACY_ID_ALIAS = {
@@ -85,9 +87,34 @@
     return null;
   }
 
-  function isCurrentStoreDisabled() {
-    var info = identity();
-    var store = getStore(info.storeId);
+  function readPauseDemo() {
+    try {
+      var raw = localStorage.getItem(PAUSE_DEMO_KEY);
+      if (!raw) return { paused: false, storeId: '' };
+      var data = JSON.parse(raw);
+      return data && typeof data === 'object'
+        ? { paused: !!data.paused, storeId: String(data.storeId || '') }
+        : { paused: false, storeId: '' };
+    } catch (e) {
+      return { paused: false, storeId: '' };
+    }
+  }
+
+  function writePauseDemo(demo) {
+    try {
+      localStorage.setItem(
+        PAUSE_DEMO_KEY,
+        JSON.stringify({
+          paused: !!(demo && demo.paused),
+          storeId: String((demo && demo.storeId) || '')
+        })
+      );
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function isStoreDisabledMeta(store) {
     if (!store) return false;
     if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function') {
       return !!global.MdmArchiveEnableDisable.isStoreDisabledByMeta({
@@ -101,6 +128,71 @@
       return !!(map[store.id] && map[store.id].disabled) || !!(map[store.name] && map[store.name].disabled);
     } catch (e) {
       return false;
+    }
+  }
+
+  function isCurrentStoreDisabled() {
+    var info = identity();
+    var store = getStore(info.storeId);
+    if (!store) return false;
+    var demo = readPauseDemo();
+    if (new URLSearchParams(location.search).get("enableDisableDemo") === "1" && demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
+    return isStoreDisabledMeta(store);
+  }
+
+  function mountPauseDemoPanel() {
+    if (document.getElementById('sa-store-pause-demo')) return;
+    var info = identity();
+    var demo = readPauseDemo();
+    var pausedNow = isCurrentStoreDisabled();
+    var panel = document.createElement('div');
+    panel.id = 'sa-store-pause-demo';
+    panel.className = 'sa-lp-demo sa-lp-demo--pause';
+    panel.setAttribute('aria-label', '停用验收开关');
+    panel.innerHTML =
+      '<div class="sa-lp-demo__title">停用验收开关</div>' +
+      '<label class="sa-lp-demo__row">本店状态' +
+      '<select id="saPauseDemoStatus">' +
+      '<option value="on"' +
+      (!pausedNow ? ' selected' : '') +
+      '>启用</option>' +
+      '<option value="off"' +
+      (pausedNow ? ' selected' : '') +
+      '>停用</option>' +
+      '</select></label>' +
+      '<p class="sa-lp-demo__hint">暂停后顶栏灰态+「停用」标与横幅；禁开直播/进货；履约核销充值提现仍可用。</p>' +
+      '<button type="button" class="sa-lp-demo__apply" id="saPauseDemoApply">应用并刷新</button>';
+    document.body.appendChild(panel);
+    var apply = document.getElementById('saPauseDemoApply');
+    if (apply) {
+      apply.addEventListener('click', function () {
+        var statusEl = document.getElementById('saPauseDemoStatus');
+        var off = statusEl && statusEl.value === 'off';
+        var storeId = (identity() && identity().storeId) || STAFF_STORE_ID;
+        writePauseDemo({ paused: off, storeId: storeId });
+        /* 同步写入档案停用表，便于 BD 列表后续读取同一数据源（默认店仅演示覆盖） */
+        if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
+          var store = getStore(storeId);
+          var storeName = (store && store.name) || '';
+          global.MdmArchiveEnableDisable.setStoreDisabled({
+            id: storeId,
+            name: storeName,
+            disabled: !!off
+          });
+          /* 停用同步合同：待签署撤销，已签署作废 */
+          if (off && global.LfContract && typeof global.LfContract.deactivateArchive === 'function') {
+            try {
+              global.LfContract.deactivateArchive(
+                { kind: 'store', id: storeId, name: storeName },
+                'DEMO-STORE-DISABLE'
+              );
+            } catch (err) {
+              /* ignore */
+            }
+          }
+        }
+        location.reload();
+      });
     }
   }
 
@@ -235,7 +327,7 @@
     var info = identity();
     var panel = document.createElement('div');
     panel.id = 'sa-lp-demo';
-    panel.className = 'sa-lp-demo';
+    panel.className = 'sa-lp-demo sa-lp-demo--live-promo';
     var storeOpts = STORES.map(function (s) {
       var off =
         global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function'
@@ -248,7 +340,7 @@
         (s.id === info.storeId ? ' selected' : '') +
         '>' +
         esc(s.name) +
-        (off ? '（已停用）' : '') +
+        (off ? '（停用）' : '') +
         '</option>'
       );
     }).join('');
@@ -308,11 +400,15 @@
     identity: identity,
     isBd: isBd,
     isCurrentStoreDisabled: isCurrentStoreDisabled,
+    isStoreDisabledMeta: isStoreDisabledMeta,
+    readPauseDemo: readPauseDemo,
+    writePauseDemo: writePauseDemo,
     maskPhone: maskPhone,
     whoText: whoText,
     livePromoHref: livePromoHref,
     backHref: backHref,
     persistListUrl: persistListUrl,
-    mountDemoPanel: mountDemoPanel
+    mountDemoPanel: mountDemoPanel,
+    mountPauseDemoPanel: mountPauseDemoPanel
   };
 })(window);
