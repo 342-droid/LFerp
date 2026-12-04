@@ -1,10 +1,89 @@
 {
-  "latestSha": "0edfb61d18137cb0f426eb87efabc4408daeb433",
-  "total": 770,
+  "latestSha": "5af8cad31ba38fd09d6e887bad4f7c688fe00dd5",
+  "total": 771,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "5af8cad",
+          "type": "fix",
+          "text": "修复需求详情和付款列表打不开",
+          "author": "342-droid",
+          "time": "14:52",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表恢复加载，不再提示暂时无法加载"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求详情可以打开，金额和付款明细不再因脚本错误空白"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "需求详情可以打开"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "经营数据提示脚本恢复，页面可继续加载"
+            }
+          ]
+        },
         {
           "sha": "0edfb61",
           "type": "fix",
