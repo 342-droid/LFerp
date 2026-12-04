@@ -2855,62 +2855,50 @@
                     }
                 }
             ],
-            onDisableToggle: function (row, status, page) {
+            onDisableToggle: function (row) {
                 var cells = row.querySelectorAll('td:not(.lf-row-no-td)');
                 var id = cells[0].textContent.trim();
-                var name = cells[2].textContent.trim();
-                var archiveLabel = '仓库「' + name + '」（' + id + '）';
-                function showBlocked(message) {
-                    window.MdmSubjectLf.showLfWarmConfirm(archiveLabel + '\n' + message, null, false, '无法停用仓库');
+                /* 仓库启停同样走申请→审核；演示阻断数据写入行属性供预检读取 */
+                if (!row.hasAttribute('data-disable-blocks')) {
+                    row.setAttribute(
+                        'data-disable-blocks',
+                        id === 'WH001'
+                            ? 'refStores:1'
+                            : id === 'WH304550231884821504'
+                              ? 'inbound:1,task:1'
+                              : ''
+                    );
                 }
-                if (status !== '启用' && status !== '停用') {
-                    showBlocked('当前档案状态无法核验，请刷新页面后重试。');
+                if (!row.hasAttribute('data-ref-stores') && id === 'WH001') {
+                    row.setAttribute('data-ref-stores', '中心店01');
+                }
+                if (!row.hasAttribute('data-disable-warns')) {
+                    row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
+                }
+                if (window.MdmEnableDisable && typeof window.MdmEnableDisable.register === 'function') {
+                    var name = cells[2] ? cells[2].textContent.trim() : '';
+                    var stEl = cells[11] && cells[11].querySelector('.status');
+                    var stTxt = stEl ? stEl.textContent.trim() : '';
+                    var attrs = {};
+                    Array.from(row.attributes).forEach(function (a) {
+                        if (a.name.indexOf('data-') === 0) attrs[a.name] = a.value;
+                    });
+                    window.MdmEnableDisable.register([
+                        {
+                            kind: 'warehouse',
+                            id: id,
+                            name: name,
+                            subjectName: cells[1] ? cells[1].textContent.trim() : '',
+                            disabled: /停用|禁用/.test(stTxt),
+                            attrs: attrs
+                        }
+                    ]);
+                }
+                if (window.MdmEnableDisableUi && typeof window.MdmEnableDisableUi.request === 'function') {
+                    window.MdmEnableDisableUi.request('warehouse:' + id);
                     return;
                 }
-                var next = status === '停用' ? '启用' : '停用';
-                function check(action) {
-                    if (archiveStatus('warehouse', id, status) !== status) {
-                        showToast('仓库状态已变化，请刷新页面后重试', 'error');
-                        return;
-                    }
-                    if (next === '启用') {
-                        action();
-                        return;
-                    }
-                    inspectWarehouseBindings(row).then(function (blocking) {
-                        if (blocking) {
-                            showBlocked('仍有有效关联，请先改绑或解除关联后重试。\n\n' + blocking);
-                        } else if (archiveStatus('warehouse', id, status) === status) {
-                            action();
-                        }
-                    }).catch(function () {
-                        showBlocked('未能完成关联检查。请通过本地预览服务重新打开页面后重试。');
-                    });
-                }
-                var api = window.MdmArchiveEnableDisable;
-                if (!api) return showBlocked('预检服务未就绪，请刷新重试。');
-                function warehousePrecheck() {
-                    if (!row.hasAttribute('data-disable-blocks')) row.setAttribute('data-disable-blocks', id === 'WH001' ? 'refStores:1' : id === 'WH304550231884821504' ? 'inbound:1,task:1' : '');
-                    if (!row.hasAttribute('data-disable-warns')) row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
-                    return api.buildWarehousePrecheck(row);
-                }
-                check(function () {
-                    api.openDialog({mode:next === '启用'?'enable':'disable',entityType:'warehouse',entityName:name,
-                      precheck:warehousePrecheck(),recheck:warehousePrecheck,onConfirm:function(payload) {
-                        check(function () {
-                            if (next === '停用' && !warehousePrecheck().canDisable) return showBlocked('库存或作业状态已变化，请重新预检。');
-                            if (!saveArchiveStatus('warehouse', id, next)) return;
-                            api.setWarehouseDisabled({id:id,name:name,disabled:next==='停用'});
-                            updateArchiveStatus(page, row, 11, next);
-                            page.refreshDisableToggleLabel(row);
-                            cacheEnabledWarehouseOptionsFromTable();
-                            warehouseArchiveFilter(page);
-                            if (window.MdmOperationLog) window.MdmOperationLog.record('warehouse', id,
-                                next + '仓库', { '状态': status }, { '状态': next, '原因': payload.reason||'' });
-                            showToast('仓库已' + next, 'success');
-                        });
-                      }});
-                });
+                showToast('启停用须提交审核申请，请刷新页面后重试', 'error');
             },
             editModal: {
                 modalId: 'mdmArchWhEdit',

@@ -80,7 +80,9 @@
     activeId=id;var s=api.load(),r=s.requests.find(function(x){return x.id===id;});if(!r)return;
     var e=s.entities[r.entityKey],can=audit&&assignedActor()===r.assigned,body='<div class="ed-grid"><div>申请单号：'+esc(r.id)+'</div><div>申请类型：'+esc(api.labels[r.kind]+' · '+verb(r))+'</div><div>对象：'+esc(r.name)+'（'+esc(r.entityId)+'）</div><div>实际状态：'+(e.disabled?'停用':'启用')+'</div><div>申请人：'+esc(r.applicant)+'</div><div>申请时间：'+esc(r.createdAt)+'</div><div>指定审核角色：'+esc(r.assigned)+'</div><div>申请状态：'+status(r)+'</div></div><p>申请原因：'+esc(r.reason)+'</p><h3>审核结果</h3><p>'+esc(r.review==='pending'?'待对应人员审核':r.review==='approved'?'审核通过':'审核驳回')+'；审核人：'+esc(r.reviewer||'—')+'；时间：'+esc(r.reviewedAt||'—')+'</p><p>审核意见：'+esc(r.note||'—')+'</p><h3>检查与执行结果</h3>';
     var current=api.precheck(s,e,r.mode);
-    body+='<p>提交时预检：通过；最新复检时间：'+esc(r.checkedAt||'尚未执行')+'</p>';
+    var snapBlocks=(r.snapshot&&r.snapshot.blocks)||[];
+    body+='<p>提交时预检：'+(snapBlocks.length?'见下列快照':'通过')+'；最新复检时间：'+esc(r.checkedAt||'尚未执行')+'</p>';
+    if(snapBlocks.length)body+='<div class="ed-alert">提交时预检快照'+list(snapBlocks)+'</div>';
     if(r.latestBlocks&&r.latestBlocks.length)body+='<div class="ed-alert ed-alert--error">执行失败'+list(r.latestBlocks)+'</div>';
     else if(r.execution==='success')body+='<div class="ed-alert ed-alert--success">'+verb(r)+'已生效；执行时间：'+esc(r.executedAt)+'</div>';
     if(r.review==='pending'&&current.length)body+='<div class="ed-alert ed-alert--error">当前存在阻断项，审核通过后执行将失败：'+list(current)+'</div>';
@@ -106,7 +108,8 @@
       var name=(nameEl.querySelector('.subject-name-link')||nameEl.querySelector('a')||nameEl).textContent.trim();
       name=name.replace(/系统默认$/,'').trim();var stateEl=row.querySelectorAll('.status'), st=stateEl[stateEl.length-1];
       if(!id||!name)return;var attrs={};Array.from(row.attributes).forEach(function(a){if(a.name.indexOf('data-')===0)attrs[a.name]=a.value;});
-      rows.push({kind:kind,id:id,name:name,subjectName:kind==='party'?'':c[1].textContent.trim(),disabled:st?/停用|禁用|冻结/.test(st.textContent):false,attrs:attrs});
+      /* 冻结≠停用：启停工作流只认启用／停用（及历史「禁用」文案） */
+      rows.push({kind:kind,id:id,name:name,subjectName:kind==='party'?'':c[1].textContent.trim(),disabled:st?/停用|禁用/.test(st.textContent):false,attrs:attrs});
       row.dataset.edEntity=kind+':'+id;
     });
     /* 始终 register：除名称外还需把 legacy 停用态同步进工作流实体，再 applyRows */

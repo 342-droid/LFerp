@@ -102,7 +102,7 @@
     if(!reason.trim())throw Error('请填写申请原因');
     if(!e || e.disabled!==(mode==='enable'))throw Error('对象状态已变化，请刷新后重试');
     var blocks=precheck(s,e,mode); if(blocks.length)throw Error(blocks.join('；'));
-    var r={id:'ED'+Date.now()+Math.random().toString(36).slice(2,5),entityKey:k,kind:e.kind,name:e.name,entityId:e.id,mode:mode,reason:reason,applicant:'运营人员',createdAt:now(),assigned:e.kind==='party'?'主体审核员':'档案审核员',review:'pending',execution:'none',contracts:[],snapshot:{disabled:e.disabled,blocks:[]},logs:[{at:now(),text:'运营人员提交'+(mode==='enable'?'启用':'停用')+'申请，对象状态保持不变'}]};
+    var r={id:'ED'+Date.now()+Math.random().toString(36).slice(2,5),entityKey:k,kind:e.kind,name:e.name,entityId:e.id,mode:mode,reason:reason,applicant:'运营人员',createdAt:now(),assigned:e.kind==='party'?'主体审核员':'档案审核员',review:'pending',execution:'none',contracts:[],snapshot:{disabled:e.disabled,blocks:blocks.slice()},logs:[{at:now(),text:'运营人员提交'+(mode==='enable'?'启用':'停用')+'申请，对象状态保持不变'}]};
     r.contractPlan=contractPlan(e,mode);r.contractPlanAt=now();
     s.requests.unshift(r);save(s);return r;
   }
