@@ -487,6 +487,29 @@
                 order.push(row);
                 return;
             }
+            if (row.kind === 'refreeze') {
+                var retryKey = 'refreeze:' + (row.date || '');
+                if (!grouped[retryKey]) {
+                    grouped[retryKey] = {
+                        date: row.date,
+                        time: row.time || '',
+                        kind: 'refreeze',
+                        amountCents: 0,
+                        turnoverCents: 0,
+                        commissionCents: 0,
+                        actualCents: 0,
+                        stage: row.stage || 'due',
+                        fundStatus: row.fundStatus || ''
+                    };
+                    order.push(grouped[retryKey]);
+                }
+                var retryBucket = grouped[retryKey];
+                retryBucket.amountCents += centsOf(row.amount) || 0;
+                retryBucket.turnoverCents += centsOf(row.turnover) || 0;
+                retryBucket.commissionCents += centsOf(row.commission) || 0;
+                retryBucket.actualCents += centsOf(row.actual) || 0;
+                return;
+            }
             var key = row.date || '';
             if (!grouped[key]) {
                 grouped[key] = {
@@ -514,14 +537,15 @@
                 date: row.date,
                 time: row.time,
                 channel: '',
-                kind: '',
+                kind: row.kind === 'refreeze' ? 'refreeze' : '',
                 amount: fromCents(row.amountCents),
                 turnover: fromCents(row.turnoverCents),
                 commission: fromCents(row.commissionCents),
                 ratio: '',
                 actual: fromCents(row.actualCents),
                 payMethod: '营业收入',
-                stage: row.stage
+                stage: row.stage,
+                fundStatus: row.fundStatus || ''
             };
         });
     }
@@ -1000,7 +1024,9 @@
 
     function shareTitle(row) {
         var day = monthDay(row && row.date);
-        return day + (row && row.kind === 'manual' ? ' · 手动付款' : ' · 自动扣款');
+        if (row && row.kind === 'manual') return day + ' · 手动付款';
+        if (row && row.kind === 'refreeze') return day + ' · 重新冻结';
+        return day + ' · 自动扣款';
     }
 
     function opsMoney(value) {

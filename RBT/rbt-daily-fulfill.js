@@ -382,7 +382,57 @@
                 source: '获准营业事实'
             };
         });
-        return auto.concat(arrivedManualRows(item));
+        return applyFreezeWithdraw(item, auto).concat(arrivedManualRows(item));
+    }
+
+    /* 演示：11 月 15 日收入按结算比例冻结，当天 11:55 日切，本应在 16 日汇总打给贸易商。
+       门店汇付被改成自动提现，冻结款转到银行卡，冻结金额归零，16 日这笔付款子单没有还款金额，记结款失败。
+       再按原付款子单号末位加一生成一张新子单，重新冻结可用余额，并与 16 日新的付款子单一起在 17 日结款。 */
+    function applyFreezeWithdraw(item, auto) {
+        if (!item || item.code !== 'XQ00027') return auto || [];
+        var incomeDate = '2026-11-15';
+        var failDate = '2026-11-16';
+        var retryDate = '2026-11-17';
+        var frozen = [];
+        var born = [];
+        var rest = [];
+        (auto || []).forEach(function (row) {
+            if (!row) return;
+            if (row.date === incomeDate) frozen.push(row);
+            else if (row.date === failDate) born.push(row);
+            else rest.push(row);
+        });
+        if (!frozen.length || !born.length) return auto || [];
+        var failed = frozen.map(function (row) {
+            return Object.assign({}, row, {
+                id: item.code + ':freeze-fail:' + row.channel,
+                date: failDate,
+                time: failDate + ' 09:10:00',
+                actual: '',
+                fundStatus: 'failed',
+                failReason: 'freeze-withdraw',
+                source: '冻结款被提走'
+            });
+        });
+        var retry = frozen.map(function (row) {
+            return Object.assign({}, row, {
+                id: item.code + ':freeze-retry:' + row.channel,
+                date: retryDate,
+                time: settledAt(failDate, item.code + ':freeze-retry:' + row.channel),
+                actual: row.due,
+                fundStatus: 'arrived',
+                kind: 'refreeze',
+                seqBaseId: item.code + ':day:' + failDate,
+                source: '冻结失败后重新冻结'
+            });
+        });
+        var moved = born.map(function (row) {
+            return Object.assign({}, row, {
+                date: retryDate,
+                time: settledAt(failDate, item.code + ':born:' + row.channel)
+            });
+        });
+        return rest.concat(failed, moved, retry);
     }
 
     function rows(onlyActive) {
@@ -564,15 +614,25 @@
         return rows;
     }
 
-    /* 同一天各渠道合成一条，全部结给贸易商。手动付款仍单独成行。 */
+    /* 同一天各渠道合成一条，全部结给贸易商。手动付款、重新冻结各单独成行。 */
     function traderDayRows(item) {
         var groups = {};
         var order = [];
         var manuals = [];
+        var refreezeGroups = {};
+        var refreezeOrder = [];
         daysOf(item).forEach(function (row) {
             if (!row) return;
             if (row.kind === 'manual') {
                 manuals.push(row);
+                return;
+            }
+            if (row.kind === 'refreeze') {
+                if (!refreezeGroups[row.date]) {
+                    refreezeGroups[row.date] = [];
+                    refreezeOrder.push(row.date);
+                }
+                refreezeGroups[row.date].push(row);
                 return;
             }
             if (!groups[row.date]) {
@@ -585,6 +645,38 @@
         var daily = [];
         order.forEach(function (date) {
             var list = groups[date];
+            var failedOnly = list.length && list.every(function (row) {
+                return row.fundStatus === 'failed';
+            });
+            if (failedOnly) {
+                daily.push(Object.assign({
+                    id: item.code + ':day:' + date,
+                    date: date,
+                    time: (list[0] && list[0].time) || '',
+                    storeCode: item.storeCode || '',
+                    storeName: item.storeName || '',
+                    demandCode: item.code,
+                    channel: '自动扣款',
+                    kind: '',
+                    turnover: sumField(list, 'turnover'),
+                    commission: sumField(list, 'commission'),
+                    ratio: '',
+                    due: sumField(list, 'due'),
+                    actual: '',
+                    payMethod: AUTO_PAY_METHOD,
+                    source: (list[0] && list[0].source) || '冻结款被提走',
+                    fundStatus: 'failed',
+                    failReason: (list[0] && list[0].failReason) || '',
+                    traderName: item.traderName || '',
+                    traderPay: '',
+                    goodsPay: '',
+                    feePay: '',
+                    lengfengPay: '',
+                    providerName: item.providerName || '',
+                    providerPay: ''
+                }, channelFields(item, list, true)));
+                return;
+            }
             var arrived = list.filter(function (row) {
                 return row.fundStatus !== 'inflight' && row.actual !== '';
             });
@@ -621,6 +713,41 @@
                 providerName: item.providerName || '',
                 providerPay: ''
             }, channelFields(item, basis, true)));
+        });
+        refreezeOrder.forEach(function (date) {
+            var list = refreezeGroups[date];
+            var actual = sumField(list, 'actual');
+            var parts = settledParts(item, actual);
+            var ratios = [];
+            list.forEach(function (row) {
+                if (row.ratio && ratios.indexOf(row.ratio) < 0) ratios.push(row.ratio);
+            });
+            daily.push(Object.assign({
+                id: item.code + ':refreeze:' + date,
+                date: date,
+                time: (list[0] && list[0].time) || '',
+                seqBaseId: (list[0] && list[0].seqBaseId) || '',
+                storeCode: item.storeCode || '',
+                storeName: item.storeName || '',
+                demandCode: item.code,
+                channel: '自动扣款',
+                kind: 'refreeze',
+                turnover: sumField(list, 'turnover'),
+                commission: sumField(list, 'commission'),
+                ratio: ratios.length === 1 ? ratios[0] : '',
+                due: sumField(list, 'due'),
+                actual: actual,
+                payMethod: AUTO_PAY_METHOD,
+                source: '冻结失败后重新冻结',
+                fundStatus: 'arrived',
+                traderName: item.traderName || '',
+                traderPay: actual,
+                goodsPay: parts.goods,
+                feePay: parts.fee,
+                lengfengPay: '',
+                providerName: item.providerName || '',
+                providerPay: ''
+            }, channelFields(item, list, true)));
         });
         failedRows(item).forEach(function (row) { manuals.push(row); });
         return daily.concat(manuals.map(function (row) {
@@ -661,7 +788,7 @@
         return row && row.actual != null && String(row.actual).trim() !== '';
     }
 
-    /* 结款失败是这笔子单提交时平台或汇付出错，钱没有划出。已结款才有通道流水和实际付款。 */
+    /* 结款失败：提交时平台或汇付出错，或冻结款被提走导致没有还款金额。已结款才有通道流水和实际付款。 */
     function settleStatus(row) {
         if (row && row.fundStatus === 'failed') return '结款失败';
         return paidRow(row) ? '已结款' : '在途';
@@ -736,7 +863,7 @@
     /* 列表按结款方拆开：贸易商、冷丰、服务商各一条，不再把三方结款并在同一行。 */
     function partyRows() {
         var rows = detailRows();
-        return rows.map(function (row) {
+        var mapped = rows.map(function (row) {
             var role = '贸易商';
             var name = row.traderName || '';
             var amount = row.traderPay || '';
@@ -770,6 +897,24 @@
                 settleStatus: settleStatus(row)
             });
         });
+        var byId = {};
+        mapped.forEach(function (row) {
+            if (row && row.id) byId[row.id] = row;
+        });
+        mapped.forEach(function (row) {
+            if (!row || !row.seqBaseId) return;
+            var base = byId[row.seqBaseId];
+            if (base && base.payNo) row.payNo = bumpPaySeq(base.payNo);
+        });
+        return mapped;
+    }
+
+    /* 重新冻结的子单沿用失败那张的编号，只把最后一位序列加一。 */
+    function bumpPaySeq(payNo) {
+        var text = String(payNo || '');
+        var digit = text.slice(-1);
+        if (!/^[0-8]$/.test(digit)) return text;
+        return text.slice(0, -1) + String(Number(digit) + 1);
     }
 
     /* 营业流水按原口径整段拆。一键付款单独按结算系数拆，不把尾差挤进这笔手动付款。 */

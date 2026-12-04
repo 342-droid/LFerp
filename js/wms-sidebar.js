@@ -93,7 +93,8 @@
         { href: '#', text: '出库报表' }
     ];
     const innerReportMenuItems = [
-        { href: 'daily_inventory_report.html', text: '每日库存报表' }
+        { href: 'daily_inventory_report.html', text: '每日库存报表' },
+        { href: 'jushuitan_inventory.html', text: '聚水潭库存' }
     ];
 
     // 运维工具菜单项

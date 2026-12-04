@@ -924,3 +924,65 @@ body[data-ct-page="task"] .table td.ct-party-col {
     grid-template-columns: 1fr;
   }
 }
+
+/* 主体详情抽屉里的签署任务：不要继承列表页 1280px 最小宽度，状态列要露出来 */
+.store-drawer .ct-party-task-table,
+.mdm-party-all-page .ct-party-task-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.store-drawer .ct-party-task-table th,
+.store-drawer .ct-party-task-table td,
+.mdm-party-all-page .ct-party-task-table th,
+.mdm-party-all-page .ct-party-task-table td {
+  min-width: 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+.store-drawer .ct-party-task-table th:nth-child(1),
+.store-drawer .ct-party-task-table td:nth-child(1),
+.mdm-party-all-page .ct-party-task-table th:nth-child(1),
+.mdm-party-all-page .ct-party-task-table td:nth-child(1) {
+  width: 18%;
+}
+
+.store-drawer .ct-party-task-table th:nth-child(2),
+.store-drawer .ct-party-task-table td:nth-child(2),
+.mdm-party-all-page .ct-party-task-table th:nth-child(2),
+.mdm-party-all-page .ct-party-task-table td:nth-child(2) {
+  width: 34%;
+}
+
+.store-drawer .ct-party-task-table th:nth-child(3),
+.store-drawer .ct-party-task-table td:nth-child(3),
+.mdm-party-all-page .ct-party-task-table th:nth-child(3),
+.mdm-party-all-page .ct-party-task-table td:nth-child(3) {
+  width: 12%;
+}
+
+.store-drawer .ct-party-task-table th:nth-child(4),
+.store-drawer .ct-party-task-table td:nth-child(4),
+.mdm-party-all-page .ct-party-task-table th:nth-child(4),
+.mdm-party-all-page .ct-party-task-table td:nth-child(4) {
+  width: 16%;
+}
+
+.store-drawer .ct-party-task-table th:nth-child(5),
+.store-drawer .ct-party-task-table td:nth-child(5),
+.mdm-party-all-page .ct-party-task-table th:nth-child(5),
+.mdm-party-all-page .ct-party-task-table td:nth-child(5) {
+  width: 20%;
+}
+
+.store-drawer .ct-party-task-table .ct-ops,
+.mdm-party-all-page .ct-party-task-table .ct-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}

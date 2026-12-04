@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 聚水潭库存</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <style>
+        .jst-inventory-search .form-group { min-width: 230px; }
+        .jst-inventory-table .wms-sku-image { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #eee; }
+        .jst-inventory-table td, .jst-inventory-table th { white-space: nowrap; }
+        .jst-inventory-table thead tr:nth-child(2) th { top: 47px; }
+        .jst-inventory-table.no-last-column-freeze th.jst-diff-col,
+        .jst-inventory-table.no-last-column-freeze td.jst-diff-col {
+            position: sticky;
+            right: 0;
+            z-index: 6;
+            min-width: 100px;
+            background: #fff;
+            box-shadow: -2px 0 3px rgba(0, 0, 0, 0.1);
+        }
+        .jst-inventory-table.no-last-column-freeze thead th.jst-diff-col {
+            top: 0;
+            z-index: 12;
+            background: #f5f5f5;
+        }
+        .jst-inventory-table tr.jst-diff-row td { background: #fff4cc; }
+        .jst-inventory-table tr.jst-diff-row td.jst-diff-col { background: #fff4cc; }
+    </style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/wms-sidebar.js"></script>
+    <div id="header-container"></div>
+
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button class="active">聚水潭库存</button></div>
+            <hr class="content-divider">
+            <div class="content-title">报表管理 / 库内报表 / 聚水潭库存</div>
+
+            <section class="search-section">
+                <form class="search-form jst-inventory-search" id="jstInventorySearchForm">
+                    <div class="form-group">
+                        <label>日期:</label>
+                        <input type="date" id="reportDate">
+                    </div>
+                    <div class="form-group custom-select-wrapper">
+                        <label>仓库:</label>
+                        <div class="custom-select">
+                            <input type="text" id="reportWarehouse" placeholder="请选择仓库" autocomplete="off">
+                            <span class="select-arrow">▼</span>
+                            <div class="select-dropdown" id="reportWarehouseDropdown"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>商品:</label>
+                        <div class="input-wrapper"><input type="text" id="reportSku" placeholder="请输入商品编码/条码/名称"><span class="clear-btn">×</span></div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">查询</button>
+                        <button type="button" class="btn btn-secondary" id="exportJstInventoryBtn">导出</button>
+                        <button type="button" class="btn btn-primary" id="resyncJstInventoryBtn">重新同步</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="table-section">
+                <div class="table-scroll-container">
+                    <table class="table jst-inventory-table no-last-column-freeze">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">日期</th><th rowspan="2">仓库</th><th rowspan="2">商品图片</th><th rowspan="2">商品编码</th><th rowspan="2">商品名称</th><th rowspan="2">商品规格</th><th rowspan="2">商品单位</th><th rowspan="2">WMS总库存</th>
+                                <th colspan="8">聚水潭</th>
+                                <th rowspan="2" class="jst-diff-col">库存差异</th>
+                            </tr>
+                            <tr>
+                                <th>主仓实际库存</th><th>订单占有数</th><th>仓库待发数</th><th>虚拟库存</th><th>采购在途数</th><th>销退仓库存</th><th>进货仓库存</th><th>次品库存</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jstInventoryTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="pagination-container"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/wms-report-warehouse.js"></script>
+    <script src="../js/pagination.js"></script>
+    <script src="../js/form-utils.js"></script>
+    <script src="../js/modal-manager.js"></script>
+    <script src="../js/page-manager.js"></script>
+    <script>
+        const jstQtyFields = [
+            ['mainStock', '主仓实际库存'],
+            ['orderHold', '订单占有数'],
+            ['pendingShip', '仓库待发数'],
+            ['virtualStock', '虚拟库存'],
+            ['purchaseInTransit', '采购在途数'],
+            ['returnStock', '销退仓库存'],
+            ['purchaseStock', '进货仓库存'],
+            ['defectiveStock', '次品库存']
+        ];
+
+        const jstInventoryData = [
+            { date: '2026-12-03', warehouseCode: 'W001', warehouseName: '南京仓', skuCode: 'SKU001', skuName: '商品A', skuSpec: '500g/袋', unit: '件', image: '../user-app/assets/order-product-1.svg', quantity: 128, mainStock: 120, orderHold: 18, pendingShip: 10, virtualStock: 5, purchaseInTransit: 30, returnStock: 8, purchaseStock: 12, defectiveStock: 2 },
+            { date: '2026-12-03', warehouseCode: 'W001', warehouseName: '南京仓', skuCode: 'SKU002', skuName: '商品B', skuSpec: '1kg/盒', unit: '箱', image: '../user-app/assets/order-product-2.svg', quantity: 86, mainStock: 86, orderHold: 12, pendingShip: 6, virtualStock: 0, purchaseInTransit: 20, returnStock: 4, purchaseStock: 8, defectiveStock: 1 },
+            { date: '2026-12-03', warehouseCode: 'W001', warehouseName: '南京仓', skuCode: 'SKU003', skuName: '商品C', skuSpec: '12盒/箱', unit: '个', image: '../user-app/assets/order-product-3.svg', quantity: 240, mainStock: 200, orderHold: 25, pendingShip: 15, virtualStock: 10, purchaseInTransit: 40, returnStock: 6, purchaseStock: 16, defectiveStock: 3 },
+            { date: '2026-12-02', warehouseCode: 'W001', warehouseName: '南京仓', skuCode: 'SKU004', skuName: '商品D', skuSpec: '250g/袋', unit: '件', image: '../user-app/assets/order-product-1.svg', quantity: 64, mainStock: 50, orderHold: 8, pendingShip: 4, virtualStock: 2, purchaseInTransit: 12, returnStock: 3, purchaseStock: 5, defectiveStock: 0 },
+            { date: '2026-12-03', warehouseCode: 'W002', warehouseName: '嘉兴仓', skuCode: 'SKU011', skuName: '商品E', skuSpec: '500g/袋', unit: '件', image: '../user-app/assets/order-product-2.svg', quantity: 42, mainStock: 36, orderHold: 6, pendingShip: 3, virtualStock: 1, purchaseInTransit: 8, returnStock: 2, purchaseStock: 4, defectiveStock: 1 },
+            { date: '2026-12-03', warehouseCode: 'W003', warehouseName: '上海仓', skuCode: 'SKU012', skuName: '商品F', skuSpec: '1kg/盒', unit: '箱', image: '../user-app/assets/order-product-3.svg', quantity: 18, mainStock: 15, orderHold: 3, pendingShip: 2, virtualStock: 0, purchaseInTransit: 6, returnStock: 1, purchaseStock: 2, defectiveStock: 0 }
+        ];
+
+        const jstStockDiff = (item) => Math.abs(Number(item.quantity) - Number(item.mainStock));
+        const escapeReportHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+        const reportDateText = (value) => String(value || '').replace(/-/g, '');
+
+        function getReportWarehouse() {
+            return WmsReportWarehouse.readReportWarehouseSelection('reportWarehouse');
+        }
+
+        /* 示例数据集中在某一天、某一个仓。进页直接选这条，避免停在侧栏仓库时列表为空。 */
+        function selectScopeWithMockData(rows) {
+            const counts = new Map();
+            rows.forEach(item => {
+                const key = item.date + '\0' + item.warehouseCode;
+                const found = counts.get(key);
+                if (found) found.count += 1;
+                else counts.set(key, { date: item.date, code: item.warehouseCode, name: item.warehouseName, count: 1 });
+            });
+            let best = null;
+            counts.forEach(item => {
+                if (!best || item.count > best.count) best = item;
+            });
+            if (!best) return;
+            document.getElementById('reportDate').value = best.date;
+            const input = document.getElementById('reportWarehouse');
+            input.value = best.code + '-' + best.name;
+            input.dataset.value = best.code;
+        }
+
+        function renderJstInventory() {
+            const date = document.getElementById('reportDate').value;
+            const sku = document.getElementById('reportSku').value.trim().toLowerCase();
+            const warehouse = getReportWarehouse();
+            const rows = jstInventoryData.filter(item =>
+                item.date === date && item.warehouseCode === warehouse.code &&
+                (!sku || `${item.skuCode} ${item.skuName}`.toLowerCase().includes(sku))
+            );
+            document.getElementById('jstInventoryTableBody').innerHTML = rows.map(item => {
+                const diff = jstStockDiff(item);
+                return `<tr class="${diff > 0 ? 'jst-diff-row' : ''}">
+                <td>${reportDateText(item.date)}</td><td>${escapeReportHtml(item.warehouseCode + '-' + item.warehouseName)}</td>
+                <td><img class="wms-sku-image" src="${escapeReportHtml(item.image)}" alt="${escapeReportHtml(item.skuName)}"></td><td>${escapeReportHtml(item.skuCode)}</td><td>${escapeReportHtml(item.skuName)}</td><td>${escapeReportHtml(item.skuSpec)}</td><td>${escapeReportHtml(item.unit)}</td><td>${item.quantity}</td>${jstQtyFields.map(([key]) => `<td>${item[key]}</td>`).join('')}<td class="jst-diff-col">${diff}</td>
+            </tr>`;
+            }).join('') || '<tr><td colspan="17" class="empty-state">暂无数据</td></tr>';
+            window.currentJstInventoryRows = rows;
+        }
+
+        function resyncJstInventory() {
+            const warehouse = getReportWarehouse();
+            const warehouseText = warehouse.code ? `${warehouse.code}-${warehouse.name}` : '当前仓库';
+            renderJstInventory();
+            showToast(`已重新同步${warehouseText}的聚水潭库存`, 'success');
+        }
+
+        function exportJstInventory() {
+            const rows = window.currentJstInventoryRows || [];
+            if (!rows.length) { showToast('暂无可导出的数据'); return; }
+            const headers = ['日期', '仓库', '商品编码', '商品名称', '商品规格', '商品单位', 'WMS总库存', ...jstQtyFields.map(([, label]) => label), '库存差异'];
+            const csv = [headers, ...rows.map(item => [reportDateText(item.date), `${item.warehouseCode}-${item.warehouseName}`, item.skuCode, item.skuName, item.skuSpec, item.unit, item.quantity, ...jstQtyFields.map(([key]) => item[key]), jstStockDiff(item)])]
+                .map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
+            const link = document.createElement('a'); link.href = url; link.download = '聚水潭库存.csv'; link.click(); URL.revokeObjectURL(url);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            WmsReportWarehouse.fillReportWarehouseSelect('reportWarehouse', 'reportWarehouseDropdown');
+            selectScopeWithMockData(jstInventoryData);
+            document.getElementById('jstInventorySearchForm').addEventListener('submit', e => { e.preventDefault(); renderJstInventory(); });
+            document.getElementById('exportJstInventoryBtn').addEventListener('click', exportJstInventory);
+            document.getElementById('resyncJstInventoryBtn').addEventListener('click', resyncJstInventory);
+            WmsReportWarehouse.syncReportWarehouseWithSidebar('reportWarehouse', renderJstInventory);
+            renderJstInventory();
+        });
+    </script>
+</body>
+</html>

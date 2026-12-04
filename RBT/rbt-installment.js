@@ -136,7 +136,7 @@
                 periodRates: {},
                 settleRatios: defaultSettleRatios('10.00'),
                 amountMin: '20.00',
-                amountMax: '50000',
+                amountMax: '80000',
                 packages: ['汉言开业铺货包'],
                 creator: '王丽',
                 createdAt: '2026-08-02 10:12:00',
@@ -312,7 +312,7 @@
 
     /* 新增、编辑里按商品包金额 50000 试算，和结算测算同一套口径。 */
     function ratePreview(form) {
-        var rule = '冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。服务费 = 总金额 − 商品金额。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 服务费。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。';
+        var rule = '冷丰系数 = 1 + 门店结算系数 − 贸易商结算系数。商品金额 = 商品包金额 × 冷丰系数，四舍五入到分。总金额 = 商品金额 × 贸易商结算系数。服务费 = 总金额 − 商品金额。贸易商应付 = 商品金额，贸易商应收 = 总金额，贸易商收益 = 贸易商应收 - 贸易商应付。服务商实收 = 商品金额 ×（服务商结算系数 − 1）。冷丰应收 = 商品金额 − 商品金额 / 冷丰系数。冷丰实收 = 冷丰应收 − 服务商实收。';
         if (!form || !validDecimal(form.storeRate) || !validDecimal(form.traderRate) || !validDecimal(form.providerRate)) return rule;
         var api = window.RbtDemandData;
         var quote = api && typeof api.packageQuote === 'function'
@@ -506,6 +506,7 @@
                 }
                 if (migratePeriodRates(item)) changed = true;
                 if (applyDemoAmountFloor(item)) changed = true;
+                if (applyOpenStockCeiling(item)) changed = true;
                 if (applyOpsPackageCeiling(item)) changed = true;
                 if (ensureLogs(item)) changed = true;
             });
@@ -547,6 +548,15 @@
         var next = item && floors[item.code] && floors[item.code][String(item.amountMin)];
         if (!next) return false;
         item.amountMin = next;
+        return true;
+    }
+
+    /* 铺货包折算后商品金额是 56000，货款上限仍停在 50000 时整包下不了单。 */
+    function applyOpenStockCeiling(item) {
+        if (!item || item.code !== 'FQ00001') return false;
+        var max = String(item.amountMax == null ? '' : item.amountMax);
+        if (max !== '50000' && max !== '50000.00') return false;
+        item.amountMax = '80000';
         return true;
     }
 
