@@ -1,10 +1,108 @@
 {
-  "latestSha": "43f76b9c8c8966a88ad2b15a4c3ffb6b931499e3",
-  "total": 768,
+  "latestSha": "0edfb61d18137cb0f426eb87efabc4408daeb433",
+  "total": 770,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
+        {
+          "sha": "0edfb61",
+          "type": "fix",
+          "text": "仓储仓库编辑不可改启停，并隐藏删除",
+          "author": "u ｌ",
+          "time": "14:22",
+          "pages": [
+            {
+              "file": "SCM/warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库管理"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/warehouse.html",
+              "text": "编辑弹窗「是否启用」改为只读灰显，保存不再改启停；列表操作去掉删除"
+            }
+          ]
+        },
+        {
+          "sha": "dfdf922",
+          "type": "feat",
+          "text": "合同签完划款即生成付款单，发货中可手动付款",
+          "author": "sisi",
+          "time": "14:20",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "发货中的付款单进入付款中和数据总览，还没手动付时可以没有子单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "发货中的需求可以手动付款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "发货中且已划转服务费的单显示已收款"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "发货中的付款单进入付款列表，付款阶段为付款中；按日自动扣款仍从门店付款中开始"
+            }
+          ]
+        },
         {
           "sha": "43f76b9",
           "type": "feat",
@@ -2417,6 +2515,11 @@
               "title": "商户主体建档"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -4603,6 +4706,11 @@
               "title": "商户主体建档"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -5760,6 +5868,16 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             }
           ],
           "global": true,
@@ -13160,6 +13278,11 @@
               "title": "商户主体建档"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -13790,6 +13913,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -23299,6 +23427,11 @@
               "title": "所有主体"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -23637,6 +23770,11 @@
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -38980,6 +39118,11 @@
               "title": "代采商品列表"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -39232,6 +39375,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -40377,6 +40525,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -44147,6 +44300,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -51304,6 +51462,11 @@
               "title": "结算中心"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -51575,6 +51738,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -51932,6 +52100,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -52933,6 +53106,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -53121,6 +53299,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -53470,6 +53653,11 @@
               "title": "门店档案"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -53603,9 +53791,19 @@
               "title": "仓库档案"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "SCM/basic_settings_order.html",
@@ -54311,6 +54509,11 @@
               "title": "零售订单"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -54855,6 +55058,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
             },
             {
               "file": "SCM/basic_settings_order.html",
