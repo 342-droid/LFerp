@@ -16,7 +16,9 @@
     { id: 'store', name: '门店合作', partyType: '门店', partyKind: 'corp', partyHint: '企业/个体户', fill: ['门店名称', '统一社会信用代码', '经营负责人', '门店地址', '联系电话'] },
     { id: 'supplier', name: '供应商合作', partyType: '供应商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
     { id: 'trader', name: '贸易商合作', partyType: '贸易商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
-    { id: 'demand', name: 'RBT需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] }
+    { id: 'demand', name: 'RBT需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] },
+    { id: 'provider', name: '服务商合作', partyType: '服务商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['服务商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
+    { id: 'warehouse', name: '仓库合作', partyType: '仓库', partyKind: 'corp', partyHint: '企业/个体户', fill: ['仓库名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] }
   ];
 
   var FILL_CODES = {
@@ -270,7 +272,18 @@
         { id: 'P013', type: 'store', partnerDivision: '联营店', name: '西溪湿地南门店', identNo: '91330106MA2G77777G', contact: '陈夏 13600002222', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XX-013', authAt: '2026-10-08 10:12' },
         { id: 'P014', type: 'supplier', name: '华东辅料仓配', identNo: '91330100MA2H88888H', contact: '周宁 13500003333', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HD-014', authAt: '2026-09-20 09:00' },
         { id: 'P901', type: 'store', name: '西湖中心生鲜店', identNo: '91330106MA2J99999J', contact: '喻巧 13800002023', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XH-901', authAt: '2026-10-18 09:20' },
-        { id: 'P902', type: 'trader', name: '杭州鲜达贸易有限公司', identNo: '91330100MA2K10101K', contact: '鲜达 13800001001', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XD-902', authAt: '2026-10-18 10:00' }
+        { id: 'P902', type: 'trader', name: '杭州鲜达贸易有限公司', identNo: '91330100MA2K10101K', contact: '鲜达 13800001001', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XD-902', authAt: '2026-10-18 10:00' },
+        { id: 'P101', type: 'store', partnerDivision: '直营店', name: '冷丰演示门店', identNo: '91330106MA2L20201L', contact: '赵小九 138****2211', identStatus: 'done', authStatus: 'done', fadadaId: 'C-LF-101', authAt: '2026-04-24 10:30' },
+        { id: 'P102', type: 'store', partnerDivision: '加盟店', name: '五角场体验店', identNo: '91310110MA2L20202L', contact: '孙丽 188****7765', identStatus: 'done', authStatus: 'done', fadadaId: 'C-WJ-102', authAt: '2026-04-23 15:20' },
+        { id: 'P103', type: 'store', partnerDivision: '联营店', name: '张江快闪店', identNo: '91310115MA2L20203L', contact: '陈晨 186****9001', identStatus: 'done', authStatus: 'pending', fadadaId: '', authAt: '' },
+        { id: 'P104', type: 'supplier', name: '小牛供应链', identNo: '91330100MA2L20204L', contact: '牛强 159****7788', identStatus: 'done', authStatus: 'done', fadadaId: 'C-XN-104', authAt: '2026-04-24 08:40' },
+        { id: 'P105', type: 'supplier', name: '珠宝集采中心', identNo: '91330100MA2L20205L', contact: '钱多多 177****9271', identStatus: 'done', authStatus: 'done', fadadaId: 'C-ZB-105', authAt: '2026-04-23 12:30' },
+        { id: 'P106', type: 'trader', name: '上海冷链融资租赁有限公司', identNo: '91310000MA2L20206L', contact: '李航 138****1002', identStatus: 'done', authStatus: 'done', fadadaId: 'C-LL-106', authAt: '2026-11-07 15:30' },
+        { id: 'P107', type: 'provider', name: '冷丰', identNo: '91330000MA2L20207L', contact: '林夏 138****1000', identStatus: 'done', authStatus: 'done', fadadaId: 'C-LF-107', authAt: '2026-01-06 09:10' },
+        { id: 'P108', type: 'provider', name: '宁波海丰商业保理有限公司', identNo: '91330200MA2L20208L', contact: '陈可 138****1003', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HF-108', authAt: '2026-11-06 10:00' },
+        { id: 'P109', type: 'warehouse', name: '沪南一号仓', identNo: '91310115MA2L20209L', contact: '周仓 137****0098', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HN-109', authAt: '2026-04-24 18:40' },
+        { id: 'P110', type: 'warehouse', name: '合作仓-苏州', identNo: '91320500MA2L20210L', contact: '孙杰 133****0000', identStatus: 'done', authStatus: 'done', fadadaId: 'C-SZ-110', authAt: '2026-04-23 11:20' },
+        { id: 'P111', type: 'warehouse', name: '自建仓-杭州', identNo: '91330100MA2L20211L', contact: '王敏 138****2210', identStatus: 'done', authStatus: 'none', fadadaId: '', authAt: '' }
       ],
       tasks: [
         { id: 'CT20260826001', name: '鲜丰水果文一西路店 · 冷丰品牌合作合同、冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P001', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND', 'DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-08-18 14:02', deadline: '2026-08-25 14:02', finishedAt: '2026-08-18 16:20', fadadaTaskId: 'ST-88001', signUrl: '' },
@@ -282,7 +295,31 @@
         { id: 'CT20261027003', name: '西溪湿地南门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '联营店', partyId: 'P013', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND'], initiator: '李泽峰', createdAt: '2026-10-08 14:10', deadline: '2026-10-15 14:10', finishedAt: '', fadadaTaskId: 'ST-88013', signUrl: '', abolishTaskId: '' },
         { id: 'CT20261027004', name: '华东辅料仓配 · 冷丰平台供应商入驻合作协议、冷丰平台供应商资金清分结算合同', scene: 'supplier', templateId: 'TPL003', partyId: 'P014', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN', 'DOC-SUP-CLEAR'], initiator: '采购-周宁', createdAt: '2026-09-28 10:00', deadline: '2026-10-05 10:00', finishedAt: '2026-10-18 09:40', fadadaTaskId: 'ST-88014', signUrl: '' },
         { id: 'CT20261128001', name: 'XQ00023 · 采购合同', scene: 'demand', templateId: 'TPL011', agreementNames: '采购合同', partyId: 'P902', partyNames: '杭州鲜达贸易有限公司、冷丰供应链', actorParties: { '贸易商': '杭州鲜达贸易有限公司', '冷丰供应链': '冷丰供应链' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-BUY'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23002', signUrl: '', bizRef: 'rbt-demand:XQ00023:purchase' },
-        { id: 'CT20261128002', name: 'XQ00023 · 销售合同', scene: 'demand', templateId: 'TPL010', agreementNames: '销售合同', partyId: 'P901', partyNames: '西湖中心生鲜店、杭州鲜达贸易有限公司', actorParties: { '门店': '西湖中心生鲜店', '贸易商': '杭州鲜达贸易有限公司' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-SALE'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23001', signUrl: '', bizRef: 'rbt-demand:XQ00023:sale' }
+        { id: 'CT20261128002', name: 'XQ00023 · 销售合同', scene: 'demand', templateId: 'TPL010', agreementNames: '销售合同', partyId: 'P901', partyNames: '西湖中心生鲜店、杭州鲜达贸易有限公司', actorParties: { '门店': '西湖中心生鲜店', '贸易商': '杭州鲜达贸易有限公司' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-SALE'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23001', signUrl: '', bizRef: 'rbt-demand:XQ00023:sale' },
+        { id: 'CT20261204001', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-12-01 09:20', deadline: '2026-12-20 09:20', finishedAt: '', fadadaTaskId: 'ST-91201', signUrl: '' },
+        { id: 'CT20261204002', name: '冷丰演示门店 · 冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '直营店', partyId: 'P101', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-11-18 14:06', deadline: '2026-11-25 14:06', finishedAt: '2026-11-18 17:22', fadadaTaskId: 'ST-91202', signUrl: '' },
+        { id: 'CT20261204003', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-11-02 11:08', deadline: '2026-11-09 11:08', finishedAt: '', fadadaTaskId: 'ST-91203', signUrl: '' },
+        { id: 'CT20261204004', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND'], initiator: '李泽峰', createdAt: '2026-10-26 16:40', deadline: '2026-11-02 16:40', finishedAt: '', fadadaTaskId: 'ST-91204', signUrl: '', abolishTaskId: '' },
+        { id: 'CT20261204005', name: '冷丰演示门店 · 冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '直营店', partyId: 'P101', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-10-12 10:15', deadline: '2026-10-19 10:15', finishedAt: '2026-10-28 09:33', fadadaTaskId: 'ST-91205', signUrl: '' },
+        { id: 'CT20261204006', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-09-30 09:05', deadline: '2026-10-07 09:05', finishedAt: '2026-10-01 11:18', fadadaTaskId: 'ST-91206', signUrl: '' },
+        { id: 'CT20261204007', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'terminated', platformSign: 'failed', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-09-16 15:22', deadline: '2026-09-23 15:22', finishedAt: '2026-09-18 10:06', fadadaTaskId: 'ST-91207', signUrl: '' },
+        { id: 'CT20261204011', name: '五角场体验店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '加盟店', partyId: 'P102', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-11-28 10:16', deadline: '2026-12-18 10:16', finishedAt: '', fadadaTaskId: 'ST-91211', signUrl: '' },
+        { id: 'CT20261204012', name: '五角场体验店 · 冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P102', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-10-22 13:40', deadline: '2026-10-29 13:40', finishedAt: '', fadadaTaskId: 'ST-91212', signUrl: '', abolishTaskId: '' },
+        { id: 'CT20261204013', name: '张江快闪店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '联营店', partyId: 'P103', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-10-06 09:12', deadline: '2026-10-13 09:12', finishedAt: '2026-10-07 16:20', fadadaTaskId: 'ST-91213', signUrl: '' },
+        { id: 'CT20261204021', name: '小牛供应链 · 冷丰平台供应商入驻合作协议', scene: 'supplier', templateId: 'TPL003', partyId: 'P104', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN', 'DOC-SUP-CLEAR'], initiator: '采购-周宁', createdAt: '2026-11-12 09:30', deadline: '2026-11-19 09:30', finishedAt: '2026-11-12 15:08', fadadaTaskId: 'ST-91221', signUrl: '' },
+        { id: 'CT20261204022', name: '小牛供应链 · 冷丰平台供应商资金清分结算合同', scene: 'supplier', templateId: 'TPL003', partyId: 'P104', status: 'sign_progress', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN'], initiator: '采购-周宁', createdAt: '2026-12-02 11:05', deadline: '2026-12-22 11:05', finishedAt: '', fadadaTaskId: 'ST-91222', signUrl: '' },
+        { id: 'CT20261204023', name: '珠宝集采中心 · 冷丰平台供应商入驻合作协议', scene: 'supplier', templateId: 'TPL003', partyId: 'P105', status: 'terminated', platformSign: 'signed', signedDocIds: [], initiator: '采购-周宁', createdAt: '2026-09-08 16:18', deadline: '2026-09-15 16:18', finishedAt: '2026-09-09 10:42', fadadaTaskId: 'ST-91223', signUrl: '' },
+        { id: 'CT20261204024', name: '华东辅料仓配 · 冷丰平台供应商补充合作确认书', scene: 'supplier', templateId: 'TPL008', partyId: 'P014', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '采购-周宁', createdAt: '2026-12-03 09:10', deadline: '2026-12-24 09:10', finishedAt: '', fadadaTaskId: 'ST-91224', signUrl: '' },
+        { id: 'CT20261204031', name: '杭州鲜达贸易有限公司 · 冷丰平台贸易商入驻合作协议', scene: 'trader', templateId: 'TPL009', partyId: 'P902', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-TRD-IN'], initiator: '李泽峰', createdAt: '2026-11-08 10:40', deadline: '2026-11-15 10:40', finishedAt: '2026-11-08 18:02', fadadaTaskId: 'ST-91231', signUrl: '' },
+        { id: 'CT20261204032', name: '杭州鲜达贸易有限公司 · 冷丰平台贸易商入驻合作协议', scene: 'trader', templateId: 'TPL009', partyId: 'P902', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-TRD-IN'], initiator: '李泽峰', createdAt: '2026-10-30 14:22', deadline: '2026-11-06 14:22', finishedAt: '', fadadaTaskId: 'ST-91232', signUrl: '', abolishTaskId: '' },
+        { id: 'CT20261204033', name: '上海冷链融资租赁有限公司 · 冷丰平台贸易商入驻合作协议', scene: 'trader', templateId: 'TPL009', partyId: 'P106', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-11-01 09:48', deadline: '2026-11-08 09:48', finishedAt: '', fadadaTaskId: 'ST-91233', signUrl: '' },
+        { id: 'CT20261204041', name: '冷丰 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P107', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-TRD-IN'], initiator: '李泽峰', createdAt: '2026-11-16 10:00', deadline: '2026-11-23 10:00', finishedAt: '2026-11-16 16:18', fadadaTaskId: 'ST-91241', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
+        { id: 'CT20261204042', name: '冷丰 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P107', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-12-02 15:30', deadline: '2026-12-20 15:30', finishedAt: '', fadadaTaskId: 'ST-91242', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
+        { id: 'CT20261204043', name: '宁波海丰商业保理有限公司 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P108', status: 'terminated', platformSign: 'failed', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-10-18 11:26', deadline: '2026-10-25 11:26', finishedAt: '2026-10-19 09:14', fadadaTaskId: 'ST-91243', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
+        { id: 'CT20261204051', name: '沪南一号仓 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P109', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-WH-IN'], initiator: '李泽峰', createdAt: '2026-11-20 09:16', deadline: '2026-11-27 09:16', finishedAt: '2026-11-20 15:40', fadadaTaskId: 'ST-91251', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
+        { id: 'CT20261204052', name: '沪南一号仓 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P109', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-12-03 10:08', deadline: '2026-12-22 10:08', finishedAt: '', fadadaTaskId: 'ST-91252', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
+        { id: 'CT20261204053', name: '合作仓-苏州 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P110', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-10-09 14:33', deadline: '2026-10-16 14:33', finishedAt: '2026-10-10 09:20', fadadaTaskId: 'ST-91253', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
+        { id: 'CT20261204054', name: '自建仓-杭州 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P111', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-WH-IN'], initiator: '李泽峰', createdAt: '2026-09-22 11:05', deadline: '2026-09-29 11:05', finishedAt: '2026-10-11 16:48', fadadaTaskId: 'ST-91254', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] }
       ]
     };
   }
@@ -609,7 +646,7 @@
     data.tasks.forEach(function (task) { taskIds[task.id] = true; });
     fresh.tasks.forEach(function (task) {
       if (taskIds[task.id]) return;
-      if (String(task.id).indexOf('CT20261027') !== 0 && String(task.id).indexOf('CT20261128') !== 0) return;
+      if (String(task.id).indexOf('CT20261027') !== 0 && String(task.id).indexOf('CT20261128') !== 0 && String(task.id).indexOf('CT20261204') !== 0) return;
       if (data.tasks.some(function (row) { return row && row.bizRef && row.bizRef === task.bizRef; })) return;
       data.tasks.push(task);
       changed = true;
@@ -3546,16 +3583,16 @@
       wrap.appendChild(note);
     }
     var table = document.createElement('table');
-    table.className = 'table';
+    table.className = 'table no-last-column-freeze ct-party-task-table';
+    table.setAttribute('data-lf-row-no', 'off');
     var tasks = partyTasks(scene, name);
     var body = tasks.length
       ? tasks.map(function (task) {
         var shown = displayStatus(task);
-        var meta = TASK_STATUS[shown] || { label: shown || '—' };
         return '<tr data-id="' + esc(task.id) + '">' +
           '<td>' + esc(task.id) + '</td>' +
           '<td>' + esc(task.name) + '</td>' +
-          '<td>' + esc(meta.label) + '</td>' +
+          '<td>' + tagHtml(TASK_STATUS, shown) + '</td>' +
           '<td>' + esc(task.createdAt || '—') + '</td>' +
           '<td class="erp-actions-cell"><span class="ct-ops">' + taskOpsHtml(task) + '</span></td>' +
           '</tr>';

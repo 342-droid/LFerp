@@ -7826,10 +7826,11 @@
             sourceRow: tr,
             metaLines: ['仓库编号：' + r.code + ' · 所属组织：' + r.subjectName],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'stock', 'inout', 'ops'],
-            tabLabels: ['基础信息', '库存概览', '出入库明细', '作业与统计'],
+            tabIds: ['base', 'contract', 'stock', 'inout', 'ops'],
+            tabLabels: ['基础信息', '合同信息', '库存概览', '出入库明细', '作业与统计'],
             bodies: {
                 base: panelWarehouseBase(r),
+                contract: panelArchiveContracts('warehouse', r.subjectName || r.name),
                 stock: panelWarehouseExtra('库存概览', ['SKU', '商品名称', '可用数量', '锁定数量', '库位']),
                 inout: panelWarehouseExtra('出入库明细', ['单号', '类型', '时间', '操作人', '状态']),
                 ops: panelWarehouseExtra('作业统计', ['日期', '入库单量', '出库单量', '盘点次数'])
@@ -8566,11 +8567,12 @@
                     (r.onboardChannel || '汇付')
             ],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'onboard', 'account', 'ledger'],
-            tabLabels: ['基础信息', '进件信息', '账户信息', '账变记录'],
+            tabIds: ['base', 'onboard', 'contract', 'account', 'ledger'],
+            tabLabels: ['基础信息', '进件信息', '合同信息', '账户信息', '账变记录'],
             bodies: {
                 base: panelTraderBase(r),
                 onboard: panelTraderOnboarding(r),
+                contract: panelArchiveContracts('trader', r.name),
                 account: panelPartyAccount('trader', r),
                 ledger: panelPartyLedger('trader', r)
             }
@@ -8637,11 +8639,12 @@
                     (r.onboardChannel || '汇付')
             ],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'onboard', 'account', 'ledger'],
-            tabLabels: ['基础信息', '进件信息', '账户信息', '账变记录'],
+            tabIds: ['base', 'onboard', 'contract', 'account', 'ledger'],
+            tabLabels: ['基础信息', '进件信息', '合同信息', '账户信息', '账变记录'],
             bodies: {
                 base: panelProviderBase(r),
                 onboard: panelTraderOnboarding(r),
+                contract: panelArchiveContracts('provider', r.name),
                 account: panelPartyAccount('provider', r),
                 ledger: panelPartyLedger('provider', r)
             }

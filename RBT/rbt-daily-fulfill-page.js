@@ -254,17 +254,39 @@
                 var detail = (source.filter(function (item) { return item.id === id; })[0]) || row || {};
                 var product = productOf(detail.demandCode);
                 return {
-                    date: ledger.date || detail.date || (row && row.date) || '',
-                    channel: ledger.channel || detail.channel || (row && row.channel) || '',
-                    storeName: ledger.storeName || detail.storeName || '',
-                    storeCode: ledger.storeCode || detail.storeCode || '',
-                    demandCode: ledger.demandCode || detail.demandCode || '',
-                    turnover: ledger.turnover,
-                    commission: ledger.commission,
-                    ratio: ledger.ratio,
-                    due: ledger.due,
-                    actual: ledger.actual,
-                    payMethod: ledger.payMethod || (dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款',
+                    date: detail.date || (row && row.date) || '',
+                    payNo: detail.payNo || '',
+                    settleStatus: detail.settleStatus || '',
+                    channelFlow: detail.channelFlow || '',
+                    channel: detail.channel || (row && row.channel) || '',
+                    payWay: detail.payWay || detail.channel || '',
+                    payAccount: detail.payAccount || '',
+                    kind: detail.kind || '',
+                    failReason: detail.failReason || '',
+                    storeName: detail.storeName || '',
+                    storeCode: detail.storeCode || '',
+                    demandCode: detail.demandCode || '',
+                    installmentName: product.installmentName || '',
+                    payeeRole: detail.payeeRole || '',
+                    payeeName: detail.payeeName || '',
+                    turnover: detail.turnover,
+                    commission: detail.commission,
+                    incomePos: detail.incomePos,
+                    incomeLive: detail.incomeLive,
+                    incomeMall: detail.incomeMall,
+                    ratio: detail.ratio,
+                    ratioPos: detail.ratioPos,
+                    ratioLive: detail.ratioLive,
+                    ratioMall: detail.ratioMall,
+                    due: detail.due,
+                    duePos: detail.duePos,
+                    dueLive: detail.dueLive,
+                    dueMall: detail.dueMall,
+                    actual: detail.actual,
+                    payMethod: detail.payMethod || (detail.kind === 'fee' ? '放款划拨' : ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款')),
+                    settleAmount: detail.settleAmount,
+                    goodsPay: detail.goodsPay,
+                    feePay: detail.feePay,
                     traderName: detail.traderName || '',
                     traderPay: detail.traderPay,
                     lengfengPay: detail.lengfengPay,
@@ -315,6 +337,12 @@
                 if (day.payeeRole === '服务商' || day.channel === '放款划拨') {
                     return '冷丰供应链收到贸易商货款后，把服务商这笔转出去，记在服务费。不进门店每日还款。';
                 }
+                if (day.failReason === 'freeze-withdraw') {
+                    return '当天 11:55 日切后的冻结款被门店提走：汇付商户被改成自动提现，余额转到了门店银行卡，冻结金额归零。这笔每日付款没有还款金额，记结款失败。系统已按原付款子单号末位加一另开一张子单，重新冻结可用余额，并于次日连同当日新的付款子单一起结款。';
+                }
+                if (day.kind === 'refreeze') {
+                    return '上一笔冻结款被提走、结款失败后，按原付款子单号末位加一生成这笔，重新冻结门店可用余额，并与当日新的付款子单一起在次日结款。';
+                }
                 if (day.settleStatus === '结款失败') return '付款子单已生成。提交汇付时失败，没有通道流水、实际付款和结款。';
                 if (day.settleStatus === '在途') return '付款子单已生成，并据此发起付款申请。钱还在途，到账后才有通道流水、实际付款和结款。';
                 return '这笔实付整笔结给贸易商，全部记在货款，不拆服务费。';
@@ -354,6 +382,9 @@
                     field('结算比例', day.ratio) +
                     field('应履行', moneyText(day.due)) +
                     field('实际履行', moneyText(day.actual)) +
+                    field('已结', moneyText(day.settleAmount)) +
+                    field('货款', moneyText(day.goodsPay)) +
+                    field('服务费', moneyText(day.feePay)) +
                     field('支付方式', day.payMethod || '—') +
                     '</div>' +
                     channelBody(day) +
