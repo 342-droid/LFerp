@@ -135,7 +135,6 @@
   }
 
   function isRestockSaleable(item) {
-    if (window.LfSupplierAvailability && window.LfSupplierAvailability.isDisabled(item && (item.supplier || item))) return false;
     if (isSkipDemandRestockProduct(item && item.id, item)) return false;
     if (!saleApi() || typeof saleApi().isSaleableNow !== 'function') return true;
     return !!saleApi().isSaleableNow(saleProductFromItem(item), restockSaleOpts());
@@ -1360,7 +1359,6 @@
   }
 
   function upsertCartPageItem(payload) {
-    if (window.LfSupplierAvailability && !window.LfSupplierAvailability.guard(resolveSupplier(payload))) return 0;
     var state = normalizeCartBySupplier(readCartPageState());
     var found = findCartItem(state, payload.id);
     if (found) {
@@ -2508,7 +2506,6 @@
     if (!card) return;
     var id = card.getAttribute('data-id');
     if (!id) return;
-    if (window.LfSupplierAvailability && !window.LfSupplierAvailability.guard({id:card.getAttribute('data-supplier-id'),name:card.getAttribute('data-supplier-name')})) return;
     if (!isRestockSaleable({ id: id, title: card.getAttribute('data-title') })) {
       showSaleToast(unsaleableLabel());
       return;

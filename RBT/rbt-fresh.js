@@ -5,7 +5,6 @@
         'rbt_store_list_v3',
         'rbt_store_list_v4',
         'rbt_store_list_v5',
-        'rbt_store_list_v6',
         'rbt_product_package_v1',
         'rbt_product_package_v2',
         'rbt_installment_v2',

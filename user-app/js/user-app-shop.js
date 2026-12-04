@@ -986,7 +986,6 @@
   }
 
   function layoutLiveRoomLeftDemos() {
-    if (global.LfAppDemoPanels) { global.LfAppDemoPanels.refresh(); return; }
     var selectors = leftDemoSelectors();
     if (!selectors) return;
     var nodes = selectors.map(function (sel) {
@@ -1696,7 +1695,6 @@
 
   function isProductSaleableNow(product) {
     if (!product) return false;
-    if (global.LfSupplierAvailability && global.LfSupplierAvailability.isDisabled(product.supplier || product)) return false;
     if (global.UaProductSaleTime && typeof global.UaProductSaleTime.isSaleableNow === 'function') {
       return !!global.UaProductSaleTime.isSaleableNow(product);
     }
@@ -1780,7 +1778,6 @@
 
   function isLineSaleableByScene(item, scene, asCheckout) {
     if (!item) return false;
-    if (global.LfSupplierAvailability && global.LfSupplierAvailability.isDisabled(item.supplier || item)) return false;
     if (isPointsExchangeItem(item) || item.isPointsExchange) return true;
     if (scene === 'all' || scene === 'on') return true;
     if (scene === 'none' || scene === 'off' || scene === 'storeRest') return false;
@@ -4933,9 +4930,7 @@
     if (global.UaSeckill && typeof global.UaSeckill.mountDemoPanel === 'function') {
       global.UaSeckill.mountDemoPanel({ className: 'ua-sk-demo--cart' });
     }
-    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
-      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--cart');
-    }
+    mountRestockDemo();
     layoutLiveRoomLeftDemos();
     scheduleLiveRoomLeftDemos();
     setTimeout(layoutLiveRoomLeftDemos, 300);
@@ -5423,9 +5418,6 @@
         className: 'ua-sale-time-demo--confirm',
         variant: 'checkout'
       });
-    }
-    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
-      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--confirm');
     }
 
     renderConfirmBody();

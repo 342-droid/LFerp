@@ -675,7 +675,7 @@
 
   /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提） */
   function applyRecharge(amount, meta) {
-    /* 停用仍允许充值（门店可能欠平台款） */
+    if (isStoreServiceDisabled(meta)) return {ok:false,message:'本门店已停用，暂不可充值',snapshot:snapshot(),filledGap:0,toPending:0};
     var amt = round2(amount);
     var d = normalizeRechargeDaily(load());
     var singleLimit = Number(d.rechargeSingleLimit || 5000);
@@ -896,10 +896,7 @@
    * meta: { balanceAmount, pointsAmount, channel }
    */
   function freezeRestockPay(meta) {
-    /* 停用不可进货，故拦截进货支付冻结 */
-    if (isStoreServiceDisabled(meta)) {
-      return { ok: false, message: '本门店已停用，暂不可进货', snapshot: snapshot() };
-    }
+    if (isStoreServiceDisabled(meta) && Number((meta || {}).balanceAmount) > 0) return {ok:false,message:'本门店已停用，暂不可使用余额支付',snapshot:snapshot()};
     var d = load();
     if (d.freezeRecord) {
       return { ok: false, message: '存在未完成的支付冻结', snapshot: snapshot(d) };
@@ -927,9 +924,7 @@
 
   /** 三方回调成功后：解冻并划拨余额、记流水（积分由收银台侧扣减） */
   function commitRestockPayFreeze(meta) {
-    if (isStoreServiceDisabled(meta)) {
-      return { ok: false, message: '本门店已停用，暂不可进货', snapshot: snapshot() };
-    }
+    if (isStoreServiceDisabled(meta) && Number((meta || {}).balanceAmount) > 0) return {ok:false,message:'本门店已停用，暂不可使用余额支付',snapshot:snapshot()};
     var d = load();
     var rec = d.freezeRecord;
     if (!rec) {
@@ -997,9 +992,7 @@
    * 顺序：货款 → 余额(可提现)；渠道腿由收银台走支付宝/微信
    */
   function applyRestockPay(balanceAmount, meta) {
-    if (isStoreServiceDisabled(meta) && Number(balanceAmount) > 0) {
-      return Object.assign(snapshot(), { ok: false, message: '本门店已停用，暂不可进货' });
-    }
+    if (isStoreServiceDisabled(meta) && Number(balanceAmount) > 0) return Object.assign(snapshot(),{ok:false,message:'本门店已停用，暂不可使用余额支付'});
     var amt = round2(balanceAmount);
     if (amt <= 0) return snapshot();
     var d = load();

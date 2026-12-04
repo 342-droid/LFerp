@@ -2855,14 +2855,9 @@
                 (storeId || '—') +
                 '）';
             body.appendChild(info);
-            var originalPhoneInp = txt('', originalPhone);
-            originalPhoneInp.disabled = true;
-            originalPhoneInp.setAttribute('aria-label', '原店长手机号');
-            originalPhoneInp.style.background = '#f5f5f5';
-            body.appendChild(formRow('原店长手机号', false, originalPhoneInp));
             var phoneRowWrap = smsRow();
             var phoneInp = phoneRowWrap.querySelector('input');
-            phoneInp.value = '';
+            phoneInp.value = originalPhone;
             phoneInp.placeholder = '请输入接任店长手机号';
             phoneInp.setAttribute('aria-label', '接任店长手机号');
             phoneInp.setAttribute('data-required-msg', '请输入接任店长手机号');
@@ -2881,6 +2876,11 @@
             function isPhoneChanged() {
                 return String(phoneInp.value || '').trim() !== originalPhone;
             }
+            function syncVerifyVisibility() {
+                verifyRow.style.display = isPhoneChanged() ? '' : 'none';
+            }
+            syncVerifyVisibility();
+            phoneInp.addEventListener('input', syncVerifyVisibility);
             function validatePhoneChange() {
                 var toast = function (m) {
                     if (typeof showToast === 'function') showToast(m, 'error');
@@ -3126,20 +3126,6 @@
                 },
                 '门店'
             );
-            var editBackdrop = document.querySelector('.store-archive-modal-backdrop[data-mdm-archive-form="1"]');
-            var editFooter = editBackdrop && editBackdrop.querySelector('.erp-modal__footer, .modal-footer');
-            if (editFooter) {
-                var previewBtn = document.createElement('button');
-                previewBtn.type = 'button';
-                previewBtn.className = 'erp-btn';
-                previewBtn.textContent = '预览疑似重复提示';
-                previewBtn.addEventListener('click', function () {
-                    showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
-                        if (typeof showToast === 'function') showToast('示例预览不会保存资料', 'success');
-                    });
-                });
-                editFooter.insertBefore(previewBtn, editFooter.firstChild);
-            }
             if (new URLSearchParams(window.location.search).get('previewDuplicate') === '1') {
                 showStoreDuplicateConfirm(demoStoreDuplicateMatches(), function () {
                     if (typeof showToast === 'function') showToast('界面预览不会保存资料', 'success');

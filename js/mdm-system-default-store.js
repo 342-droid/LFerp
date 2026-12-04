@@ -65,7 +65,7 @@
 
   function isStoreEnabled(txt) {
     var s = String(txt || '').trim();
-    return s === '正常' || s === '已启用' || s === '启用' || s === '营业中';
+    return s === '正常' || s === '已启用' || s === '启用';
   }
 
   function canSetAsDefault(meta) {

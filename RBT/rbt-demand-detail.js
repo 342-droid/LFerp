@@ -99,10 +99,9 @@
     function settleRatioSection(item, performance) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.ensureDialogChrome === 'function') ratioApi.ensureDialogChrome();
-        var html = ratioApi && typeof ratioApi.rulesHtml === 'function' ? ratioApi.rulesHtml(item) : '';
-        if (!html && ratioApi && typeof ratioApi.tableHtml === 'function') html = ratioApi.tableHtml(item);
+        var html = ratioApi && typeof ratioApi.tableHtml === 'function' ? ratioApi.tableHtml(item) : '';
         if (!html) return '';
-        /* 付款详情不提供修改入口。已生效和待生效仍在这里看。 */
+        /* 付款详情只展示需求单上的当前比例。修改入口在需求单，不在这里。 */
         var edit = !performance && ratioApi && typeof ratioApi.canEdit === 'function' && ratioApi.canEdit(item)
             ? '<button type="button" class="rbt-demand-contract-link" data-rbt-ratio-edit>修改结算比例</button>'
             : '';
@@ -178,16 +177,6 @@
         return cents;
     }
 
-    /* 需求单管理，以及交易单、付款、每日付款、异常付款数据里打开的需求详情，金额栏只留总金额、已发货金额。 */
-    function demandPageAmount() {
-        var file = String(location.pathname || '').split('/').pop().split('?')[0].toLowerCase();
-        return file === 'rbt_demand.html' || file === 'rbt_demand'
-            || file === 'rbt_trade.html' || file === 'rbt_trade'
-            || file === 'rbt_performance.html' || file === 'rbt_performance'
-            || file === 'rbt_daily_fulfill.html' || file === 'rbt_daily_fulfill'
-            || file === 'rbt_risk_abnormal.html' || file === 'rbt_risk_abnormal';
-    }
-
     function packageAmountOf(item) {
         var api = window.RbtDemandData;
         if (api && typeof api.packageAmountOf === 'function') return api.packageAmountOf(item);
@@ -211,14 +200,8 @@
         if (performance) cells.unshift(money(packageAmountOf(item)));
         /* 需求单管理进入的详情不展示实付和三方应收。其他入口仍保留。 */
         if (manage && !settled) {
-            var briefCells = cells;
             var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">' + feeLabel + '</th><th class="is-money">总金额</th></tr>';
-            /* 需求单页金额栏只留总金额、已发货金额，总金额在前。 */
-            if (demandPageAmount()) {
-                briefHead = '<tr><th class="is-money">总金额</th><th class="is-money">已发货金额</th></tr>';
-                briefCells = [money(item && item.amount), money(plainYuan(shippedCents(item)))];
-            }
-            var briefBody = '<tr>' + briefCells.map(function (value) {
+            var briefBody = '<tr>' + cells.map(function (value) {
                 return '<td class="is-money">' + esc(value) + '</td>';
             }).join('') + '</tr>';
             return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + briefHead + '</thead><tbody>' + briefBody + '</tbody></table></div>';
@@ -854,7 +837,6 @@
     }
 
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
-    /* 履行汇总与履约列表、首页同一口径：剩余履行额 = 总金额 − 已履行金额。日均履行进度 = 累计履行进度 ÷ 已履约天数。 */
     function dailySummary(item, rows, partyCents) {
         var risk = window.RbtRisk;
         var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;

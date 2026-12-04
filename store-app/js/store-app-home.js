@@ -202,17 +202,13 @@
     return (info && info.storeName) || '冷丰生鲜超市';
   }
 
-  /** 本店还有待签署，或还没有合同任务时，工作台显示红点。停用后门店合同已撤销/作废，不打红点。 */
+  /** 本店还有待签署，或还没有合同任务时，工作台显示红点。 */
   function syncContractDot() {
     var dot = document.getElementById('saContractDot');
     if (!dot) return;
     var storeName = currentStoreName();
     var show = true;
     try {
-      if (window.SaLivePromoSession && window.SaLivePromoSession.isCurrentStoreDisabled()) {
-        dot.hidden = true;
-        return;
-      }
       if (window.LfContract && window.LfContract.listStoreTasks) {
         var rows = window.LfContract.listStoreTasks(storeName);
         if (rows && rows.length) {
@@ -274,28 +270,21 @@
     if (home) home.classList.toggle('is-store-disabled', !!disabled);
     if (header) header.classList.toggle('is-store-disabled', !!disabled);
     if (nameEl) {
-      /* textContent 会清掉子节点，先取店名再重建标签 */
-      var baseName =
-        (info && (info.storeName || info.name)) ||
-        String(nameEl.childNodes[0] && nameEl.childNodes[0].nodeType === 3
-          ? nameEl.childNodes[0].textContent
-          : nameEl.textContent || '')
-          .replace(/\s*停用\s*$/, '')
-          .trim();
-      nameEl.textContent = '';
-      nameEl.appendChild(document.createTextNode(baseName || '门店'));
+      var tag = nameEl.querySelector('.sa-store-disabled-tag');
       if (disabled) {
-        var tag = document.createElement('span');
-        tag.className = 'sa-store-disabled-tag';
-        tag.textContent = '停用';
-        nameEl.appendChild(tag);
+        if (!tag) {
+          tag = document.createElement('span');
+          tag.className = 'sa-store-disabled-tag';
+          tag.textContent = '已停用';
+          nameEl.appendChild(tag);
+        }
+      } else if (tag) {
+        tag.remove();
       }
     }
     if (ban) ban.remove();
-    /* 暂停：禁直播/进货；履约核销、充值提现保留（扫码/输码/待核销可继续） */
-    var blockActions = ['livePromo', 'restock', 'promoCode'];
     document.querySelectorAll('#saStoreWorkspace [data-sa-action]').forEach(function(el) {
-      var blocked = disabled && blockActions.indexOf(el.getAttribute('data-sa-action')) >= 0;
+      var blocked = disabled && ['scan','code','pending','restock','recharge'].indexOf(el.getAttribute('data-sa-action')) >= 0;
       if (blocked) { el.setAttribute('data-service-blocked','1'); el.setAttribute('aria-disabled','true'); }
       else { el.removeAttribute('data-service-blocked'); el.removeAttribute('aria-disabled'); }
     });
@@ -306,9 +295,8 @@
         : null;
     var text =
       info && info.role === 'bd'
-        ? (copy && copy.bdBanner) || '当前切入的门店已停用，请切换到其他启用的门店。'
-        : (copy && copy.staffBanner) ||
-          '本门店已停用：不可开直播、不可进货；履约/核销/充值/提现仍可操作。';
+        ? (copy && copy.bdBanner) || '当前切入的门店已停用，请切换到其他启用中的门店。'
+        : (copy && copy.staffBanner) || '本门店已停用，用户端暂时无法选店下单。';
     ban = document.createElement('div');
     ban.id = 'saStoreDisabledBanner';
     ban.className = 'sa-store-disabled-banner';
@@ -351,7 +339,6 @@
       }
       var disabled = api && typeof api.isCurrentStoreDisabled === 'function' ? !!api.isCurrentStoreDisabled() : false;
       syncDisabledStoreChrome(info, disabled);
-      if (api && typeof api.mountPauseDemoPanel === 'function') api.mountPauseDemoPanel();
       if (api && typeof api.mountDemoPanel === 'function') api.mountDemoPanel();
     } else {
       syncDisabledStoreChrome(null, false);

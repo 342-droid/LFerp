@@ -5031,38 +5031,10 @@ button.ua-cart-item__spec {
   cursor: pointer;
 }
 
-/* 切店验收开关：自带完整悬浮样式，避免依赖注册有礼 CSS；提高选择器优先级防止被二次注入的 .ua-rg-demo 盖住 */
-.ua-rg-demo.ua-store-demo,
 .ua-store-demo {
-  position: fixed;
   right: 8px;
-  bottom: 268px;
+  bottom: 278px;
   left: auto;
-  z-index: 3400;
-  width: 178px;
-  padding: 10px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #eee;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  font-size: 11px;
-  color: #333;
-  pointer-events: auto;
-}
-
-.ua-store-demo .ua-rg-demo__title {
-  font-weight: 600;
-  margin-bottom: 8px;
-  font-size: 12px;
-}
-
-.ua-store-demo .ua-rg-demo__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 6px;
-  line-height: 1.3;
 }
 
 /* 首页验收开关：左列黑名单在下、直播分享在上；右列注册有礼在下、切店在上 */
@@ -5107,47 +5079,11 @@ button.ua-cart-item__spec {
 }
 
 .ua-store-demo .ua-rg-demo__row select {
-  max-width: 108px;
-  height: 24px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 11px;
-}
-
-.ua-store-demo .ua-rg-demo__apply {
-  width: 100%;
-  margin-top: 4px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: #ff7019;
-  color: #fff;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.ua-store-demo--home {
-  right: 8px;
-  bottom: 268px;
-  left: auto;
-}
-
-.ua-store-demo--cart {
-  left: 8px;
-  right: auto;
-  bottom: 250px;
-}
-
-.ua-store-demo--confirm {
-  left: 8px;
-  right: auto;
-  bottom: 16px;
+  max-width: 96px;
 }
 
 .ua-store-demo--switch,
 .ua-store-demo--scan {
-  right: 8px;
-  left: auto;
   bottom: 16px;
 }
 

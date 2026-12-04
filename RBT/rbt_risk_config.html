@@ -30,9 +30,6 @@
         .rbt-risk-grade__unit .erp-select { width: 72px; height: 36px; min-width: 0; flex: none; }
         .rbt-risk-grade__unit .erp-select { width: 72px; }
         .rbt-risk-grade textarea.erp-input { width: 100%; min-width: 0; height: 64px; min-height: 64px; padding: 8px 10px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
-        .rbt-risk-grade__unit .erp-select { width: 120px; height: 36px; min-width: 0; flex: none; }
-        .rbt-risk-grade__unit .erp-select { width: 88px; }
-        .rbt-risk-grade textarea.erp-input { width: 100%; min-width: 240px; height: auto; min-height: 72px; padding: 8px 10px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
         .rbt-risk-grade__plain { color: #909399; }
         .rbt-risk-tag { display: inline-block; padding: 0 8px; border-radius: 4px; line-height: 22px; font-size: 12px; }
         .rbt-risk-tag.is-正常 { color: #389e0d; background: #f6ffed; }
@@ -108,7 +105,6 @@
 
             <div class="mdm-biz-tip rbt-risk-config-tip" role="note">
                 只按<strong>已发生营业日</strong>评级，日均付款额 = 实际付款合计 ÷ 营业日天数。上线用<strong>静态基准</strong>，可切换<strong>动态基准</strong>。先配<strong>通用阈值</strong>，产品要单独规则再点<strong>独立配置</strong>。保存后，<a href="rbt_risk_abnormal.html">异常付款数据</a>、付款列表和首页按产品重算。
-                只按<strong>已发生日期</strong>评级。当日<strong>实际履行</strong>为 0，从这一天起往前连续计数。日均履行进度 = 累计履行进度 ÷ 已履约天数。已履约天数从最早到最晚的已发生日期，含首尾。未满起算天数不看日均。每档的连续未履行天数和日均履行进度可配成<strong>或</strong>、<strong>且</strong>。多档同时命中时取更重的等级。保存后，<a href="rbt_risk_abnormal.html">异常履约数据</a>、履约列表和首页按这套规则重算。未发生的日期不参与。
             </div>
             <p class="rbt-risk-error" id="rbtRiskError" hidden></p>
 
@@ -187,24 +183,6 @@
                                     <th>连续未付款天数</th>
                                     <th>条件关系</th>
                                     <th>低于基准</th>
-                            <label class="pts-rule-field__label" for="progressStartDays">进度起算</label>
-                            <div class="pts-rule-field__control">
-                                <div class="rbt-risk-grade__unit">
-                                    <span>进入履约满</span>
-                                    <input class="erp-input" id="progressStartDays" type="number" min="1" step="1" inputmode="numeric" aria-label="进度起算天数">
-                                    <span>天</span>
-                                </div>
-                                <div class="pts-rule-tip">未满这个天数时，不看日均履行进度。关注、预警、异常共用。</div>
-                            </div>
-                        </div>
-                        <div class="pts-rule-tip" style="margin-top:0;margin-bottom:10px;">每档单独选择条件关系。<strong>或</strong>是满足一个就记入该档，<strong>且</strong>是两个都要满足。多档同时命中时取更重的等级。连续未履行天数按关注、预警、异常递增，日均履行进度按关注、预警、异常递减。正常不用单独配置。</div>
-                        <table class="rbt-risk-grade">
-                            <thead>
-                                <tr>
-                                    <th>履约风险等级</th>
-                                    <th>连续未履行天数</th>
-                                    <th>条件关系</th>
-                                    <th>日均履行进度</th>
                                     <th>异常提醒</th>
                                 </tr>
                             </thead>
@@ -234,7 +212,6 @@
                                         <div class="rbt-risk-grade__unit">
                                             <span>低于</span>
                                             <input class="erp-input" id="watchProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="关注低于基准">
-                                            <input class="erp-input" id="watchProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="关注日均履行进度">
                                             <span>%</span>
                                         </div>
                                     </td>
@@ -260,7 +237,6 @@
                                         <div class="rbt-risk-grade__unit">
                                             <span>低于</span>
                                             <input class="erp-input" id="warnProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="预警低于基准">
-                                            <input class="erp-input" id="warnProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="预警日均履行进度">
                                             <span>%</span>
                                         </div>
                                     </td>
@@ -286,7 +262,6 @@
                                         <div class="rbt-risk-grade__unit">
                                             <span>低于</span>
                                             <input class="erp-input" id="badProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="异常低于基准">
-                                            <input class="erp-input" id="badProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="异常日均履行进度">
                                             <span>%</span>
                                         </div>
                                     </td>
@@ -314,7 +289,7 @@
     <script src="rbt-store-data.js"></script>
     <script src="rbt-settle-ratio.js"></script>
     <script src="rbt-demand-data.js"></script>
-    <script src="rbt-daily-fulfill.js?v=20261204-payorder-merge"></script>
+    <script src="rbt-daily-fulfill.js?v=20261127-deduct-repay"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
     <script src="rbt-risk-config.js?v=20261126-by-product"></script>
 </body>

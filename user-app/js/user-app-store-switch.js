@@ -282,26 +282,7 @@
     return list[0];
   }
 
-  function notifyPausedStoreOnce(key, payload) {
-    try {
-      if (sessionStorage.getItem(key) === '1') return;
-      sessionStorage.setItem(key, '1');
-    } catch (e) {
-      /* ignore */
-    }
-    setTimeout(function () {
-      if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.showUserNotice === 'function') {
-        global.MdmArchiveEnableDisable.showUserNotice(payload);
-        return;
-      }
-      var text = payload && payload.message;
-      if (typeof global.showToast === 'function') global.showToast(text);
-      else global.dispatchEvent(new CustomEvent('ua-store-auto-switched', { detail: { message: text } }));
-    }, 0);
-  }
-
   function resolveCurrentStore(bind) {
-    healPausedDefaultStore();
     var def = getSystemDefaultStore();
     var scanned = getNonDefaultScanned(bind);
     var preferred = null;
@@ -324,62 +305,23 @@
       }
     }
     if (preferred && !isStoreDisabled(preferred)) return preferred;
-
-    /* 当前店已暂停：有其他已绑定启用门店 → 用户自选；否则切默认并告知 */
-    var enabledBound = scanned
-      .map(getCatalogById)
-      .filter(function (s) {
-        return s && !isStoreDisabled(s);
-      });
-    var copy = disabledCopy(preferred || { name: '该门店' });
-    if (enabledBound.length >= 1) {
-      /* 仅列已绑定且启用的非默认门店；默认店不参与自选，只作无绑定时的兜底 */
-      var pickList = enabledBound.map(function (s) {
-        return Object.assign({}, s, { isSystemDefault: false });
-      });
-      notifyPausedStoreOnce('ua_paused_choose_' + ((preferred && preferred.id) || 'x'), {
-        storeName: preferred && preferred.name,
-        title: copy.title,
-        message: copy.choose || copy.current,
-        storeOptions: pickList,
-        requireStorePick: true,
-        onSelectStore: function (storeId) {
-          if (!storeId) return;
-          markVisited(storeId);
-          clearPausedNoticeKeys();
-          global.location.reload();
-        }
-      });
-      return preferred;
-    }
-
-    /* 无其他可选绑定店：自动切默认并告知（已扫非默认=0 / 其余均暂停） */
-    var next = def && !isStoreDisabled(def) ? def : null;
-    if (next) {
-      if (bind.currentStoreId !== next.id) {
-        bind.currentStoreId = next.id;
-        writeBind(bind);
-      }
-      notifyPausedStoreOnce('ua_paused_fallback_' + ((preferred && preferred.id) || '') + '_' + next.id, {
-        storeName: preferred && preferred.name,
-        title: copy.title,
-        message:
-          '「' +
-          ((preferred && preferred.name) || '原门店') +
-          '」已停用，暂无其他可选门店，已为您切换至默认门店「' +
-          next.name +
-          '」。',
-        primaryText: '我知道了'
-      });
-      return next;
-    }
-    notifyPausedStoreOnce('ua_paused_retry', {
-      title: copy.title,
-      message:
-        '暂无可用门店可切换。请在「切店验收开关」取消暂停，或把「已扫非默认」设为 ≥1 后再试。',
-      primaryText: '我知道了'
+    var ordered = scanned.map(function(id, index) {
+      var raw = (bind.firstBoundAt || {})[id];
+      var at = raw ? new Date(String(raw).replace(' ', 'T')).getTime() : NaN;
+      return {store:getCatalogById(id), at:at, index:index};
+    }).filter(function(row) {return row.store && !isStoreDisabled(row.store);});
+    ordered.sort(function(a,b) {
+      if (isFinite(a.at) && isFinite(b.at)) return a.at - b.at || a.index - b.index;
+      return a.index - b.index;
     });
-    return preferred;
+    var next = ordered.length ? ordered[0].store : (!isStoreDisabled(def) ? def : null);
+    if (next && bind.currentStoreId !== next.id) {
+      bind.currentStoreId = next.id;
+      writeBind(bind);
+      var confirmPage = /cart|confirm/.test(global.location.pathname || '');
+      setTimeout(function(){ var text='已切换门店至：' + next.name + (confirmPage ? '，请确认商品及配送信息' : ''); if (typeof global.showToast === 'function') global.showToast(text); else global.dispatchEvent(new CustomEvent('ua-store-auto-switched',{detail:{message:text}})); },0);
+    }
+    return next;
   }
 
   function resolveSwitchableStores(bind, current) {
@@ -439,13 +381,10 @@
     }
     var name = (store && store.name) || '该门店';
     return {
-      title: '门店已停用',
-      scan: '「' + name + '」已停用，暂时不能进入。请选择其他门店继续购物。',
+      title: '门店已暂停服务',
+      scan: '「' + name + '」目前已停用，暂时不能进入。请选择其他门店继续购物。',
       switch: '「' + name + '」已停用，无法切换到这家店。',
-      current: '您当前所在的「' + name + '」已停用。请选择其他已绑定门店。',
-      choose: '「' + name + '」已停用。请选择其他已绑定门店下单。',
-      fallbackDefault: '「' + name + '」已停用，暂无其他可选门店，已为您切换至默认门店。',
-      retryLater: '暂时无法完成切店，请稍后重试。'
+      current: '您当前所在的「' + name + '」已停用。请先切换到其他门店。'
     };
   }
 
@@ -505,14 +444,14 @@
       if (biz && biz.hoursText) {
         return {
           open: !!biz.open,
-          statusText: biz.statusText || (biz.open ? '启用' : '休息中'),
+          statusText: biz.statusText || (biz.open ? '营业中' : '休息中'),
           hoursText: biz.hoursText
         };
       }
     }
     return {
       open: true,
-      statusText: '启用',
+      statusText: '营业中',
       hoursText: (store && store.hours) || '08:00-22:00'
     };
   }
@@ -607,64 +546,12 @@
     global.location.href = 'home.html';
   }
 
-  function clearPausedNoticeKeys() {
-    try {
-      Object.keys(sessionStorage).forEach(function (k) {
-        if (String(k).indexOf('ua_paused_') === 0) sessionStorage.removeItem(k);
-      });
-    } catch (e) {
-      /* ignore */
-    }
-  }
-
-  /** 系统默认门店不可暂停；演示误选时清掉，避免无兜底切店死锁 */
-  function healPausedDefaultStore() {
-    var def = getSystemDefaultStore();
-    if (!def || !isStoreDisabled(def)) return false;
-    if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
-      global.MdmArchiveEnableDisable.setStoreDisabled({
-        id: def.id,
-        name: def.name,
-        disabled: false
-      });
-    } else {
-      var map = readDisabledStoreMap();
-      delete map[def.id];
-      delete map[def.name];
-      try {
-        localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
-      } catch (e) {
-        /* ignore */
-      }
-    }
-    var demo = readDemo();
-    if (demo.disabledStoreId && String(demo.disabledStoreId) === String(def.id)) {
-      demo.disabledStoreId = '';
-      writeDemo(demo);
-    }
-    clearPausedNoticeKeys();
-    return true;
-  }
-
-  function pauseableDemoStores() {
-    return CATALOG.filter(function (s) {
-      return s && !isSystemDefaultId(s.id) && !s.fallbackDefault;
-    });
-  }
-
   function mountDemoPanel(extraPosClass) {
     if (document.getElementById('uaStoreBindDemo')) return;
-    ensureBindSeeded();
-    healPausedDefaultStore();
     var demo = readDemo();
-    if (demo.disabledStoreId && isSystemDefaultId(demo.disabledStoreId)) {
-      demo.disabledStoreId = '';
-      writeDemo(demo);
-    }
     var panel = document.createElement('div');
     panel.id = 'uaStoreBindDemo';
     panel.className = 'ua-rg-demo ua-store-demo' + (extraPosClass ? ' ' + extraPosClass : '');
-    panel.setAttribute('data-demo-panel', 'store-switch');
     panel.innerHTML =
       '<div class="ua-rg-demo__title">切店验收开关</div>' +
       '<label class="ua-rg-demo__row">用户' +
@@ -678,22 +565,22 @@
       '<option value="1">1 家</option>' +
       '<option value="2">大于 1 家</option>' +
       '</select></label>' +
-      '<label class="ua-rg-demo__row">模拟停用' +
+      '<label class="ua-rg-demo__row">模拟停用门店' +
       '<select id="uaStoreDemoDisabled">' +
       '<option value="">无</option>' +
-      pauseableDemoStores()
-        .map(function (s) {
-          return (
-            '<option value="' +
-            escapeHtml(s.id) +
-            '">' +
-            escapeHtml(s.name) +
-            '</option>'
-          );
-        })
-        .join('') +
+      CATALOG.map(function (s) {
+        return (
+          '<option value="' +
+          escapeHtml(s.id) +
+          '">' +
+          escapeHtml(s.id) +
+          ' · ' +
+          escapeHtml(s.name) +
+          '</option>'
+        );
+      }).join('') +
       '</select></label>' +
-      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">0 家+暂停→自动切默认并告知；1 家+暂停→弹窗仅 1 家必选；大于 1 家→弹窗列多家必选。默认店不进自选列表、不可暂停。</p>' +
+      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">编码与门店档案一致；后台停用同名同编码门店后，此处也会拦截</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="uaStoreDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var userSel = $('uaStoreDemoUser');
@@ -701,53 +588,18 @@
     var disabledSel = $('uaStoreDemoDisabled');
     if (userSel) userSel.value = demo.userMode || 'new';
     if (scanSel) scanSel.value = demo.scannedCount || '0';
-    if (disabledSel) {
-      var want = demo.disabledStoreId || '';
-      if (want && isSystemDefaultId(want)) want = '';
-      disabledSel.value = want;
-    }
+    if (disabledSel) disabledSel.value = demo.disabledStoreId || '';
     var apply = $('uaStoreDemoApply');
     if (apply) {
       apply.addEventListener('click', function () {
         var disabledId = (disabledSel && disabledSel.value) || '';
-        if (disabledId && isSystemDefaultId(disabledId)) {
-          if (typeof showToast === 'function') showToast('系统默认门店不可停用', 'error');
-          else window.alert('系统默认门店不可停用');
-          return;
-        }
-        var scanCount = (scanSel && scanSel.value) || '0';
         writeDemo({
           userMode: (userSel && userSel.value) || 'new',
-          scannedCount: scanCount,
+          scannedCount: (scanSel && scanSel.value) || '0',
           disabledStoreId: disabledId
         });
         applyDemoDisabledStore(disabledId);
         applyDemoToBind();
-        if (disabledId) {
-          var bind = readBind();
-          var store = getCatalogById(disabledId);
-          if (store) {
-            /*
-             * 0 家：仅把暂停店设为当前（并记入已扫），无其他可选 → 验收「切默认并告知」
-             * ≥1 家：保留 applyDemoToBind 的已扫列表，再确保暂停店在列且为当前 → 验收弹窗必选
-             */
-            if (scanCount === '0') {
-              bind.scannedIds = [disabledId];
-              bind.visitAt = {};
-              bind.visitAt[disabledId] = Date.now();
-              bind.firstBoundAt = {};
-              bind.firstBoundAt[disabledId] = new Date().toISOString();
-            } else if (bind.scannedIds.indexOf(disabledId) < 0) {
-              bind.scannedIds.push(disabledId);
-              if (!bind.firstBoundAt) bind.firstBoundAt = {};
-              if (!bind.firstBoundAt[disabledId]) bind.firstBoundAt[disabledId] = new Date().toISOString();
-            }
-            bind.currentStoreId = disabledId;
-            bind.confirmed = true;
-            writeBind(bind);
-          }
-        }
-        clearPausedNoticeKeys();
         global.location.reload();
       });
     }
@@ -759,7 +611,7 @@
     } catch (e) {
       /* ignore */
     }
-    if (!disabledId || isSystemDefaultId(disabledId)) return;
+    if (!disabledId) return;
     var store = getCatalogById(disabledId);
     if (!store) return;
     if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
@@ -830,7 +682,7 @@
       locate.setAttribute('aria-label', '切换门店');
     }
 
-    mountDemoPanel('ua-store-demo--home');
+    mountDemoPanel();
   }
 
   function storeNameMatch(store, keyword) {
