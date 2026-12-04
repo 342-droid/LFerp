@@ -1118,14 +1118,24 @@
             shortName = archiveShort || shortName;
             detailAddrIdx = SUPPLIER_COL.detailAddr;
             contactMobileIdx = SUPPLIER_COL.phone;
-        } else if (kind === 'trader' || kind === 'provider') {
-            var traderShort = c[TRADER_COL.shortName]
-                ? c[TRADER_COL.shortName].textContent.trim()
+        } else if (kind === 'trader') {
+            recordId = tr.getAttribute('data-trader-id') || recordId;
+            var traderPageShort = c[TRADER_PAGE_COL.shortName]
+                ? c[TRADER_PAGE_COL.shortName].textContent.trim()
                 : '';
-            if (traderShort === '—' || traderShort === '-') traderShort = '';
-            shortName = traderShort || shortName;
-            detailAddrIdx = TRADER_COL.detailAddr;
-            contactMobileIdx = TRADER_COL.phone;
+            if (traderPageShort === '—' || traderPageShort === '-') traderPageShort = '';
+            shortName = traderPageShort || shortName;
+            detailAddrIdx = TRADER_PAGE_COL.detailAddr;
+            contactMobileIdx = TRADER_PAGE_COL.phone;
+        } else if (kind === 'provider') {
+            recordId = tr.getAttribute('data-provider-id') || recordId;
+            var providerPageShort = c[PROVIDER_PAGE_COL.shortName]
+                ? c[PROVIDER_PAGE_COL.shortName].textContent.trim()
+                : '';
+            if (providerPageShort === '—' || providerPageShort === '-') providerPageShort = '';
+            shortName = providerPageShort || shortName;
+            detailAddrIdx = PROVIDER_PAGE_COL.detailAddr;
+            contactMobileIdx = PROVIDER_PAGE_COL.phone;
         }
         var detailAddr = c[detailAddrIdx] ? c[detailAddrIdx].textContent.trim() : '';
         var contactMobile = c[contactMobileIdx]
@@ -1208,17 +1218,26 @@
     function bindSimpleFilter(pm, ids) {
         var resetId = ids.reset || 'btnFilterReset';
         var queryId = ids.query || 'btnFilterQuery';
+        function runFilter() {
+            if (ids.filterFn) ids.filterFn(pm);
+            if (window.LfArchiveSchema && typeof window.LfArchiveSchema.applyExtraListFilters === 'function') {
+                window.LfArchiveSchema.applyExtraListFilters(pm);
+            }
+        }
         document.getElementById(resetId) &&
             document.getElementById(resetId).addEventListener('click', function () {
                 (ids.resetFields || []).forEach(function (fid) {
                     var el = document.getElementById(fid);
                     if (el) el.value = '';
                 });
-                if (ids.filterFn) ids.filterFn(pm);
+                if (window.LfArchiveSchema && typeof window.LfArchiveSchema.clearExtraListFilters === 'function') {
+                    window.LfArchiveSchema.clearExtraListFilters();
+                }
+                runFilter();
             });
         document.getElementById(queryId) &&
             document.getElementById(queryId).addEventListener('click', function () {
-                if (ids.filterFn) ids.filterFn(pm);
+                runFilter();
             });
     }
 
@@ -1402,7 +1421,7 @@
         var qContract = (document.getElementById('qSupContractStatus') || {}).value.trim();
         var qBalance = (document.getElementById('qSupBalancePay') || {}).value.trim();
         var qSt = (document.getElementById('qResStatus') || {}).value.trim();
-        var statusMap = { normal: '启用', frozen: '停用' };
+        var statusMap = { normal: '正常', frozen: '冻结' };
         paintArchiveContractColumn('supplier');
         tbody.querySelectorAll('tr').forEach(function (tr) {
             var cells = tr.querySelectorAll('td');
@@ -1609,12 +1628,10 @@
             }
             if (window.MdmArchiveEnableDisable) {
                 var serviceOff = window.MdmArchiveEnableDisable.isStoreDisabledByMeta({id: meta.storeId, name: meta.name});
-                var statusOff = serviceOff || meta.storeStatus === '停用';
+                var statusOff = serviceOff || meta.storeStatus === '停用' || meta.storeStatus === '已冻结';
                 html += isDefault && !statusOff
                     ? ' <a href="#" class="mdm-store-service-toggle is-locked" title="系统默认门店不允许停用，请先更换默认门店">停用</a>'
-                    : ' <a href="#" class="mdm-store-service-toggle">' +
-                      (statusOff ? '启用' : '停用') +
-                      '</a>';
+                    : ' <a href="#" class="mdm-store-service-toggle">' + (statusOff ? '启用' : '停用') + '</a>';
                 var statusTd = tr.querySelectorAll('td')[STORE_COL.status];
                 var statusSpan = statusTd && statusTd.querySelector('.status');
                 if (statusSpan) {
@@ -1623,9 +1640,9 @@
                 }
                 var badge = tr.querySelector('.mdm-service-status');
                 if (badge) badge.remove();
-            } else if (meta.storeStatus === '停用') {
+            } else if (meta.storeStatus === '停用' || meta.storeStatus === '已冻结') {
                 html += '<a href="#" class="mdm-store-disable">启用</a>';
-            } else if (meta.storeStatus === '启用') {
+            } else if (meta.storeStatus === '启用' || meta.storeStatus === '已启用') {
                 html += isDefault
                     ? '<a href="#" class="mdm-store-disable is-locked" title="系统默认门店不允许停用，请先更换默认门店">停用</a>'
                     : '<a href="#" class="mdm-store-disable">停用</a>';
@@ -1714,7 +1731,23 @@
         if (tr.querySelector('.mdm-store-service-toggle.is-locked')) {
             return showToast('系统默认门店不允许停用，请先更换默认门店', 'error');
         }
-        /* 门店启停必须走「申请→审核→合同处置」；禁止再直写 setStoreDisabled */
+        var api = window.MdmArchiveEnableDisable;
+        var off = (api && api.isStoreDisabledByMeta({ id: meta.storeId, name: meta.name })) ||
+            normalizeStoreArchiveStatus(meta.storeStatus) === '停用';
+        /* 保留 sisi 仓库可用性预检：启用门店前配送仓须可用 */
+        function enableAllowed() {
+            if (!api) return true;
+            var cellText = (tr.querySelectorAll('td')[8] || {}).textContent || '';
+            var code = cellText.match(/WH[A-Za-z0-9–—_-]*/);
+            var warehouseId = tr.getAttribute('data-warehouse-id') || (code ? code[0] : '');
+            if (!warehouseId) return false;
+            return !api.isWarehouseDisabledByMeta({ id: warehouseId }) &&
+                archiveStatus('warehouse', warehouseId, '启用') === '启用';
+        }
+        if (off && !enableAllowed()) {
+            return showToast('配送仓库不可用，请先启用仓库或更换有效配送仓', 'error');
+        }
+        /* 门店启停必须走「申请→审核→合同处置」；禁止再直写 setStoreDisabled / openDialog */
         var ed = window.MdmEnableDisable;
         if (!ed) {
             return showToast('启停用服务未就绪，请刷新页面后重试', 'error');
@@ -1723,9 +1756,6 @@
         Array.from(tr.attributes).forEach(function (a) {
             if (a.name.indexOf('data-') === 0) attrs[a.name] = a.value;
         });
-        var api = window.MdmArchiveEnableDisable;
-        var off = (api && api.isStoreDisabledByMeta({ id: meta.storeId, name: meta.name })) ||
-            normalizeStoreArchiveStatus(meta.storeStatus) === '停用';
         ed.register([{
             kind: 'store',
             id: meta.storeId,
@@ -1736,7 +1766,6 @@
             disabled: !!off,
             attrs: attrs
         }]);
-        /* 正常由 mdm-enable-disable-ui 捕获阶段打开申请框；委托未拦截时走同一申请入口，禁止旧弹窗直写 */
         if (window.MdmEnableDisableUi && typeof window.MdmEnableDisableUi.request === 'function') {
             window.MdmEnableDisableUi.request('store:' + meta.storeId);
             return;
@@ -1887,7 +1916,7 @@
                         editAddressText: row.getAttribute('data-address') || '',
                         editStoreOpStatus: c[STORE_COL.status].querySelector('.status')
                             ? c[STORE_COL.status].querySelector('.status').textContent.trim()
-                            : '启用'
+                            : '已启用'
                     };
                 },
                 onSave: function () {
@@ -2274,6 +2303,44 @@
         updatedAt: 15
     };
 
+    /** 贸易商档案列表：不展示贸易商ID、主体名称、主体类型 */
+    var TRADER_PAGE_COL = {
+        name: 0,
+        shortName: 1,
+        region: 2,
+        detailAddr: 3,
+        boundProvider: 4,
+        contact: 5,
+        phone: 6,
+        channel: 7,
+        onboard: 8,
+        balancePay: 9,
+        status: 10,
+        createdBy: 11,
+        createdAt: 12,
+        updatedBy: 13,
+        updatedAt: 14
+    };
+
+    /** 服务商档案列表：不展示服务商ID、主体名称、主体类型 */
+    var PROVIDER_PAGE_COL = {
+        name: 0,
+        shortName: 1,
+        region: 2,
+        detailAddr: 3,
+        providerType: 4,
+        contact: 5,
+        phone: 6,
+        channel: 7,
+        onboard: 8,
+        balancePay: 9,
+        status: 10,
+        createdBy: 11,
+        createdAt: 12,
+        updatedBy: 13,
+        updatedAt: 14
+    };
+
     function statusClassForTrader(status) {
         return status === '冻结' || status === '停用' || status === '禁用' ? 'inactive' : 'active';
     }
@@ -2285,6 +2352,18 @@
         if (/进件成功/.test(s)) variant = 'success';
         else if (/进件失败/.test(s)) variant = 'danger';
         else if (/进件中|未进件/.test(s)) variant = 'warning';
+        return (
+            '<span class="mdm-detail-tag mdm-detail-tag--' +
+            variant +
+            '">' +
+            escapeHtml(s) +
+            '</span>'
+        );
+    }
+
+    function traderBalancePayTagHtml(text) {
+        var s = String(text || '未发起').trim() || '未发起';
+        var variant = s === '已开通' ? 'success' : 'neutral';
         return (
             '<span class="mdm-detail-tag mdm-detail-tag--' +
             variant +
@@ -2318,13 +2397,6 @@
                     '<tr data-trader-id="' +
                     escapeHtml(item.id) +
                     '">' +
-                    '<td>' +
-                    escapeHtml(item.id) +
-                    '</td>' +
-                    traderTextCell(item.subjectName) +
-                    '<td>' +
-                    escapeHtml(item.subjectType || '贸易商') +
-                    '</td>' +
                     traderTextCell(item.name) +
                     traderTextCell(item.shortName, ' data-field="shortName"') +
                     traderTextCell(item.region) +
@@ -2339,7 +2411,13 @@
                     escapeHtml(item.phone || '—') +
                     '</td>' +
                     '<td>' +
+                    escapeHtml(item.onboardChannel || '汇付') +
+                    '</td>' +
+                    '<td>' +
                     traderOnboardTagHtml(item.onboardStatus || '未进件') +
+                    '</td>' +
+                    '<td>' +
+                    traderBalancePayTagHtml(item.balancePay || '未发起') +
                     '</td>' +
                     '<td><span class="status ' +
                     statusClassForTrader(st) +
@@ -2368,14 +2446,14 @@
     function syncTraderArchiveRow(tr, payload) {
         if (!tr) return;
         var cells = tr.querySelectorAll('td');
-        if (cells.length < TRADER_COL.status + 1) return;
-        var traderId = cells[0].textContent.trim();
+        if (cells.length < TRADER_PAGE_COL.status + 1) return;
+        var traderId = tr.getAttribute('data-trader-id') || '';
         var recordKey = 'archive::trader::' + traderId;
-        var onboardFallback = cells[TRADER_COL.onboard].textContent.trim();
+        var onboardFallback = cells[TRADER_PAGE_COL.onboard].textContent.trim();
         var onboardDisplay = resolveSupplierOnboardingDisplay(recordKey, onboardFallback);
         if (payload && payload.status === 'submitted') onboardDisplay = '进件中';
         if (payload === null) onboardDisplay = '未进件';
-        cells[TRADER_COL.onboard].innerHTML = traderOnboardTagHtml(onboardDisplay);
+        cells[TRADER_PAGE_COL.onboard].innerHTML = traderOnboardTagHtml(onboardDisplay);
         if (window.MdmTraderArchiveStore && typeof window.MdmTraderArchiveStore.update === 'function') {
             window.MdmTraderArchiveStore.update({
                 id: traderId,
@@ -2387,14 +2465,14 @@
     function syncProviderArchiveRow(tr, payload) {
         if (!tr) return;
         var cells = tr.querySelectorAll('td');
-        if (cells.length < TRADER_COL.status + 1) return;
-        var providerId = cells[0].textContent.trim();
+        if (cells.length < PROVIDER_PAGE_COL.status + 1) return;
+        var providerId = tr.getAttribute('data-provider-id') || '';
         var recordKey = 'archive::provider::' + providerId;
-        var onboardFallback = cells[TRADER_COL.onboard].textContent.trim();
+        var onboardFallback = cells[PROVIDER_PAGE_COL.onboard].textContent.trim();
         var onboardDisplay = resolveSupplierOnboardingDisplay(recordKey, onboardFallback);
         if (payload && payload.status === 'submitted') onboardDisplay = '进件中';
         if (payload === null) onboardDisplay = '未进件';
-        cells[TRADER_COL.onboard].innerHTML = traderOnboardTagHtml(onboardDisplay);
+        cells[PROVIDER_PAGE_COL.onboard].innerHTML = traderOnboardTagHtml(onboardDisplay);
         if (window.MdmProviderArchiveStore && typeof window.MdmProviderArchiveStore.update === 'function') {
             window.MdmProviderArchiveStore.update({
                 id: providerId,
@@ -2406,8 +2484,6 @@
     function traderArchiveFilter(pm) {
         var tbody = document.getElementById(pm.config.tableBodyId);
         if (!tbody) return;
-        var qSub = (document.getElementById('qSubjectName') || {}).value.trim();
-        var qType = (document.getElementById('qTraderSubjectType') || {}).value.trim();
         var qBound = (document.getElementById('qTraderBoundProvider') || {}).value.trim();
         var qContact = (document.getElementById('qTraderContact') || {}).value.trim();
         var qPhone = (document.getElementById('qTraderPhone') || {}).value.trim();
@@ -2416,14 +2492,12 @@
         var qSt = (document.getElementById('qResStatus') || {}).value.trim();
         tbody.querySelectorAll('tr').forEach(function (tr) {
             var cells = tr.querySelectorAll('td');
-            if (cells.length < TRADER_COL.updatedAt + 1) return;
+            if (cells.length < TRADER_PAGE_COL.updatedAt + 1) return;
             var ok = true;
-            if (qSub && cells[1].textContent.trim().indexOf(qSub) === -1) ok = false;
-            if (qType && cells[TRADER_COL.subjectType].textContent.trim() !== qType) ok = false;
-            if (qBound && cells[TRADER_COL.boundProvider].textContent.trim().indexOf(qBound) === -1) ok = false;
-            if (qContact && cells[TRADER_COL.contact].textContent.trim().indexOf(qContact) === -1) ok = false;
+            if (qBound && cells[TRADER_PAGE_COL.boundProvider].textContent.trim().indexOf(qBound) === -1) ok = false;
+            if (qContact && cells[TRADER_PAGE_COL.contact].textContent.trim().indexOf(qContact) === -1) ok = false;
             if (qPhone) {
-                var phoneText = cells[TRADER_COL.phone].textContent.trim();
+                var phoneText = cells[TRADER_PAGE_COL.phone].textContent.trim();
                 var phoneDigits = phoneText.replace(/\D/g, '');
                 var queryDigits = qPhone.replace(/\D/g, '');
                 var phoneHit =
@@ -2431,11 +2505,11 @@
                     (queryDigits && phoneDigits.indexOf(queryDigits) !== -1);
                 if (!phoneHit) ok = false;
             }
-            if (qN && cells[TRADER_COL.name].textContent.trim().indexOf(qN) === -1) ok = false;
-            if (qOn && cells[TRADER_COL.onboard].textContent.trim() !== qOn) ok = false;
-            var stText = cells[TRADER_COL.status].querySelector('.status')
-                ? cells[TRADER_COL.status].querySelector('.status').textContent.trim()
-                : cells[TRADER_COL.status].textContent.trim();
+            if (qN && cells[TRADER_PAGE_COL.name].textContent.trim().indexOf(qN) === -1) ok = false;
+            if (qOn && cells[TRADER_PAGE_COL.onboard].textContent.trim() !== qOn) ok = false;
+            var stText = cells[TRADER_PAGE_COL.status].querySelector('.status')
+                ? cells[TRADER_PAGE_COL.status].querySelector('.status').textContent.trim()
+                : cells[TRADER_PAGE_COL.status].textContent.trim();
             if (qSt === 'normal' && stText !== '正常') ok = false;
             if (qSt === 'frozen' && stText !== '冻结') ok = false;
             tr.style.display = ok ? '' : 'none';
@@ -2483,12 +2557,12 @@
             entityName: '贸易商档案',
             modalWidth: '640px',
             checkboxColumn: false,
-            statusColumnIndex: TRADER_COL.status,
+            statusColumnIndex: TRADER_PAGE_COL.status,
             actionColumnMode: 'editOnboard',
             fields: fields,
             detailView: {
                 enabled: true,
-                columnIndex: TRADER_COL.name,
+                columnIndex: TRADER_PAGE_COL.name,
                 linkClass: 'subject-name-link',
                 onOpenDetail: function (row) {
                     if (window.MdmArchiveDetailDrawer && typeof window.MdmArchiveDetailDrawer.openTrader === 'function') {
@@ -2527,25 +2601,8 @@
             ]
         });
         pm.init();
-        document.getElementById('mdmArchiveTraderAddBtn') &&
-            document.getElementById('mdmArchiveTraderAddBtn').addEventListener('click', function () {
-                if (
-                    !window.MdmResourceArchiveForms ||
-                    typeof window.MdmResourceArchiveForms.openTraderAdd !== 'function'
-                ) {
-                    showToast('表单模块未加载，请确认已引入 mdm-resource-archive-forms.js', 'error');
-                    return;
-                }
-                window.MdmResourceArchiveForms.openTraderAdd(function () {
-                    renderTraderArchiveRows();
-                    pm.decorateAllDetailLinkCells();
-                    pm.refreshPagination();
-                });
-            });
         bindSimpleFilter(pm, {
             resetFields: [
-                'qSubjectName',
-                'qTraderSubjectType',
                 'qTraderBoundProvider',
                 'qTraderContact',
                 'qTraderPhone',
@@ -2575,13 +2632,6 @@
                     '<tr data-provider-id="' +
                     escapeHtml(item.id) +
                     '">' +
-                    '<td>' +
-                    escapeHtml(item.id) +
-                    '</td>' +
-                    traderTextCell(item.subjectName) +
-                    '<td>' +
-                    escapeHtml(item.subjectType || '服务商') +
-                    '</td>' +
                     traderTextCell(item.name) +
                     traderTextCell(item.shortName, ' data-field="shortName"') +
                     traderTextCell(item.region) +
@@ -2596,7 +2646,13 @@
                     escapeHtml(item.phone || '—') +
                     '</td>' +
                     '<td>' +
+                    escapeHtml(item.onboardChannel || '汇付') +
+                    '</td>' +
+                    '<td>' +
                     traderOnboardTagHtml(item.onboardStatus || '未进件') +
+                    '</td>' +
+                    '<td>' +
+                    traderBalancePayTagHtml(item.balancePay || '未发起') +
                     '</td>' +
                     '<td><span class="status ' +
                     statusClassForTrader(st) +
@@ -2625,7 +2681,6 @@
     function providerArchiveFilter(pm) {
         var tbody = document.getElementById(pm.config.tableBodyId);
         if (!tbody) return;
-        var qSub = (document.getElementById('qSubjectName') || {}).value.trim();
         var qType = (document.getElementById('qProviderType') || {}).value.trim();
         var qContact = (document.getElementById('qProviderContact') || {}).value.trim();
         var qPhone = (document.getElementById('qProviderPhone') || {}).value.trim();
@@ -2634,13 +2689,12 @@
         var qSt = (document.getElementById('qResStatus') || {}).value.trim();
         tbody.querySelectorAll('tr').forEach(function (tr) {
             var cells = tr.querySelectorAll('td');
-            if (cells.length < TRADER_COL.updatedAt + 1) return;
+            if (cells.length < PROVIDER_PAGE_COL.updatedAt + 1) return;
             var ok = true;
-            if (qSub && cells[1].textContent.trim().indexOf(qSub) === -1) ok = false;
-            if (qType && cells[TRADER_COL.boundProvider].textContent.trim() !== qType) ok = false;
-            if (qContact && cells[TRADER_COL.contact].textContent.trim().indexOf(qContact) === -1) ok = false;
+            if (qType && cells[PROVIDER_PAGE_COL.providerType].textContent.trim() !== qType) ok = false;
+            if (qContact && cells[PROVIDER_PAGE_COL.contact].textContent.trim().indexOf(qContact) === -1) ok = false;
             if (qPhone) {
-                var phoneText = cells[TRADER_COL.phone].textContent.trim();
+                var phoneText = cells[PROVIDER_PAGE_COL.phone].textContent.trim();
                 var phoneDigits = phoneText.replace(/\D/g, '');
                 var queryDigits = qPhone.replace(/\D/g, '');
                 var phoneHit =
@@ -2648,11 +2702,11 @@
                     (queryDigits && phoneDigits.indexOf(queryDigits) !== -1);
                 if (!phoneHit) ok = false;
             }
-            if (qN && cells[TRADER_COL.name].textContent.trim().indexOf(qN) === -1) ok = false;
-            if (qOn && cells[TRADER_COL.onboard].textContent.trim() !== qOn) ok = false;
-            var stText = cells[TRADER_COL.status].querySelector('.status')
-                ? cells[TRADER_COL.status].querySelector('.status').textContent.trim()
-                : cells[TRADER_COL.status].textContent.trim();
+            if (qN && cells[PROVIDER_PAGE_COL.name].textContent.trim().indexOf(qN) === -1) ok = false;
+            if (qOn && cells[PROVIDER_PAGE_COL.onboard].textContent.trim() !== qOn) ok = false;
+            var stText = cells[PROVIDER_PAGE_COL.status].querySelector('.status')
+                ? cells[PROVIDER_PAGE_COL.status].querySelector('.status').textContent.trim()
+                : cells[PROVIDER_PAGE_COL.status].textContent.trim();
             if (qSt === 'normal' && stText !== '正常') ok = false;
             if (qSt === 'frozen' && stText !== '冻结') ok = false;
             tr.style.display = ok ? '' : 'none';
@@ -2692,12 +2746,12 @@
             entityName: '服务商档案',
             modalWidth: '640px',
             checkboxColumn: false,
-            statusColumnIndex: TRADER_COL.status,
+            statusColumnIndex: PROVIDER_PAGE_COL.status,
             actionColumnMode: 'editOnboard',
             fields: fields,
             detailView: {
                 enabled: true,
-                columnIndex: TRADER_COL.name,
+                columnIndex: PROVIDER_PAGE_COL.name,
                 linkClass: 'subject-name-link',
                 onOpenDetail: function (row) {
                     if (window.MdmArchiveDetailDrawer && typeof window.MdmArchiveDetailDrawer.openProvider === 'function') {
@@ -2736,24 +2790,8 @@
             ]
         });
         pm.init();
-        document.getElementById('mdmArchiveProviderAddBtn') &&
-            document.getElementById('mdmArchiveProviderAddBtn').addEventListener('click', function () {
-                if (
-                    !window.MdmResourceArchiveForms ||
-                    typeof window.MdmResourceArchiveForms.openProviderAdd !== 'function'
-                ) {
-                    showToast('表单模块未加载，请确认已引入 mdm-resource-archive-forms.js', 'error');
-                    return;
-                }
-                window.MdmResourceArchiveForms.openProviderAdd(function () {
-                    renderProviderArchiveRows();
-                    pm.decorateAllDetailLinkCells();
-                    pm.refreshPagination();
-                });
-            });
         bindSimpleFilter(pm, {
             resetFields: [
-                'qSubjectName',
                 'qProviderType',
                 'qProviderContact',
                 'qProviderPhone',
@@ -2852,22 +2890,8 @@
                 var api = window.MdmArchiveEnableDisable;
                 if (!api) return showBlocked('预检服务未就绪，请刷新重试。');
                 function warehousePrecheck() {
-                    if (!row.hasAttribute('data-disable-blocks')) {
-                        row.setAttribute(
-                            'data-disable-blocks',
-                            id === 'WH001'
-                                ? 'refStores:1'
-                                : id === 'WH304550231884821504'
-                                  ? 'inbound:1,task:1'
-                                  : ''
-                        );
-                    }
-                    if (!row.hasAttribute('data-ref-stores') && id === 'WH001') {
-                        row.setAttribute('data-ref-stores', '中心店01');
-                    }
-                    if (!row.hasAttribute('data-disable-warns')) {
-                        row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
-                    }
+                    if (!row.hasAttribute('data-disable-blocks')) row.setAttribute('data-disable-blocks', id === 'WH001' ? 'refStores:1' : id === 'WH304550231884821504' ? 'inbound:1,task:1' : '');
+                    if (!row.hasAttribute('data-disable-warns')) row.setAttribute('data-disable-warns', id === 'WH004' ? 'stock:12,frozen:4' : 'stock:0');
                     return api.buildWarehousePrecheck(row);
                 }
                 check(function () {
@@ -3429,6 +3453,14 @@
 
         var form = modal.querySelector('.modal-form');
         if (form) form.classList.add('mdm-people-modal-form');
+        if (form && titleText.indexOf('添加') === 0 && window.LfArchiveSchema && typeof window.LfArchiveSchema.mountPeople === 'function') {
+            var peopleScene = '';
+            if (titleText.indexOf('BD') >= 0) peopleScene = 'people.bd';
+            else if (titleText.indexOf('采购员') >= 0) peopleScene = 'people.purchaser';
+            else if (titleText.indexOf('司机') >= 0) peopleScene = 'people.driver';
+            else if (titleText.indexOf('主播') >= 0) peopleScene = 'people.anchor';
+            if (peopleScene) window.LfArchiveSchema.mountPeople(form, peopleScene);
+        }
 
         var footer = modal.querySelector('.modal-footer');
         if (footer) footer.classList.add('mdm-people-modal__footer');
@@ -3511,9 +3543,22 @@
         return String(cells[2].textContent || '').replace(/\D/g, '');
     }
 
+    function peopleFieldMode(inputId) {
+        var el = document.getElementById(inputId);
+        if (!el) return '';
+        var group = el.closest && el.closest('.modal-form-group');
+        if (!group) return '';
+        if (group.getAttribute('data-as-off') === '1' || group.style.display === 'none') return 'skip';
+        if (group.getAttribute('data-as-required-flag') === '0') return 'optional';
+        return '';
+    }
+
     function validatePeoplePhone(phoneInputId, phoneLabel) {
         var label = phoneLabel || '手机';
-        var raw = (document.getElementById(phoneInputId).value || '').replace(/\D/g, '');
+        var el = document.getElementById(phoneInputId);
+        var raw = (el && el.value || '').replace(/\D/g, '');
+        var mode = peopleFieldMode(phoneInputId);
+        if (mode === 'skip' || (mode === 'optional' && !raw)) return '';
         if (raw.length !== 11) {
             showToast('请输入11位' + label, 'error');
             return false;
@@ -3523,10 +3568,12 @@
 
     function validatePeoplePhoneAndSms(phoneInputId, smsInputId, phoneLabel) {
         var raw = validatePeoplePhone(phoneInputId, phoneLabel);
-        if (!raw) return false;
+        if (raw === false) return false;
         var smsEl = document.getElementById(smsInputId);
         if (!smsEl) return raw;
         var smsCode = (smsEl.value || '').replace(/\D/g, '');
+        var smsMode = peopleFieldMode(smsInputId);
+        if (smsMode === 'skip' || (smsMode === 'optional' && !smsCode)) return raw;
         if (smsCode.length !== 6) {
             showToast('请输入6位数字验证码', 'error');
             return false;
@@ -3808,7 +3855,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('bdAddPhone', 'bdSmsCode', 'BD手机');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'BD-PROMO-' + String(Date.now()).slice(-6);
                     var masked = maskBdPhoneForCell(raw);
                     var superiorVal = document.getElementById('bdSuperior').value.trim();
@@ -3896,7 +3943,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validateBdPhoneAndSms('editBdPhone', 'editBdSmsCode');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     var superiorVal = document.getElementById('editBdSuperior').value.trim();
                     pm.updateTableRow(row, {
@@ -4089,7 +4136,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('purAddPhone', 'purSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'PUR-' + String(Date.now()).slice(-6);
                     var masked = maskBdPhoneForCell(raw);
                     var linkedOrg = getCurrentLinkedOrgName();
@@ -4141,7 +4188,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editPurPhone', 'editPurSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editPurName').value.trim(),
@@ -4264,7 +4311,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('drvAddPhone', 'drvSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'DRV' + String(Date.now()).slice(-8);
                     var masked = maskBdPhoneForCell(raw);
                     var newRow = pm.addTableRow({
@@ -4318,7 +4365,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editDrvPhone', 'editDrvSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editDname').value.trim(),
@@ -4412,7 +4459,7 @@
                 ],
                 onSave: function () {
                     var raw = validatePeoplePhoneAndSms('ancAddPhone', 'ancSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var id = 'ANC' + String(Date.now()).slice(-8);
                     var masked = maskBdPhoneForCell(raw);
                     var newRow = pm.addTableRow({
@@ -4466,7 +4513,7 @@
                     if (!pm.currentEditRow) return;
                     var row = pm.currentEditRow;
                     var raw = validatePeoplePhoneAndSms('editAncPhone', 'editAncSmsCode', '手机号码');
-                    if (!raw) return false;
+                    if (raw === false) return false;
                     var masked = maskBdPhoneForCell(raw);
                     pm.updateTableRow(row, {
                         1: document.getElementById('editAname').value.trim(),
