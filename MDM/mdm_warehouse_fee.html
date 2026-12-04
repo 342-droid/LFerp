@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仓库费用登记 - 冷丰 ERP</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/mdm-warehouse-fee.css?v=20261202-linked-entry">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/mdm-sidebar.js?v=20261202-warehouse-fee"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content warehouse-fee" id="warehouse-fee">
+            <nav class="wf-breadcrumb" aria-label="当前位置">
+                <a href="mdm_workbench.html">工作台</a><span aria-hidden="true">/</span><span>仓库费用登记</span>
+            </nav>
+            <header class="wf-heading">
+                <div>
+                    <h1>仓库费用登记</h1>
+                    <p>杭州／武汉：系统预估、逐笔核对、月账单确认；温州仓：康美／集团内部月度报销在本页登记，企微仅发送待办通知。</p>
+                </div>
+                <div class="wf-heading-actions">
+                    <button type="button" class="btn wf-secondary" data-action="reset-demo">重置演示数据</button>
+                    <button type="button" class="btn wf-primary" data-action="new-entry" data-daily-only>新增额外费用</button>
+                    <button type="button" class="btn wf-primary" data-action="new-wz" data-wz-only hidden>登记温州报销</button>
+                </div>
+            </header>
+
+            <div class="wf-guide" role="note">
+                <strong>核对规则</strong>
+                <ol>
+                    <li>逐笔同意或纠正系统预估。加班、转运等额外费用单独登记。</li>
+                    <li>杭州／武汉月账单按完整的日核对金额，或仓方月结算单总额确认。确认后的调整归回原月份。</li>
+                    <li>温州仓沿用月度报销，企微发送待办通知。</li>
+                </ol>
+            </div>
+
+            <div class="wf-tabs" role="tablist" aria-label="费用视图">
+                <button type="button" role="tab" data-view="daily" aria-selected="true">日常登记</button>
+                <button type="button" role="tab" data-view="monthly" aria-selected="false">月账单</button>
+                <button type="button" role="tab" data-view="wz" aria-selected="false">温州仓报销</button>
+            </div>
+
+            <div class="wf-filter" id="wf-filter-daily">
+                <label>账期
+                    <input type="month" id="wf-daily-period" value="2026-11" required>
+                </label>
+                <label>仓库
+                    <select id="wf-warehouse">
+                        <option value="">全部仓库</option>
+                        <option value="hz">杭州仓</option>
+                        <option value="wh">武汉仓</option>
+                    </select>
+                </label>
+                <label>费用发生日
+                    <input type="date" id="wf-date" value="">
+                </label>
+                <label>费目
+                    <select id="wf-fee">
+                        <option value="">全部费目</option>
+                    </select>
+                </label>
+                <div class="wf-filter-actions">
+                    <button type="button" class="btn wf-secondary" data-action="reset-filter">重置</button>
+                    <button type="button" class="btn wf-primary" data-action="apply-filter">查询</button>
+                </div>
+            </div>
+
+            <div class="wf-filter" id="wf-filter-monthly" hidden>
+                <label>仓库
+                    <select id="wf-bill-warehouse">
+                        <option value="">全部仓库</option>
+                        <option value="hz">杭州仓</option>
+                        <option value="wh">武汉仓</option>
+                        <option value="wz">温州仓</option>
+                    </select>
+                </label>
+                <label>账期
+                    <input type="month" id="wf-period" value="2026-11" required>
+                </label>
+                <div class="wf-filter-actions">
+                    <button type="button" class="btn wf-secondary" data-action="reset-filter">重置</button>
+                    <button type="button" class="btn wf-primary" data-action="apply-filter">查询</button>
+                </div>
+            </div>
+
+            <p id="wf-notice" class="wf-notice" role="status" hidden></p>
+            <section class="wf-tiles" id="wf-summary" aria-label="费用汇总"></section>
+            <section class="wf-panel" id="wf-content" aria-label="费用记录"></section>
+
+            <div class="wf-drawer-backdrop" id="wf-backdrop" hidden></div>
+            <aside class="wf-drawer" id="wf-drawer" hidden aria-hidden="true">
+                <header class="wf-drawer__head">
+                    <h2 id="wf-drawer-title"></h2>
+                    <button type="button" class="wf-drawer__close" data-action="close" aria-label="关闭">×</button>
+                </header>
+                <div class="wf-drawer__body" id="wf-drawer-body"></div>
+            </aside>
+        </main>
+    </div>
+    <script src="../js/common.js?v=20261202-warehouse-fee"></script>
+    <script src="../js/mdm-warehouse-fee-data.js?v=20261203-coverage"></script>
+    <script src="../js/mdm-warehouse-fee.js?v=20261202-review-lock"></script>
+</body>
+</html>

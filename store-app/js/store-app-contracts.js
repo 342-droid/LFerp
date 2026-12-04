@@ -16,9 +16,48 @@
     return (info && info.storeName) || '冷丰生鲜超市';
   }
 
+
+  function isArchiveDisabled() {
+    if (isSupplier) {
+      return !!(window.LfSupplierAvailability && window.LfSupplierAvailability.isDisabled(window.FybOrg.current()));
+    }
+    return !!(window.SaLivePromoSession && window.SaLivePromoSession.isCurrentStoreDisabled());
+  }
+
+  /* 停用后：待签署撤销，已签署发起作废（与 PC 启停用审核合同处置一致） */
+  function applyDisableContractDisposal(name) {
+    var api = window.LfContract;
+    if (!api || typeof api.deactivateArchive !== 'function') return { ok: true, error: '' };
+    var org = isSupplier && window.FybOrg ? window.FybOrg.current() : null;
+    var info =
+      !isSupplier && window.SaLivePromoSession && typeof window.SaLivePromoSession.identity === 'function'
+        ? window.SaLivePromoSession.identity()
+        : null;
+    try {
+      api.deactivateArchive(
+        {
+          kind: isSupplier ? 'supplier' : 'store',
+          id: (org && org.id) || (info && info.storeId) || '',
+          name: name
+        },
+        'ARCHIVE-DISABLE'
+      );
+      return { ok: true, error: '' };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '合同处置失败' };
+    }
+  }
+
   function ensureTask(name) {
     var api = window.LfContract;
     if (!api) return [];
+    var off = isArchiveDisabled();
+    var disposal = { ok: true, error: '' };
+    if (off) disposal = applyDisableContractDisposal(name);
+    ensureTask._disposalError = off && !disposal.ok ? disposal.error : '';
+    var history = api.listArchiveTaskHistory ? api.listArchiveTaskHistory(name) : [];
+    if (history.length) return history;
+    if (off) return [];
     if (isSupplier) {
       var rows = api.listSupplierTasks ? api.listSupplierTasks(name) : [];
       if (rows.length) return rows;
@@ -82,17 +121,31 @@
     title.textContent = doc.name;
     var meta = document.createElement('div');
     meta.className = 'sa-ct-card__meta ' + (doc.signed ? 'is-done' : 'is-wait');
-    meta.textContent =
-      (doc.supplement ? '结算变更补充协议 · ' : '') + (doc.signed ? '已签署' : '待签署');
+    var archiveOff = isArchiveDisabled();
+    var closed = ['cancelled', 'terminated', 'voiding', 'voided'].indexOf(doc.task.status) >= 0;
+    /* 档案停用后：未关闭的待签按已撤销展示，已签未作废按作废中，禁止再点「去签署」 */
+    var displayClosed = closed || archiveOff;
+    var statusLabel = ({ cancelled: '已撤销', terminated: '已终止', voiding: '作废中', voided: '已作废' })[
+      doc.task.status
+    ];
+    if (!statusLabel) {
+      if (archiveOff) statusLabel = doc.signed ? '作废中' : '已撤销';
+      else statusLabel = doc.signed ? '已签署' : '待签署';
+    }
+    meta.textContent = (doc.supplement ? '结算变更补充协议 · ' : '') + statusLabel;
+    if (archiveOff && !doc.signed) meta.className = 'sa-ct-card__meta is-wait';
     var actions = document.createElement('div');
     actions.className = 'sa-ct-actions';
     var open = document.createElement('button');
     open.type = 'button';
     open.className = 'sa-ct-btn sa-ct-btn--primary';
-    open.textContent = doc.signed ? '查看合同' : '去签署';
+    open.textContent = doc.signed || displayClosed ? '查看合同' : '去签署';
     open.addEventListener('click', function () {
       var api = window.LfContract;
-      location.href = doc.signed && api.fadadaPreviewUrl ? api.fadadaPreviewUrl(doc.task) : api.fadadaEmbedUrl(doc.task);
+      location.href =
+        (doc.signed || displayClosed) && api.fadadaPreviewUrl
+          ? api.fadadaPreviewUrl(doc.task)
+          : api.fadadaEmbedUrl(doc.task);
     });
     actions.appendChild(open);
     box.appendChild(title);
