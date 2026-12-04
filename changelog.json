@@ -1,21 +1,41 @@
 {
-  "latestSha": "4eb3bd1607c484b67aa6a2be08773a0a21e955ab",
-  "total": 715,
+  "latestSha": "e2156c13148bc3e30be915fa171350acc06112fb",
+  "total": 716,
   "days": [
     {
       "date": "2026-12-04",
       "items": [
         {
-          "sha": "4eb3bd1",
+          "sha": "e2156c1",
           "type": "feat",
-          "text": "贸易商收款总览同时显示付款单和子单，异常工单随风险等级换档",
-          "author": "sisi",
-          "time": "00:57",
+          "text": "合入启停用审核、合同联动及App验收修复",
+          "author": "u ｌ",
+          "time": "09:35",
           "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
             {
               "file": "MDM/mdm_archive_provider.html",
               "module": "冷丰WMS",
               "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
             },
             {
               "file": "MDM/mdm_archive_trader.html",
@@ -23,29 +43,94 @@
               "title": "贸易商档案"
             },
             {
-              "file": "MDM/mdm_audit_rbt_demand.html",
+              "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
-              "title": "需求单审核"
+              "title": "仓库档案"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
+              "file": "MDM/mdm_bd_h5.html",
+              "module": "",
+              "title": "冷丰 MDM · 门店扫码 H5"
             },
             {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
+              "file": "MDM/mdm_bd_merchants.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 商户模块"
+            },
+            {
+              "file": "MDM/mdm_bd_not_found.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 页面未找到"
+            },
+            {
+              "file": "MDM/mdm_bd_personal.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 我的"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_bd_workbench.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 工作台"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_h5_index.html",
+              "module": "冷丰RBT-移动端",
+              "title": "首页"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -63,14 +148,629 @@
               "title": "贸易商端"
             },
             {
+              "file": "SCM/basic_settings_order.html",
+              "module": "冷丰WMS",
+              "title": "门店配置"
+            },
+            {
+              "file": "SCM/warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/bank-cards.html",
+              "module": "",
+              "title": "银行卡 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-bd-alerts.html",
+              "module": "",
+              "title": "经营提醒 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-home.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "数据中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "佣金明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-operate.html",
+              "module": "",
+              "title": "运营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-ops.html",
+              "module": "",
+              "title": "经营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-order-goods.html",
+              "module": "",
+              "title": "订单商品明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-rbt.html",
+              "module": "",
+              "title": "数据中心 · 门店"
+            },
+            {
+              "file": "store-app/h5/biz-restock-report.html",
+              "module": "",
+              "title": "进货概况 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-revenue.html",
+              "module": "",
+              "title": "营业额 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-source-daily.html",
+              "module": "",
+              "title": "来源每日数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "module": "",
+              "title": "数据中心 · 供应商"
+            },
+            {
+              "file": "store-app/h5/contract-sign.html",
+              "module": "",
+              "title": "签署合同 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/live-promo.html",
+              "module": "",
+              "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/login.html",
+              "module": "",
+              "title": "登录 · 门店APP"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/onboarding.html",
+              "module": "",
+              "title": "商户进件 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/order-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/order-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/order-logistics.html",
+              "module": "",
+              "title": "订单跟踪 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/password-edit.html",
+              "module": "",
+              "title": "密码管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/password-forgot.html",
+              "module": "",
+              "title": "忘记密码 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/password.html",
+              "module": "",
+              "title": "密码管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/store-orders.html",
+              "module": "",
+              "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-logistics.html",
+              "module": "",
+              "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale.html",
+              "module": "",
+              "title": "售后管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-orders.html",
+              "module": "",
+              "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-bill-detail.html",
+              "module": "",
+              "title": "结款详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "module": "",
+              "title": "清分明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/verify.html",
+              "module": "",
+              "title": "门店核销 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/account-cancel.html",
+              "module": "",
+              "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "module": "",
+              "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/change-password.html",
+              "module": "",
+              "title": "修改密码 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/checkin.html",
+              "module": "",
+              "title": "每日签到 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/feedback.html",
+              "module": "",
+              "title": "意见反馈 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/forgot-password.html",
+              "module": "",
+              "title": "找回密码 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/growth-detail.html",
+              "module": "",
+              "title": "我的成长值 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/growth-rule-desc.html",
+              "module": "",
+              "title": "规则说明 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/home.html",
+              "module": "",
+              "title": "首页 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-share.html",
+              "module": "",
+              "title": "直播邀请 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/login-password.html",
+              "module": "",
+              "title": "账号密码登录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/login-phone.html",
+              "module": "",
+              "title": "手机快速登录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/login-register.html",
+              "module": "",
+              "title": "账号注册 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/login-wechat.html",
+              "module": "",
+              "title": "微信授权登录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/login.html",
+              "module": "",
+              "title": "登录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "module": "",
+              "title": "商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/member-bind-merge.html",
+              "module": "",
+              "title": "会员绑定和合并 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/member-center.html",
+              "module": "",
+              "title": "会员中心 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/newcomer-zone.html",
+              "module": "",
+              "title": "新人专区 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail-pickup.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail-shipping.html",
+              "module": "",
+              "title": "跳转中…"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-edit-address.html",
+              "module": "",
+              "title": "修改地址 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-logistics.html",
+              "module": "",
+              "title": "订单跟踪 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-address-book.html",
+              "module": "",
+              "title": "地址簿 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-address-create.html",
+              "module": "",
+              "title": "新建寄件人地址 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-exchange.html",
+              "module": "",
+              "title": "换货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-only.html",
+              "module": "",
+              "title": "仅退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pickup-edit.html",
+              "module": "",
+              "title": "修改上门取件信息 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pickup-order.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pre-ship.html",
+              "module": "",
+              "title": "仅退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-restock.html",
+              "module": "",
+              "title": "补货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return-goods.html",
+              "module": "",
+              "title": "退货商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return-ship.html",
+              "module": "",
+              "title": "预约寄件 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return.html",
+              "module": "",
+              "title": "退货退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-select.html",
+              "module": "",
+              "title": "选择服务类型 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-detail.html",
+              "module": "",
+              "title": "积分明细 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-mall.html",
+              "module": "",
+              "title": "积分商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-order-confirm.html",
+              "module": "",
+              "title": "确认兑换 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-product-detail.html",
+              "module": "",
+              "title": "积分商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-rule-desc.html",
+              "module": "",
+              "title": "规则说明 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/product-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile-edit.html",
+              "module": "",
+              "title": "会员资料 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile.html",
+              "module": "",
+              "title": "我的 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/redpack-claim.html",
+              "module": "",
+              "title": "领取红包 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/redpack-records.html",
+              "module": "",
+              "title": "红包领取记录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/report-records.html",
+              "module": "",
+              "title": "举报记录 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/scan-store.html",
+              "module": "",
+              "title": "扫一扫 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/set-password.html",
+              "module": "",
+              "title": "设置密码 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/settings-more.html",
+              "module": "",
+              "title": "更多 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/settings.html",
+              "module": "",
+              "title": "设置 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/store-bind-card-confirm.html",
+              "module": "",
+              "title": "确定卡号 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-bind-card-scan.html",
+              "module": "",
+              "title": "扫描银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-pay-password.html",
+              "module": "",
+              "title": "设置支付密码 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "module": "",
+              "title": "我的钱包 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/switch-address.html",
+              "module": "",
+              "title": "切换门店 · 用户 APP"
+            }
+          ],
+          "global": true
+        },
+        {
+          "sha": "4eb3bd1",
+          "type": "feat",
+          "text": "贸易商收款总览同时显示付款单和子单，异常工单随风险等级换档",
+          "author": "sisi",
+          "time": "00:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -91,13 +791,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_trader.html",
@@ -455,19 +1151,9 @@
               "title": "售后详情"
             },
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -558,13 +1244,9 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -1524,16 +2206,6 @@
               "title": "采购员"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -1544,29 +2216,9 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
-              "file": "RBT/rbt_h5_trader.html",
-              "module": "冷丰RBT-移动端",
-              "title": "贸易商端"
-            },
-            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -1577,11 +2229,6 @@
               "file": "RBT/rbt_risk_abnormal.html",
               "module": "冷丰RBT",
               "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -1627,11 +2274,6 @@
               "file": "SCM/basic_settings_archive_tip_form.html",
               "module": "冷丰WMS",
               "title": "提示语配置"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             },
             {
               "file": "shop-h5/h5/store/register.html",
@@ -2739,81 +3381,17 @@
               "title": "仓库档案"
             },
             {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
-            },
-            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
             },
             {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "MDM/mdm_archive_trader.html",
@@ -2833,24 +3411,9 @@
           "time": "16:24",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
             },
             {
               "file": "RBT/rbt_contract_sign.html",
@@ -2911,13 +3474,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -4162,11 +4721,6 @@
           "time": "17:38",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
@@ -4177,19 +4731,9 @@
               "title": "供应商档案"
             },
             {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
             },
             {
               "file": "RBT/rbt_contract_sign.html",
@@ -4207,11 +4751,6 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -4227,11 +4766,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -4240,11 +4774,6 @@
               "file": "RBT/rbt_risk_abnormal.html",
               "module": "冷丰RBT",
               "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -4370,46 +4899,6 @@
           "time": "16:14",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -4418,43 +4907,9 @@
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_trader.html",
@@ -4636,16 +5091,6 @@
               "title": "所有主体"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -4676,11 +5121,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -4701,11 +5141,6 @@
               "title": "交易单"
             },
             {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
-            },
-            {
               "file": "shop-h5/h5/store/contracts.html",
               "module": "",
               "title": "签署合同 · Shop H5"
@@ -4721,6 +5156,7 @@
               "title": "门店状态 · Shop H5"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_index.html",
@@ -4868,16 +5304,6 @@
               "title": "商户主体建档"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -4908,11 +5334,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -4931,13 +5352,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_daily_fulfill.html",
@@ -5294,34 +5711,9 @@
           "time": "22:41",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
             },
             {
               "file": "RBT/rbt_demand.html",
@@ -5329,56 +5721,12 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
-              "file": "RBT/rbt_h5_trader.html",
-              "module": "冷丰RBT-移动端",
-              "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_installment.html",
@@ -5394,34 +5742,9 @@
           "time": "22:31",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
             },
             {
               "file": "RBT/rbt_demand.html",
@@ -5429,56 +5752,12 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
-              "file": "RBT/rbt_h5_trader.html",
-              "module": "冷丰RBT-移动端",
-              "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_installment.html",
@@ -5514,16 +5793,6 @@
           "time": "20:27",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -5547,11 +5816,6 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
             },
             {
               "file": "RBT/rbt_h5_store.html",
@@ -5597,13 +5861,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -5692,29 +5952,9 @@
               "title": "贸易商档案"
             },
             {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -5737,11 +5977,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -5755,18 +5990,9 @@
               "file": "RBT/rbt_risk_config.html",
               "module": "冷丰RBT",
               "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_trader.html",
@@ -5840,16 +6066,6 @@
           "time": "16:21",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -5873,11 +6089,6 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
             },
             {
               "file": "RBT/rbt_h5_store.html",
@@ -5923,13 +6134,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_installment.html",
@@ -6070,16 +6277,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -6110,11 +6307,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -6133,13 +6325,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_daily_fulfill.html",
@@ -6663,99 +6851,20 @@
           "time": "15:49",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_trader.html",
               "text": "确认签约先核对余额，余额足够时生成两份合同并冻结商品金额；余额不足留在待确认签约且不生成合同；确认签署不再校验余额、不再冻结"
             },
             {
-              "file": "RBT/rbt_demand.html",
-              "text": "签署合同时不再校验贸易商余额，冻结改在确认签约完成"
+              "file": null,
+              "text": "需求单管理: 签署合同时不再校验贸易商余额，冻结改在确认签约完成"
             },
             {
               "file": null,
@@ -7015,29 +7124,9 @@
               "title": "贸易商档案"
             },
             {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -7060,11 +7149,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -7078,18 +7162,9 @@
               "file": "RBT/rbt_risk_config.html",
               "module": "冷丰RBT",
               "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -7362,13 +7437,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_index.html",
@@ -7543,6 +7614,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -7762,19 +7838,9 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
-            },
-            {
-              "file": "RBT/rbt_h5_trader.html",
-              "module": "冷丰RBT-移动端",
-              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -7810,11 +7876,6 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -8235,14 +8296,29 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
             },
             {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
             },
             {
               "file": "MDM/mdm_people_anchor.html",
@@ -8283,6 +8359,36 @@
               "file": "SCM/warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/biz-bd-alerts.html",
+              "module": "",
+              "title": "经营提醒 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
             },
             {
               "file": "store-app/h5/biz-commission.html",
@@ -8465,19 +8571,9 @@
               "title": "售后详情"
             },
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -8568,11 +8664,6 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
           "global": true,
@@ -8846,41 +8937,6 @@
           "time": "01:16",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
-            },
-            {
               "file": "RBT/rbt_h5_index.html",
               "module": "冷丰RBT-移动端",
               "title": "首页"
@@ -8899,43 +8955,9 @@
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_index.html",
@@ -8978,16 +9000,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
@@ -9018,11 +9030,6 @@
               "title": "首页"
             },
             {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -9041,13 +9048,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_store.html",
@@ -10857,6 +10860,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
@@ -11872,16 +11880,6 @@
           "time": "18:51",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -11955,13 +11953,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -12246,6 +12240,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -12359,11 +12358,6 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
           "global": true,
@@ -13420,16 +13414,6 @@
           "time": "17:27",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -13503,13 +13487,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -13593,6 +13573,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -14075,91 +14060,12 @@
           "time": "10:08",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
-              "file": "RBT/rbt_demand.html",
-              "module": "冷丰RBT",
-              "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
-              "file": "RBT/rbt_trade.html",
-              "module": "冷丰RBT",
-              "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_h5_trader.html",
@@ -14189,11 +14095,6 @@
               "title": "售后保障期管理"
             },
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
@@ -14202,16 +14103,6 @@
               "file": "MDM/mdm_archive_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
-              "file": "MDM/mdm_audit_rbt_demand.html",
-              "module": "冷丰WMS",
-              "title": "需求单审核"
             },
             {
               "file": "MDM/mdm_live_product_sched_edit.html",
@@ -14252,11 +14143,6 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
-            },
-            {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
             },
             {
               "file": "RBT/rbt_h5_store.html",
@@ -14376,34 +14262,9 @@
           "time": "18:00",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
-            },
-            {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
             },
             {
               "file": "RBT/rbt_demand.html",
@@ -14411,56 +14272,12 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
-              "file": "RBT/rbt_h5_trader.html",
-              "module": "冷丰RBT-移动端",
-              "title": "贸易商端"
-            },
-            {
-              "file": "RBT/rbt_index.html",
-              "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
-            },
-            {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -14496,29 +14313,9 @@
           "time": "17:31",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
-            },
-            {
-              "file": "RBT/rbt_admit_store.html",
-              "module": "冷丰RBT",
-              "title": "门店准入管理"
-            },
-            {
-              "file": "RBT/rbt_contract_sign.html",
-              "module": "冷丰RBT",
-              "title": "合同签署"
             },
             {
               "file": "RBT/rbt_daily_fulfill.html",
@@ -14531,16 +14328,6 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_h5_provider.html",
-              "module": "冷丰RBT-移动端",
-              "title": "服务商端"
-            },
-            {
-              "file": "RBT/rbt_h5_store.html",
-              "module": "冷丰RBT-移动端",
-              "title": "门店端"
-            },
-            {
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
@@ -14549,11 +14336,6 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_installment.html",
-              "module": "冷丰RBT",
-              "title": "产品配置"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -14566,21 +14348,12 @@
               "title": "异常付款数据"
             },
             {
-              "file": "RBT/rbt_risk_config.html",
-              "module": "冷丰RBT",
-              "title": "风控配置"
-            },
-            {
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -14637,6 +14410,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -14911,16 +14689,6 @@
           "time": "14:59",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -14999,13 +14767,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": null,
@@ -15180,19 +14944,9 @@
               "title": "售后详情"
             },
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -15278,13 +15032,9 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -15893,16 +15643,6 @@
           "time": "17:40",
           "pages": [
             {
-              "file": "MDM/mdm_archive_provider.html",
-              "module": "冷丰WMS",
-              "title": "服务商档案"
-            },
-            {
-              "file": "MDM/mdm_archive_trader.html",
-              "module": "冷丰WMS",
-              "title": "贸易商档案"
-            },
-            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -15981,13 +15721,9 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "RBT/rbt_demand.html",
@@ -17001,9 +16737,19 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
             },
             {
               "file": "MDM/mdm_member_c.html",
@@ -17049,6 +16795,36 @@
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-bd-alerts.html",
+              "module": "",
+              "title": "经营提醒 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "数据中心 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
             },
             {
               "file": "store-app/h5/biz-center.html",
@@ -17418,6 +17194,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
@@ -17536,11 +17317,6 @@
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
-            },
-            {
-              "file": "SCM/basic_settings_contract_task_form.html",
-              "module": "冷丰WMS",
-              "title": "发起签署"
             }
           ],
           "global": true,
@@ -21480,6 +21256,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -22504,6 +22285,11 @@
               "title": "优惠券审核"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
@@ -23146,6 +22932,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
@@ -23434,6 +23225,11 @@
               "file": "MDM/mdm_audit_coupon.html",
               "module": "冷丰WMS",
               "title": "优惠券审核"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -24439,6 +24235,11 @@
               "file": "MDM/mdm_audit_coupon.html",
               "module": "冷丰WMS",
               "title": "优惠券审核"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -26075,6 +25876,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
