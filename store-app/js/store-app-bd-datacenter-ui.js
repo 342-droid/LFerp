@@ -51,8 +51,10 @@
 
   function storePaused(storeOrRow) {
     if (!storeOrRow) return false;
+    /* 始终读档案停用表，避免行上缓存的 paused 布尔挡住验收开关写入结果 */
+    if (D() && typeof D().isStorePaused === 'function') return !!D().isStorePaused(storeOrRow);
     if (typeof storeOrRow.paused === 'boolean') return storeOrRow.paused;
-    return !!(D() && D().isStorePaused && D().isStorePaused(storeOrRow));
+    return false;
   }
 
   function pauseTagHtml(paused) {
@@ -104,6 +106,28 @@
     }).join('');
   }
 
+  function writeBdPauseKeys(storeId, archiveId, name, disabled) {
+    var keys = [archiveId, storeId, name].filter(Boolean);
+    var apiEd = window.MdmArchiveEnableDisable;
+    // setStoreDisabled 只认 { id, name, disabled }，不能把布尔量当第二参数
+    if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
+      keys.forEach(function (key) {
+        apiEd.setStoreDisabled({ id: key, name: name, disabled: !!disabled });
+      });
+    }
+    try {
+      var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+      var at = new Date().toISOString();
+      keys.forEach(function (key) {
+        if (disabled) map[key] = { id: storeId || archiveId || key, name: name, disabled: true, at: at };
+        else delete map[key];
+      });
+      localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
   function mountBdPauseDemo() {
     if (document.getElementById('sa-bd-pause-demo')) return;
     var list = (D().currentStores ? D().currentStores() : []).filter(function (s) {
@@ -124,34 +148,24 @@
           (storePaused(s) ? ' checked' : '') + '> ' + esc(s.name) + '</label>'
         );
       }).join('') +
-      '<button type="button" class="sa-lp-demo__btn" data-bd-pause-apply>应用并刷新</button>';
+      '<button type="button" class="sa-lp-demo__apply" data-bd-pause-apply>应用并刷新</button>';
     document.body.appendChild(panel);
     panel.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-bd-pause-apply]')) return;
-      var apiEd = window.MdmArchiveEnableDisable;
+      var btn = e.target.closest('[data-bd-pause-apply]');
+      if (!btn) return;
+      e.preventDefault();
       panel.querySelectorAll('[data-bd-pause-id]').forEach(function (input) {
-        var storeId = input.getAttribute('data-bd-pause-id') || '';
-        var name = input.getAttribute('data-bd-pause-name') || '';
-        var archiveId = input.getAttribute('data-bd-pause-archive') || '';
-        var disabled = !!input.checked;
-        // setStoreDisabled 只认 entry.disabled，不能把布尔量当第二参数
-        if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
-          if (archiveId) apiEd.setStoreDisabled({ id: archiveId, name: name, disabled: disabled });
-          if (storeId) apiEd.setStoreDisabled({ id: storeId, name: name, disabled: disabled });
-          return;
-        }
-        try {
-          var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
-          [archiveId, storeId, name].filter(Boolean).forEach(function (key) {
-            if (disabled) map[key] = { id: storeId || archiveId, name: name, disabled: true, at: new Date().toISOString() };
-            else delete map[key];
-          });
-          localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
-        } catch (err) {
-          /* ignore */
-        }
+        writeBdPauseKeys(
+          input.getAttribute('data-bd-pause-id') || '',
+          input.getAttribute('data-bd-pause-archive') || '',
+          input.getAttribute('data-bd-pause-name') || '',
+          !!input.checked
+        );
       });
-      location.reload();
+      /* 完整重载以重读停用表；加时间戳避免同 URL 不跳转 */
+      var next = new URL(location.href);
+      next.searchParams.set('_pause', String(Date.now()));
+      location.replace(next.pathname + next.search + next.hash);
     });
   }
 
