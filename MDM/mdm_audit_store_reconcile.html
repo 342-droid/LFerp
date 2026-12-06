@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰WMS - 提现对账异议</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261204-archive2">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/mdm-sidebar.js?v=20261204-reconcile"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button class="active">提现对账异议</button></div>
+            <hr class="content-divider">
+            <div class="content-title">审核中心 / 提现对账异议</div>
+            <div class="mdm-biz-tip" role="note">门店在丰银宝确认提现对账时，对某一笔提交的<strong>图文异议</strong>会出现在这里。采纳或驳回并填写处理说明后，结果回到该门店丰银宝的<strong>对账记录</strong>。</div>
+
+            <section class="search-section">
+                <form class="search-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label>门店/单号:</label>
+                        <div class="input-wrapper">
+                            <input id="qKeyword" placeholder="门店、异议单号、对账单号" autocomplete="off">
+                            <span class="clear-btn">×</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>处理状态:</label>
+                        <select id="qStatus">
+                            <option value="">全部</option>
+                            <option value="pending">待处理</option>
+                            <option value="accepted">已采纳</option>
+                            <option value="rejected">已驳回</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="rcReset">重置</button>
+                        <button type="button" class="btn btn-primary" id="rcQuery">查询</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="table-section">
+                <div class="table-scroll-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>异议单号</th>
+                                <th>门店</th>
+                                <th>对账单号</th>
+                                <th>科目明细</th>
+                                <th>金额</th>
+                                <th>图片</th>
+                                <th>提交时间</th>
+                                <th>处理状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rcTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="mdm-rc-drawer" id="rcDrawer" hidden>
+        <div class="mdm-rc-drawer__mask" id="rcMask"></div>
+        <aside class="mdm-rc-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="rcDrawerTitle">
+            <div class="mdm-rc-drawer__head">
+                <div id="rcDrawerTitle">处理异议</div>
+                <button type="button" class="mdm-rc-drawer__x" data-rc-close aria-label="关闭">×</button>
+            </div>
+            <div class="mdm-rc-drawer__body" id="rcDrawerBody"></div>
+            <div class="mdm-rc-drawer__foot" id="rcDrawerFoot"></div>
+        </aside>
+    </div>
+    <div class="mdm-rc-viewer" id="rcViewer" hidden>
+        <img id="rcViewerImg" alt="异议凭证">
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261204-archive"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261204-archive"></script>
+</body>
+</html>

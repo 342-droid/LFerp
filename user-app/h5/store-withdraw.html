@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
   <title>提现 · 丰银宝</title>
   <link rel="stylesheet" href="../css/user-app-shell.css">
-  <link rel="stylesheet" href="../css/user-app-store-withdraw.css?v=20260908-in-transit">
+  <link rel="stylesheet" href="../css/user-app-store-withdraw.css?v=20261204-archive">
 </head>
 <body class="user-app-body">
   <div class="ua-mobile-shell ua-wd-page">
@@ -49,6 +49,7 @@
               <button type="button" class="ua-wd-amount__all" id="wdAllBtn">全部提现</button>
             </div>
             <p class="ua-wd-amount__hint" id="wdArriveHint">提现后预计 T+1 到账，到账前计入在途资金</p>
+            <p class="ua-wd-amount__hint">发起提现前，需确认截至当前的科目对账单。明细可点开核对，不用逐笔点。</p>
             <p class="ua-wd-amount__err" id="wdErr" hidden></p>
           </div>
 
@@ -75,6 +76,22 @@
           <path d="M12 10l4 4m0-4l-4 4"/>
         </svg>
       </button>
+    </div>
+
+    <!-- 提现前对账确认：截至当前的未确认佣金与处罚单 -->
+    <div class="ua-wd-rc" id="wdReconcile" hidden>
+      <header class="ua-wd-nav">
+        <button type="button" class="ua-wd-nav__back" id="wdRcBack" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h1 class="ua-wd-nav__title" id="wdRcTitle">科目对账单</h1>
+        <span class="ua-wd-nav__link"></span>
+      </header>
+      <div class="ua-wd-rc__body" id="wdRcBody"></div>
+      <div class="ua-wd-rc__foot">
+        <p class="ua-wd-rc__progress" id="wdRcProgress">确认后，未标异议的明细一并记为已确认</p>
+        <button type="button" class="ua-wd-submit" id="wdRcNext" disabled>确认对账无误，继续提现</button>
+      </div>
     </div>
 
     <!-- 支付密码半遮罩弹框 -->
@@ -116,10 +133,13 @@
   </div>
 
   <script src="../../js/store-wallet-demo.js?v=20260908-in-transit"></script>
+  <script src="../../store-app/js/store-app-biz-orders.js?v=20261204-reconcile"></script>
   <script src="../../js/store-onboarding-gate.js?v=20260805-wd-unlock"></script>
   <script src="../../js/store-pay-password.js?v=20260804"></script>
   <script src="../js/user-app-store-pay-guard.js?v=20260804-inline"></script>
-  <script src="../js/user-app-store-withdraw.js?v=20260908-no-pending-tip"></script>
+  <script src="../../js/store-reconcile-archive.js?v=20261204-archive"></script>
+  <script src="../js/user-app-store-withdraw-confirm.js?v=20261204-reconcile-entry"></script>
+  <script src="../js/user-app-store-withdraw.js?v=20261204-reconcile"></script>
 
 </body>
 </html>

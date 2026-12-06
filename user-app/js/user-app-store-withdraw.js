@@ -297,21 +297,38 @@
           window.alert('提现功能暂不可用');
           return;
         }
-        /* 平台提现须校验支付密码；已设密则半屏弹框输入 */
-        var settle = state.settle || snap.settleAccount || {};
-        var params = new URLSearchParams(window.location.search);
-        var appFrom = params.get('from') || '';
-        var returnUrl = 'store-withdraw.html' + walletQuery();
-        var guard = window.StorePayPasswordGuard;
-        if (!guard) {
-          window.alert('支付密码模块未加载');
+        /* 平台提现须校验支付密码；已设密则半屏弹框输入。先完成对账确认再进密码。 */
+        function continueToPay() {
+          var settle = state.settle || snap.settleAccount || {};
+          var params = new URLSearchParams(window.location.search);
+          var appFrom = params.get('from') || '';
+          var returnUrl = 'store-withdraw.html' + walletQuery();
+          var guard = window.StorePayPasswordGuard;
+          if (!guard) {
+            window.alert('支付密码模块未加载');
+            setKeypad(true);
+            return;
+          }
+          var gate = guard.gatePayPassword(
+            { from: 'withdraw', returnUrl: returnUrl, appFrom: appFrom, inlineVerify: true },
+            { action: 'withdraw', amount: amt, settle: settle }
+          );
+          if (gate === 'verify') openPaySheet(amt);
+          else if (gate !== 'redirect') setKeypad(true);
+        }
+
+        setKeypad(false);
+        var confirmApi = window.StoreWithdrawConfirm;
+        if (confirmApi && typeof confirmApi.open === 'function') {
+          confirmApi.open({
+            onPass: continueToPay,
+            onCancel: function () {
+              setKeypad(true);
+            }
+          });
           return;
         }
-        var gate = guard.gatePayPassword(
-          { from: 'withdraw', returnUrl: returnUrl, appFrom: appFrom, inlineVerify: true },
-          { action: 'withdraw', amount: amt, settle: settle }
-        );
-        if (gate === 'verify') openPaySheet(amt);
+        continueToPay();
       });
     }
 
