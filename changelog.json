@@ -1,7 +1,61 @@
 {
-  "latestSha": "3f53891e06ab825ddd92c596fe596497a01a102e",
-  "total": 793,
+  "latestSha": "2427f5a39da05d837c3b4bcdff65599e746036fc",
+  "total": 794,
   "days": [
+    {
+      "date": "2026-12-07",
+      "items": [
+        {
+          "sha": "2427f5a",
+          "type": "feat",
+          "text": "异常付款标出档期日期，提现页预填整额",
+          "author": "sisi",
+          "time": "00:11",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "列表增加首次命中日和本档开始日，首次命中日在前；持续未付款样例也按命中等级给出日期；待处置按本档开始日从早到晚排"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "打开页面就带上整额可提现金额，可直接点提现；可提现被提光时补回演示金额"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-06",
       "items": [
