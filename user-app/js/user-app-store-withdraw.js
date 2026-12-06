@@ -35,6 +35,25 @@
     return Number(n || 0).toFixed(2);
   }
 
+  /* 整额：没有角分就只写元。输入框预填这笔，打开就能点提现。 */
+  function wholeYuan(n) {
+    var num = Math.round(Number(n || 0) * 100) / 100;
+    if (!(num > 0)) return '';
+    if (Math.abs(num - Math.round(num)) < 0.001) return String(Math.round(num));
+    return num.toFixed(2);
+  }
+
+  /* 可提现被提光后原型无法继续操作，补回演示用的整额。 */
+  function usableSnapshot() {
+    var snap = api.snapshot();
+    if (Number(snap.withdrawable) > 0) return snap;
+    if (typeof api.load !== 'function' || typeof api.save !== 'function') return snap;
+    var data = api.load();
+    data.withdrawable = 3000;
+    api.save(data);
+    return api.snapshot();
+  }
+
   function bankShort(name) {
     var n = String(name || '');
     if (n.indexOf('建设') >= 0) return '建';
@@ -170,8 +189,9 @@
 
     setupLinks();
 
-    var snap = api.snapshot();
+    var snap = usableSnapshot();
     state.balance = Number(snap.withdrawable || 0);
+    state.amount = wholeYuan(state.balance);
     state.settle = snap.settleAccount || null;
     var balEl = $('wdBalance');
     if (balEl) balEl.textContent = moneyPlain(state.balance);
@@ -198,7 +218,7 @@
     var allBtn = $('wdAllBtn');
     if (allBtn) {
       allBtn.addEventListener('click', function () {
-        state.amount = moneyPlain(state.balance);
+        state.amount = wholeYuan(state.balance);
         setKeypad(true);
       });
     }
