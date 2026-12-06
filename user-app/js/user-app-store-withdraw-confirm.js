@@ -49,6 +49,51 @@
     return Number(n || 0).toFixed(2);
   }
 
+  function moneyDoc(n) {
+    var num = Math.round(Number(n || 0) * 100) / 100;
+    var neg = num < 0;
+    var parts = Math.abs(num).toFixed(2).split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + '¥ ' + parts[0] + '.' + parts[1];
+  }
+
+  function lineLabel(group) {
+    var key = group.key || '';
+    if (key === '全部') return '全部';
+    if (group.kind === 'commission') return '销售佣金';
+    if (key === '履约超时') return '履约扣款';
+    if (key === '商品少发') return '少发扣款';
+    if (key === '客诉责任') return '客诉扣款';
+    if (key.indexOf('扣款') >= 0) return key;
+    return key ? key + '扣款' : '扣款';
+  }
+
+  function storeMeta() {
+    var wallet = window.StoreWalletDemo;
+    var snap = wallet && typeof wallet.snapshot === 'function' ? wallet.snapshot() : null;
+    return {
+      name: (snap && snap.storeName) || '悠悠生鲜超市',
+      code: (snap && snap.merchantNo) || ''
+    };
+  }
+
+  function lastConfirmedCutoff() {
+    var archive = window.StoreReconcileArchive;
+    if (!archive || typeof archive.visibleBills !== 'function') return '';
+    var latest = '';
+    archive.visibleBills().forEach(function (bill) {
+      var cut = String((bill && bill.cutoff) || '');
+      if (cut > latest) latest = cut;
+    });
+    return latest;
+  }
+
+  function periodLabel() {
+    var cut = lastConfirmedCutoff();
+    if (!cut) return '截至当前';
+    return cut.slice(5, 16) + ' 之后';
+  }
+
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;')
@@ -85,6 +130,7 @@
       {
         id: 'PN-DEMO-01',
         kind: 'penalty',
+        settleState: 'posted',
         title: '履约超时',
         amount: 50,
         orderNo: '612965464904',
@@ -95,6 +141,7 @@
       {
         id: 'PN-DEMO-02',
         kind: 'penalty',
+        settleState: 'posted',
         title: '商品少发',
         amount: 30,
         orderNo: '612965464910',
@@ -105,6 +152,7 @@
       {
         id: 'PN-DEMO-03',
         kind: 'penalty',
+        settleState: 'posted',
         title: '客诉责任',
         amount: 80,
         orderNo: '612965464912',
@@ -115,7 +163,7 @@
     ];
   }
 
-  /** 佣金：只取已清分入账（已结算）的门店明细，待结算金额还会变，不进本次确认。 */
+  /** 佣金：只取已结算、金额已锁定的明细。待结算仍有售后，金额还会变，不进对账单。 */
   function commissionItems() {
     var biz = global.StoreAppBizOrders;
     if (!biz || typeof biz.listStoreClearing !== 'function') return [];
@@ -128,6 +176,7 @@
       return {
         id: 'CM-' + order.id,
         kind: 'commission',
+        settleState: 'posted',
         title: order.goods || '佣金明细',
         amount: amt,
         orderNo: order.id,
@@ -163,17 +212,20 @@
       var second = String((i * 7) % 60);
       if (minute.length < 2) minute = '0' + minute;
       if (second.length < 2) second = '0' + second;
+      var paid = Math.round((128 + (i % 19) * 22) * 100) / 100;
+      var rate = 0.08 + (i % 5) * 0.01;
       list.push({
         id: 'CM-M-' + seq,
         kind: 'commission',
         subject: '平台佣金',
+        settleState: 'posted',
         title: goods[i % goods.length] + ' * 1 共1件商品',
-        amount: Math.round((1.2 + (i % 17) * 0.35) * 100) / 100,
+        amount: Math.round(paid * rate * 100) / 100,
         orderNo: String(612965480000 + i),
         billNo: String(612965480000 + i),
         reason: '',
         contact: names[i % names.length],
-        paid: Math.round((12 + (i % 23) * 3.5) * 100) / 100,
+        paid: paid,
         refund: 0,
         time: dayTime(-(i % 28), '1' + (i % 8) + ':' + minute + ':' + second)
       });
@@ -183,7 +235,7 @@
       { title: '商品少发', amount: 20, reason: '实收短斤，按处罚单扣回差价' },
       { title: '客诉责任', amount: 80, reason: '商品问题客诉成立，按责任扣款' }
     ];
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < 3; i++) {
       var spec = penalties[i % penalties.length];
       var no = String(i + 1);
       if (no.length < 2) no = '0' + no;
@@ -191,6 +243,7 @@
         id: 'PN-M-' + no,
         kind: 'penalty',
         subject: spec.title,
+        settleState: 'posted',
         title: spec.title,
         amount: spec.amount,
         orderNo: String(612965480000 + i * 15),
@@ -227,8 +280,12 @@
   function pendingItems() {
     var store = loadStore();
     var records = store.records || {};
+    var cut = lastConfirmedCutoff();
     return sourceItems().filter(function (it) {
-      return !records[it.id];
+      if (records[it.id]) return false;
+      if (!isPosted(it)) return false;
+      if (cut && String(it.time || '') <= cut) return false;
+      return true;
     });
   }
 
@@ -340,10 +397,15 @@
     return it.subject || (it.kind === 'commission' ? '平台佣金' : it.title || '处罚扣款');
   }
 
+  function isPosted(it) {
+    return !it || it.settleState !== 'pending';
+  }
+
   function subjectGroups() {
     var map = {};
     var order = [];
     session.bill.forEach(function (it) {
+      if (!isPosted(it)) return;
       var key = subjectKey(it);
       if (!map[key]) {
         map[key] = { key: key, kind: it.kind, count: 0, amount: 0, dispute: 0 };
@@ -364,6 +426,53 @@
     return order.map(function (key) { return map[key]; });
   }
 
+  function statusGroups() {
+    var map = {};
+    var order = [];
+    session.bill.forEach(function (it) {
+      var state = isPosted(it) ? 'posted' : 'pending';
+      var id = subjectKey(it) + '|' + state;
+      if (!map[id]) {
+        map[id] = { key: subjectKey(it), kind: it.kind, state: state, count: 0, amount: 0 };
+        order.push(id);
+      }
+      var group = map[id];
+      group.count += 1;
+      group.amount = Math.round((group.amount + (Number(it.amount) || 0)) * 100) / 100;
+    });
+    order.sort(function (a, b) {
+      var ga = map[a];
+      var gb = map[b];
+      var ak = ga.kind === 'commission' ? 0 : 1;
+      var bk = gb.kind === 'commission' ? 0 : 1;
+      if (ak !== bk) return ak - bk;
+      if (ga.state !== gb.state) return ga.state === 'posted' ? -1 : 1;
+      return gb.amount - ga.amount;
+    });
+    return order.map(function (id) { return map[id]; });
+  }
+
+  function tabList() {
+    var map = {};
+    var order = [];
+    session.bill.forEach(function (it) {
+      var key = subjectKey(it);
+      if (!map[key]) {
+        map[key] = { key: key, kind: it.kind };
+        order.push(key);
+      }
+    });
+    order.sort(function (a, b) {
+      var ak = map[a].kind === 'commission' ? 0 : 1;
+      var bk = map[b].kind === 'commission' ? 0 : 1;
+      if (ak !== bk) return ak - bk;
+      return a.localeCompare(b, 'zh');
+    });
+    var tabs = order.map(function (key) { return map[key]; });
+    if (tabs.length) tabs.unshift({ key: '全部', kind: '' });
+    return tabs;
+  }
+
   function disputeCount() {
     var n = 0;
     session.bill.forEach(function (it) {
@@ -376,6 +485,7 @@
   function netAmount() {
     var n = 0;
     session.bill.forEach(function (it) {
+      if (!isPosted(it)) return;
       var amt = Number(it.amount) || 0;
       n += it.kind === 'penalty' ? -amt : amt;
     });
@@ -406,36 +516,163 @@
 
   function renderSubjects() {
     var groups = subjectGroups();
+    var meta = storeMeta();
     var net = netAmount();
-    var netClass = net < 0 ? 'is-out' : 'is-in';
-    var netSign = net < 0 ? '-' : '+';
-    var skipped = skippedCount();
+    var income = 0;
+    var deduct = 0;
+    groups.forEach(function (group) {
+      if (group.kind === 'penalty') deduct += group.amount;
+      else income += group.amount;
+    });
+    income = Math.round(income * 100) / 100;
+    deduct = Math.round(deduct * 100) / 100;
+    var day = session.cutoff ? String(session.cutoff).slice(0, 10) : '';
     var disputes = disputeCount();
+    var skipped = skippedCount();
+    var warn = '生成结算单后、打款前为待结款，金额已锁定，可计入本次应结。待结算仍有售后，不在这张单上。已确认的不会再出现。有问题的，点明细打开那一条写说明。';
+    if (disputes) warn += '已标异议 ' + disputes + ' 笔。';
+    if (skipped) warn += '已确认过的 ' + skipped + ' 笔不再出现。';
+    var lines = groups.map(function (group) {
+      return (
+        '<div class="ua-wd-ntc__line">' +
+          '<span class="ua-wd-ntc__name">' + esc(lineLabel(group)) + '</span>' +
+          '<em class="ua-wd-ntc__note"></em>' +
+          '<b>' + moneyDoc(group.kind === 'penalty' ? -group.amount : group.amount) + '</b>' +
+        '</div>'
+      );
+    }).join('');
+    var rows = statusGroups().filter(function (group) { return group.state === 'posted'; }).map(function (group) {
+      var due = moneyDoc(group.kind === 'penalty' ? -group.amount : group.amount);
+      return (
+        '<tr>' +
+          '<td>' + esc(lineLabel(group)) + '</td>' +
+          '<td><em class="ua-wd-st is-due">待结款</em></td>' +
+          '<td>' + group.count + '</td>' +
+          '<td>' + (group.kind === 'penalty' ? '—' : moneyDoc(group.amount)) + '</td>' +
+          '<td>' + (group.kind === 'penalty' ? moneyDoc(group.amount) : '—') + '</td>' +
+          '<td>' + due + '</td>' +
+          '<td><button type="button" class="ua-wd-ntc__more" data-rc-subject="' + esc(group.key) + '">明细</button></td>' +
+        '</tr>'
+      );
+    }).join('');
     return (
-      '<p class="ua-wd-rc__lead">截至当前未确认的账按科目汇总。确认这张对账单即可，不用逐笔点。某一笔有问题，点进明细单写说明并上传图片。确认后可在工作台基础工具的对账记录查看。</p>' +
-      '<section class="ua-wd-rc-sum">' +
-        '<div class="ua-wd-rc-sum__title">科目对账单</div>' +
-        '<div class="ua-wd-rc-sum__no">' + esc(session.billNo) + '</div>' +
-        '<div class="ua-wd-rc-sum__row"><span>截止时间</span><b>' + esc(session.cutoff) + '</b></div>' +
-        '<div class="ua-wd-rc-sum__row"><span>未确认</span><b>' + session.bill.length + ' 笔</b></div>' +
-        '<div class="ua-wd-rc-sum__row"><span>合计</span><b class="' + netClass + '">' + netSign + '¥' + money(Math.abs(net)) + '</b></div>' +
-        (skipped ? '<p class="ua-wd-rc-sum__skip">已确认过的 ' + skipped + ' 笔不再出现。</p>' : '') +
-        (disputes ? '<p class="ua-wd-rc-sum__skip">已标异议 ' + disputes + ' 笔，确认时其余明细一并记为无误。</p>' : '') +
-      '</section>' +
-      '<div class="ua-wd-rc-subs">' +
-        '<div class="ua-wd-rc-subs__head"><span>科目</span><span>金额</span></div>' +
-        groups.map(renderSubjectRow).join('') +
-      '</div>'
+      '<article class="ua-wd-ntc">' +
+        '<h2 class="ua-wd-ntc__title">对账单</h2>' +
+        '<p class="ua-wd-ntc__sub">本周期未对账</p>' +
+        '<div class="ua-wd-ntc__meta">' +
+          '<div>' +
+            '<p><span>对账单号</span><b>' + esc(session.billNo) + '</b></p>' +
+            '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
+            '<p><span>账期</span><b>' + esc(periodLabel()) + '</b></p>' +
+          '</div>' +
+          '<div>' +
+            '<p><span>门店编码</span><b>' + esc(meta.code || '—') + '</b></p>' +
+            '<p><span>门店名称</span><b>' + esc(meta.name) + '</b></p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ua-wd-ntc__hero">本次应结金额<span>' + moneyDoc(net) + '</span></div>' +
+        '<p class="ua-wd-ntc__aside">以上为待结款，生成结算单后至打款前，金额可统计。</p>' +
+        '<div class="ua-wd-ntc__lines">' +
+          lines +
+          '<div class="ua-wd-ntc__line is-total">' +
+            '<span class="ua-wd-ntc__name">应结净额</span>' +
+            '<em class="ua-wd-ntc__note"></em>' +
+            '<b>' + moneyDoc(net) + '</b>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ua-wd-ntc__entry"><button type="button" data-rc-open>查看明细</button></div>' +
+        '<div class="ua-wd-ntc__table-wrap">' +
+        '<table class="ua-wd-ntc__table">' +
+          '<thead><tr><th>项目</th><th>状态</th><th>笔数</th><th>收入</th><th>扣款</th><th>应结</th><th></th></tr></thead>' +
+          '<tbody>' + rows +
+            '<tr class="is-total">' +
+              '<td>总计</td>' +
+              '<td>待结款</td>' +
+              '<td>' + session.bill.filter(isPosted).length + '</td>' +
+              '<td>' + moneyDoc(income) + '</td>' +
+              '<td>' + (deduct ? moneyDoc(deduct) : '—') + '</td>' +
+              '<td>' + moneyDoc(net) + '</td>' +
+              '<td></td>' +
+            '</tr>' +
+          '</tbody>' +
+        '</table>' +
+        '</div>' +
+        '<p class="ua-wd-ntc__warn">' + esc(warn) + '</p>' +
+      '</article>'
     );
   }
 
-  function renderDetailItem(it) {
+  function renderLineRow(it) {
+    var badge = '<em class="ua-wd-st is-due">待结款</em>';
     var rec = recordOf(it.id);
-    var isPenalty = it.kind === 'penalty';
-    var meta = isPenalty
-      ? '处罚单 ' + esc(it.billNo) + '<br>关联订单 ' + esc(it.orderNo) + '<br>' + esc(it.reason) + '<br>' + esc(it.time)
-      : '订单 ' + esc(it.orderNo) + (it.contact ? ' · ' + esc(it.contact) : '') +
-        '<br>实付 ¥' + money(it.paid) + '<br>清分入账 ' + esc(it.time);
+    var flag = rec && rec.status === 'dispute' ? '<em class="ua-wd-rc-line__flag">有异议</em>' : '';
+    return (
+      '<button type="button" class="ua-wd-rc-line" data-rc-line="' + esc(it.id) + '">' +
+        '<span class="ua-wd-rc-line__main">' +
+          '<span class="ua-wd-rc-line__title">' + esc(it.title) + '</span>' +
+          '<span class="ua-wd-rc-line__meta">' + badge + flag + esc(it.time) + '</span>' +
+        '</span>' +
+        signedMoney(it.kind, it.amount) +
+      '</button>'
+    );
+  }
+
+  function renderDetails() {
+    var tabs = tabList();
+    if (!session.subjectKey || !tabs.some(function (tab) { return tab.key === session.subjectKey; })) {
+      session.subjectKey = '全部';
+    }
+    var lines = session.bill.filter(function (it) {
+      if (!isPosted(it)) return false;
+      return session.subjectKey === '全部' || subjectKey(it) === session.subjectKey;
+    });
+    var pages = Math.max(1, Math.ceil(lines.length / PAGE_SIZE));
+    if (session.page > pages) session.page = pages;
+    if (session.page < 1) session.page = 1;
+    var start = (session.page - 1) * PAGE_SIZE;
+    var slice = lines.slice(start, start + PAGE_SIZE);
+    var tabHtml = tabs.map(function (tab) {
+      var on = tab.key === session.subjectKey ? ' is-active' : '';
+      return '<button type="button" class="ua-wd-rc-tab' + on + '" data-rc-tab="' + esc(tab.key) + '">' +
+        esc(lineLabel(tab)) + '</button>';
+    }).join('');
+    var pager = pages > 1
+      ? '<div class="ua-wd-rc-pager">' +
+          '<button type="button" data-rc-page="-1"' + (session.page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+          '<span>' + session.page + ' / ' + pages + '</span>' +
+          '<button type="button" data-rc-page="1"' + (session.page >= pages ? ' disabled' : '') + '>下一页</button>' +
+        '</div>'
+      : '';
+    return (
+      '<div class="ua-wd-rc-tabs">' + tabHtml + '</div>' +
+      '<p class="ua-wd-rc__lead">共 ' + lines.length + ' 笔，点一条查看详情。</p>' +
+      '<div class="ua-wd-rc-list">' + slice.map(renderLineRow).join('') + '</div>' +
+      pager
+    );
+  }
+
+  function renderLine() {
+    var it = null;
+    session.bill.forEach(function (row) {
+      if (row.id === session.lineId) it = row;
+    });
+    if (!it) return '<p class="ua-wd-rc__lead">找不到这一笔</p>';
+    var rec = recordOf(it.id);
+    var badge = '<em class="ua-wd-st is-due">待结款</em>';
+    var facts = '<p class="ua-wd-rc__lead">生成结算单后、打款前为待结款，金额已锁定，计入本次应结。</p>';
+    var rows = [
+      ['状态', badge],
+      ['金额', signedMoney(it.kind, it.amount)],
+      [it.kind === 'penalty' ? '处罚单' : '订单', esc(it.billNo || it.orderNo)]
+    ];
+    if (it.kind === 'penalty') rows.push(['关联订单', esc(it.orderNo)]);
+    if (it.contact) rows.push(['顾客', esc(it.contact)]);
+    if (it.kind !== 'penalty') rows.push(['实付', '¥' + money(it.paid)]);
+    if (it.reason) rows.push(['说明', esc(it.reason)]);
+    rows.push(['时间', esc(it.time)]);
+    var body = rows.map(function (row) {
+      return '<div class="ua-wd-rc-fact"><span>' + row[0] + '</span><b>' + row[1] + '</b></div>';
+    }).join('');
     var action = '';
     if (rec && rec.status === 'dispute') {
       action =
@@ -465,56 +702,39 @@
           '<span class="ua-wd-rc-item__title">' + esc(it.title) + '</span>' +
           signedMoney(it.kind, it.amount) +
         '</div>' +
-        '<div class="ua-wd-rc-item__meta">' + meta + '</div>' +
+        facts +
+        body +
         action +
       '</article>'
-    );
-  }
-
-  function renderDetails() {
-    var lines = session.bill.filter(function (it) { return subjectKey(it) === session.subjectKey; });
-    var pages = Math.max(1, Math.ceil(lines.length / PAGE_SIZE));
-    if (session.page > pages) session.page = pages;
-    if (session.page < 1) session.page = 1;
-    var start = (session.page - 1) * PAGE_SIZE;
-    var slice = lines.slice(start, start + PAGE_SIZE);
-    var amount = 0;
-    var kind = lines[0] ? lines[0].kind : 'commission';
-    lines.forEach(function (it) { amount += Number(it.amount) || 0; });
-    amount = Math.round(amount * 100) / 100;
-    var pager = pages > 1
-      ? '<div class="ua-wd-rc-pager">' +
-          '<button type="button" data-rc-page="-1"' + (session.page <= 1 ? ' disabled' : '') + '>上一页</button>' +
-          '<span>' + session.page + ' / ' + pages + '</span>' +
-          '<button type="button" data-rc-page="1"' + (session.page >= pages ? ' disabled' : '') + '>下一页</button>' +
-        '</div>'
-      : '';
-    return (
-      '<p class="ua-wd-rc__lead">' + esc(session.subjectKey) + '明细单，共 ' + lines.length + ' 笔。只标有问题的笔，其余跟科目对账单一起确认。</p>' +
-      '<section class="ua-wd-rc-sum">' +
-        '<div class="ua-wd-rc-sum__row"><span>' + esc(session.subjectKey) + '</span>' + signedMoney(kind, amount) + '</div>' +
-        '<div class="ua-wd-rc-sum__row"><span>本页</span><b>' + (start + 1) + '-' + (start + slice.length) + ' / ' + lines.length + '</b></div>' +
-      '</section>' +
-      '<div class="ua-wd-rc-list">' + slice.map(renderDetailItem).join('') + '</div>' +
-      pager
     );
   }
 
   function render() {
     var host = $('wdRcBody');
     var title = $('wdRcTitle');
-    if (title) title.textContent = session.view === 'details' ? '明细单' : '科目对账单';
+    if (title) {
+      title.textContent = session.view === 'line' ? '详情' : session.view === 'details' ? '明细' : '';
+    }
     var keepTop = host && session.keepScroll ? host.scrollTop : 0;
-    if (host) host.innerHTML = session.view === 'details' ? renderDetails() : renderSubjects();
+    if (host) {
+      host.innerHTML = session.view === 'line'
+        ? renderLine()
+        : session.view === 'details' ? renderDetails() : renderSubjects();
+    }
     var progress = $('wdRcProgress');
     var next = $('wdRcNext');
     var disputes = disputeCount();
+    var postedCount = session.bill.filter(isPosted).length;
     if (progress) {
-      progress.textContent = disputes
-        ? '已标异议 ' + disputes + ' 笔，确认后其余 ' + (session.bill.length - disputes) + ' 笔记为无误'
-        : '共 ' + session.bill.length + ' 笔，确认后全部记为无误';
+      progress.hidden = session.view === 'subjects';
+      progress.textContent = session.view === 'subjects' ? '' : (disputes
+        ? '已标异议 ' + disputes + ' 笔，确认后其余待结款记为无误'
+        : '待结款 ' + postedCount + ' 笔，确认后记为无误');
     }
-    if (next) next.disabled = !session.bill.length;
+    if (next) {
+      next.disabled = !session.bill.filter(isPosted).length;
+      next.textContent = session.manual ? '确认对账单' : '确认并继续';
+    }
     if (host) host.scrollTop = keepTop;
     session.keepScroll = false;
   }
@@ -534,8 +754,14 @@
     opts = opts || {};
     session.onPass = opts.onPass || null;
     session.onCancel = opts.onCancel || null;
+    session.manual = !!opts.manual;
     var pending = pendingItems();
-    if (!pending.length) {
+    if (!pending.some(isPosted)) {
+      if (session.manual) {
+        window.alert('上一周期到现在没有待结款');
+        if (session.onCancel) session.onCancel();
+        return;
+      }
       if (session.onPass) session.onPass();
       return;
     }
@@ -548,11 +774,18 @@
     session.draftImages = [];
     session.view = 'subjects';
     session.subjectKey = '';
+    session.lineId = '';
     session.page = 1;
     show();
   }
 
   function onBack() {
+    if (session.view === 'line') {
+      session.view = 'details';
+      session.draftId = '';
+      render();
+      return;
+    }
     if (session.view === 'details') {
       session.view = 'subjects';
       session.draftId = '';
@@ -572,6 +805,7 @@
     var store = loadStore();
     var now = formatNow();
     session.bill.forEach(function (it) {
+      if (!isPosted(it)) return;
       var rec = store.records[it.id];
       if (rec && rec.status === 'dispute') return;
       if (!rec) {
@@ -614,11 +848,27 @@
       billNo: session.billNo,
       cutoff: session.cutoff,
       storeName: storeName(),
+      merchantNo: storeMeta().code,
       confirmedAt: formatNow(),
-      lineCount: session.bill.length,
+      lineCount: session.bill.filter(isPosted).length,
       net: netAmount(),
       subjects: subjectGroups().map(function (group) {
         return { key: group.key, kind: group.kind, count: group.count, amount: group.amount };
+      }),
+      lines: session.bill.filter(isPosted).map(function (it) {
+        return {
+          id: it.id,
+          kind: it.kind,
+          subject: subjectKey(it),
+          title: it.title,
+          amount: it.amount,
+          orderNo: it.orderNo,
+          billNo: it.billNo,
+          reason: it.reason,
+          contact: it.contact,
+          paid: it.paid,
+          time: it.time
+        };
       }),
       disputes: disputes
     });
@@ -641,6 +891,7 @@
     }
     confirmRest();
     publishBill();
+    renderMine();
     hide();
     if (session.onPass) session.onPass();
   }
@@ -674,10 +925,39 @@
       render();
       return;
     }
+    var openBtn = e.target.closest('[data-rc-open]');
+    if (openBtn) {
+      session.subjectKey = '全部';
+      session.view = 'details';
+      session.lineId = '';
+      session.page = 1;
+      session.draftId = '';
+      render();
+      return;
+    }
+    var tabBtn = e.target.closest('[data-rc-tab]');
+    if (tabBtn) {
+      session.subjectKey = tabBtn.getAttribute('data-rc-tab');
+      session.view = 'details';
+      session.lineId = '';
+      session.page = 1;
+      session.draftId = '';
+      render();
+      return;
+    }
+    var lineBtn = e.target.closest('[data-rc-line]');
+    if (lineBtn) {
+      session.lineId = lineBtn.getAttribute('data-rc-line');
+      session.view = 'line';
+      session.draftId = '';
+      render();
+      return;
+    }
     var subjectBtn = e.target.closest('[data-rc-subject]');
     if (subjectBtn) {
       session.subjectKey = subjectBtn.getAttribute('data-rc-subject');
       session.view = 'details';
+      session.lineId = '';
       session.page = 1;
       session.draftId = '';
       render();
@@ -745,6 +1025,40 @@
     });
   }
 
+  function billsHref(billId) {
+    var params = new URLSearchParams(window.location.search);
+    var from = params.get('from') || 'store-app';
+    var href = 'store-reconcile.html?from=' + encodeURIComponent(from) + '&return=withdraw';
+    if (billId) href += '&bill=' + encodeURIComponent(billId);
+    return href;
+  }
+
+  function renderMine() {
+    var host = document.getElementById('wdBills');
+    if (!host) return;
+    var archive = window.StoreReconcileArchive;
+    var bills = archive && typeof archive.visibleBills === 'function' ? archive.visibleBills() : [];
+    var cut = lastConfirmedCutoff();
+    var note = cut
+      ? '已确认到 ' + cut + '。再点提现，或到对账记录生成，都只带这之后还没确认的账。'
+      : '还没有已确认的对账单。确认后会出现在这里和对账记录里。';
+    var list = bills.slice(0, 3).map(function (bill) {
+      var net = Number(bill.net) || 0;
+      var sign = net < 0 ? '-' : '';
+      return (
+        '<a class="ua-wd-bills__item" href="' + billsHref(bill.id) + '">' +
+          '<span><b>' + esc(bill.billNo) + '</b><em>已确认 · ' + esc(bill.confirmedAt) + '</em></span>' +
+          '<strong>' + sign + '¥' + money(Math.abs(net)) + '</strong>' +
+        '</a>'
+      );
+    }).join('');
+    if (!list) list = '<p class="ua-wd-bills__empty">确认后的对账单会出现在这里。</p>';
+    host.innerHTML =
+      '<div class="ua-wd-bills__head"><span>对账单</span><a href="' + billsHref('') + '">对账记录</a></div>' +
+      '<p class="ua-wd-bills__note">' + esc(note) + '</p>' +
+      list;
+  }
+
   function mountDemo() {
     if (document.getElementById('wdRcDemo')) return;
     var store = loadStore();
@@ -763,7 +1077,7 @@
           '<option value="none">已全部确认</option>' +
         '</select>' +
       '</label>' +
-      '<p class="ua-wd-rc-demo__hint">先出科目对账单，一次确认。明细单只用来核对和标异议。本月首次含约两百笔。</p>' +
+      '<p class="ua-wd-rc-demo__hint">先出对账单，一次确认。已确认的不再进入下一张。明细只用来核对和标异议。</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="wdRcDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var select = $('wdRcDemoMode');
@@ -777,11 +1091,14 @@
   }
 
   function bind() {
+    renderMine();
     mountDemo();
     var back = $('wdRcBack');
     if (back) back.addEventListener('click', onBack);
     var next = $('wdRcNext');
     if (next) next.addEventListener('click', pass);
+    var cancelBtn = $('wdRcCancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', cancel);
     var body = $('wdRcBody');
     if (body) {
       body.addEventListener('click', onBodyClick);

@@ -22,7 +22,8 @@
     if (
       path === 'mdm_aftersale_guarantee.html' ||
       path === 'mdm_aftersale_report.html' ||
-      path === 'mdm_aftersale_feedback.html'
+      path === 'mdm_aftersale_feedback.html' ||
+      path === 'mdm_aftersale_reconcile.html'
     ) {
       return 'platform_only';
     }

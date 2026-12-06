@@ -487,6 +487,8 @@
 
   /** 状态枚举与 MDM 一致：成功 / 处理中 / 失败；提现不可撤销 */
   function ledgerStatus(item) {
+    if (item && item.settleTag === '待结款') return { text: '待结款', cls: 'is-pending', action: '' };
+    if (item && item.settleTag === '已入账') return { text: '已入账', cls: 'is-ok', action: '' };
     var raw = item && (item.ledgerStatus || item.status);
     if (raw === '已撤销') {
       return { text: '失败', cls: 'is-fail', action: '' };
@@ -539,6 +541,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function settleTagHtml(item) {
+    var tag = item && item.settleTag;
+    if (tag !== '已入账' && tag !== '待结款') return '';
+    var cls = tag === '待结款' ? 'is-due' : 'is-posted';
+    return '<em class="ua-sw-settle ' + cls + '">' + escHtml(tag) + '</em>';
+  }
+
   function renderList() {
     var host = document.getElementById('swLedgerList');
     if (!host) return;
@@ -576,6 +585,7 @@
           '">' +
           amtPrefix(item.dir, item) +
           api.money(item.amount) +
+          settleTagHtml(item) +
           '</span></div>' +
           '<div class="ua-sw-ledger__row"><span class="ua-sw-ledger__k">账变类型</span>' +
           '<span class="ua-sw-ledger__v">' +

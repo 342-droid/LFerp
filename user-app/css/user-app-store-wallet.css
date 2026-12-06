@@ -700,6 +700,29 @@
   color: #e6a23c;
 }
 
+.ua-sw-settle {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.ua-sw-settle.is-posted {
+  color: #0a8f4d;
+  background: #e8f7ef;
+}
+
+.ua-sw-settle.is-due {
+  color: #d48806;
+  background: #fff7e6;
+}
+
 .ua-sw-ledger__pay {
   margin-left: 8px;
   height: 28px;

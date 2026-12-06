@@ -67,6 +67,69 @@
   padding: 0 16px 24px;
 }
 
+.ua-wd-bills {
+  margin: 10px 12px 16px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.ua-wd-bills__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.ua-wd-bills__head a {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ff7a00;
+  text-decoration: none;
+}
+
+.ua-wd-bills__note,
+.ua-wd-bills__empty {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #888;
+}
+
+.ua-wd-bills__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f3f3f3;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ua-wd-bills__item b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ua-wd-bills__item em {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: 11px;
+  color: #999;
+}
+
+.ua-wd-bills__item strong {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #0a8f4d;
+}
+
 /* 到账账户（汇付对公，不可切换） */
 .ua-wd-bank {
   width: 100%;
@@ -207,13 +270,18 @@
 }
 
 .ua-wd-amount__value {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0;
   font-size: 36px;
   font-weight: 500;
   color: #111;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.5px;
-  word-break: break-all;
+  caret-color: #ff7a00;
 }
 
 .ua-wd-amount__caret {
@@ -1087,8 +1155,332 @@
   text-align: center;
 }
 
+.ua-wd-rc__progress[hidden] {
+  display: none !important;
+}
+
+.ua-wd-rc__actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.ua-wd-rc__cancel {
+  min-width: 72px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .ua-wd-rc__foot .ua-wd-submit {
+  width: auto;
+  min-width: 108px;
+  height: 36px;
   margin-top: 0;
+  padding: 0 16px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.ua-wd-ntc {
+  background: #fff;
+  padding: 18px 12px 14px;
+  color: #222;
+}
+
+.ua-wd-ntc__title {
+  margin: 0;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.ua-wd-ntc__sub {
+  margin: 16px 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ua-wd-ntc__meta {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #333;
+}
+
+.ua-wd-ntc__meta > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.ua-wd-ntc__meta p {
+  margin: 0 0 6px;
+}
+
+.ua-wd-ntc__meta span {
+  margin-right: 4px;
+}
+
+.ua-wd-ntc__meta b {
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.ua-wd-ntc__hero {
+  margin-top: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #e6e6e6;
+  border-bottom: 1px solid #e6e6e6;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ua-wd-ntc__hero span {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-ntc__lines {
+  padding: 6px 0 2px;
+}
+
+.ua-wd-ntc__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+  color: #222;
+  box-sizing: border-box;
+}
+
+button.ua-wd-ntc__line {
+  cursor: pointer;
+}
+
+.ua-wd-ntc__name {
+  flex-shrink: 0;
+}
+
+.ua-wd-ntc__note {
+  flex: 1;
+  min-width: 0;
+  color: #e23b32;
+  font-style: normal;
+  font-size: 11px;
+  text-align: right;
+}
+
+.ua-wd-ntc__line b {
+  flex-shrink: 0;
+  min-width: 78px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ua-wd-ntc__line.is-total {
+  font-weight: 600;
+}
+
+.ua-wd-ntc__table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 11px;
+  text-align: center;
+}
+
+.ua-wd-ntc__table th,
+.ua-wd-ntc__table td {
+  border: 1px solid #e5e5e5;
+  padding: 7px 3px;
+  font-weight: 500;
+}
+
+.ua-wd-ntc__table th {
+  background: #f3f4f6;
+  color: #333;
+}
+
+.ua-wd-ntc__table tbody tr[data-rc-subject] {
+  cursor: pointer;
+}
+
+.ua-wd-ntc__table tr.is-total td {
+  font-weight: 600;
+}
+
+.ua-wd-ntc__table tr.is-total td:first-child,
+.ua-wd-ntc__table td:first-child {
+  text-align: center;
+}
+
+.ua-wd-ntc__warn {
+  margin: 10px 0 0;
+  color: #f08a12;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ua-wd-ntc__aside {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #888;
+  text-align: center;
+}
+
+.ua-wd-ntc__entry {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.ua-wd-ntc__entry button,
+.ua-wd-ntc__more {
+  border: 0;
+  background: transparent;
+  color: #ff7a00;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ua-wd-ntc__table-wrap {
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.ua-wd-ntc__table {
+  margin-top: 0;
+}
+
+.ua-wd-ntc__table td.is-wait {
+  color: #999;
+}
+
+.ua-wd-st {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ua-wd-st.is-posted {
+  color: #0a8f4d;
+  background: #e8f7ef;
+}
+
+.ua-wd-st.is-due {
+  color: #d48806;
+  background: #fff7e6;
+}
+
+.ua-wd-rc-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 10px;
+  padding-bottom: 2px;
+}
+
+.ua-wd-rc-tab {
+  flex-shrink: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #eee;
+  border-radius: 999px;
+  background: #fff;
+  color: #666;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-tab.is-active {
+  border-color: #ffd0b0;
+  background: #fff3e8;
+  color: #ff7a00;
+  font-weight: 600;
+}
+
+.ua-wd-rc-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.ua-wd-rc-line__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ua-wd-rc-line__title {
+  display: block;
+  font-size: 14px;
+  color: #222;
+}
+
+.ua-wd-rc-line__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-line__flag {
+  color: #ff7a00;
+  font-style: normal;
+}
+
+.ua-wd-rc-line b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-rc-fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #666;
+}
+
+.ua-wd-rc-fact b {
+  font-weight: 600;
+  color: #222;
+  text-align: right;
 }
 
 /* 验收开关：键盘在底部，面板放到左上，避免挡住提现操作 */

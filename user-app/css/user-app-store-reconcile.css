@@ -57,6 +57,31 @@
   color: #888;
 }
 
+.ua-rc-make {
+  margin-bottom: 12px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.ua-rc-make p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #666;
+}
+
+.ua-rc-make button {
+  width: 100%;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .ua-rc-card,
 .ua-rc-bill {
   display: block;
@@ -255,9 +280,110 @@
   cursor: pointer;
 }
 
+.ua-rc-demo {
+  left: 8px;
+  top: 72px;
+  right: auto;
+  bottom: auto;
+  width: 210px;
+}
+
 .ua-rc-demo__hint {
   margin: 0 0 8px;
   color: #999;
   font-size: 10px;
   line-height: 1.4;
+}
+
+.ua-rc-after {
+  margin-top: 12px;
+}
+
+.ua-rc-after__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+}
+
+.ua-rc-case__label {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+}
+
+.ua-rc-official {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff7ef;
+  border: 1px solid #ffe0c2;
+}
+
+.ua-rc-official__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff7a00;
+}
+
+.ua-rc-official p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #333;
+}
+
+.ua-wd-rc-line b.is-in,
+.ua-wd-rc-fact b.is-in {
+  color: #0a8f4d;
+}
+
+.ua-wd-rc-line b.is-out,
+.ua-wd-rc-fact b.is-out {
+  color: #e54d42;
+}
+
+.ua-rc-reply {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f3f3f3;
+}
+
+.ua-rc-reply textarea {
+  width: 100%;
+  height: 72px;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #222;
+  resize: none;
+  font-family: inherit;
+}
+
+.ua-rc-reply__err {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #e54d42;
+}
+
+.ua-rc-reply__err[hidden] {
+  display: none !important;
+}
+
+.ua-rc-reply button[data-rc-reply] {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
 }

@@ -7,6 +7,7 @@
     balance: 0,
     settle: null,
     keypadOpen: false,
+    replaceOnNextDigit: false,
     payPwd: '',
     payBusy: false
   };
@@ -91,14 +92,25 @@
     if (name) name.textContent = settleLabel(settle);
   }
 
+  function sanitizeAmount(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[^\d.]/g, '');
+    var dot = s.indexOf('.');
+    if (dot >= 0) {
+      s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    }
+    var parts = s.split('.');
+    parts[0] = parts[0].slice(0, 8);
+    if (parts[0].length > 1) parts[0] = parts[0].replace(/^0+/, '') || '0';
+    if (parts.length > 1) return parts[0] + '.' + parts[1].slice(0, 2);
+    return parts[0];
+  }
+
   function syncAmountUi() {
     var valueEl = $('wdAmountValue');
-    var caret = $('wdCaret');
     var err = $('wdErr');
     var submit = $('wdSubmit');
     var focusRow = $('wdAmountFocus');
-    if (valueEl) valueEl.textContent = state.amount;
-    if (caret) caret.hidden = !state.keypadOpen;
+    if (valueEl && valueEl.value !== state.amount) valueEl.value = state.amount;
     if (focusRow) focusRow.classList.toggle('is-focus', state.keypadOpen);
 
     var amt = parseAmount(state.amount);
@@ -121,9 +133,25 @@
     syncAmountUi();
   }
 
+  function selectAmount() {
+    var input = $('wdAmountValue');
+    if (!input) return;
+    input.focus();
+    if (!input.value) return;
+    try { input.setSelectionRange(0, input.value.length); } catch (e) {}
+    state.replaceOnNextDigit = true;
+  }
+
   function appendKey(key) {
     var s = state.amount;
+    if (state.replaceOnNextDigit && key !== 'del') {
+      state.replaceOnNextDigit = false;
+      s = '';
+    } else if (key !== 'del') {
+      state.replaceOnNextDigit = false;
+    }
     if (key === 'del') {
+      state.replaceOnNextDigit = false;
       state.amount = s.slice(0, -1);
       syncAmountUi();
       return;
@@ -197,12 +225,35 @@
     if (balEl) balEl.textContent = moneyPlain(state.balance);
     syncSettleUi();
     syncAmountUi();
+    state.replaceOnNextDigit = true;
     setKeypad(true);
+
+    var amountInput = $('wdAmountValue');
+    if (amountInput) {
+      amountInput.addEventListener('focus', function () {
+        setKeypad(true);
+        if (state.replaceOnNextDigit && amountInput.value) {
+          try { amountInput.setSelectionRange(0, amountInput.value.length); } catch (e) {}
+        }
+      });
+      amountInput.addEventListener('input', function () {
+        var next = sanitizeAmount(amountInput.value);
+        var pos = amountInput.selectionStart;
+        state.replaceOnNextDigit = false;
+        if (next !== amountInput.value) {
+          amountInput.value = next;
+          try { amountInput.setSelectionRange(pos, pos); } catch (e) {}
+        }
+        state.amount = next;
+        syncAmountUi();
+      });
+    }
 
     var focus = $('wdAmountFocus');
     if (focus) {
-      focus.addEventListener('click', function () {
-        setKeypad(true);
+      focus.addEventListener('click', function (e) {
+        if (!amountInput || e.target === amountInput) return;
+        amountInput.focus();
       });
     }
 
@@ -219,7 +270,10 @@
     if (allBtn) {
       allBtn.addEventListener('click', function () {
         state.amount = wholeYuan(state.balance);
+        state.replaceOnNextDigit = true;
+        syncAmountUi();
         setKeypad(true);
+        selectAmount();
       });
     }
 
@@ -373,6 +427,16 @@
         if (state.payPwd.length === 6) {
           setTimeout(tryVerifyPayPwd, 80);
         }
+      });
+    }
+
+    var reconcileNow = new URLSearchParams(window.location.search).get('reconcile');
+    if (reconcileNow === '1' && window.StoreWithdrawConfirm) {
+      var backUrl = 'store-reconcile.html?from=' + encodeURIComponent(new URLSearchParams(window.location.search).get('from') || 'store-app');
+      window.StoreWithdrawConfirm.open({
+        manual: true,
+        onPass: function () { window.location.href = backUrl; },
+        onCancel: function () { window.location.href = backUrl; }
       });
     }
 

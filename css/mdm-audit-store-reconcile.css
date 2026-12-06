@@ -1,3 +1,30 @@
+.mdm-rc-stats {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.mdm-rc-stats div {
+  min-width: 140px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.mdm-rc-stats span {
+  display: block;
+  color: #888;
+  font-size: 12px;
+}
+
+.mdm-rc-stats b {
+  display: block;
+  margin-top: 4px;
+  font-size: 20px;
+  color: #222;
+}
+
 .mdm-rc-drawer {
   position: fixed;
   inset: 0;
@@ -131,10 +158,91 @@
   color: #ff7a00;
 }
 
+.mdm-rc-talk {
+  margin: 0 0 14px;
+}
+
+.mdm-rc-talk__who {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #222;
+}
+
+.mdm-rc-talk.is-official .mdm-rc-talk__who {
+  color: #ff7a00;
+}
+
+.mdm-rc-talk__meta {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #888;
+}
+
+.mdm-rc-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mdm-rc-shot {
+  position: relative;
+  width: 72px;
+  height: 72px;
+}
+
+.mdm-rc-shot img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #eee;
+  background: #fff7ef;
+  cursor: zoom-in;
+}
+
+.mdm-rc-shot button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+}
+
+.mdm-rc-upload {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed #ffd0b0;
+  border-radius: 6px;
+  color: #ff7a00;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mdm-rc-upload[hidden],
+.mdm-rc-upload__tip[hidden] {
+  display: none !important;
+}
+
+.mdm-rc-upload__tip {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #999;
+}
+
 .mdm-rc-viewer {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 1600;
   display: flex;
   align-items: center;
   justify-content: center;
