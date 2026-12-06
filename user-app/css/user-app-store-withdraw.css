@@ -28,6 +28,10 @@
   color: #111;
   text-decoration: none;
   flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
 }
 
 .ua-wd-nav__back svg {
@@ -630,4 +634,523 @@
 
 .ua-wd-pay-toast[hidden] {
   display: none !important;
+}
+
+/* 提现前对账确认：盖住金额页和键盘，确认完才进入支付密码 */
+.ua-wd-rc {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.ua-wd-rc[hidden] {
+  display: none !important;
+}
+
+.ua-wd-rc__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 12px 16px;
+}
+
+.ua-wd-rc__lead {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #888;
+}
+
+.ua-wd-rc-sum {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 14px 10px;
+}
+
+.ua-wd-rc-sum__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.ua-wd-rc-sum__no {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-sum__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+.ua-wd-rc-sum__row b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-rc-sum__row b.is-in,
+.ua-wd-rc-sub b.is-in,
+.ua-wd-rc-item__top b.is-in {
+  color: #0a8f4d;
+}
+
+.ua-wd-rc-sum__row b.is-out,
+.ua-wd-rc-sub b.is-out,
+.ua-wd-rc-item__top b.is-out {
+  color: #e54d42;
+}
+
+.ua-wd-rc-sum__skip {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-subs {
+  margin-top: 10px;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ua-wd-rc-subs__head,
+.ua-wd-rc-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #f5f5f5;
+  background: #fff;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.ua-wd-rc-subs__head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-subs__head span:last-child {
+  margin-left: auto;
+  margin-right: 32px;
+}
+
+.ua-wd-rc-sub {
+  cursor: pointer;
+}
+
+.ua-wd-rc-sub__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ua-wd-rc-sub__name {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.ua-wd-rc-sub__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-sub__dispute {
+  margin-left: 6px;
+  color: #ff7a00;
+  font-style: normal;
+}
+
+.ua-wd-rc-sub__go {
+  flex-shrink: 0;
+  width: 32px;
+  font-size: 13px;
+  color: #ff7a00;
+  text-align: right;
+}
+
+.ua-wd-rc-sub b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.ua-wd-rc-sub--net {
+  cursor: default;
+  background: #fffaf6;
+}
+
+.ua-wd-rc-sub--net .ua-wd-rc-sub__name {
+  flex: 1;
+}
+
+.ua-wd-rc-list {
+  margin-top: 10px;
+}
+
+.ua-wd-rc-item {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.ua-wd-rc-item__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ua-wd-rc-item__top strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-rc-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ua-wd-rc-tag.is-commission {
+  color: #ff7a00;
+  background: #fff3e8;
+}
+
+.ua-wd-rc-tag.is-penalty {
+  color: #e54d42;
+  background: #fdecec;
+}
+
+.ua-wd-rc-item__title {
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #222;
+}
+
+.ua-wd-rc-item__flag {
+  margin-top: 10px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #ffd0b0;
+  border-radius: 6px;
+  background: #fff;
+  color: #ff7a00;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ua-wd-rc-photo {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.ua-wd-rc-photo img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff7ef;
+}
+
+.ua-wd-rc-photo button {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-upload {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed #ffd0b0;
+  border-radius: 6px;
+  color: #ff7a00;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-upload__tip {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.ua-wd-rc-viewer[hidden] {
+  display: none !important;
+}
+
+.ua-wd-rc-viewer img {
+  max-width: 88%;
+  max-height: 78%;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.ua-wd-rc-viewer button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+
+.ua-wd-rc-pager button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-pager button:disabled {
+  color: #ccc;
+  cursor: default;
+}
+
+.ua-wd-rc-pager span {
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-wd-rc-item__meta {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #999;
+}
+
+.ua-wd-rc-item__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ua-wd-rc-item__actions button,
+.ua-wd-rc-item__submit {
+  flex: 1;
+  height: 34px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-item__actions button[data-rc-ok] {
+  border: 0;
+  background: #ff7a00;
+  color: #fff;
+}
+
+.ua-wd-rc-item__actions button[data-rc-dispute] {
+  border: 1px solid #ffd0b0;
+  background: #fff;
+  color: #ff7a00;
+}
+
+.ua-wd-rc-item__feedback {
+  margin-top: 12px;
+}
+
+.ua-wd-rc-item__feedback textarea {
+  width: 100%;
+  height: 72px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #222;
+  resize: none;
+  font-family: inherit;
+}
+
+.ua-wd-rc-item__err {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #e54d42;
+}
+
+.ua-wd-rc-item__err[hidden] {
+  display: none !important;
+}
+
+.ua-wd-rc-item__submit {
+  width: 100%;
+  margin-top: 8px;
+  border: 0;
+  background: #ff7a00;
+  color: #fff;
+}
+
+.ua-wd-rc-item__done {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ua-wd-rc-item__done.is-ok {
+  color: #0a8f4d;
+}
+
+.ua-wd-rc-item__done.is-dispute {
+  color: #ff7a00;
+}
+
+.ua-wd-rc-item__quote {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #666;
+}
+
+.ua-wd-rc__foot {
+  flex-shrink: 0;
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.ua-wd-rc__progress {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #888;
+  text-align: center;
+}
+
+.ua-wd-rc__foot .ua-wd-submit {
+  margin-top: 0;
+}
+
+/* 验收开关：键盘在底部，面板放到左上，避免挡住提现操作 */
+.ua-rg-demo {
+  position: fixed;
+  right: 8px;
+  bottom: 72px;
+  z-index: 2300;
+  width: 168px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #eee;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+  color: #333;
+}
+
+.ua-rg-demo__title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.ua-rg-demo__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.ua-rg-demo__row select {
+  margin-left: auto;
+  max-width: 108px;
+  font-size: 11px;
+}
+
+.ua-rg-demo__apply {
+  width: 100%;
+  margin-top: 4px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: #ff7019;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ua-wd-rc-demo {
+  left: 8px;
+  top: 72px;
+  right: auto;
+  bottom: auto;
+  width: 210px;
+  z-index: 2400;
+}
+
+.ua-wd-rc-demo__hint {
+  margin: 0 0 8px;
+  color: #999;
+  font-size: 10px;
+  line-height: 1.4;
 }

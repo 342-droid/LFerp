@@ -1,35 +1,52 @@
-/* 每日付款：商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
+/* 每日付款：每天一条。POS、直播、商城的收入各自乘结算比例得到还款额，再汇总成这一条。
+   次日按这一条结款，只产生一条通道流水。
+   商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
 (function (global) {
-    var SPAN_DEMO_FACTS = [
-        { date: '2025-12-20', channel: 'POS', turnover: 540 },
-        { date: '2025-12-24', channel: '直播', turnover: 360 },
-        { date: '2025-12-28', channel: '商城', turnover: 280 },
-        { date: '2025-12-31', channel: 'POS', turnover: 610 },
-        { date: '2026-01-03', channel: '直播', turnover: 390 },
-        { date: '2026-01-08', channel: '商城', turnover: 250 },
-        { date: '2026-01-12', channel: 'POS', turnover: 700 },
-        { date: '2026-10-22', channel: 'POS', turnover: 640 },
-        { date: '2026-10-25', channel: '直播', turnover: 410 },
-        { date: '2026-10-28', channel: '商城', turnover: 300 },
-        { date: '2026-10-31', channel: 'POS', turnover: 760 }
+    /* 每个营业日都带齐三个渠道。原来落在某一渠道上的流水保留，另外两个渠道补上当天收入。 */
+    var SPAN_DEMO_DAYS = [
+        { date: '2025-12-20', POS: 540, '直播': 270, '商城': 180 },
+        { date: '2025-12-24', POS: 720, '直播': 360, '商城': 240 },
+        { date: '2025-12-28', POS: 840, '直播': 360, '商城': 280 },
+        { date: '2025-12-31', POS: 610, '直播': 300, '商城': 200 },
+        { date: '2026-01-03', POS: 780, '直播': 390, '商城': 260 },
+        { date: '2026-01-08', POS: 750, '直播': 360, '商城': 250 },
+        { date: '2026-01-12', POS: 700, '直播': 350, '商城': 230 },
+        { date: '2026-10-22', POS: 640, '直播': 320, '商城': 210 },
+        { date: '2026-10-25', POS: 820, '直播': 410, '商城': 270 },
+        { date: '2026-10-28', POS: 880, '直播': 420, '商城': 300 },
+        { date: '2026-10-31', POS: 760, '直播': 380, '商城': 250 }
     ];
-    var FACTS = [
-        { date: '2026-11-07', channel: 'POS', turnover: 860 },
-        { date: '2026-11-08', channel: '直播', turnover: 420 },
-        { date: '2026-11-09', channel: '商城', turnover: 310 },
-        { date: '2026-11-10', channel: 'POS', turnover: 980 },
-        { date: '2026-11-11', channel: '直播', turnover: 560 },
-        { date: '2026-11-12', channel: '商城', turnover: 240 },
+    var DEMO_DAYS = [
+        { date: '2026-11-07', POS: 860, '直播': 420, '商城': 310 },
+        { date: '2026-11-08', POS: 840, '直播': 420, '商城': 280 },
+        { date: '2026-11-09', POS: 910, '直播': 440, '商城': 310 },
+        { date: '2026-11-10', POS: 980, '直播': 470, '商城': 330 },
+        { date: '2026-11-11', POS: 1120, '直播': 560, '商城': 380 },
+        { date: '2026-11-12', POS: 710, '直播': 340, '商城': 240 },
         /* 签完合同后继续发生的营业日，便于贸易商按时段／单日查看 */
-        { date: '2026-11-13', channel: 'POS', turnover: 720 },
-        { date: '2026-11-14', channel: '直播', turnover: 380 },
-        { date: '2026-11-15', channel: '商城', turnover: 290 },
-        { date: '2026-11-16', channel: 'POS', turnover: 850 },
-        { date: '2026-11-18', channel: '直播', turnover: 410 },
-        { date: '2026-11-20', channel: '商城', turnover: 265 },
-        { date: '2026-11-22', channel: 'POS', turnover: 690 }
+        { date: '2026-11-13', POS: 720, '直播': 350, '商城': 240 },
+        { date: '2026-11-14', POS: 760, '直播': 380, '商城': 260 },
+        { date: '2026-11-15', POS: 850, '直播': 410, '商城': 290 },
+        { date: '2026-11-16', POS: 850, '直播': 410, '商城': 290 },
+        { date: '2026-11-18', POS: 820, '直播': 410, '商城': 280 },
+        { date: '2026-11-20', POS: 780, '直播': 370, '商城': 265 },
+        { date: '2026-11-22', POS: 690, '直播': 330, '商城': 230 }
     ];
+    var SPAN_DEMO_FACTS = expandChannelFacts(SPAN_DEMO_DAYS);
+    var FACTS = expandChannelFacts(DEMO_DAYS);
+
+    function expandChannelFacts(days) {
+        var out = [];
+        (days || []).forEach(function (day) {
+            ['POS', '直播', '商城'].forEach(function (channel) {
+                var turnover = Number(day && day[channel]) || 0;
+                if (!(turnover > 0)) return;
+                out.push({ date: day.date, channel: channel, turnover: turnover });
+            });
+        });
+        return out;
+    }
     /* 演示：商城、直播已入账佣金 = 当日营业流水 × 10%。POS 平台服务费同样按经营流水的 10% 扣除。 */
     var COMMISSION_RATE = 0.1;
     var POS_PLATFORM_FEE_RATE = 0.1;
@@ -614,7 +631,7 @@
         return rows;
     }
 
-    /* 同一天各渠道合成一条，全部结给贸易商。手动付款、重新冻结各单独成行。 */
+    /* 同一天的 POS、直播、商城合成一条，次日只按这一条结款，一条通道流水。手动付款、重新冻结各单独成行。 */
     function traderDayRows(item) {
         var groups = {};
         var order = [];
