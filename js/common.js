@@ -298,7 +298,8 @@ function resolveOrgSwitchNavigation(prev, next) {
         var aftersalePlatformOnly = {
             'mdm_aftersale_guarantee.html': 1,
             'mdm_aftersale_report.html': 1,
-            'mdm_aftersale_feedback.html': 1
+            'mdm_aftersale_feedback.html': 1,
+            'mdm_aftersale_reconcile.html': 1
         };
         if (nextIsSupplier && aftersalePlatformOnly[pageFile]) {
             return wp.page('mdm_aftersale_ticket.html');

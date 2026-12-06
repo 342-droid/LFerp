@@ -120,12 +120,65 @@
           ],
           status: 'accepted',
           result: '已核对合同，本笔多扣 30 元，将在下一结算周期冲回。',
+          resultImages: [
+            { name: '合同核对.jpg', url: shot('合同核对', '多扣 30 元') }
+          ],
           reviewer: '财务 / caiwu',
           reviewedAt: '2026-11-29 11:20:00',
           createdAt: '2026-11-28 09:31:12'
         }
       ]
     };
+  }
+
+  function copyImages(list) {
+    return (list || []).map(function (img) {
+      return { name: img.name || '图片', url: img.url || '' };
+    }).filter(function (img) {
+      return img.url;
+    }).slice(0, 3);
+  }
+
+  function ensureThread(item) {
+    if (!item) return item;
+    if (item.thread && item.thread.length) return item;
+    var thread = [{
+      role: 'store',
+      text: item.text || '',
+      images: copyImages(item.images),
+      at: item.createdAt || ''
+    }];
+    if (item.result) {
+      thread.push({
+        role: 'official',
+        text: item.result,
+        images: copyImages(item.resultImages),
+        status: item.status === 'rejected' ? 'rejected' : 'accepted',
+        reviewer: item.reviewer || '',
+        at: item.reviewedAt || ''
+      });
+    }
+    item.thread = thread;
+    return item;
+  }
+
+  function attachDemoOfficialImage(item) {
+    if (!item || item.id !== 'YY20261128001') return false;
+    if (item.result !== '已核对合同，本笔多扣 30 元，将在下一结算周期冲回。') return false;
+    var demo = [{ name: '合同核对.jpg', url: shot('合同核对', '多扣 30 元') }];
+    var threadHas = item.thread && item.thread.some(function (msg) {
+      return msg.role === 'official' && msg.images && msg.images.length;
+    });
+    if ((item.resultImages && item.resultImages.length) || threadHas) return false;
+    item.resultImages = demo;
+    if (item.thread) {
+      item.thread.forEach(function (msg) {
+        if (msg.role === 'official' && msg.text === item.result && !(msg.images && msg.images.length)) {
+          msg.images = demo.slice();
+        }
+      });
+    }
+    return true;
   }
 
   function load() {
@@ -136,6 +189,15 @@
         parsed = seed();
         localStorage.setItem(KEY, JSON.stringify(parsed));
       }
+      var changed = false;
+      parsed.cases.forEach(function (item) {
+        if (attachDemoOfficialImage(item)) changed = true;
+        if (!item.thread || !item.thread.length) {
+          ensureThread(item);
+          changed = true;
+        }
+      });
+      if (changed) localStorage.setItem(KEY, JSON.stringify(parsed));
       return parsed;
     } catch (e) {
       return seed();
@@ -197,12 +259,28 @@
       confirmedAt: now,
       lineCount: Number(spec.lineCount) || 0,
       net: Math.round((Number(spec.net) || 0) * 100) / 100,
+      merchantNo: spec.merchantNo || '',
       subjects: (spec.subjects || []).map(function (row) {
         return {
           key: row.key,
           kind: row.kind,
           count: Number(row.count) || 0,
           amount: Math.round((Number(row.amount) || 0) * 100) / 100
+        };
+      }),
+      lines: (spec.lines || []).map(function (row) {
+        return {
+          id: row.id || '',
+          kind: row.kind || '',
+          subject: row.subject || '',
+          title: row.title || '',
+          amount: Math.round((Number(row.amount) || 0) * 100) / 100,
+          orderNo: row.orderNo || '',
+          billNo: row.billNo || '',
+          reason: row.reason || '',
+          contact: row.contact || '',
+          paid: Math.round((Number(row.paid) || 0) * 100) / 100,
+          time: row.time || ''
         };
       })
     });
@@ -226,9 +304,18 @@
         }),
         status: 'pending',
         result: '',
+        resultImages: [],
         reviewer: '',
         reviewedAt: '',
-        createdAt: now
+        createdAt: now,
+        thread: [{
+          role: 'store',
+          text: item.text || '',
+          images: (item.images || []).map(function (img) {
+            return { name: img.name || '图片', url: img.url || '' };
+          }).filter(function (img) { return img.url; }),
+          at: now
+        }]
       });
     });
     save(data);
@@ -239,6 +326,7 @@
     patch = patch || {};
     var status = patch.status === 'rejected' ? 'rejected' : 'accepted';
     var result = String(patch.result || '').trim();
+    var images = copyImages(patch.images);
     if (!result) return { ok: false, message: '请填写处理说明' };
     var data = load();
     var found = null;
@@ -246,11 +334,50 @@
       if (item.id === id) found = item;
     });
     if (!found) return { ok: false, message: '找不到这张异议' };
-    if (found.status !== 'pending') return { ok: false, message: '这张异议已处理' };
+    if (found.status !== 'pending') return { ok: false, message: '这张异议已处理，等门店回复后再处理' };
+    ensureThread(found);
+    var now = formatNow();
+    var reviewer = patch.reviewer || '财务 / caiwu';
+    found.thread.push({
+      role: 'official',
+      text: result,
+      images: images,
+      status: status,
+      reviewer: reviewer,
+      at: now
+    });
     found.status = status;
     found.result = result;
-    found.reviewer = patch.reviewer || '财务 / caiwu';
-    found.reviewedAt = formatNow();
+    found.resultImages = images;
+    found.reviewer = reviewer;
+    found.reviewedAt = now;
+    save(data);
+    return { ok: true, item: found };
+  }
+
+  function replyCase(id, patch) {
+    patch = patch || {};
+    var text = String(patch.text || '').trim();
+    var images = copyImages(patch.images);
+    if (!text) return { ok: false, message: '请填写回复' };
+    var data = load();
+    var found = null;
+    data.cases.forEach(function (item) {
+      if (item.id === id) found = item;
+    });
+    if (!found) return { ok: false, message: '找不到这张异议' };
+    if (found.status === 'pending') return { ok: false, message: '官方处理中，暂不能回复' };
+    ensureThread(found);
+    var now = formatNow();
+    found.thread.push({
+      role: 'store',
+      text: text,
+      images: images,
+      at: now
+    });
+    found.status = 'pending';
+    found.text = text;
+    found.images = images;
     save(data);
     return { ok: true, item: found };
   }
@@ -281,6 +408,7 @@
     getCase: getCase,
     addConfirmedBill: addConfirmedBill,
     reviewCase: reviewCase,
+    replyCase: replyCase,
     h5Demo: h5Demo,
     setH5Demo: setH5Demo,
     visibleBills: visibleBills,

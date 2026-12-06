@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰售后 - 提现对账异议</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-aftersale.css">
+    <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261207-as">
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="../js/mdm-aftersale-supplier-view.js?v=20261207-as"></script>
+    <script src="../js/aftersale-sidebar.js?v=20261207-as"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content">
+            <div class="aftersale-page">
+                <div class="aftersale-page-tabs" id="aftersalePageTabs"></div>
+                <div class="aftersale-page-body">
+                    <div class="aftersale-fb-inner-tabs" role="tablist">
+                        <button type="button" class="is-active" data-rc-tab="bills">对账确认</button>
+                        <button type="button" data-rc-tab="cases">异议处理</button>
+                    </div>
+
+                    <div data-rc-panel="bills">
+                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的提现对账单。某一笔有异议时，由售后在<strong>异议处理</strong>里采纳或驳回。</div>
+                        <div class="mdm-rc-stats" id="rcBillStats"></div>
+                        <section class="search-section">
+                            <form class="search-form" onsubmit="return false;">
+                                <div class="form-group">
+                                    <label>门店/单号:</label>
+                                    <div class="input-wrapper">
+                                        <input id="qBillKeyword" placeholder="门店、对账单号" autocomplete="off">
+                                        <span class="clear-btn">×</span>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-secondary" id="rcBillReset">重置</button>
+                                    <button type="button" class="btn btn-primary" id="rcBillQuery">查询</button>
+                                </div>
+                            </form>
+                        </section>
+                        <section class="table-section">
+                            <div class="table-scroll-container">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>门店</th>
+                                            <th>对账单号</th>
+                                            <th>截止时间</th>
+                                            <th>确认时间</th>
+                                            <th>笔数</th>
+                                            <th>应结净额</th>
+                                            <th>异议</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rcBillBody"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div data-rc-panel="cases" hidden>
+                        <div class="mdm-biz-tip" role="note">门店在丰银宝确认提现对账时提交的<strong>图文异议</strong>在这里处理。说明必填，可以附图。结果回到该门店的对账记录。门店看到结果后还可以继续回复，回复后重新进入待处理。</div>
+                        <section class="search-section">
+                            <form class="search-form" onsubmit="return false;">
+                                <div class="form-group">
+                                    <label>门店/单号:</label>
+                                    <div class="input-wrapper">
+                                        <input id="qKeyword" placeholder="门店、异议单号、对账单号" autocomplete="off">
+                                        <span class="clear-btn">×</span>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>处理状态:</label>
+                                    <select id="qStatus">
+                                        <option value="">全部</option>
+                                        <option value="pending">待处理</option>
+                                        <option value="accepted">已采纳</option>
+                                        <option value="rejected">已驳回</option>
+                                    </select>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-secondary" id="rcReset">重置</button>
+                                    <button type="button" class="btn btn-primary" id="rcQuery">查询</button>
+                                </div>
+                            </form>
+                        </section>
+                        <section class="table-section">
+                            <div class="table-scroll-container">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>异议单号</th>
+                                            <th>门店</th>
+                                            <th>对账单号</th>
+                                            <th>项目</th>
+                                            <th>金额</th>
+                                            <th>图片</th>
+                                            <th>提交时间</th>
+                                            <th>处理状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rcTableBody"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="mdm-rc-drawer" id="rcDrawer" hidden>
+        <div class="mdm-rc-drawer__mask" id="rcMask"></div>
+        <aside class="mdm-rc-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="rcDrawerTitle">
+            <div class="mdm-rc-drawer__head">
+                <div id="rcDrawerTitle">处理异议</div>
+                <button type="button" class="mdm-rc-drawer__x" data-rc-close aria-label="关闭">×</button>
+            </div>
+            <div class="mdm-rc-drawer__body" id="rcDrawerBody"></div>
+            <div class="mdm-rc-drawer__foot" id="rcDrawerFoot"></div>
+        </aside>
+    </div>
+    <div class="mdm-rc-viewer" id="rcViewer" hidden>
+        <img id="rcViewerImg" alt="异议凭证">
+    </div>
+
+    <script src="../js/common.js"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261207-as"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261207-as"></script>
+</body>
+</html>
