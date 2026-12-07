@@ -5976,6 +5976,54 @@
         document.body.appendChild(drawer);
     }
 
+    function billBelongsToStore(bill, store) {
+        var name = String((store && store.name) || '').trim();
+        var code = String((store && store.storeId) || '').trim();
+        if (name && bill.storeName === name) return true;
+        if (code && bill.merchantNo === code) return true;
+        return false;
+    }
+
+    /** 门店档案 · 本店已确认的提现对账单。异议仍由售后处理。 */
+    function panelStoreReconcile(store) {
+        var root = el('div', 'supplier-detail-tab');
+        root.appendChild(sectionTitle('对账确认'));
+        var api = window.StoreReconcileArchive;
+        var bills = api && typeof api.listBills === 'function'
+            ? api.listBills().filter(function (bill) { return billBelongsToStore(bill, store); })
+            : [];
+        if (!bills.length) {
+            root.appendChild(emptyNote('本店还没有已确认的对账单'));
+            return root;
+        }
+        var pending = 0;
+        bills.forEach(function (bill) {
+            (api.casesOf(bill.id) || []).forEach(function (item) {
+                if (item.status === 'pending') pending += 1;
+            });
+        });
+        root.appendChild(summaryBar([
+            ['已确认', String(bills.length) + ' 张'],
+            ['待处理异议', String(pending) + ' 笔']
+        ]));
+        var rows = bills.map(function (bill) {
+            var cases = api.casesOf(bill.id) || [];
+            var pendingN = cases.filter(function (item) { return item.status === 'pending'; }).length;
+            var dispute = !cases.length ? '无异议' : pendingN ? pendingN + ' 笔待处理' : '异议已处理';
+            var net = Number(bill.net) || 0;
+            var netText = (net < 0 ? '-' : '') + '¥' + Math.abs(net).toFixed(2);
+            var cell = dispute;
+            if (cases.length) {
+                var link = el('a', 'erp-link', dispute);
+                link.href = 'mdm_aftersale_reconcile.html?tab=cases&bill=' + encodeURIComponent(bill.billNo || '');
+                cell = { node: link };
+            }
+            return [bill.billNo || '—', bill.cutoff || '—', bill.confirmedAt || '—', String(bill.lineCount || 0), netText, cell];
+        });
+        root.appendChild(dataTable(['对账单号', '截止时间', '确认时间', '笔数', '应结净额', '异议'], rows));
+        return root;
+    }
+
     function openStore(tr) {
         var store = rowToStore(tr);
         if (!store) {
@@ -5999,6 +6047,7 @@
                 'cust',
                 'commission',
                 'comm',
+                'reconcile',
                 'ledger',
                 'bankCards',
                 'prod',
@@ -6013,6 +6062,7 @@
                 '绑定客户',
                 '佣金明细',
                 '账户信息',
+                '对账确认',
                 '账变记录',
                 '银行卡',
                 '商品统计',
@@ -6027,6 +6077,7 @@
                 cust: panelStoreCustomers(),
                 commission: panelStoreCommission(store),
                 comm: panelStoreAccount(store),
+                reconcile: panelStoreReconcile(store),
                 ledger: panelStoreLedger(),
                 bankCards: panelStoreBankCards(),
                 prod: panelCommProdPerf('prod'),

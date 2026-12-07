@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1">
+  <title>对账记录 · 丰银宝</title>
+  <link rel="stylesheet" href="../css/user-app-shell.css">
+  <link rel="stylesheet" href="../css/user-app-store-withdraw.css?v=20261207-due">
+  <link rel="stylesheet" href="../css/user-app-store-reconcile.css?v=20261207-reply">
+</head>
+<body class="user-app-body">
+  <div class="ua-mobile-shell ua-rc-page">
+    <div class="ua-scroll ua-rc-scroll">
+      <header class="ua-rc-nav">
+        <button type="button" class="ua-rc-nav__back" id="rcBack" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h1 class="ua-rc-nav__title" id="rcTitle">对账记录</h1>
+        <span class="ua-rc-nav__side"></span>
+      </header>
+      <div class="ua-rc-body" id="rcBody"></div>
+    </div>
+    <div class="ua-rc-viewer" id="rcViewer" hidden>
+      <img id="rcViewerImg" alt="异议凭证">
+    </div>
+  </div>
+  <script src="../../js/store-reconcile-archive.js?v=20261207-reply"></script>
+  <script src="../js/user-app-store-reconcile.js?v=20261207-reply"></script>
+</body>
+</html>

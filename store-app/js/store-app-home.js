@@ -24,6 +24,10 @@
     window.location.href = '../../user-app/h5/store-wallet.html?from=store-app';
   }
 
+  function goReconcile() {
+    window.location.href = '../../user-app/h5/store-reconcile.html?from=store-app';
+  }
+
   function goBizCenter() {
     if (isSupplierMode()) {
       window.location.href = 'biz-supplier-home.html';
@@ -89,6 +93,10 @@
           }
           if (action === 'wallet') {
             goWallet();
+            return;
+          }
+          if (action === 'reconcile') {
+            goReconcile();
             return;
           }
           if (action === 'bizCenter') {

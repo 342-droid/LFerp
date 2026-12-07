@@ -1,7 +1,443 @@
 {
-  "latestSha": "38d5d50eadfaa4b4dff1745941d2de6acfdfc1c5",
-  "total": 792,
+  "latestSha": "86bf9cc439faf57422cd46259b312e7cf17418ab",
+  "total": 795,
   "days": [
+    {
+      "date": "2026-12-07",
+      "items": [
+        {
+          "sha": "86bf9cc",
+          "type": "feat",
+          "text": "提现按待结款对账，异议改由售后处理",
+          "author": "sisi",
+          "time": "01:37",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_feedback.html",
+              "module": "冷丰售后",
+              "title": "意见反馈"
+            },
+            {
+              "file": "MDM/mdm_aftersale_guarantee.html",
+              "module": "冷丰售后",
+              "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
+              "file": "MDM/mdm_aftersale_refund.html",
+              "module": "冷丰售后",
+              "title": "退款单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_report.html",
+              "module": "冷丰售后",
+              "title": "举报管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_cash_redpack.html",
+              "module": "冷丰WMS",
+              "title": "现金红包审核"
+            },
+            {
+              "file": "MDM/mdm_audit_cash_redpack_manual.html",
+              "module": "冷丰WMS",
+              "title": "派发红包审核"
+            },
+            {
+              "file": "MDM/mdm_audit_coupon.html",
+              "module": "冷丰WMS",
+              "title": "优惠券审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "SCM/basic_settings_order.html",
+              "module": "冷丰WMS",
+              "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-pay-password.html",
+              "module": "",
+              "title": "设置支付密码 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "module": "",
+              "title": "我的钱包 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "对账单只统计待结款；查看明细进全部，行上明细进对应项目；可看到已确认对账单，金额可手改"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "已确认对账单与提现页同版式且不带结算状态；异议和官方图文处理放在单下，门店可继续回复"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "text": "已生成结算单、打款前的金额标为待结款"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "挪到售后独立菜单；对账确认看全部门店已确认单，异议仍由售后处理"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "门店详情新增对账确认，只看本店已确认的对账单"
+            },
+            {
+              "file": null,
+              "text": "售后侧栏增加提现对账，审核中心不再放提现对账异议"
+            }
+          ]
+        },
+        {
+          "sha": "2427f5a",
+          "type": "feat",
+          "text": "异常付款标出档期日期，提现页预填整额",
+          "author": "sisi",
+          "time": "00:11",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "列表增加首次命中日和本档开始日，首次命中日在前；持续未付款样例也按命中等级给出日期；待处置按本档开始日从早到晚排"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "打开页面就带上整额可提现金额，可直接点提现；可提现被提光时补回演示金额"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "items": [
+        {
+          "sha": "3f53891",
+          "type": "feat",
+          "text": "每日付款按天合成一张子单，并补上门店提现对账",
+          "author": "sisi",
+          "time": "22:48",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_cash_redpack.html",
+              "module": "冷丰WMS",
+              "title": "现金红包审核"
+            },
+            {
+              "file": "MDM/mdm_audit_cash_redpack_manual.html",
+              "module": "冷丰WMS",
+              "title": "派发红包审核"
+            },
+            {
+              "file": "MDM/mdm_audit_coupon.html",
+              "module": "冷丰WMS",
+              "title": "优惠券审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "module": "",
+              "title": "我的钱包 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "付款主单不变；每个营业日一张自动扣款子单，POS、直播、商城的还款额汇总在这一张上，次日结这一张，只有一条通道流水；在途还没有通道流水"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情里的每日付款与每日付款列表同一口径"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "工作台: 基础工具增加对账记录"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "提现前先确认科目对账单，异议可填写说明并上传图片"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "已确认的对账单和异议处理结果可在丰银宝查看"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "审核中心可查看并审核门店提交的对账异议"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-04",
       "items": [
@@ -15468,6 +15904,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -25800,6 +26241,11 @@
               "title": "扫一扫 · 用户 APP"
             },
             {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            },
+            {
               "file": "user-app/h5/switch-address.html",
               "module": "",
               "title": "切换门店 · 用户 APP"
@@ -29984,6 +30430,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -32165,6 +32616,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -32513,6 +32969,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -32570,6 +33031,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -34022,6 +34488,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -34065,6 +34536,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -37161,6 +37637,11 @@
               "file": "store-app/h5/biz-order-goods.html",
               "module": "",
               "title": "订单商品明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
             }
           ],
           "global": true,
@@ -39776,6 +40257,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -41071,6 +41557,11 @@
               "file": "user-app/h5/restock.html",
               "module": "",
               "title": "进货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
             }
           ],
           "global": true,
@@ -41361,6 +41852,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -41602,6 +42098,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -43325,6 +43826,11 @@
               "file": "user-app/h5/store-recharge.html",
               "module": "",
               "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
             },
             {
               "file": "user-app/h5/store-wallet.html",
@@ -49503,6 +50009,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -53964,6 +54475,11 @@
               "file": "store-app/h5/biz-order-goods.html",
               "module": "",
               "title": "订单商品明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
             }
           ],
           "notes": [
@@ -54374,6 +54890,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -56642,6 +57163,11 @@
               "title": "充值 · 丰银宝"
             },
             {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
               "file": "user-app/h5/store-wallet.html",
               "module": "",
               "title": "我的钱包 · 丰银宝"
@@ -57991,6 +58517,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -58179,6 +58710,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -59726,6 +60262,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -60025,6 +60566,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -60176,6 +60722,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -61267,6 +61818,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -62732,6 +63288,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -63100,6 +63661,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -64930,6 +65496,11 @@
               "title": "售后保障期管理"
             },
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -64973,6 +65544,11 @@
               "file": "MDM/mdm_aftersale_guarantee.html",
               "module": "冷丰售后",
               "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
