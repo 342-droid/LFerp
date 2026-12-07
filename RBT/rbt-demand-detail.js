@@ -178,16 +178,6 @@
         return cents;
     }
 
-    /* 需求单管理，以及交易单、付款、每日付款、异常付款数据里打开的需求详情，金额栏只留总金额、已发货金额。 */
-    function demandPageAmount() {
-        var file = String(location.pathname || '').split('/').pop().split('?')[0].toLowerCase();
-        return file === 'rbt_demand.html' || file === 'rbt_demand'
-            || file === 'rbt_trade.html' || file === 'rbt_trade'
-            || file === 'rbt_performance.html' || file === 'rbt_performance'
-            || file === 'rbt_daily_fulfill.html' || file === 'rbt_daily_fulfill'
-            || file === 'rbt_risk_abnormal.html' || file === 'rbt_risk_abnormal';
-    }
-
     function packageAmountOf(item) {
         var api = window.RbtDemandData;
         if (api && typeof api.packageAmountOf === 'function') return api.packageAmountOf(item);
@@ -195,7 +185,16 @@
     }
 
     function amountTable(item, performance, manage) {
-        var settled = performance ? settledOf(item) : null;
+        /* 需求单详情与需求单管理一致，只留总金额、已发货金额。付款详情仍展示实付和三方应收。 */
+        if (!performance) {
+            var demandHead = '<tr><th class="is-money">总金额</th><th class="is-money">已发货金额</th></tr>';
+            var demandCells = [money(item && item.amount), money(plainYuan(shippedCents(item)))];
+            var demandBody = '<tr>' + demandCells.map(function (value) {
+                return '<td class="is-money">' + esc(value) + '</td>';
+            }).join('') + '</tr>';
+            return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + demandHead + '</thead><tbody>' + demandBody + '</tbody></table></div>';
+        }
+        var settled = settledOf(item);
         var roles = [
             ['贸易商', 'trader'],
             ['冷丰', 'lengfeng'],
@@ -208,21 +207,7 @@
             money(item && item.serviceFee),
             money(item && item.amount)
         ];
-        if (performance) cells.unshift(money(packageAmountOf(item)));
-        /* 需求单管理进入的详情不展示实付和三方应收。其他入口仍保留。 */
-        if (manage && !settled) {
-            var briefCells = cells;
-            var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">' + feeLabel + '</th><th class="is-money">总金额</th></tr>';
-            /* 需求单页金额栏只留总金额、已发货金额，总金额在前。 */
-            if (demandPageAmount()) {
-                briefHead = '<tr><th class="is-money">总金额</th><th class="is-money">已发货金额</th></tr>';
-                briefCells = [money(item && item.amount), money(plainYuan(shippedCents(item)))];
-            }
-            var briefBody = '<tr>' + briefCells.map(function (value) {
-                return '<td class="is-money">' + esc(value) + '</td>';
-            }).join('') + '</tr>';
-            return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + briefHead + '</thead><tbody>' + briefBody + '</tbody></table></div>';
-        }
+        cells.unshift(money(packageAmountOf(item)));
         cells.push(money(receivableOf(item, 'traderPaid')));
         var head;
         var packHead = performance ? '<th class="is-money" rowspan="2">商品包金额</th>' : '';
