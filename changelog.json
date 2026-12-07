@@ -1,10 +1,128 @@
 {
-  "latestSha": "16f915c92a5afea799d126cbde0ec5cda3263871",
-  "total": 809,
+  "latestSha": "eb4d63894c7343674c40582261bb091dc162b23f",
+  "total": 812,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "eb4d638",
+          "type": "feat",
+          "text": "新建需求单按标准售卖单价换算，并放开三家门店发布",
+          "author": "342-droid",
+          "time": "16:28",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建需求单增加标准售卖单价，选完商品包自动带出；明细可修改时能改标准价和数量，售卖单价按系数自动换算且不能手改"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "text": "三个演示包各留一行可修改、可删除，发布需求时可以改这一行，也可以删除"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "东城、五角场补足额度和需求次数，余杭改为已缴保证金并挂上开业铺货，这三家可以发布需求单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "商品包演示明细与后台一致，每个包最后一行可修改、可删除"
+            }
+          ]
+        },
         {
           "sha": "16f915c",
           "type": "fix",
@@ -495,6 +613,111 @@
             {
               "file": null,
               "text": "需求单审核: 侧栏去掉「RBT审核」入口，页面仍可直接打开看历史记录"
+            }
+          ]
+        },
+        {
+          "sha": "4525d97",
+          "type": "fix",
+          "text": "审核中心侧栏去掉 RBT 审核",
+          "author": "342-droid",
+          "time": "13:10",
+          "pages": [],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "入驻审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "优惠券审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "现金红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "派发红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "需求单审核: 侧栏去掉「RBT审核」入口，页面仍可直接打开看历史记录"
+            }
+          ]
+        },
+        {
+          "sha": "b5b3907",
+          "type": "fix",
+          "text": "各页面需求详情与需求单管理对齐",
+          "author": "342-droid",
+          "time": "13:10",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "打开的需求详情与需求单管理同一套，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "打开需求单时详情与需求单管理一致；付款详情仍保留原有金额栏和每日付款、风险记录"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "打开需求单时详情金额栏改为只留总金额和已发货金额；点付款单仍是付款详情"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "打开的需求详情与需求单管理同一套，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求详情脚本与上述页面统一"
             }
           ]
         },
