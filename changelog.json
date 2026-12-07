@@ -1,10 +1,80 @@
 {
-  "latestSha": "60a22bcf022175a866cb0f450dfbf598146f97d0",
-  "total": 798,
+  "latestSha": "5e8d83397fbb7604ceeab269eea53009464e4117",
+  "total": 799,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "5e8d833",
+          "type": "fix",
+          "text": "各页面需求详情与需求单管理对齐",
+          "author": "342-droid",
+          "time": "13:05",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "需求详情改为和需求单管理同一套脚本，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "打开需求单时详情与需求单管理一致；付款详情仍保留原有金额栏和每日付款、风险记录"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "打开需求单时详情与需求单管理一致；点付款单仍是付款详情"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            }
+          ]
+        },
         {
           "sha": "60a22bc",
           "type": "fix",

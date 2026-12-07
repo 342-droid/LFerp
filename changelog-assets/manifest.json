@@ -5760,6 +5760,41 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "5e8d833|MDM/mdm_audit_rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_daily_fulfill.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "5e8d833|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
   "60a22bc|MDM/mdm_audit_rbt_demand.html": {
     "before": "changelog-assets/60a22bc/MDM__mdm_audit_rbt_demand.html.before.jpg",
     "after": "changelog-assets/60a22bc/MDM__mdm_audit_rbt_demand.html.after.jpg",
