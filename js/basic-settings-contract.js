@@ -3727,7 +3727,8 @@
 
   /* 档案启停：按签署主体关联任务，生成预览清单（不改库） */
   function archiveContractPlan(entity, mode) {
-    if (!entity || ['store', 'supplier', 'party'].indexOf(entity.kind) < 0) return [];
+    /* 主体没有合同内容，停用清单只针对门店、供应商 */
+    if (!entity || ['store', 'supplier'].indexOf(entity.kind) < 0) return [];
     var partyIds = state.parties.filter(function (p) {
       return p.archiveId === entity.id || p.subjectId === entity.id || p.id === entity.id || p.name === entity.name;
     }).map(function (p) { return p.id; });

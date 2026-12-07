@@ -1629,9 +1629,12 @@
             if (window.MdmArchiveEnableDisable) {
                 var serviceOff = window.MdmArchiveEnableDisable.isStoreDisabledByMeta({id: meta.storeId, name: meta.name});
                 var statusOff = serviceOff || meta.storeStatus === '停用' || meta.storeStatus === '已冻结';
-                html += isDefault && !statusOff
-                    ? ' <a href="#" class="mdm-store-service-toggle is-locked" title="系统默认门店不允许停用，请先更换默认门店">停用</a>'
-                    : ' <a href="#" class="mdm-store-service-toggle">' + (statusOff ? '启用' : '停用') + '</a>';
+                /* 停用后不可再启用：已停用门店不展示「启用」链接 */
+                if (isDefault && !statusOff) {
+                    html += ' <a href="#" class="mdm-store-service-toggle is-locked" title="系统默认门店不允许停用，请先更换默认门店">停用</a>';
+                } else if (!statusOff) {
+                    html += ' <a href="#" class="mdm-store-service-toggle">停用</a>';
+                }
                 var statusTd = tr.querySelectorAll('td')[STORE_COL.status];
                 var statusSpan = statusTd && statusTd.querySelector('.status');
                 if (statusSpan) {
@@ -1641,7 +1644,7 @@
                 var badge = tr.querySelector('.mdm-service-status');
                 if (badge) badge.remove();
             } else if (meta.storeStatus === '停用' || meta.storeStatus === '已冻结') {
-                html += '<a href="#" class="mdm-store-disable">启用</a>';
+                /* 停用后不可再启用，不展示操作链接 */
             } else if (meta.storeStatus === '启用' || meta.storeStatus === '已启用') {
                 html += isDefault
                     ? '<a href="#" class="mdm-store-disable is-locked" title="系统默认门店不允许停用，请先更换默认门店">停用</a>'
@@ -1734,6 +1737,7 @@
         var api = window.MdmArchiveEnableDisable;
         var off = (api && api.isStoreDisabledByMeta({ id: meta.storeId, name: meta.name })) ||
             normalizeStoreArchiveStatus(meta.storeStatus) === '停用';
+        if (off) return showToast('门店停用后不可再启用', 'error');
         /* 保留 sisi 仓库可用性预检：启用门店前配送仓须可用 */
         function enableAllowed() {
             if (!api) return true;

@@ -138,7 +138,7 @@
     s.requests.forEach(function(r){
       if(!/^ED-DEMO-/.test(r.id) || r.review!=='pending' || r.contractPlanAt || (r.contractPlan && r.contractPlan.length))return;
       var e=s.entities[r.entityKey];
-      if(!e || ['store','supplier','party'].indexOf(e.kind)<0)return;
+      if(!e || ['store','supplier'].indexOf(e.kind)<0)return;
       try{r.contractPlan=contractPlan(e,r.mode);r.contractPlanAt=r.createdAt;changed=true;}catch(ignore){}
     });
     return changed;
@@ -150,15 +150,42 @@
     e.disabled=false;
     return true;
   }
-  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s), c=healDefaultStore(s); if(a||b||c)save(s);return s;}
+  /* 停用后不可再启用：清理历史残留的启用申请（只保留停用申请记录） */
+  function purgeEnableRequests(s) {
+    var kept=[], changed=false;
+    s.requests.forEach(function(r){
+      if(r.mode!=='enable'){kept.push(r);return;}
+      changed=true;
+      /* 删除前把仍处于停用的实际状态写回 legacy，避免无在途申请时被重算为启用 */
+      var e=s.entities[r.entityKey];
+      if(e && e.disabled){try{syncLegacy(e);}catch(ignore){}}
+    });
+    s.requests=kept;
+    return changed;
+  }
+  /* 主体没有合同内容：清掉历史申请中残留的主体合同快照，避免仍展示合同信息 */
+  function purgePartyContracts(s) {
+    var changed=false;
+    s.requests.forEach(function(r){
+      if(r.kind!=='party')return;
+      if((r.contractPlan&&r.contractPlan.length)||(r.reviewedContractPlan&&r.reviewedContractPlan.length)||(r.contracts&&r.contracts.length)||r.contractError){
+        r.contractPlan=[];r.reviewedContractPlan=[];r.contracts=[];r.contractError='';changed=true;
+      }
+    });
+    return changed;
+  }
+  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s), c=healDefaultStore(s), d=purgeEnableRequests(s), f=purgePartyContracts(s); if(a||b||c||d||f)save(s);return s;}
   function pending(s,k) {return s.requests.find(function(r){return r.entityKey===k && (r.review==='pending' || r.execution==='running' || r.execution==='failed');});}
+  /* 主体没有合同内容：合同清单只按门店、供应商关联合同计算 */
   function contractPlan(e,mode){
-    if(!e || ['store','supplier','party'].indexOf(e.kind)<0)return [];
+    if(!e || ['store','supplier'].indexOf(e.kind)<0)return [];
     if(!g.LfContract || !g.LfContract.previewArchiveChange)throw Error('合同状态读取失败，请稍后重试');
     return g.LfContract.previewArchiveChange(e,mode);
   }
   function contractRevision(plan){return JSON.stringify(plan.map(function(c){return [c.id,c.beforeStatus,c.beforeLabel,c.action,c.abolishTaskId,c.abolishStatus];}));}
   function submit(k,mode,reason) {
+    /* 业务伙伴停用后不可再启用：启用申请入口已删除，提交层同样拦截 */
+    if(mode==='enable')throw Error('已停用的档案不可再启用');
     var s=refresh(), e=s.entities[k];
     if(pending(s,k))throw Error('存在待审核或待处理申请，请先查看申请详情');
     if(!reason.trim())throw Error('请填写申请原因');
@@ -197,7 +224,7 @@
       stateKeys.forEach(function(k,i){try{if(prior[i]===null)localStorage.removeItem(k);else localStorage.setItem(k,prior[i]);}catch(ignore){}});
       r.execution='failed';r.latestBlocks=['状态保存或同步失败：'+err.message];r.logs.push({at:now(),text:r.latestBlocks[0]});return;
     }
-    if(e.disabled && ['store','supplier','party'].includes(e.kind)){
+    if(e.disabled && ['store','supplier'].includes(e.kind)){
       try{
         if(!g.LfContract || !g.LfContract.deactivateArchive)throw Error('合同服务未就绪');
         r.contracts=g.LfContract.deactivateArchive(e,r.id);r.contractError='';

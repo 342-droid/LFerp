@@ -19,24 +19,6 @@ window.MdmEnableDisableRequestSeed = [
     logs: [{ at: '2026-12-04 09:18:00', text: '运营人员提交停用申请，对象状态保持不变' }]
   },
   {
-    id: 'ED-DEMO-STORE-ENABLE',
-    entityKey: 'store:BJS00001',
-    kind: 'store',
-    name: '测试通知',
-    entityId: 'BJS00001',
-    mode: 'enable',
-    reason: '演示：恢复门店营业，启用待审核',
-    applicant: '运营人员',
-    createdAt: '2026-12-04 09:12:00',
-    assigned: '档案审核员',
-    review: 'pending',
-    execution: 'none',
-    contracts: [],
-    contractPlan: [],
-    snapshot: { disabled: true, blocks: [] },
-    logs: [{ at: '2026-12-04 09:12:00', text: '运营人员提交启用申请，对象状态保持不变' }]
-  },
-  {
     id: 'ED-DEMO-WH-DISABLE',
     entityKey: 'warehouse:WH005',
     kind: 'warehouse',
@@ -53,24 +35,6 @@ window.MdmEnableDisableRequestSeed = [
     contractPlan: [],
     snapshot: { disabled: false, blocks: [] },
     logs: [{ at: '2026-12-04 09:05:00', text: '运营人员提交停用申请，对象状态保持不变' }]
-  },
-  {
-    id: 'ED-DEMO-PARTY-ENABLE',
-    entityKey: 'party:STORE-SUB-003',
-    kind: 'party',
-    name: '张江快闪店',
-    entityId: 'STORE-SUB-003',
-    mode: 'enable',
-    reason: '演示：主体启用须由主体审核员处理',
-    applicant: '运营人员',
-    createdAt: '2026-12-04 08:56:00',
-    assigned: '主体审核员',
-    review: 'pending',
-    execution: 'none',
-    contracts: [],
-    contractPlan: [],
-    snapshot: { disabled: true, blocks: [] },
-    logs: [{ at: '2026-12-04 08:56:00', text: '运营人员提交启用申请，对象状态保持不变' }]
   },
   {
     id: 'ED-DEMO-PARTY-DISABLE',
@@ -169,34 +133,6 @@ window.MdmEnableDisableRequestSeed = [
       { at: '2026-12-02 11:30:00', text: '执行成功，实际状态变更为停用' }
     ]
   },
-  {
-    id: 'ED-DEMO-WH-CLOSED',
-    entityKey: 'warehouse:WH-ONS-88303',
-    kind: 'warehouse',
-    name: '合作仓-苏州',
-    entityId: 'WH-ONS-88303',
-    mode: 'enable',
-    reason: '演示：执行失败后结束申请',
-    applicant: '运营人员',
-    createdAt: '2026-12-01 10:00:00',
-    assigned: '档案审核员',
-    review: 'approved',
-    execution: 'closed',
-    reviewer: '档案审核员',
-    reviewedAt: '2026-12-01 10:20:00',
-    note: '',
-    checkedAt: '2026-12-01 10:20:00',
-    latestBlocks: ['检查失败或结果未知，请稍后重试'],
-    contracts: [],
-    contractPlan: [],
-    snapshot: { disabled: true, blocks: [] },
-    logs: [
-      { at: '2026-12-01 10:00:00', text: '运营人员提交启用申请，对象状态保持不变' },
-      { at: '2026-12-01 10:20:00', text: '档案审核员审核通过' },
-      { at: '2026-12-01 10:20:00', text: '执行失败：检查失败或结果未知，请稍后重试' },
-      { at: '2026-12-01 10:35:00', text: '档案审核员结束失败申请，实际状态保持不变' }
-    ]
-  }
 ];
 window.MdmEnableDisableSeed = [
   {

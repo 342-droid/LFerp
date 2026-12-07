@@ -67,7 +67,8 @@ class PageManager {
         const st = String(statusVal ?? '').trim();
         const verb = this.config.disableToggleVerb || 'stopNormal';
         if (verb === 'enableStop') {
-            return st === '停用' ? '启用' : '停用';
+            /* 停用后不可再启用：已停用时不给出切换文案 */
+            return st === '停用' ? '' : '停用';
         }
         if (verb === 'openClose') {
             return st === '禁用' ? '开启' : '禁用';

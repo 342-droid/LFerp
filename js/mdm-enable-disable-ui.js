@@ -22,11 +22,13 @@
     if(mode==='enable')return e.kind==='party'?['启用主体后，关联档案仍保持停用，需分别申请启用','已关闭订单和已撤销、作废合同不会自动恢复']:e.kind==='warehouse'?['恢复本仓作业能力，不自动启用关联门店']:['恢复新业务，仍受当前商品、仓库及合同规则约束','不自动恢复已关闭订单、已撤销或作废的合同；门店不自动切回已转走用户'];
     if(e.kind==='store')return ['停止新零售、代采、直播及扫码进店；工作台不可开直播和进货','已付订单继续履约，核销、合法售后、充值和提现保留','待支付自提单在执行成功后关闭；已发起支付的成功订单继续履约','关联仓库不自动停用；未签完合同撤销，已签完合同发起作废'];
     if(e.kind==='supplier')return ['停止承接新供货业务，历史订单仍可发货和处理责任内售后','结算、退款和合同查看保留；未签完合同撤销，已签完合同发起作废'];
-    if(e.kind==='party')return ['主体停用后不能新建或启用关联档案','待审核期间任一关联档案重新启用或新增启用档案，本申请自动驳回','主体停用执行成功后，未签完合同撤销，已签完合同发起作废'];
+    if(e.kind==='party')return ['主体停用后不能新建或启用关联档案','待审核期间任一关联档案重新启用或新增启用档案，本申请自动驳回'];
     return ['执行前重新检查全部库存、引用、作业与义务；等待审核期间仍可产生业务','停用后本仓禁止出入库、调拨、波次等库存变更，历史数据只读','不自动停用门店；档案和仓储同步失败将在审核详情记录'];
   }
   function request(k){
     var s=api.load(),e=s.entities[k],p=api.pending(s,k);if(!e)return;
+    /* 停用后不可再启用：已停用对象不再发起启用申请 */
+    if(e.disabled){if(g.showToast)g.showToast('已停用的档案不可再启用','warning');return;}
     if(p){if(g.showToast)g.showToast('已有'+verb(p)+'申请（'+status(p)+'），请到审核中心查看','warning');return;}
     var mode=e.disabled?'enable':'disable',v=mode==='enable'?'启用':'停用',blocks=api.precheck(s,e,mode);
     var body='<p>'+esc(api.labels[e.kind]+'「'+e.name+'」（'+e.id+'）')+'</p>';
@@ -43,6 +45,8 @@
   function contractStatus(code){return ({sign_progress:'签署中',sign_completed:'已完成',overdue:'已逾期',cancelled:'已撤销',terminated:'已终止',voiding:'作废中',voided:'已作废',draft:'待签准备',wait_auth:'待对方授权'})[code]||code||'未留存';}
   function contractLink(id,label){return '<a href="../SCM/basic_settings_contract_task_detail.html?id='+encodeURIComponent(id)+'">'+esc(label||id)+'</a>';}
   function contractRows(e,r){
+    /* 主体没有合同内容，不展示合同清单 */
+    if(r.kind==='party')return {revision:api.contractRevision([]),html:''};
     var live;
     try{live=api.contractPlan(e,r.mode);}catch(error){return {error:error.message,html:'<div class="ed-alert ed-alert--error">'+esc(error.message)+'，无法核对本次合同变更内容。请刷新详情后重试。</div>'};}
     var snapshot=r.contractPlan||[], reviewed=r.reviewedContractPlan, results=r.contracts||[];
@@ -89,7 +93,7 @@
     if(r.review==='pending'&&current.length)body+='<div class="ed-alert ed-alert--error">当前存在阻断项，审核通过后执行将失败：'+list(current)+'</div>';
     if(e.kind==='party'){body+='<h3>全部关联档案</h3>'+list(api.related(s,e).map(function(x){return (api.labels[x.kind]||x.kind)+'：'+x.name+'（'+x.id+'） · '+(x.disabled?'停用':'启用');}));}
     var contractView=contractRows(e,r);
-    body+='<h3>合同状态变更审核</h3>'+contractView.html+'<h3>流转记录</h3>'+r.logs.map(function(l){return '<div class="ed-log"><time>'+esc(l.at)+'</time>'+esc(l.text)+'</div>';}).join('');
+    body+=(contractView.html?'<h3>合同状态变更审核</h3>'+contractView.html:'')+'<h3>流转记录</h3>'+r.logs.map(function(l){return '<div class="ed-log"><time>'+esc(l.at)+'</time>'+esc(l.text)+'</div>';}).join('');
     if(can&&r.review==='pending')body+='<label for="edReviewNote">审核意见（驳回必填）</label><textarea id="edReviewNote" maxlength="500"></textarea>';
     if(can&&(r.review==='pending'||r.execution==='failed'))body+='<details class="ed-scenario"><summary>演示场景</summary><p class="ed-muted">用于查看提交后业务变化产生的复检结果。</p><select id="edScenario"><option value="clear">清除本次模拟阻断</option><option value="unknown">检查失败</option>'+(e.kind==='warehouse'?'<option value="stock">新增实物库存</option><option value="sync">仓储状态同步失败</option>':'')+(e.kind==='store'?'<option value="rbf">新增进行中的 RBF 业务</option>':'')+'</select><button class="btn btn-secondary" id="edApplyScenario" style="margin-top:8px">应用场景</button></details>';
     var buttons='<button class="btn btn-secondary" data-close>关闭</button>';
@@ -131,9 +135,13 @@
     document.querySelectorAll('#tableBody tr').forEach(function(row){var c=cells(row),k=row.dataset.edEntity;if(!k&&c[0])k=kind+':'+c[0].textContent.trim();var e=s.entities[k];if(!e)return;
       var action=row.querySelector('.action-links')||c[c.length-1];if(!action)return;
       if(['store','warehouse','supplier','party'].includes(kind)){
+        /* 停用后不可再启用：已停用行不展示启停操作链接 */
+        if(e.disabled){action.querySelectorAll('.ed-toggle,.mdm-store-service-toggle,.mdm-store-disable,.mdm-disable-toggle,.disable-btn').forEach(function(x){x.remove();});}
+        else{
         var toggle=action.querySelector('.ed-toggle')||action.querySelector('.mdm-store-service-toggle,.mdm-store-disable,.mdm-disable-toggle,.disable-btn');
         if(!toggle){toggle=document.createElement('a');toggle.href='#';action.appendChild(toggle);}
-        toggle.className='ed-toggle';toggle.dataset.edKey=k;var text=e.disabled?'启用':'停用';if(toggle.textContent!==text)toggle.textContent=text;
+        toggle.className='ed-toggle';toggle.dataset.edKey=k;if(toggle.textContent!=='停用')toggle.textContent='停用';
+        }
         action.querySelectorAll('.ed-application-link').forEach(function(link){link.remove();});
       }
       var index=kind==='store'?14:kind==='warehouse'?11:kind==='supplier'?16:kind==='party'?9:-1;
