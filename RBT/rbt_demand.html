@@ -44,6 +44,17 @@
             background: transparent;
             cursor: not-allowed;
         }
+        .rbt-ratio-pending {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 4px;
+            background: #fff7e6;
+            color: #d46b08;
+            font-size: 12px;
+            line-height: 22px;
+        }
         .rbt-store-log { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rbt-store-log th,
         .rbt-store-log td {
@@ -373,6 +384,7 @@
                     </template>
                     <template v-slot:[slots.repayperiod]="{row,elSize}">
                         <div v-if="hasRatio(row) || canEditRatio(row)" class="rbt-demand-ops">
+                            <span v-if="pendingRatioText(row)" class="rbt-ratio-pending">{{ pendingRatioText(row) }}</span>
                             <el-button v-if="hasRatio(row)" :size="elSize" text type="primary" @click="openRatio(row)">详情</el-button>
                             <el-button v-if="canEditRatio(row)" :size="elSize" text type="primary" @click="openEditRatio(row)">改比例</el-button>
                         </div>
@@ -421,7 +433,7 @@
                 </el-dialog>
                 <el-dialog v-model="createOpen" title="新建需求单" width="1080px" append-to-body :close-on-click-modal="false">
                     <div class="rbt-create-demand">
-                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品金额</strong>占用额度，发布后直接进入待接单。</div>
+                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品包金额</strong>占用额度，发布后直接进入待接单。</div>
                         <div class="rbt-create-block">
                             <h3>门店</h3>
                             <div class="rbt-create-field">
@@ -483,8 +495,8 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <p class="rbt-create-note">售卖单价 = 商品包标准售卖单价 ×（1 + 门店系数 − 贸易商系数），四舍五入到分。例如门店系数 1.20、贸易商系数 1.08，就乘 1.12。商品金额和售卖金额按这个单价计算。总金额 = 商品金额 × 贸易商系数，服务费 = 总金额 − 商品金额。</p>
-                            <p class="rbt-create-sum">共 <b>{{ createView.kind }}</b> 种，<b>{{ createView.piece }}</b> 件，商品金额 <b>{{ createView.skuAmount }}</b></p>
+                            <p class="rbt-create-note">商品包标准售卖单价 ×（1 + 门店系数 − 贸易商系数）× 贸易商系数</p>
+                            <p class="rbt-create-sum">共 <b>{{ createView.kind }}</b> 种，<b>{{ createView.piece }}</b> 件</p>
                         </div>
                         <div class="rbt-create-block">
                             <h3>结算</h3>
@@ -510,8 +522,6 @@
                                 </select>
                                 <div v-else class="rbt-create-plain">{{ createView.periods[0] ? createView.periods[0] + '期' : '—' }}</div>
                             </div>
-                            <div class="rbt-create-field"><span>商品金额</span><div class="rbt-create-plain is-money">{{ createView.goods }}</div></div>
-                            <div class="rbt-create-field"><span>服务费</span><div class="rbt-create-plain">{{ createView.fee }}</div></div>
                             <div class="rbt-create-field"><span>总金额</span><div class="rbt-create-plain">{{ createView.total }}</div></div>
                             <p v-if="createView.settleTip" class="rbt-create-warn">{{ createView.settleTip }}</p>
                         </div>
@@ -530,16 +540,16 @@
     <script src="../js/basic-settings-contract.js?v=20261128-rbt-auto"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="../js/mdm-product-catalog-store.js"></script>
-    <script src="../js/business-tag-prototype-store.js"></script>
-    <script src="rbt-store-data.js"></script>
-    <script src="rbt-settle-ratio.js?v=20261128-ratio-node"></script>
+    <script src="../js/business-tag-prototype-store.js?v=20261202-publish-stores"></script>
+    <script src="rbt-store-data.js?v=20261202-publish-stores"></script>
+    <script src="rbt-settle-ratio.js?v=20261201-ratio-edit-history2"></script>
     <script src="rbt-product-package.js"></script>
-    <script src="rbt-installment.js"></script>
-    <script src="rbt-demand-data.js?v=20261202-packamt"></script>
+    <script src="rbt-installment.js?v=20261202-open-stock-ceiling"></script>
+    <script src="rbt-demand-data.js?v=20261203-packamt"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261204-grade-ticket"></script>
+    <script src="rbt-demand-detail.js?v=20261203-packamt"></script>
     <script src="rbt-trade-detail.js"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
-    <script src="rbt-demand-list.js?v=20261128-rbt-auto"></script>
+    <script src="rbt-demand-list.js?v=20261202-sale-price-trader"></script>
 </body>
 </html>
