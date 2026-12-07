@@ -51,7 +51,7 @@
     if(!plan)plan=results.length?results.map(function(c){return Object.assign({},c,{beforeStatus:c.beforeStatus||'',beforeLabel:c.beforeLabel||'历史未留存',targetLabel:contractStatus(c.status),actionLabel:c.actionLabel||'历史未留存'});}):live;
     var html='';
     if(r.kind==='warehouse')return {revision:api.contractRevision(live),html:'<p class="ed-muted">本次仓库启停不涉及合同状态变更。</p>'};
-    if(r.mode==='disable')html+='<div class="ed-alert">本次停用审批包含关联合同处置：未签完的撤销，已签完的发起作废。解除协议签完后，原合同才变为已作废。'+(r.review==='pending'?'点击“通过”即同意按下列清单处理；停用执行失败或审核驳回时不执行合同变更。':'')+'</div>';
+    if(r.mode==='disable')html+='<div class="ed-alert">本次停用审批包含关联合同处置：未完成签署的撤销；已完成的按合同管理的作废流程处理——新建「解除协议 · 原合同名称」（签署中），原合同先变为作废中，原签署方签完解除协议后，原合同才变为已作废。'+(r.review==='pending'?'点击“通过”即同意按下列清单处理；停用执行失败或审核驳回时不执行合同变更。':'')+'</div>';
     else html+='<p>本次启用不自动恢复、作废或撤销合同，以下关联合同保留当前状态。</p>';
     if(historyMissing)html+='<p class="ed-muted">历史申请未留存提交时合同快照；当前合同状态与历史审核内容分别展示，缺失项标为“未留存”。</p>';
     if(!plan.length)html+='<p class="ed-muted">'+(r.review==='pending'?'当前未查到关联合同，本次无合同状态变更。':'本次审核未涉及关联合同状态变更。')+'</p>';
@@ -59,10 +59,11 @@
       html+='<p class="ed-contract-summary">关联合同 '+plan.length+' 项；'+(r.mode==='disable'?'撤销 '+plan.filter(function(c){return c.action==='cancel';}).length+' 项，发起作废 '+plan.filter(function(c){return c.action==='abolish';}).length+' 项。':'本次变更 0 项。')+'</p>';
       html+='<div class="ed-contract-table-wrap"><table class="table ed-contract-table"><thead><tr><th>合同任务／名称</th><th>申请时状态</th><th>当前状态</th><th>本次审核操作</th><th>目标状态</th></tr></thead><tbody>'+plan.map(function(c){
         var submitted=snapshot.find(function(x){return x.id===c.id;}), current=live.find(function(x){return x.id===c.id;});
-        var changed=submitted&&current&&submitted.beforeStatus!==current.beforeStatus;
+        /* 仅待审核时比对：审核通过后合同状态是本次处置造成的，不再算「较申请时变化」 */
+        var changed=r.review==='pending'&&submitted&&current&&submitted.beforeStatus!==current.beforeStatus;
         var from=submitted?submitted.beforeLabel:(historyMissing?'未留存':'新增关联');
         var actual=current?current.beforeLabel:'无法读取';
-        return '<tr><td>'+contractLink(c.id,c.id)+'<div>'+esc(c.name)+'</div></td><td>'+esc(from)+'</td><td>'+esc(actual)+(changed?'<div class="ed-contract-changed">较申请时变化</div>':'')+'</td><td>'+esc(c.actionLabel||'未留存')+'</td><td>'+esc(r.review==='rejected'?'未执行（已驳回）':c.targetLabel||'未留存')+(c.action==='abolish'?'<div class="ed-muted">解除协议签完后已作废</div>':'')+'</td></tr>';
+        return '<tr><td>'+contractLink(c.id,c.id)+'<div>'+esc(c.name)+'</div></td><td>'+esc(from)+'</td><td>'+esc(actual)+(changed?'<div class="ed-contract-changed">较申请时变化</div>':'')+'</td><td>'+esc(c.actionLabel||'未留存')+'</td><td>'+esc(r.review==='rejected'?'未执行（已驳回）':c.targetLabel||'未留存')+(c.action==='abolish'?'<div class="ed-muted">原签署方签完「解除协议」后，原合同才变为已作废</div>':'')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
     }
     if(r.contractReviewedAt)html+='<p class="ed-muted">合同清单审核人：'+esc(r.reviewer)+'；核对时间：'+esc(r.contractReviewedAt)+'</p>';

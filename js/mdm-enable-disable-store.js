@@ -5,7 +5,7 @@
   var ENT_KEY = KEY + '__entities';
   var REQ_KEY = KEY + '__requests';
   var META_KEY = KEY + '__meta';
-  var REQUEST_SEED_VERSION = 1;
+  var REQUEST_SEED_VERSION = 2;
   var labels = {store:'门店', warehouse:'仓库', supplier:'供应商', party:'主体', trader:'贸易商', provider:'服务商', carrier:'承运商', live_room:'直播间'};
   function read(key, fallback) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   function now() { return new Date().toLocaleString('sv-SE', {timeZone:'Asia/Shanghai'}); }
@@ -91,7 +91,8 @@
     }
     if(e.kind==='party') related(s,e).filter(function(x){return !x.disabled;}).forEach(function(x){blocks.push((labels[x.kind]||x.kind)+'「'+x.name+'」（'+x.id+'）仍为启用状态'+(['trader','provider'].includes(x.kind)?'，本期无停用入口':''));});
     if(e.kind==='store') {
-      var def=read('mdm_system_default_store_v1',{});
+      /* 未手动设置时，演示数据的系统默认门店为 HGH00002（与用户 APP 兜底默认店一致），同样不允许停用 */
+      var def=(g.MdmSystemDefaultStore && g.MdmSystemDefaultStore.readEffectiveDefault)?g.MdmSystemDefaultStore.readEffectiveDefault():(read('mdm_system_default_store_v1',null)||{storeId:'HGH00002'});
       if(def && def.storeId===e.id) blocks.push('系统默认门店不允许停用，请先更换默认门店');
       activeDemands(e).forEach(function(r){blocks.push('RBF 需求单 '+r.code+'：'+r.status+'，须先完成或关闭相关业务');});
       if(Number(a['data-rbf-active']||0)>0) blocks.push('存在进行中的 RBF 需求单／履行／付款业务');
@@ -126,7 +127,19 @@
     });
     return changed;
   }
-  function refresh() {var s=load(); if(autoReject(s))save(s);return s;}
+  /* 演示种子申请没有提交时的合同快照：合同服务就绪后补一份，避免「申请时状态」被当成新增关联 */
+  function backfillSeedContractPlans(s) {
+    if(!g.LfContract || !g.LfContract.previewArchiveChange)return false;
+    var changed=false;
+    s.requests.forEach(function(r){
+      if(!/^ED-DEMO-/.test(r.id) || r.review!=='pending' || r.contractPlanAt || (r.contractPlan && r.contractPlan.length))return;
+      var e=s.entities[r.entityKey];
+      if(!e || ['store','supplier','party'].indexOf(e.kind)<0)return;
+      try{r.contractPlan=contractPlan(e,r.mode);r.contractPlanAt=r.createdAt;changed=true;}catch(ignore){}
+    });
+    return changed;
+  }
+  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s); if(a||b)save(s);return s;}
   function pending(s,k) {return s.requests.find(function(r){return r.entityKey===k && (r.review==='pending' || r.execution==='running' || r.execution==='failed');});}
   function contractPlan(e,mode){
     if(!e || ['store','supplier','party'].indexOf(e.kind)<0)return [];

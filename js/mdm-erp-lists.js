@@ -1469,9 +1469,9 @@
         '系统默认门店会作为自然流量用户的默认门店，避免造成分佣资损，请设置冷丰主体下的门店';
 
     function readSystemDefaultStore() {
-        return window.MdmSystemDefaultStore && typeof window.MdmSystemDefaultStore.readDefault === 'function'
-            ? window.MdmSystemDefaultStore.readDefault()
-            : null;
+        var api = window.MdmSystemDefaultStore;
+        if (api && typeof api.readEffectiveDefault === 'function') return api.readEffectiveDefault();
+        return api && typeof api.readDefault === 'function' ? api.readDefault() : null;
     }
 
     function writeSystemDefaultStore(store) {

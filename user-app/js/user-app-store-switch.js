@@ -1048,6 +1048,16 @@
     return SCAN_PREFIX + String(storeId || fallbackDefaultStore().id);
   }
 
+  /**
+   * 当前是否停留在系统默认门店（线上店）。
+   * 线上店不支持自提：自然流量绑定、或原门店停用后兜底切换，都会落在这里。
+   * 未绑定过门店的新用户按「自动绑定默认店」处理，同样视为线上店。
+   */
+  function isCurrentSystemDefault() {
+    var store = resolveCurrentStore(readBind());
+    return !!(store && isSystemDefaultId(store.id));
+  }
+
   global.UaStoreSwitch = {
     CATALOG: CATALOG,
     SCAN_PREFIX: SCAN_PREFIX,
@@ -1058,6 +1068,8 @@
     getSystemDefaultStore: getSystemDefaultStore,
     resolveCurrentStore: resolveCurrentStore,
     isStoreDisabled: isStoreDisabled,
+    isCurrentSystemDefault: isCurrentSystemDefault,
+    scanHref: scanHref,
     readBind: readBind,
     markVisited: markVisited,
     parseScanPayload: parseScanPayload,

@@ -1293,6 +1293,7 @@
   function ensureCart() {
     var cart = readCart();
     if (cart && Array.isArray(cart.items) && cart.items.length) {
+      purgeOnlineStorePickup(cart);
       normalizeCartItems(cart);
       return ensureRestockDemoLine(cart);
     }
@@ -1313,6 +1314,8 @@
       ];
     }
     normalizeCartItems(cart);
+    purgeOnlineStorePickup(cart);
+    if (!cart.items.length) return cart; /* 种子全被移除时不再写回，避免角标刷新反复重建 */
     writeCart(cart);
     return ensureRestockDemoLine(cart);
   }
@@ -2123,10 +2126,104 @@
     return true;
   }
 
+  /* ============ 线上店（系统默认门店）不支持自提 ============
+   * 用户当前门店是系统默认门店时，只能买快递商品：
+   * - 商城 / 分类 / 搜索 / 详情：自提商品不展示
+   * - 加购：自提商品拦截提示
+   * - 购物车：自提商品自动移除，并提示可扫码进店
+   * - 确认订单：含自提商品则整单拦截，关闭后回购物车 */
+  var ONLINE_PICKUP_PURGED_KEY = 'ua_online_pickup_purged_v1';
+  var ONLINE_PICKUP_BLOCKED_KEY = 'ua_online_pickup_blocked_v1';
+  var suppressPickupPurge = false;
+  var ONLINE_PICKUP_TITLE = '线上店暂不支持自提';
+  var ONLINE_PICKUP_TIP = '当前为线上店，仅支持快递到家商品。如需购买自提商品，请扫码进入线下门店。';
+
+  function onlineStoreBlocksPickup() {
+    var api = global.UaStoreSwitch;
+    if (!api || typeof api.isCurrentSystemDefault !== 'function') return false;
+    try {
+      return !!api.isCurrentSystemDefault();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isPickupBlockedProduct(p) {
+    return !!p && getProductFulfillType(p) === 'pickup' && onlineStoreBlocksPickup();
+  }
+
+  function isPickupBlockedLine(item) {
+    return !!item && lineFulfillType(item) === 'pickup' && onlineStoreBlocksPickup();
+  }
+
+  /** 购物车里的自提商品在线上店下直接移除（只写本地存储，不触发角标刷新，避免与 ensureCart 递归） */
+  function purgeOnlineStorePickup(cart) {
+    if (!cart || !Array.isArray(cart.items) || !cart.items.length) return 0;
+    if (suppressPickupPurge || !onlineStoreBlocksPickup()) return 0;
+    var kept = cart.items.filter(function (it) {
+      return !(it && lineFulfillType(it) === 'pickup');
+    });
+    var removed = cart.items.length - kept.length;
+    if (!removed) return 0;
+    cart.items = kept;
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      var prev = Number(sessionStorage.getItem(ONLINE_PICKUP_PURGED_KEY) || 0) || 0;
+      sessionStorage.setItem(ONLINE_PICKUP_PURGED_KEY, String(prev + removed));
+    } catch (e) {}
+    return removed;
+  }
+
+  /**
+   * 线上店不支持自提的提示弹窗。
+   * opts.from 扫码后返回页；opts.backHref 有值时：弹窗内「返回购物车」与点遮罩关闭都会跳回该页。
+   */
+  function showOnlinePickupNotice(opts) {
+    opts = opts || {};
+    var from = opts.from || 'cart.html';
+    var scanUrl =
+      global.UaStoreSwitch && typeof global.UaStoreSwitch.scanHref === 'function'
+        ? global.UaStoreSwitch.scanHref(from)
+        : 'scan-store.html?from=' + encodeURIComponent(from);
+    var backHref = opts.backHref || '';
+    var ed = global.MdmArchiveEnableDisable;
+    if (!ed || typeof ed.showUserNotice !== 'function') {
+      showToast(ONLINE_PICKUP_TIP);
+      if (backHref) setTimeout(function () { global.location.href = backHref; }, 1200);
+      return;
+    }
+    /* 稍晚于「已切换至默认门店」那条弹窗，由本弹窗接替，避免被它盖掉 */
+    setTimeout(function () {
+      ed.showUserNotice({
+        title: ONLINE_PICKUP_TITLE,
+        message: opts.message || ONLINE_PICKUP_TIP,
+        primaryText: '扫码进店',
+        secondaryText: backHref ? opts.backText || '返回购物车' : '我知道了',
+        onPrimary: function () {
+          global.location.href = scanUrl;
+        },
+        onSecondary: backHref
+          ? function () {
+              global.location.href = backHref;
+            }
+          : null,
+        onDismiss: backHref
+          ? function () {
+              global.location.href = backHref;
+            }
+          : null
+      });
+    }, 60);
+  }
+
   function addToCart(id, qty, opts) {
     opts = opts || {};
     var addQty = qty || 1;
     var p = resolveLiveProduct(id) || PRODUCTS[id];
+    if (isPickupBlockedProduct(p)) {
+      if (!opts.silent) showToast(ONLINE_PICKUP_TITLE + '，请扫码进入线下门店后购买');
+      return null;
+    }
     if (p && isRestocking(p)) {
       if (!opts.silent) showToast(RESTOCK_LABEL);
       return null;
@@ -3902,7 +3999,7 @@
       var kw = String(state.keyword || '').trim().toLowerCase();
       var list;
       if (kw) {
-        /* 搜索结果：全库匹配，不可售仍展示并打标 */
+        /* 搜索结果：全库匹配，不可售仍展示并打标；线上店下自提商品不展示 */
         list = Object.keys(PRODUCTS)
           .map(function (id) {
             return PRODUCTS[id];
@@ -3910,6 +4007,7 @@
           .filter(function (p) {
             return (
               !!p &&
+              !isPickupBlockedProduct(p) &&
               String(p.shortName || p.name || '')
                 .toLowerCase()
                 .indexOf(kw) >= 0
@@ -3923,7 +4021,7 @@
             return PRODUCTS[id];
           })
           .filter(function (p) {
-            return !!p && isProductSaleableNow(p) && !isRestocking(p);
+            return !!p && isProductSaleableNow(p) && !isRestocking(p) && !isPickupBlockedProduct(p);
           });
       }
       if (state.sort === 'price') {
@@ -4839,9 +4937,24 @@
     var fromLive = String(from).indexOf('live-room') >= 0;
     var back = document.getElementById('goodsDetailBack');
     if (back) back.setAttribute('href', from);
+    var detailProduct = getProduct(params.get('id') || 'beef-tendon');
+    /* 线上店不支持自提：自提商品详情不展示，提示后回上一页，可扫码进店 */
+    if (isPickupBlockedProduct(detailProduct)) {
+      var detailMain = document.getElementById('goodsDetailScroll');
+      if (detailMain) detailMain.style.display = 'none';
+      var detailFooter = document.querySelector('.ua-gd-footer');
+      if (detailFooter) detailFooter.style.display = 'none';
+      showOnlinePickupNotice({
+        from: 'goods-detail.html?id=' + encodeURIComponent(detailProduct.id || ''),
+        message: '该商品为自提商品，' + ONLINE_PICKUP_TIP,
+        backHref: from,
+        backText: '返回上一页'
+      });
+      return;
+    }
     var ctl = bindGoodsDetailPage({ fromLive: fromLive, embedded: false });
     ctl.bind();
-    ctl.load(getProduct(params.get('id') || 'beef-tendon'));
+    ctl.load(detailProduct);
     if (fromLive) mountLiveGoodsDemo({ includeExplain: false, offsetFooter: true });
     mountRestockDemo();
     if (global.UaProductSaleTime && global.UaProductSaleTime.mountDemoPanel) {
@@ -4896,7 +5009,11 @@
       var id = card.getAttribute('data-goods-id');
       var prod = PRODUCTS[id];
       /* 首页/商城浏览流：不可售、售罄（补货中）下架不展示 */
-      card.hidden = !!(prod && (!isProductSaleableNow(prod) || isRestocking(prod)));
+      /* 线上店（系统默认门店）不支持自提：自提商品同样不展示 */
+      card.hidden = !!(
+        prod &&
+        (!isProductSaleableNow(prod) || isRestocking(prod) || isPickupBlockedProduct(prod))
+      );
       card.classList.remove('is-unsaleable');
       var badge = card.querySelector('.ua-sale-unsaleable-badge');
       if (badge) badge.remove();
@@ -4945,6 +5062,28 @@
     renderCart();
     syncBadges();
     consumeCheckoutToast();
+    /* 线上店：购物车里的自提商品已被移除，告知用户并给扫码进店入口 */
+    var purgedPickup = 0;
+    try {
+      purgedPickup = Number(sessionStorage.getItem(ONLINE_PICKUP_PURGED_KEY) || 0) || 0;
+      if (purgedPickup > 0) sessionStorage.removeItem(ONLINE_PICKUP_PURGED_KEY);
+    } catch (e) {}
+    var fromConfirmBlock = false;
+    try {
+      fromConfirmBlock = sessionStorage.getItem(ONLINE_PICKUP_BLOCKED_KEY) === '1';
+      sessionStorage.removeItem(ONLINE_PICKUP_BLOCKED_KEY);
+    } catch (e) {}
+    if (purgedPickup > 0) {
+      if (fromConfirmBlock) {
+        /* 刚在确认订单页看过完整提示，这里只轻提示，避免连弹两次 */
+        showToast('自提商品已从购物车移除');
+      } else {
+        showOnlinePickupNotice({
+          from: 'cart.html',
+          message: '当前为线上店，不支持自提，购物车中的自提商品已移除。如需购买自提商品，请扫码进入线下门店。'
+        });
+      }
+    }
     if (global.UaProductSaleTime && global.UaProductSaleTime.mountDemoPanel) {
       global.UaProductSaleTime.mountDemoPanel({
         className: 'ua-sale-time-demo--cart',
@@ -5350,6 +5489,8 @@
 
   function initOrderConfirmPage() {
     refreshServiceStore();
+    /* 确认页先不清自提行：含自提商品要整单拦截，返回购物车后再统一移除 */
+    suppressPickupPurge = true;
     ensureCart();
     applyPickedAddressForConfirm();
     var rawItems = getCheckoutItems({ fromSnapshot: true, includeUnsaleable: true });
@@ -5358,6 +5499,21 @@
     }
     if (!rawItems.length) {
       window.location.href = 'cart.html';
+      return;
+    }
+    /* 线上店不支持自提：订单里有自提商品则整单拦截，关闭后回购物车，可扫码进店 */
+    if (rawItems.some(isPickupBlockedLine)) {
+      try {
+        sessionStorage.setItem(ONLINE_PICKUP_BLOCKED_KEY, '1');
+      } catch (e) {}
+      var blockedPayBtn = document.getElementById('confirmPayBtn');
+      if (blockedPayBtn) blockedPayBtn.disabled = true;
+      showOnlinePickupNotice({
+        from: 'cart.html',
+        message: ONLINE_PICKUP_TIP + '本单未提交，请返回购物车。',
+        backHref: 'cart.html',
+        backText: '返回购物车'
+      });
       return;
     }
     partialSiblingOverride = rawItems;
@@ -5518,6 +5674,15 @@
           onDone: function () {
             window.location.href = 'cart.html';
           }
+        });
+        return null;
+      }
+      /* 线上店不支持自提：提交时再校验，含自提商品整单拦截 */
+      if (items.some(isPickupBlockedLine)) {
+        showOnlinePickupNotice({
+          from: 'cart.html',
+          message: ONLINE_PICKUP_TIP + '本单未提交，请返回购物车。',
+          backHref: 'cart.html'
         });
         return null;
       }

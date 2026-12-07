@@ -1058,6 +1058,58 @@
         return false;
     }
 
+    /**
+     * 新增档案：业务主体已提交「停用申请」且仍在审核中时，该主体不可被选为新档案的主体名称。
+     * 选项置灰并标注「（停用审核中）」；仅用于新增，编辑已有档案不受影响。
+     */
+    /**
+     * 停用申请在途的三种阶段（审核中 / 审核通过后执行中 / 执行失败）都置灰不可选；
+     * 执行成功、实际状态已是停用的主体，不再出现在下拉里。
+     */
+    function partySubjectGateInfo() {
+        var info = { inFlight: {}, disabled: {} };
+        var api = window.MdmEnableDisable;
+        if (!api || typeof api.load !== 'function') return info;
+        try {
+            var s = api.load();
+            (s.requests || []).forEach(function (r) {
+                if (!r || r.kind !== 'party' || r.mode !== 'disable') return;
+                var tag = '';
+                if (r.review === 'pending') tag = '（停用审核中）';
+                else if (r.review === 'approved' && r.execution === 'running') tag = '（停用执行中）';
+                else if (r.review === 'approved' && r.execution === 'failed') tag = '（停用执行失败）';
+                if (!tag) return;
+                var e = s.entities && s.entities[r.entityKey];
+                var n = String((e && e.name) || r.name || '').trim();
+                if (n) info.inFlight[n] = tag;
+            });
+            Object.keys(s.entities || {}).forEach(function (k) {
+                var e = s.entities[k];
+                if (e && e.kind === 'party' && e.disabled && e.name) info.disabled[String(e.name).trim()] = true;
+            });
+        } catch (err) {
+            /* 状态读取失败时不拦截，由提交环节兜底 */
+        }
+        return info;
+    }
+
+    function gateSubjectSelectForAdd(selectEl) {
+        if (!selectEl) return;
+        var info = partySubjectGateInfo();
+        Array.prototype.slice.call(selectEl.options).forEach(function (op) {
+            var label = String(op.textContent || '').trim();
+            if (!op.value) return;
+            if (info.disabled[label]) {
+                op.parentNode.removeChild(op);
+                return;
+            }
+            if (!info.inFlight[label]) return;
+            op.disabled = true;
+            op.textContent = label + info.inFlight[label];
+            op.title = '该主体已提交停用申请，停用处理完成前不可新增档案';
+        });
+    }
+
     var STORE_SUBJECTS = [
         { value: '', label: '请选择主体名称' },
         { value: '307892034956427264', label: '冷丰演示门店' },
@@ -2795,6 +2847,7 @@
         syncVenuePhotosFromOnboarding: syncVenuePhotosFromOnboarding,
         openStoreAdd: function () {
             var bundle = createStoreFormBundle({ rbfFields: true });
+            gateSubjectSelectForAdd(bundle.refs.subjectSel);
             hydrateArchiveWarehouseSelect(bundle.refs.warehouseSel, '', '请选择配送仓库');
             if (bundle.refs.partnerSel && !bundle.refs.partnerSel.value) {
                 bundle.refs.partnerSel.value = 'franchise';
@@ -3138,6 +3191,7 @@
         showStoreDuplicateConfirm: showStoreDuplicateConfirm,
         openTraderAdd: function (onSaved) {
             var bundle = createTraderFormBundle();
+            gateSubjectSelectForAdd(bundle.refs.subjectSel);
             attachWideModal('新增贸易商', bundle.body, function () {
                 if (!bundle.validate()) return false;
                 var payload = bundle.collect();
@@ -3189,6 +3243,7 @@
         },
         openProviderAdd: function (onSaved) {
             var bundle = createTraderFormBundle('provider');
+            gateSubjectSelectForAdd(bundle.refs.subjectSel);
             attachWideModal('新增服务商', bundle.body, function () {
                 if (!bundle.validate()) return false;
                 var payload = bundle.collect();
@@ -3227,6 +3282,7 @@
         },
         openSupplierAdd: function () {
             var bundle = createSupplierFormBundle({ includeInboundWarehouse: true });
+            gateSubjectSelectForAdd(bundle.refs.subjectSel);
             attachWideModal('新增供应商', bundle.body, function () {
                 if (!warehouseSelectionAvailable(bundle.refs.inboundWarehouseSel, '')) return false;
                 var name =
@@ -3403,6 +3459,7 @@
         },
         openWarehouseAdd: function () {
             var bundle = createWarehouseFormBundle();
+            gateSubjectSelectForAdd(bundle.refs.subjectSel);
             attachWideModal('新增仓库', bundle.body, function () {
                 var name =
                     bundle.refs && bundle.refs.nameInp

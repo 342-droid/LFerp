@@ -638,7 +638,10 @@
       });
     });
     root.addEventListener('click', function (e) {
-      if (e.target === root && !requireStorePick) close();
+      if (e.target === root && !requireStorePick) {
+        close();
+        if (typeof opts.onDismiss === 'function') opts.onDismiss();
+      }
     });
   }
 

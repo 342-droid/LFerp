@@ -45,6 +45,15 @@
     return readJson(STORE_KEY, null);
   }
 
+  /* 演示数据：B 端未设置系统默认门店时，C 端兜底默认店为 HGH00002（中心店01），同样视为系统默认门店 */
+  var DEMO_FALLBACK = { storeId: 'HGH00002', name: '中心店01', homeName: '中心店01' };
+
+  function readEffectiveDefault() {
+    var d = readDefault();
+    if (d && d.storeId) return d;
+    return Object.assign({ fallback: true }, DEMO_FALLBACK);
+  }
+
   function writeDefault(store) {
     if (!store || !store.storeId) {
       try {
@@ -85,6 +94,7 @@
     hasPermission: hasPermission,
     setPermission: setPermission,
     readDefault: readDefault,
+    readEffectiveDefault: readEffectiveDefault,
     writeDefault: writeDefault,
     canSetAsDefault: canSetAsDefault,
     isSplitOpened: isSplitOpened,

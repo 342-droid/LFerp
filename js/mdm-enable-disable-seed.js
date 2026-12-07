@@ -73,6 +73,24 @@ window.MdmEnableDisableRequestSeed = [
     logs: [{ at: '2026-12-04 08:56:00', text: '运营人员提交启用申请，对象状态保持不变' }]
   },
   {
+    id: 'ED-DEMO-PARTY-DISABLE',
+    entityKey: 'party:SUP-SUB-003',
+    kind: 'party',
+    name: '华东辅料仓配',
+    entityId: 'SUP-SUB-003',
+    mode: 'disable',
+    reason: '演示：主体停用审核中，审核期间新增档案不可选该主体',
+    applicant: '运营人员',
+    createdAt: '2026-12-07 10:20:00',
+    assigned: '主体审核员',
+    review: 'pending',
+    execution: 'none',
+    contracts: [],
+    contractPlan: [],
+    snapshot: { disabled: false, blocks: [] },
+    logs: [{ at: '2026-12-07 10:20:00', text: '运营人员提交停用申请，对象状态保持不变' }]
+  },
+  {
     id: 'ED-DEMO-SUP-REJECT',
     entityKey: 'supplier:SUP20188303',
     kind: 'supplier',
