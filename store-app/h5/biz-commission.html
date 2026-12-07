@@ -7,11 +7,17 @@
   <!-- UI：等价于 Time Machine 本地快照 2026-11-19-123921（佣金 HTML/CSS 自 11:05 未改；挂载需本机密码，改用 Cursor Local History 5a14de00/4iyL.html + store-app-biz-commission.css） -->
   <link rel="stylesheet" href="../css/store-app.css?v=20261119-fix2">
   <link rel="stylesheet" href="../css/store-app-biz-report.css?v=20261119-fix2">
-  <link rel="stylesheet" href="../css/store-app-biz-commission.css?v=20261204-biz-center">
+  <link rel="stylesheet" href="../css/store-app-biz-commission.css?v=20261207-biz-data">
 </head>
 <body class="store-app-body">
   <div class="sa-shell sa-biz-shell">
     <div class="sa-biz">
+      <header class="sa-rpt-nav sa-biz-nav">
+        <a href="home.html" class="sa-rpt-nav__back" id="bizBack" aria-label="返回工作台">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </a>
+        <h1 class="sa-rpt-nav__title" id="bizPageTitle">经营中心</h1>
+      </header>
       <div class="sa-biz-scroll">
         <div class="sa-biz-mode" id="bizDimTabs" role="tablist" aria-label="统计维度" style="width:220px">
           <button type="button" class="sa-biz-mode__btn is-active" data-dim="pay">下单时间</button>
@@ -103,29 +109,6 @@
         <div id="bizOrderList" class="sa-biz-list"></div>
       </div>
 
-      <nav class="sa-rpt-tabbar" aria-label="丰银宝导航">
-        <a href="home.html" class="sa-rpt-tab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9.5z"/></svg>
-          <span>工作台</span>
-        </a>
-        <button type="button" class="sa-rpt-tab" id="commAiBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M5 16.5c0-4.1 3.1-7.5 7-7.5s7 3.4 7 7.5c0 1.4-.4 2.7-1.1 3.8L19 22l-3.2-1.2A7.3 7.3 0 0112 21.5c-3.9 0-7-3.4-7-5z"/>
-          </svg>
-          <span>AI</span>
-        </button>
-        <a href="biz-commission.html" class="sa-rpt-tab is-active" id="commDcTab">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14v3H5V4zm2 5h3v11H7V9zm5 0h3v8h-3V9zm5 0h3v11h-3V9z"/></svg>
-          <span>经营中心</span>
-        </a>
-        <a href="more.html" class="sa-rpt-tab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="12" cy="8" r="3.5"/>
-            <path d="M5.5 19.5c1.2-3.2 3.5-4.8 6.5-4.8s5.3 1.6 6.5 4.8"/>
-          </svg>
-          <span>更多</span>
-        </a>
-      </nav>
     </div>
 
     <div class="sa-rpt-sheet sa-rpt-sheet--tip" id="bizTipSheet" hidden>
@@ -158,6 +141,6 @@
   <script src="../js/store-app-biz-datacenter-data.js?v=20261126-income-metrics"></script>
   <script src="../js/store-app-biz-session.js?v=20261117-bd2"></script>
   <script src="../js/store-app-biz-datacenter-state.js?v=20261119-fix6"></script>
-  <script src="../js/store-app-biz-datacenter-commission.js?v=20261204-biz-center"></script>
+  <script src="../js/store-app-biz-datacenter-commission.js?v=20261207-biz-data"></script>
 </body>
 </html>

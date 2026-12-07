@@ -464,7 +464,6 @@
   function render() {
     if (!D()) return;
     persist();
-    if ($('commDcTab')) $('commDcTab').href = S().href('biz-commission.html');
     var bounds = D().resolveRange(state.range, state.custom);
 
     if ($('bizPeriodCaption')) {
@@ -625,6 +624,15 @@
   }
 
   function init() {
+    var from = new URLSearchParams(location.search).get('from');
+    if (from !== 'store-app') {
+      if ($('bizBack')) {
+        $('bizBack').href = S() ? S().href('biz-center.html') : 'biz-center.html';
+        $('bizBack').setAttribute('aria-label', '返回经营数据');
+      }
+      if ($('bizPageTitle')) $('bizPageTitle').textContent = '佣金明细';
+      document.title = '佣金明细 · 丰银宝';
+    }
     if (window.StoreAppBizSession && StoreAppBizSession.isBd && StoreAppBizSession.isBd()) {
       if (StoreAppBizSession.boot) StoreAppBizSession.boot({ toast: toast });
       return;
