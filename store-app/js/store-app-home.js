@@ -95,6 +95,16 @@
             goBizCenter();
             return;
           }
+          if (action === 'bizData') {
+            var bizApi = window.SaLivePromoSession;
+            var bizInfo = bizApi && typeof bizApi.identity === 'function' ? bizApi.identity() : null;
+            if (bizInfo && bizInfo.role === 'bd') {
+              goBizCenter();
+              return;
+            }
+            window.location.href = 'biz-center.html';
+            return;
+          }
           if (action === 'scan') {
             if (window.LFScan && window.LFScan.open) {
               window.LFScan.open();
