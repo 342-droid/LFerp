@@ -10,6 +10,11 @@
   function read(key, fallback) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   function now() { return new Date().toLocaleString('sv-SE', {timeZone:'Asia/Shanghai'}); }
   function key(e) { return e.kind + ':' + e.id; }
+  /* 未手动设置时，演示数据的系统默认门店为 HGH00002（与用户 APP 兜底默认店一致），不允许停用 */
+  function defaultStoreId() {
+    var def=(g.MdmSystemDefaultStore && g.MdmSystemDefaultStore.readEffectiveDefault)?g.MdmSystemDefaultStore.readEffectiveDefault():(read('mdm_system_default_store_v1',null)||{storeId:'HGH00002'});
+    return String((def && def.storeId) || '');
+  }
   function load() {
     var legacy = read(KEY, null);
     var entities = read(ENT_KEY, null);
@@ -36,6 +41,7 @@
   }
   function save(s) { persist(s, {entities:true, requests:true}); }
   function legacyOff(e) {
+    if (e.kind === 'store' && e.id === defaultStoreId()) return false;
     var k = e.kind === 'store' ? 'lferp_store_disabled_v1' : e.kind === 'warehouse' ? 'lferp_warehouse_disabled_v1' : 'lferp_supplier_disabled_v1';
     var m = read(k, {}), status = read('mdm_archive_status_v1', {})[key(e)];
     return !!((m[e.id] || m[e.name] || {}).disabled) || ['已禁用','已停用','停用','禁用'].indexOf(status) >= 0;
@@ -91,9 +97,7 @@
     }
     if(e.kind==='party') related(s,e).filter(function(x){return !x.disabled;}).forEach(function(x){blocks.push((labels[x.kind]||x.kind)+'「'+x.name+'」（'+x.id+'）仍为启用状态'+(['trader','provider'].includes(x.kind)?'，本期无停用入口':''));});
     if(e.kind==='store') {
-      /* 未手动设置时，演示数据的系统默认门店为 HGH00002（与用户 APP 兜底默认店一致），同样不允许停用 */
-      var def=(g.MdmSystemDefaultStore && g.MdmSystemDefaultStore.readEffectiveDefault)?g.MdmSystemDefaultStore.readEffectiveDefault():(read('mdm_system_default_store_v1',null)||{storeId:'HGH00002'});
-      if(def && def.storeId===e.id) blocks.push('系统默认门店不允许停用，请先更换默认门店');
+      if(defaultStoreId()===e.id) blocks.push('系统默认门店不允许停用，请先更换默认门店');
       activeDemands(e).forEach(function(r){blocks.push('RBF 需求单 '+r.code+'：'+r.status+'，须先完成或关闭相关业务');});
       if(Number(a['data-rbf-active']||0)>0) blocks.push('存在进行中的 RBF 需求单／履行／付款业务');
     }
@@ -139,7 +143,14 @@
     });
     return changed;
   }
-  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s); if(a||b)save(s);return s;}
+  /* 历史数据若残留「默认门店已停用」，恢复为启用（默认门店不允许停用） */
+  function healDefaultStore(s) {
+    var e=s.entities['store:'+defaultStoreId()];
+    if(!e || !e.disabled)return false;
+    e.disabled=false;
+    return true;
+  }
+  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s), c=healDefaultStore(s); if(a||b||c)save(s);return s;}
   function pending(s,k) {return s.requests.find(function(r){return r.entityKey===k && (r.review==='pending' || r.execution==='running' || r.execution==='failed');});}
   function contractPlan(e,mode){
     if(!e || ['store','supplier','party'].indexOf(e.kind)<0)return [];

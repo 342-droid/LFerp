@@ -2197,16 +2197,17 @@
       ed.showUserNotice({
         title: ONLINE_PICKUP_TITLE,
         message: opts.message || ONLINE_PICKUP_TIP,
-        primaryText: '扫码进店',
-        secondaryText: backHref ? opts.backText || '返回购物车' : '我知道了',
-        onPrimary: function () {
-          global.location.href = scanUrl;
-        },
-        onSecondary: backHref
+        /* 主操作（橙色、右侧）：返回 / 我知道了；次操作（左侧描边）：扫码进店 */
+        primaryText: backHref ? opts.backText || '返回购物车' : '我知道了',
+        secondaryText: '扫码进店',
+        onPrimary: backHref
           ? function () {
               global.location.href = backHref;
             }
           : null,
+        onSecondary: function () {
+          global.location.href = scanUrl;
+        },
         onDismiss: backHref
           ? function () {
               global.location.href = backHref;

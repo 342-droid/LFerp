@@ -628,7 +628,8 @@
         );
       }).join('') +
       '</select></label>' +
-      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">0 家停用→提示进入默认店；1 家/多家→弹窗必选可用门店。默认店不可停用。</p>' +
+      '<label class="ua-rg-demo__row"><input type="checkbox" id="uaStoreDemoRefillPickup"> 购物车补回自提商品</label>' +
+      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">0 家停用→提示进入默认店；1 家/多家→弹窗必选可用门店。默认店不可停用。已扫非默认选 0 家即进入线上店（默认店），勾选补回自提商品可重新验收购物车自提移除与确认订单拦截。</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="uaStoreDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var userSel = $('uaStoreDemoUser');
@@ -665,10 +666,30 @@
           bind.confirmed = true;
           writeBind(bind, true);
         }
+        var refill = $('uaStoreDemoRefillPickup');
+        if (refill && refill.checked) refillCartPickupItems();
         clearPausedNoticeKeys();
         global.location.reload();
       });
     }
+  }
+
+  /* 线上店会把购物车自提商品移除且禁止再加购，验收时把种子自提商品（牛筋、猪肉馄饨）补回购物车 */
+  function refillCartPickupItems() {
+    var aliasExample = /[?&]supplierAliasExample=1\b/.test(global.location.search || '');
+    var cartKey = aliasExample ? 'ua_supplier_alias_example_cart_v1' : 'ua_shop_cart_v2';
+    var cart = readJson(cartKey, null);
+    if (!cart || !Array.isArray(cart.items)) cart = { items: [] };
+    ['beef-tendon', 'wonton-pork'].forEach(function (id) {
+      var exists = cart.items.some(function (it) { return it && it.id === id; });
+      if (!exists) cart.items.push({ id: id, qty: 1, checked: true, source: 'mall', fulfillType: 'pickup' });
+    });
+    writeJson(cartKey, cart);
+    try {
+      sessionStorage.removeItem('ua_online_pickup_purged_v1');
+      sessionStorage.removeItem('ua_online_pickup_blocked_v1');
+      sessionStorage.removeItem('ua_checkout_snapshot_v1');
+    } catch (e) {}
   }
 
   function applyDemoDisabledStore(disabledId, previousDisabledId) {

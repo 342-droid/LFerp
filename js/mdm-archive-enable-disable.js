@@ -38,8 +38,43 @@
       .replace(/"/g, '&quot;');
   }
 
+  /* 系统默认门店不允许停用；未手动设置时演示兜底为 HGH00002（与用户 APP、启停用预检一致） */
+  function systemDefaultStore() {
+    var api = global.MdmSystemDefaultStore;
+    if (api && typeof api.readEffectiveDefault === 'function') return api.readEffectiveDefault() || {};
+    var saved = readJson('mdm_system_default_store_v1', null);
+    return saved && saved.storeId ? saved : { storeId: 'HGH00002', name: '中心店01' };
+  }
+
+  function isSystemDefaultStore(id, name) {
+    var def = systemDefaultStore();
+    var defId = String(def.storeId || '').trim();
+    var defName = String(def.name || '').trim();
+    return (!!id && id === defId) || (!!name && !!defName && name === defName);
+  }
+
+  /** 历史数据里若残留「默认门店已停用」，读取时剔除并回写，避免 C 端无店可进 */
   function readStoreDisabledMap() {
-    return readJson(STORE_DISABLED_KEY, {});
+    var map = readJson(STORE_DISABLED_KEY, {});
+    var def = systemDefaultStore();
+    var defId = String(def.storeId || '').trim();
+    var defName = String(def.name || '').trim();
+    var dirty = false;
+    [defId, defName].forEach(function (k) {
+      if (k && map[k]) {
+        delete map[k];
+        dirty = true;
+      }
+    });
+    if (dirty) {
+      writeJson(STORE_DISABLED_KEY, map);
+      var status = readJson('mdm_archive_status_v1', {});
+      if (defId && ['已禁用', '已停用', '停用', '禁用'].indexOf(status['store:' + defId]) >= 0) {
+        status['store:' + defId] = '启用';
+        writeJson('mdm_archive_status_v1', status);
+      }
+    }
+    return map;
   }
 
   function setStoreDisabled(entry) {
@@ -47,6 +82,7 @@
     var id = String((entry && entry.id) || '').trim();
     var name = String((entry && entry.name) || '').trim();
     if (!id && !name) return map;
+    if (entry && entry.disabled && isSystemDefaultStore(id, name)) return map;
     var key = id || name;
     if (entry && entry.disabled) {
       map[key] = {
