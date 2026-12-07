@@ -1,10 +1,61 @@
 {
-  "latestSha": "cab73d13af7a2218903dca8438f014938687e340",
-  "total": 800,
+  "latestSha": "97e87de3b960973da37976554d6d9d5065d83390",
+  "total": 801,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "97e87de",
+          "type": "feat",
+          "text": "丰银宝底栏新增经营数据入口，直达数据中心",
+          "author": "u ｌ",
+          "time": "14:02",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "经营总览 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/home.html",
+              "text": "底栏「经营中心」改为「经营数据」，点击进入数据中心经营总览（BD 仍进门店数据下钻）"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "text": "底栏「经营中心」改为「经营数据」，点击进入数据中心经营总览"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "底栏当前页文案由「数据总览」改为「经营数据」"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "佣金明细 · 丰银宝: 去掉旧底栏，改为顶部返回栏"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "text": "从工作台宫格进入时标题为「经营中心」并返回工作台，从数据中心进入时标题为「佣金明细」并返回经营数据"
+            }
+          ]
+        },
         {
           "sha": "cab73d1",
           "type": "fix",
