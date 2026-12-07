@@ -1,10 +1,41 @@
 {
-  "latestSha": "5e8d83397fbb7604ceeab269eea53009464e4117",
-  "total": 799,
+  "latestSha": "cab73d13af7a2218903dca8438f014938687e340",
+  "total": 800,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "cab73d1",
+          "type": "fix",
+          "text": "审核中心侧栏去掉 RBT 审核",
+          "author": "342-droid",
+          "time": "13:11",
+          "pages": [],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "入驻审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "优惠券审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "现金红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "派发红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "需求单审核: 侧栏去掉「RBT审核」入口，页面仍可直接打开看历史记录"
+            }
+          ]
+        },
         {
           "sha": "5e8d833",
           "type": "fix",
