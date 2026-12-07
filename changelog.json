@@ -1,10 +1,40 @@
 {
-  "latestSha": "acccb3fadaa57ff7b3887e61a9ab5d6cae5c82b5",
-  "total": 796,
+  "latestSha": "782b47879dfa57ca1e38fdf6a1c2eb0808226b12",
+  "total": 797,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "782b478",
+          "type": "fix",
+          "text": "产品配置测算说明改回测试分支口径",
+          "author": "342-droid",
+          "time": "12:15",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "结算测算说明去掉服务费单句，结果不再单列商品金额和服务费；新增时显示冷丰系数说明，编辑时系数已填只显示按商品包金额 5 万试算的金额"
+            }
+          ]
+        },
         {
           "sha": "acccb3f",
           "type": "fix",
