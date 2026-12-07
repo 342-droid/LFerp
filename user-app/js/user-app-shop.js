@@ -971,6 +971,7 @@
   ];
 
   var CART_LEFT_DEMO_SELECTORS = [
+    '#uaStoreBindDemo',
     '.ua-sale-time-demo--cart',
     '.ua-sk-demo--cart',
     '.ua-live-invite-demo',
@@ -4953,6 +4954,9 @@
     if (global.UaSeckill && typeof global.UaSeckill.mountDemoPanel === 'function') {
       global.UaSeckill.mountDemoPanel({ className: 'ua-sk-demo--cart' });
     }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--cart');
+    }
     mountRestockDemo();
     layoutLiveRoomLeftDemos();
     scheduleLiveRoomLeftDemos();
@@ -5441,6 +5445,9 @@
         className: 'ua-sale-time-demo--confirm',
         variant: 'checkout'
       });
+    }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--confirm');
     }
 
     renderConfirmBody();
