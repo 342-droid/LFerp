@@ -1,10 +1,115 @@
 {
-  "latestSha": "782b47879dfa57ca1e38fdf6a1c2eb0808226b12",
-  "total": 797,
+  "latestSha": "60a22bcf022175a866cb0f450dfbf598146f97d0",
+  "total": 798,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "60a22bc",
+          "type": "fix",
+          "text": "需求单管理改回测试分支的计价和详情",
+          "author": "342-droid",
+          "time": "12:28",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建说明改回商品包标准售卖单价乘冷丰系数再乘贸易商系数；合计只留种类和件数；结算栏去掉商品金额和服务费；额度按商品包金额校验；列表恢复待生效比例"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "打开的需求详情金额栏只留总金额和已发货金额；工单说明改回等级恢复后仍可回看"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "打开的需求详情金额栏只留总金额和已发货金额；工单说明改回等级恢复后仍可回看"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开的需求详情金额栏只留总金额和已发货金额；工单说明改回等级恢复后仍可回看"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开的需求详情金额栏只留总金额和已发货金额；工单说明改回等级恢复后仍可回看"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "打开的需求详情改回同一套，比例区显示已生效和待生效，工单说明改回等级恢复后仍可回看"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "打开的需求详情改回同一套，比例区显示已生效和待生效，工单说明改回等级恢复后仍可回看"
+            }
+          ]
+        },
         {
           "sha": "782b478",
           "type": "fix",

@@ -5760,6 +5760,79 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "60a22bc|MDM/mdm_audit_rbt_demand.html": {
+    "before": "changelog-assets/60a22bc/MDM__mdm_audit_rbt_demand.html.before.jpg",
+    "after": "changelog-assets/60a22bc/MDM__mdm_audit_rbt_demand.html.after.jpg",
+    "regions": 9,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_contract_sign.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_daily_fulfill.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_demand.html": {
+    "before": "changelog-assets/60a22bc/RBT__rbt_demand.html.before.jpg",
+    "after": "changelog-assets/60a22bc/RBT__rbt_demand.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_h5_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_h5_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_index.html": {
+    "before": "changelog-assets/60a22bc/RBT__rbt_index.html.before.jpg",
+    "after": "changelog-assets/60a22bc/RBT__rbt_index.html.after.jpg",
+    "regions": 6,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_installment.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_risk_abnormal.html": {
+    "before": "changelog-assets/60a22bc/RBT__rbt_risk_abnormal.html.before.jpg",
+    "after": "changelog-assets/60a22bc/RBT__rbt_risk_abnormal.html.after.jpg",
+    "regions": 17,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
+  "60a22bc|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-07"
+  },
   "60d9619|MDM/mdm_product_mall.html": {
     "before": "changelog-assets/60d9619/MDM__mdm_product_mall.html.before.jpg",
     "after": "changelog-assets/60d9619/MDM__mdm_product_mall.html.after.jpg",
