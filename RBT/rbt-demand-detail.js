@@ -99,9 +99,10 @@
     function settleRatioSection(item, performance) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.ensureDialogChrome === 'function') ratioApi.ensureDialogChrome();
-        var html = ratioApi && typeof ratioApi.tableHtml === 'function' ? ratioApi.tableHtml(item) : '';
+        var html = ratioApi && typeof ratioApi.rulesHtml === 'function' ? ratioApi.rulesHtml(item) : '';
+        if (!html && ratioApi && typeof ratioApi.tableHtml === 'function') html = ratioApi.tableHtml(item);
         if (!html) return '';
-        /* 付款详情只展示需求单上的当前比例。修改入口在需求单，不在这里。 */
+        /* 付款详情不提供修改入口。已生效和待生效仍在这里看。 */
         var edit = !performance && ratioApi && typeof ratioApi.canEdit === 'function' && ratioApi.canEdit(item)
             ? '<button type="button" class="rbt-demand-contract-link" data-rbt-ratio-edit>修改结算比例</button>'
             : '';
@@ -184,7 +185,16 @@
     }
 
     function amountTable(item, performance, manage) {
-        var settled = performance ? settledOf(item) : null;
+        /* 需求单详情与需求单管理一致，只留总金额、已发货金额。付款详情仍展示实付和三方应收。 */
+        if (!performance) {
+            var demandHead = '<tr><th class="is-money">总金额</th><th class="is-money">已发货金额</th></tr>';
+            var demandCells = [money(item && item.amount), money(plainYuan(shippedCents(item)))];
+            var demandBody = '<tr>' + demandCells.map(function (value) {
+                return '<td class="is-money">' + esc(value) + '</td>';
+            }).join('') + '</tr>';
+            return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + demandHead + '</thead><tbody>' + demandBody + '</tbody></table></div>';
+        }
+        var settled = settledOf(item);
         var roles = [
             ['贸易商', 'trader'],
             ['冷丰', 'lengfeng'],
@@ -197,15 +207,7 @@
             money(item && item.serviceFee),
             money(item && item.amount)
         ];
-        if (performance) cells.unshift(money(packageAmountOf(item)));
-        /* 需求单管理进入的详情不展示实付和三方应收。其他入口仍保留。 */
-        if (manage && !settled) {
-            var briefHead = '<tr><th class="is-money">商品金额</th><th class="is-money">已发货金额</th><th class="is-money">' + feeLabel + '</th><th class="is-money">总金额</th></tr>';
-            var briefBody = '<tr>' + cells.map(function (value) {
-                return '<td class="is-money">' + esc(value) + '</td>';
-            }).join('') + '</tr>';
-            return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + briefHead + '</thead><tbody>' + briefBody + '</tbody></table></div>';
-        }
+        cells.unshift(money(packageAmountOf(item)));
         cells.push(money(receivableOf(item, 'traderPaid')));
         var head;
         var packHead = performance ? '<th class="is-money" rowspan="2">商品包金额</th>' : '';
@@ -948,7 +950,7 @@
             '<th>开始日期</th><th>结束日期</th><th>付款风险等级</th><th>连续未付款天数</th><th>日均付款额</th><th class="is-money">剩余应付</th>' +
             '</tr></thead><tbody>' + episodeRows + '</tbody></table></div>' +
             '<div class="supplier-detail-section-title">处理工单</div>' +
-            '<p class="rbt-risk-record-tip">工单按提交时的付款风险等级记。等级变成另一档后，这一档还没有工单，异常列表上是待处置；以前的工单仍留在这里。</p>' +
+            '<p class="rbt-risk-record-tip">在异常付款数据里提交的工单记在这张付款单上。等级恢复正常、异常列表里看不到这条之后，这里仍可回看。</p>' +
             '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
             '<th>工单号</th><th>提交时间</th><th>工单状态</th><th>当时等级</th><th>连续未付款天数</th><th class="is-money">剩余应付</th>' +
             '<th>处置措施</th><th>处置结果</th><th>处理人</th><th>说明</th>' +
