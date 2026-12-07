@@ -1,10 +1,539 @@
 {
-  "latestSha": "97e87de3b960973da37976554d6d9d5065d83390",
-  "total": 801,
+  "latestSha": "eb4d63894c7343674c40582261bb091dc162b23f",
+  "total": 812,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "eb4d638",
+          "type": "feat",
+          "text": "新建需求单按标准售卖单价换算，并放开三家门店发布",
+          "author": "342-droid",
+          "time": "16:28",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建需求单增加标准售卖单价，选完商品包自动带出；明细可修改时能改标准价和数量，售卖单价按系数自动换算且不能手改"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "text": "三个演示包各留一行可修改、可删除，发布需求时可以改这一行，也可以删除"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "东城、五角场补足额度和需求次数，余杭改为已缴保证金并挂上开业铺货，这三家可以发布需求单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "商品包演示明细与后台一致，每个包最后一行可修改、可删除"
+            }
+          ]
+        },
+        {
+          "sha": "16f915c",
+          "type": "fix",
+          "text": "线上店自提提示弹窗按钮统一为右侧主操作，残留的默认门店停用状态自动恢复",
+          "author": "u ｌ",
+          "time": "15:35",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "SCM/warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "BD经营 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "module": "",
+              "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/home.html",
+              "module": "",
+              "title": "首页 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-share.html",
+              "module": "",
+              "title": "直播邀请 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "module": "",
+              "title": "商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile.html",
+              "module": "",
+              "title": "我的 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/scan-store.html",
+              "module": "",
+              "title": "扫一扫 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/switch-address.html",
+              "module": "",
+              "title": "切换门店 · 用户 APP"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "user-app/h5/cart.html",
+              "text": "自提商品被移出时的提示弹窗，「我知道了」为橙色主按钮在右侧，「扫码进店」为左侧描边按钮；切店验收开关新增「购物车补回自提商品」，勾选后可重新验收购物车自提移除"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "text": "含自提商品的拦截弹窗，「返回购物车」为橙色主按钮在右侧，「扫码进店」为左侧描边按钮"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "text": "自提商品详情的拦截弹窗，「返回上一页」为橙色主按钮在右侧，「扫码进店」为左侧描边按钮"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "历史数据中残留为停用的系统默认门店会自动恢复为启用，默认门店判定统一按生效默认门店"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "系统默认门店的停用拦截口径与门店档案统一"
+            },
+            {
+              "file": null,
+              "text": "相关脚本升级版本号，避免浏览器缓存旧脚本"
+            }
+          ]
+        },
+        {
+          "sha": "e8abc99",
+          "type": "fix",
+          "text": "启停用审核详情的合同执行结果与合同清单样式统一",
+          "author": "u ｌ",
+          "time": "15:12",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "合同执行结果表的合同任务列与上方合同清单一致，显示任务编号链接并在下方给出合同名称，表头统一为「合同任务／名称」"
+            }
+          ]
+        },
+        {
+          "sha": "f52624b",
+          "type": "feat",
+          "text": "线上店屏蔽自提商品，启停用审核补全合同处置与主体停用拦截",
+          "author": "u ｌ",
+          "time": "15:08",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "module": "",
+              "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/home.html",
+              "module": "",
+              "title": "首页 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-share.html",
+              "module": "",
+              "title": "直播邀请 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "module": "",
+              "title": "商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile.html",
+              "module": "",
+              "title": "我的 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/scan-store.html",
+              "module": "",
+              "title": "扫一扫 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/switch-address.html",
+              "module": "",
+              "title": "切换门店 · 用户 APP"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "user-app/h5/mall.html",
+              "text": "线上店下自提商品不再展示"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "text": "线上店下自提商品不再展示"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "text": "线上店下自提商品隐藏购买区，提示「线上店暂不支持自提」，可扫码进店或返回"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "text": "线上店下自提商品自动移出购物车，弹出提示并给出「扫码进店」入口"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "text": "购物车或确认页含自提商品时整单拦住，确认支付置灰，提示后返回购物车"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "审核详情合同表「申请时状态」按提交时快照展示，已完成合同显示「已完成」，审核通过后不再误标「较申请时变化」；解除协议说明改为按合同管理的作废流程描述"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "系统默认门店（未手动设置时为中心店01）标注「系统默认」且停用置灰，提交或审核执行时均拦截并提示先更换默认门店；新增门店的主体下拉中，停用申请处理中的主体置灰，已停用主体不再显示"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "新增供应商的主体下拉中，停用审核中、执行中、执行失败的主体置灰并标注，已停用主体不再显示"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "新增贸易商的主体下拉中，停用申请处理中的主体置灰并标注，已停用主体不再显示"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "新增服务商的主体下拉中，停用申请处理中的主体置灰并标注，已停用主体不再显示"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "新增仓库的主体下拉中，停用申请处理中的主体置灰并标注，已停用主体不再显示"
+            },
+            {
+              "file": null,
+              "text": "系统默认门店判定统一为生效默认门店（含演示兜底），启停用申请与各端拦截共用同一口径"
+            }
+          ]
+        },
         {
           "sha": "97e87de",
           "type": "feat",
@@ -84,6 +613,111 @@
             {
               "file": null,
               "text": "需求单审核: 侧栏去掉「RBT审核」入口，页面仍可直接打开看历史记录"
+            }
+          ]
+        },
+        {
+          "sha": "4525d97",
+          "type": "fix",
+          "text": "审核中心侧栏去掉 RBT 审核",
+          "author": "342-droid",
+          "time": "13:10",
+          "pages": [],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "入驻审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "优惠券审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "现金红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "派发红包审核: 侧栏不再显示「RBT审核」"
+            },
+            {
+              "file": null,
+              "text": "需求单审核: 侧栏去掉「RBT审核」入口，页面仍可直接打开看历史记录"
+            }
+          ]
+        },
+        {
+          "sha": "b5b3907",
+          "type": "fix",
+          "text": "各页面需求详情与需求单管理对齐",
+          "author": "342-droid",
+          "time": "13:10",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "打开的需求详情与需求单管理同一套，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "打开需求单时详情与需求单管理一致；付款详情仍保留原有金额栏和每日付款、风险记录"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开需求单时详情与需求单管理一致，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "打开需求单时详情金额栏改为只留总金额和已发货金额；点付款单仍是付款详情"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "打开的需求详情与需求单管理同一套，金额栏只留总金额和已发货金额"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求详情脚本与上述页面统一"
             }
           ]
         },
@@ -356,6 +990,35 @@
             }
           ],
           "global": true
+        },
+        {
+          "sha": "c41cbd3",
+          "type": "fix",
+          "text": "调整丰银宝经营数据入口与经营中心二级页",
+          "author": "u ｌ",
+          "time": "11:25",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "经营总览 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            }
+          ]
         },
         {
           "sha": "86bf9cc",
@@ -1743,6 +2406,60 @@
           ]
         },
         {
+          "sha": "68bedaa",
+          "type": "fix",
+          "text": "修复启停用审核通过被覆盖并补齐列表示例",
+          "author": "u ｌ",
+          "time": "17:47",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "审核通过不再被档案页写回冲掉；列表补充待审、驳回、执行失败、已生效等示例单；通过后给出结果提示"
+            },
+            {
+              "file": null,
+              "text": "启停申请与档案实体分键保存，避免多页同时打开时互相覆盖"
+            }
+          ]
+        },
+        {
           "sha": "c23dc3f",
           "type": "fix",
           "text": "恢复被覆盖的需求计价、结算比例和库存页面",
@@ -1951,6 +2668,495 @@
           ]
         },
         {
+          "sha": "cdc3a93",
+          "type": "feat",
+          "text": "按角色区分经营入口文案并简化门店经营中心",
+          "author": "u ｌ",
+          "time": "17:10",
+          "pages": [
+            {
+              "file": "MDM/mdm_bd_workbench.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 工作台"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "BD经营 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "module": "",
+              "title": "经营总览 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-operate.html",
+              "module": "",
+              "title": "运营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-ops.html",
+              "module": "",
+              "title": "经营数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-source-daily.html",
+              "module": "",
+              "title": "来源每日数据 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "BD 工作台: 宫格「数据中心」改为「BD经营」"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "text": "页头标题改为「BD经营」"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "工作台 · 丰银宝: 工具与底栏改为「经营中心」，点击直接进入佣金明细"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "text": "底栏改为「经营中心」"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "text": "去掉总览/佣金切换与顶部指标说明，落地即原佣金明细"
+            },
+            {
+              "file": "store-app/h5/biz-center.html",
+              "text": "去掉顶栏切换，指标说明下移到日期旁；底栏选中项改为「数据总览」"
+            }
+          ]
+        },
+        {
+          "sha": "a10fded",
+          "type": "feat",
+          "text": "恢复启停用申请审核原型并对齐【940】口径",
+          "author": "u ｌ",
+          "time": "16:47",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "SCM/basic_settings_order.html",
+              "module": "冷丰WMS",
+              "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "BD经营 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/live-promo.html",
+              "module": "",
+              "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "module": "",
+              "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/home.html",
+              "module": "",
+              "title": "首页 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-share.html",
+              "module": "",
+              "title": "直播邀请 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "module": "",
+              "title": "商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile.html",
+              "module": "",
+              "title": "我的 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/scan-store.html",
+              "module": "",
+              "title": "扫一扫 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/store-pay-password.html",
+              "module": "",
+              "title": "设置支付密码 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "module": "",
+              "title": "我的钱包 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/switch-address.html",
+              "module": "",
+              "title": "切换门店 · 用户 APP"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "启停文案与申请脚本挂回，演示主体行补齐"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "重新挂载启停申请审核能力"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "补回备用仓演示行，说明改为申请审核"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "重新挂载启停申请审核能力"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "挂载共享模型供主体停用校验（无操作入口）"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "挂载共享模型供主体停用校验（无操作入口）"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "合同预览与停用撤销／作废处置恢复；提交留存预检快照"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "text": "门店钱包 · 用户 APP: 停用后恢复充值入口，符合保留充值提现"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "门店钱包 · 用户 APP: 停用后恢复充值入口，符合保留充值提现"
+            },
+            {
+              "file": null,
+              "text": "切店 · 用户 APP: 当前店停用且另有启用绑定时引导自选，不再静默切店"
+            },
+            {
+              "file": "user-app/h5/cart.html",
+              "text": "商城／购物车／确认订单 · 用户 APP: 挂载停用与供应商校验，提交再拦新单"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "text": "商城／购物车／确认订单 · 用户 APP: 挂载停用与供应商校验，提交再拦新单"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "text": "商城／购物车／确认订单 · 用户 APP: 挂载停用与供应商校验，提交再拦新单"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "text": "商城／购物车／确认订单 · 用户 APP: 挂载停用与供应商校验，提交再拦新单"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "text": "去掉 App 侧擅自处置合同，只读展示 PC 审核结果"
+            },
+            {
+              "file": null,
+              "text": "BD门店管理: 验收开关不再直接作废／撤销合同"
+            },
+            {
+              "file": null,
+              "text": "更新【940】需求文档与索引"
+            }
+          ]
+        },
+        {
+          "sha": "5fff9f8",
+          "type": "fix",
+          "text": "门店详情标题展示停用标并补强停用样式",
+          "author": "u ｌ",
+          "time": "16:29",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-bd-center.html",
+              "module": "",
+              "title": "BD经营 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission-list.html",
+              "module": "",
+              "title": "佣金明细 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-commission.html",
+              "module": "",
+              "title": "佣金分析 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "module": "",
+              "title": "门店详情 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-bd-stores.html",
+              "module": "",
+              "title": "门店业务 · BD"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/biz-bd-store.html",
+              "text": "停用验收开关生效后，顶栏店名旁显示「停用」标"
+            },
+            {
+              "file": null,
+              "text": "数据中心 · BD: 「停用」标改为橙色胶囊样式，停用排行项更易辨认"
+            }
+          ]
+        },
+        {
           "sha": "352734a",
           "type": "fix",
           "text": "门店详情标题展示停用标并补强停用样式",
@@ -2083,7 +3289,23 @@
           "text": "从 main 移除仓库费用登记与供应链数据页面",
           "author": "u ｌ",
           "time": "16:18",
-          "pages": [],
+          "pages": [
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
+              "file": "MDM/mdm_warehouse_fee.html",
+              "module": "仓库费用登记",
+              "title": "冷丰 ERP"
+            },
+            {
+              "file": "MDM/mdm_wz_reimburse.html",
+              "module": "温州仓月度报销",
+              "title": "冷丰 ERP"
+            }
+          ],
           "notes": [
             {
               "file": null,
@@ -2418,6 +3640,11 @@
               "title": "冷丰 MDM · BD 工作台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_erp_operating_report.html",
               "module": "",
               "title": "经营报告 · 冷丰 ERP"
@@ -2503,9 +3730,19 @@
               "title": "商户主体建档"
             },
             {
+              "file": "MDM/mdm_warehouse_fee.html",
+              "module": "仓库费用登记",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_workbench.html",
               "module": "冷丰WMS",
               "title": "工作台"
+            },
+            {
+              "file": "MDM/mdm_wz_reimburse.html",
+              "module": "温州仓月度报销",
+              "title": "冷丰 ERP"
             },
             {
               "file": "RBT/rbt_admit_store.html",
@@ -3624,6 +4861,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
@@ -3657,6 +4899,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "MDM/mdm_warehouse_fee.html",
+              "module": "仓库费用登记",
+              "title": "冷丰 ERP"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -7351,9 +8598,24 @@
           "time": "23:15",
           "pages": [
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
+              "file": "MDM/mdm_warehouse_fee.html",
+              "module": "仓库费用登记",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_workbench.html",
               "module": "冷丰WMS",
               "title": "工作台"
+            },
+            {
+              "file": "MDM/mdm_wz_reimburse.html",
+              "module": "温州仓月度报销",
+              "title": "冷丰 ERP"
             },
             {
               "file": "report-admin/admin/index.html",
@@ -8210,6 +9472,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -11333,6 +12600,11 @@
               "title": "供应商分析 · 经营数据中台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_workbench.html",
               "module": "冷丰WMS",
               "title": "工作台"
@@ -11639,6 +12911,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_workbench.html",
@@ -12759,6 +14036,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -12882,6 +14164,11 @@
               "file": "MDM/mdm_bd_stores.html",
               "module": "",
               "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -13720,6 +15007,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "report-admin/admin/index.html",
@@ -14620,6 +15912,11 @@
               "title": "冷丰 MDM · 添加 / 编辑门店"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -14753,6 +16050,11 @@
               "file": "MDM/mdm_bd_store_form.html",
               "module": "",
               "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -14982,6 +16284,11 @@
               "title": "供应商分析 · 经营数据中台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "RBT/rbt_h5_trader.html",
               "module": "冷丰RBT-移动端",
               "title": "贸易商端"
@@ -15134,6 +16441,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "report-admin/admin/index.html",
@@ -15619,6 +16931,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "RBT/rbt_h5_trader.html",
@@ -16591,6 +17908,11 @@
               "title": "供应商分析 · 经营数据中台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
@@ -17155,6 +18477,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -18334,6 +19661,11 @@
               "title": "供应商分析 · 经营数据中台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "report-admin/admin/index.html",
               "module": "",
               "title": "数据中台"
@@ -19001,6 +20333,11 @@
               "title": "供应商分析 · 经营数据中台"
             },
             {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
+            },
+            {
               "file": "report-admin/admin/index.html",
               "module": "",
               "title": "数据中台"
@@ -19134,6 +20471,11 @@
               "file": "MDM/mdm_data_biz_supplier.html",
               "module": "冷丰WMS",
               "title": "供应商分析 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "report-admin/admin/index.html",
@@ -20344,6 +21686,11 @@
               "file": "MDM/mdm_bd_stores.html",
               "module": "",
               "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_marketing_newcomer_zone_form.html",
@@ -25201,6 +26548,16 @@
               "title": "购物车 · 用户 APP"
             },
             {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
               "file": "user-app/h5/home.html",
               "module": "",
               "title": "首页 · 用户 APP"
@@ -25316,6 +26673,16 @@
               "title": "购物车 · 用户 APP"
             },
             {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
               "file": "user-app/h5/home.html",
               "module": "",
               "title": "首页 · 用户 APP"
@@ -25425,6 +26792,16 @@
               "file": "user-app/h5/cart.html",
               "module": "",
               "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/home.html",
@@ -25540,6 +26917,16 @@
               "file": "user-app/h5/cart.html",
               "module": "",
               "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/home.html",
@@ -26401,6 +27788,16 @@
               "file": "user-app/h5/cart.html",
               "module": "",
               "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/home.html",
@@ -35272,6 +36669,11 @@
               "file": "MDM/mdm_bd_stores.html",
               "module": "",
               "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_data_supply_chain.html",
+              "module": "供应链数据",
+              "title": "冷丰 ERP"
             },
             {
               "file": "MDM/mdm_member_c.html",
@@ -45872,9 +47274,19 @@
               "title": "购物车 · 用户 APP"
             },
             {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
               "file": "user-app/h5/forgot-password.html",
               "module": "",
               "title": "找回密码 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/home.html",
@@ -47991,6 +49403,11 @@
               "file": "MDM/mdm_archive_warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "启停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",

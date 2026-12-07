@@ -25,7 +25,7 @@
         tag('store-new', '新开门店', '', 1)
       ],
       RBT_STORE: [
-        tag('rbt-open-stock', '开业铺货', '#ff7019', 2),
+        tag('rbt-open-stock', '开业铺货', '#ff7019', 3),
         tag('rbt-store-image', '门店形象', '#1677ff', 1),
         tag('rbt-open-ops', '开业运营', '#52c41a', 1)
       ],
@@ -45,6 +45,7 @@
       RBT_STORE: {
         ONS00001: ['rbt-open-stock'],
         ONS00004: ['rbt-open-stock'],
+        ONS00005: ['rbt-open-stock'],
         ONS00002: ['rbt-store-image'],
         ONS00003: ['rbt-open-ops']
       },
@@ -133,6 +134,7 @@
     var demoBind = {
       ONS00001: ['rbt-open-stock'],
       ONS00004: ['rbt-open-stock'],
+      ONS00005: ['rbt-open-stock'],
       ONS00002: ['rbt-store-image'],
       ONS00003: ['rbt-open-ops']
     };

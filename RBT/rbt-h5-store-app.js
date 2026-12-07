@@ -26,11 +26,11 @@
         SKU20008: { name: '抖音本地生活投放', barcode: '6901234568008', unit: '项', spec: '本地生活', salePrice: '10000.00' },
         SKU20009: { name: '开业督导服务', barcode: '6901234568009', unit: '项', spec: '开业辅导', salePrice: '8000.00' }
     };
-    /* 与商品包种子一致：铺货 50000、形象 40000、运营 30000。拉新物料 300 份，行都不可改、不可删。 */
+    /* 与商品包种子一致：铺货 50000、形象 40000、运营 30000。拉新物料 300 份。每个包最后一行可改、可删。 */
     var SEED_PACKAGES = [
-        { code: 'SPB00001', name: '汉言开业铺货包', scopeType: 'tag', tagIds: ['rbt-open-stock'], storeCodes: [], skus: [{ code: 'SKU20001', salePrice: '22000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20002', salePrice: '16000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20003', salePrice: '12000.00', qty: 1, canEdit: '否', canDelete: '否' }] },
-        { code: 'SPB00002', name: '门店形象配置包', scopeType: 'tag', tagIds: ['rbt-store-image'], storeCodes: [], skus: [{ code: 'SKU20004', salePrice: '30.00', qty: 300, canEdit: '否', canDelete: '否' }, { code: 'SKU20005', salePrice: '18000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20006', salePrice: '13000.00', qty: 1, canEdit: '否', canDelete: '否' }] },
-        { code: 'SPB00003', name: '开业运营服务包', scopeType: 'store', tagIds: [], storeCodes: ['ONS00003'], skus: [{ code: 'SKU20007', salePrice: '12000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20008', salePrice: '10000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20009', salePrice: '8000.00', qty: 1, canEdit: '否', canDelete: '否' }] }
+        { code: 'SPB00001', name: '汉言开业铺货包', scopeType: 'tag', tagIds: ['rbt-open-stock'], storeCodes: [], skus: [{ code: 'SKU20001', salePrice: '22000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20002', salePrice: '16000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20003', salePrice: '12000.00', qty: 1, canEdit: '是', canDelete: '是' }] },
+        { code: 'SPB00002', name: '门店形象配置包', scopeType: 'tag', tagIds: ['rbt-store-image'], storeCodes: [], skus: [{ code: 'SKU20004', salePrice: '30.00', qty: 300, canEdit: '否', canDelete: '否' }, { code: 'SKU20005', salePrice: '18000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20006', salePrice: '13000.00', qty: 1, canEdit: '是', canDelete: '是' }] },
+        { code: 'SPB00003', name: '开业运营服务包', scopeType: 'store', tagIds: [], storeCodes: ['ONS00003'], skus: [{ code: 'SKU20007', salePrice: '12000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20008', salePrice: '10000.00', qty: 1, canEdit: '否', canDelete: '否' }, { code: 'SKU20009', salePrice: '8000.00', qty: 1, canEdit: '是', canDelete: '是' }] }
     ];
     var BIZ_LINE_STORES = {
         '餐饮': ['ONS00001', 'ONS00004'],
