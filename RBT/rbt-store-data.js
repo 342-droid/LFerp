@@ -259,7 +259,9 @@
                 splitService: '已开通',
                 storeStatus: '正常',
                 rbtLevel: 'B',
-                storeQuota: 40000,
+                /* 总额度盖住已占用，并留出形象包 40000，付款中占 1 次后还能再发一单 */
+                storeQuota: 100000,
+                demandLimit: 2,
                 /* 已占用 = XQ00016 门店付款中的折算后商品金额。XQ00015 已作废，不占用 */
                 occupiedQuota: 44800,
                 /* 已成交 = XQ00016 折算后商品金额 */
@@ -334,8 +336,9 @@
                 settleCycle: '自然月',
                 splitService: '已开通',
                 rbtLevel: 'B',
-                storeQuota: 40000,
-                /* 关联汉言开业铺货包，商品金额 50000 超过总额度，没有进行中的需求 */
+                /* 总额度盖住铺货包 50000。已完成占 1 次，次数放到 2，还能再发一单 */
+                storeQuota: 100000,
+                demandLimit: 2,
                 occupiedQuota: 0,
                 lockedQuota: 0,
                 creator: '李敏',
@@ -370,18 +373,44 @@
                 storeStatus: '正常',
                 enabled: true,
                 rbtLevel: 'C',
-                storeQuota: 30000,
-                /* 未关联商品包，没有需求单 */
+                /* 已缴保证金，打上开业铺货标签。总额度盖住铺货包 50000，没有进行中的需求 */
+                storeQuota: 100000,
+                demandLimit: 1,
                 occupiedQuota: 0,
                 lockedQuota: 0,
                 creator: '周经理',
                 createdAt: '2026-04-18 09:33:02',
                 updater: '陈晨',
                 updatedAt: '2026-08-08 09:33:02',
-                depositPaid: false,
+                depositPaid: true,
                 photos: true
             })
         ];
+    }
+
+    /* 旧演示里东城、五角场额度或次数不够，余杭未缴保证金。仍是当时那组数字时，改成可以再发一单。手改过的不覆盖。 */
+    function ensurePublishHeadroom(item) {
+        var patch = {
+            ONS00002: { fromQuota: 40000, storeQuota: 100000, demandLimit: 2 },
+            ONS00004: { fromQuota: 40000, storeQuota: 100000, demandLimit: 2 },
+            ONS00005: { fromQuota: 30000, storeQuota: 100000, demandLimit: 1, depositPaid: true }
+        }[item && item.code];
+        if (!patch) return false;
+        var changed = false;
+        var quotaWasDemo = Number(item.storeQuota) === patch.fromQuota;
+        if (quotaWasDemo) {
+            item.storeQuota = patch.storeQuota;
+            changed = true;
+        }
+        if (patch.demandLimit > 1 && Number(item.demandLimit) === 1) {
+            item.demandLimit = patch.demandLimit;
+            changed = true;
+        }
+        if (patch.depositPaid === true && item.depositPaid !== true && quotaWasDemo) {
+            item.depositPaid = true;
+            changed = true;
+        }
+        return changed;
     }
 
     function read() {
@@ -596,6 +625,7 @@
                 item.demandLimit = demandLimitOf(item);
                 changed = true;
             }
+            if (ensurePublishHeadroom(item)) changed = true;
             /* 旧会话还没记保证金时，按示例补上。已经选过是或否的不改。 */
             if (item.depositPaid !== true && item.depositPaid !== false) {
                 seed().some(function (source) {

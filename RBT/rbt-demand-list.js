@@ -570,35 +570,32 @@
                 return Math.round(Math.round(base * 100) * multPts / 100);
             }
 
-            /* 售卖单价 = 标准售卖单价 ×（1 + 门店系数 − 贸易商系数）× 贸易商系数，四舍五入到分。 */
+            /* 售卖单价 = 标准售卖单价 ×（1 + 门店系数 − 贸易商系数）× 贸易商系数，四舍五入到分。售卖单价不可手改。 */
             function saleUnitCents(baseText, multPts, traderPts) {
                 var base = priceNumber(baseText);
                 if (!base || !(multPts > 0) || !(traderPts > 0)) return 0;
                 return Math.round(Math.round(base * 100) * multPts * traderPts / 10000);
             }
 
+            /* 标准售卖单价：商品包带出。明细「是否可修改」为是时，用手填值。 */
+            function standardText(line) {
+                if (!line) return '';
+                if (line.priceTouched) return line.priceInput;
+                return line.basePrice != null ? line.basePrice : line.priceInput;
+            }
+
             function unitCentsOf(line, multPts) {
-                if (!line) return 0;
-                if (line.priceTouched) {
-                    var typed = priceNumber(line.priceInput);
-                    return typed ? Math.round(typed * 100) : 0;
-                }
-                return quotedUnitCents(line.basePrice != null ? line.basePrice : line.priceInput, multPts);
+                return quotedUnitCents(standardText(line), multPts);
             }
 
             function saleUnitCentsOf(line, multPts, traderPts) {
-                if (!line) return 0;
-                if (line.priceTouched) {
-                    var typed = priceNumber(line.priceInput);
-                    return typed ? Math.round(typed * 100) : 0;
-                }
-                return saleUnitCents(line.basePrice != null ? line.basePrice : line.priceInput, multPts, traderPts);
+                return saleUnitCents(standardText(line), multPts, traderPts);
             }
 
-            /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。 */
+            /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。改了标准售卖单价后按新单价计。 */
             function packageLineCents(line) {
                 var qty = qtyNumber(line && line.qtyInput);
-                var base = priceNumber(line && (line.basePrice != null ? line.basePrice : line.priceInput));
+                var base = priceNumber(standardText(line));
                 if (!qty || !base) return 0;
                 return Math.round(base * 100) * qty;
             }
@@ -623,10 +620,7 @@
                 var bad = false;
                 (lines || []).forEach(function (line) {
                     var qty = qtyNumber(line && line.qtyInput);
-                    var priceReady = line && line.priceTouched
-                        ? priceNumber(line.priceInput)
-                        : priceNumber(line && line.basePrice);
-                    if (!qty || !priceReady) bad = true;
+                    if (!qty || !priceNumber(standardText(line))) bad = true;
                     else ready = true;
                 });
                 return ready && !bad;
@@ -772,8 +766,7 @@
                 });
                 var pending = false;
                 createLines.value.forEach(function (line) {
-                    var baseReady = line.priceTouched ? priceNumber(line.priceInput) : priceNumber(line.basePrice);
-                    if (!qtyNumber(line.qtyInput) || !baseReady) pending = true;
+                    if (!qtyNumber(line.qtyInput) || !priceNumber(standardText(line))) pending = true;
                 });
                 var quotable = pkg && !pending ? quotablePlans(pkg, createLines.value) : [];
                 var matched = quotable.filter(function (plan) { return planInRange(plan, createLines.value); });
@@ -784,11 +777,10 @@
                 var traderPts = pair && pair.traderPts > 0 ? pair.traderPts : 0;
                 var lines = createLines.value.map(function (line) {
                     var qty = qtyNumber(line.qtyInput);
-                    var unit = (multPts && traderPts) || line.priceTouched ? saleUnitCentsOf(line, multPts, traderPts) : 0;
+                    var standard = standardText(line);
+                    var standardNum = priceNumber(standard);
+                    var unit = multPts && traderPts ? saleUnitCents(standard, multPts, traderPts) : 0;
                     var cents = qty && unit ? unit * qty : 0;
-                    var priceText = line.priceTouched
-                        ? (line.priceInput ? String(line.priceInput) : '')
-                        : (unit ? (unit / 100).toFixed(2) : '—');
                     return {
                         code: line.code,
                         name: line.name,
@@ -797,9 +789,9 @@
                         canDelete: line.canDelete,
                         qtyInput: line.qtyInput,
                         qtyText: qty ? String(qty) : '—',
-                        priceInput: line.priceInput,
-                        priceTouched: !!line.priceTouched,
-                        priceText: priceText,
+                        stdValue: line.priceTouched ? String(line.priceInput || '') : (standardNum ? standardNum.toFixed(2) : ''),
+                        stdText: standardNum ? standardNum.toFixed(2) : '—',
+                        priceText: unit ? (unit / 100).toFixed(2) : '—',
                         amount: cents ? yuanText(cents) : '—'
                     };
                 });
@@ -807,29 +799,29 @@
                 var packageCents = 0;
                 var piece = 0;
                 var kind = 0;
-                if ((multPts && traderPts) || createLines.value.some(function (line) { return line.priceTouched; })) {
-                    createLines.value.forEach(function (line) {
-                        var cents = saleUnitCentsOf(line, multPts, traderPts) * qtyNumber(line.qtyInput);
-                        packageCents += packageLineCents(line);
-                        if (!cents) {
-                            pending = true;
-                            return;
-                        }
-                        sale += cents;
-                        piece += qtyNumber(line.qtyInput);
-                        kind += 1;
-                    });
-                }
+                createLines.value.forEach(function (line) {
+                    var qty = qtyNumber(line.qtyInput);
+                    packageCents += packageLineCents(line);
+                    if (!(multPts && traderPts)) return;
+                    var cents = saleUnitCentsOf(line, multPts, traderPts) * qty;
+                    if (!cents) {
+                        pending = true;
+                        return;
+                    }
+                    sale += cents;
+                    piece += qty;
+                    kind += 1;
+                });
                 /* 售卖单价已含贸易商系数，总金额就是售卖金额合计。 */
                 var total = pair && multPts && traderPts && sale ? sale : NaN;
                 var settleTip = '';
                 if (pkg && !createLines.value.length) settleTip = '请至少保留一件商品';
-                else if (pkg && pending && !multPts) settleTip = '请把商品数量和售卖单价填完整';
+                else if (pkg && pending && !multPts) settleTip = '请把商品数量和标准售卖单价填完整';
                 else if (pkg && !plansCoveringPackage(pkg).length) settleTip = '商品未关联产品配置';
                 else if (pkg && !matched.length && !quotable.length) settleTip = '门店系数与贸易商系数无法算出售价';
                 else if (pkg && !matched.length) settleTip = '售价不在产品配置的货款区间内';
                 else if (pkg && choice.plan && !multPts) settleTip = '门店系数与贸易商系数无法算出售价';
-                else if (pkg && pending) settleTip = '请把商品数量和售卖单价填完整';
+                else if (pkg && pending) settleTip = '请把商品数量和标准售卖单价填完整';
                 else if (pkg && quota && packageCents > moneyCents(quota.available)) settleTip = '商品包金额须小于等于可用额度';
                 else if (choice.plan && choice.plan.repayMethod === '比例付' && !channelRatiosOf(choice.plan)) settleTip = '请先在产品配置中维护各渠道结算比例';
                 return {
@@ -927,7 +919,7 @@
                 patchCreateLine(code, 'qtyInput', cleanQty(event && event.target ? event.target.value : ''));
             }
 
-            function onCreatePrice(code, event) {
+            function onCreateStdPrice(code, event) {
                 var next = cleanPrice(event && event.target ? event.target.value : '');
                 createLines.value = createLines.value.map(function (line) {
                     if (line.code !== code) return line;
@@ -1116,7 +1108,7 @@
                 onCreateStore: onCreateStore,
                 onCreatePackage: onCreatePackage,
                 onCreateQty: onCreateQty,
-                onCreatePrice: onCreatePrice,
+                onCreateStdPrice: onCreateStdPrice,
                 onCreateRemove: onCreateRemove,
                 onCreateCycle: onCreateCycle,
                 onCreateMethod: onCreateMethod,

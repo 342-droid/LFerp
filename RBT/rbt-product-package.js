@@ -110,7 +110,8 @@
                 skus: [
                     seedSku('SKU20001', '22000.00', 1, '否', '否'),
                     seedSku('SKU20002', '16000.00', 1, '否', '否'),
-                    seedSku('SKU20003', '12000.00', 1, '否', '否')
+                    /* 发布需求时至少留一行可改、可删 */
+                    seedSku('SKU20003', '12000.00', 1, '是', '是')
                 ],
                 creator: '王丽',
                 createdAt: '2026-08-02 10:12:00',
@@ -126,7 +127,7 @@
                 skus: [
                     seedSku('SKU20004', '30.00', 300, '否', '否'),
                     seedSku('SKU20005', '18000.00', 1, '否', '否'),
-                    seedSku('SKU20006', '13000.00', 1, '否', '否')
+                    seedSku('SKU20006', '13000.00', 1, '是', '是')
                 ],
                 creator: '张宁',
                 createdAt: '2026-08-04 14:30:00',
@@ -142,7 +143,7 @@
                 skus: [
                     seedSku('SKU20007', '12000.00', 1, '否', '否'),
                     seedSku('SKU20008', '10000.00', 1, '否', '否'),
-                    seedSku('SKU20009', '8000.00', 1, '否', '否')
+                    seedSku('SKU20009', '8000.00', 1, '是', '是')
                 ],
                 creator: '李萌',
                 createdAt: '2026-08-06 11:08:00',
@@ -172,6 +173,7 @@
                 if (ensureScope(item)) changed = true;
                 if (ensureLogs(item)) changed = true;
                 if (ensureSkuShape(item)) changed = true;
+                if (ensurePublishLineFlags(item)) changed = true;
             });
             if (changed) sessionStorage.setItem(KEY, JSON.stringify(list));
             return list;
@@ -306,6 +308,31 @@
             line.saleAmount = lineAmount(line.qty, line.salePrice);
             return line;
         });
+        return true;
+    }
+
+    /* 演示包发布需求时至少要有一行可改、可删。已经有这样一行的不改。 */
+    var PUBLISH_FLEX_LINE = { SPB00001: 'SKU20003', SPB00002: 'SKU20006', SPB00003: 'SKU20009' };
+
+    function ensurePublishLineFlags(item) {
+        var code = item && PUBLISH_FLEX_LINE[item.code];
+        if (!code || !Array.isArray(item.skus) || !item.skus.length) return false;
+        var hasBoth = item.skus.some(function (line) {
+            return line && line.canEdit === '是' && line.canDelete === '是';
+        });
+        if (hasBoth) return false;
+        var target = null;
+        item.skus.some(function (line) {
+            if (line && line.code === code) {
+                target = line;
+                return true;
+            }
+            return false;
+        });
+        if (!target || typeof target !== 'object') target = item.skus[item.skus.length - 1];
+        if (!target || typeof target !== 'object') return false;
+        target.canEdit = '是';
+        target.canDelete = '是';
         return true;
     }
 
