@@ -69,10 +69,10 @@
     if(r.contractReviewedAt)html+='<p class="ed-muted">合同清单审核人：'+esc(r.reviewer)+'；核对时间：'+esc(r.contractReviewedAt)+'</p>';
     if(r.contractError)html+='<div class="ed-alert ed-alert--error">营业状态已生效，合同处理失败：'+esc(r.contractError)+'。请处理后重试合同操作。</div>';
     if(results.length){
-      html+='<h4>合同执行结果</h4><div class="ed-contract-table-wrap"><table class="table ed-contract-table"><thead><tr><th>合同任务</th><th>执行前状态</th><th>执行操作</th><th>当前处置状态</th><th>解除协议进度</th></tr></thead><tbody>'+results.map(function(c){
+      html+='<h4>合同执行结果</h4><div class="ed-contract-table-wrap"><table class="table ed-contract-table"><thead><tr><th>合同任务／名称</th><th>执行前状态</th><th>执行操作</th><th>当前处置状态</th><th>解除协议进度</th></tr></thead><tbody>'+results.map(function(c){
         var current=live.find(function(x){return x.id===c.id;});
         var abolishId=current?current.abolishTaskId:c.abolishTaskId;
-        return '<tr><td>'+contractLink(c.id,c.name)+'</td><td>'+esc(c.beforeLabel||'历史未留存')+'</td><td>'+esc(c.actionLabel||'历史未留存')+'</td><td>'+esc(current?current.beforeLabel:contractStatus(c.status))+'</td><td>'+(abolishId?contractLink(abolishId,abolishId)+'<div>'+esc(current&&current.abolishLabel||'请查看解除协议')+'</div>':'—')+'</td></tr>';
+        return '<tr><td>'+contractLink(c.id,c.id)+'<div>'+esc(c.name||'')+'</div></td><td>'+esc(c.beforeLabel||'历史未留存')+'</td><td>'+esc(c.actionLabel||'历史未留存')+'</td><td>'+esc(current?current.beforeLabel:contractStatus(c.status))+'</td><td>'+(abolishId?contractLink(abolishId,abolishId)+'<div>'+esc(current&&current.abolishLabel||'请查看解除协议')+'</div>':'—')+'</td></tr>';
       }).join('')+'</tbody></table></div>';
     }
     return {revision:api.contractRevision(live),html:html};
