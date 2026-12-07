@@ -81,20 +81,6 @@
     if (!e) return ['档案不存在，无法完成检查'];
     var a=e.attrs || {}, blocks=[];
     if (a['data-check-failed']==='1') blocks.push('检查失败或结果未知，请稍后重试');
-    if (mode==='enable') {
-      var p=entities(s).find(function(x){return x.kind==='party' && (x.id===e.subjectId || x.name===e.subjectName);});
-      if(p && p.disabled) blocks.push('所属主体已停用，请先申请启用主体');
-      if(e.kind==='store' || e.kind==='supplier') {
-        var binding=read(e.kind==='store'?'mdm_store_warehouse_bindings_v1':'mdm_supplier_inbound_warehouse_bindings_v1',{})[e.id];
-        var whId=typeof binding==='string'?binding:(binding||{}).warehouseId;
-        if(whId){var bound=entities(s).find(function(x){return x.kind==='warehouse'&&(whId.split('/').map(function(p){return p.trim();}).includes(x.id)||whId.split('/').map(function(p){return p.trim();}).includes(x.name));});whId=bound?bound.id:whId;}
-        whId=whId || a['data-warehouse-id'];
-        var w=whId && s.entities['warehouse:'+whId];
-        if(whId && (!w || w.disabled)) blocks.push('所需关联仓库不可用，请先启用仓库或调整绑定');
-        if(a['data-enable-invalid']==='1') blocks.push('主体、仓库、结算配置或必要资质未通过启用检查');
-      }
-      return blocks;
-    }
     if(e.kind==='party') related(s,e).filter(function(x){return !x.disabled;}).forEach(function(x){blocks.push((labels[x.kind]||x.kind)+'「'+x.name+'」（'+x.id+'）仍为启用状态'+(['trader','provider'].includes(x.kind)?'，本期无停用入口':''));});
     if(e.kind==='store') {
       if(defaultStoreId()===e.id) blocks.push('系统默认门店不允许停用，请先更换默认门店');
@@ -185,13 +171,13 @@
   function contractRevision(plan){return JSON.stringify(plan.map(function(c){return [c.id,c.beforeStatus,c.beforeLabel,c.action,c.abolishTaskId,c.abolishStatus];}));}
   function submit(k,mode,reason) {
     /* 业务伙伴停用后不可再启用：启用申请入口已删除，提交层同样拦截 */
-    if(mode==='enable')throw Error('已停用的档案不可再启用');
+    if(mode!=='disable')throw Error('已停用的档案不可再启用');
     var s=refresh(), e=s.entities[k];
     if(pending(s,k))throw Error('存在待审核或待处理申请，请先查看申请详情');
     if(!reason.trim())throw Error('请填写申请原因');
-    if(!e || e.disabled!==(mode==='enable'))throw Error('对象状态已变化，请刷新后重试');
+    if(!e || e.disabled)throw Error('对象状态已变化，请刷新后重试');
     var blocks=precheck(s,e,mode); if(blocks.length)throw Error(blocks.join('；'));
-    var r={id:'ED'+Date.now()+Math.random().toString(36).slice(2,5),entityKey:k,kind:e.kind,name:e.name,entityId:e.id,mode:mode,reason:reason,applicant:'运营人员',createdAt:now(),assigned:e.kind==='party'?'主体审核员':'档案审核员',review:'pending',execution:'none',contracts:[],snapshot:{disabled:e.disabled,blocks:blocks.slice()},logs:[{at:now(),text:'运营人员提交'+(mode==='enable'?'启用':'停用')+'申请，对象状态保持不变'}]};
+    var r={id:'ED'+Date.now()+Math.random().toString(36).slice(2,5),entityKey:k,kind:e.kind,name:e.name,entityId:e.id,mode:mode,reason:reason,applicant:'运营人员',createdAt:now(),assigned:e.kind==='party'?'主体审核员':'档案审核员',review:'pending',execution:'none',contracts:[],snapshot:{disabled:e.disabled,blocks:blocks.slice()},logs:[{at:now(),text:'运营人员提交停用申请，对象状态保持不变'}]};
     r.contractPlan=contractPlan(e,mode);r.contractPlanAt=now();
     s.requests.unshift(r);save(s);return r;
   }
@@ -208,7 +194,7 @@
   }
   function run(s,r) {
     var e=s.entities[r.entityKey], blocks=precheck(s,e,r.mode);
-    if(!e || e.disabled!==(r.mode==='enable'))blocks.push('对象实际状态已变化');
+    if(!e || e.disabled)blocks.push('对象实际状态已变化');
     if(e && (e.attrs||{})['data-sync-failed']==='1')blocks.push('档案与仓储状态同步失败');
     r.checkedAt=now();r.latestBlocks=blocks;
     if(blocks.length){r.execution='failed';r.logs.push({at:now(),text:'执行失败：'+blocks.join('；')});return;}
@@ -217,7 +203,7 @@
     var stateKeys=['mdm_archive_status_v1','lferp_store_disabled_v1','lferp_warehouse_disabled_v1','lferp_supplier_disabled_v1'];
     var prior=stateKeys.map(function(k){return localStorage.getItem(k);});
     try {
-      e.disabled=r.mode==='disable';syncLegacy(e);
+      e.disabled=true;syncLegacy(e);
       r.execution='success';r.executedAt=now();r.logs.push({at:now(),text:'执行成功，实际状态变更为'+(e.disabled?'停用':'启用')});
     }catch(err){
       e.disabled=previous;
@@ -233,7 +219,7 @@
       catch(err){r.contractError=err.message;r.logs.push({at:now(),text:'营业状态已生效，合同处理失败：'+err.message});}
     }
     autoReject(s);
-    if(g.MdmOperationLog)g.MdmOperationLog.record(e.kind,e.id,r.mode==='disable'?'停用':'启用',{'状态':previous?'停用':'启用'},{'状态':e.disabled?'停用':'启用','申请单号':r.id,'原因':r.reason});
+    if(g.MdmOperationLog)g.MdmOperationLog.record(e.kind,e.id,'停用',{'状态':previous?'停用':'启用'},{'状态':e.disabled?'停用':'启用','申请单号':r.id,'原因':r.reason});
   }
   function review(id,decision,note,actor,expectedContractRevision) {
     var s=refresh(),r=s.requests.find(function(x){return x.id===id;});
@@ -279,8 +265,8 @@
       var e=s.entities[r.entityKey];
       if(!e)return;
       /* 示例申请与对象实际状态对齐，避免一点“通过”就因状态不一致执行失败 */
-      if(r.review==='pending') e.disabled=r.mode==='enable';
-      else if(r.review==='approved' && r.execution==='success') e.disabled=r.mode==='disable';
+      if(r.review==='pending') e.disabled=false;
+      else if(r.review==='approved' && r.execution==='success') e.disabled=true;
     });
     s.requests.sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
     s.requestSeedVersion=REQUEST_SEED_VERSION;

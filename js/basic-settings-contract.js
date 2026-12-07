@@ -3767,8 +3767,6 @@
           targetLabel = '待核实';
           finalLabel = '待核实';
         }
-      } else {
-        actionLabel = '启用不自动恢复或重签合同';
       }
       var abolish = task.abolishTaskId && state.tasks.find(function (t) { return t.id === task.abolishTaskId; });
       var party = state.parties.find(function (p) { return p.id === task.partyId; });

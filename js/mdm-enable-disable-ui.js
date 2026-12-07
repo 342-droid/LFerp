@@ -5,7 +5,6 @@
   var activeId='', pageIndex=1;
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function say(msg){if(g.showToast)g.showToast(msg,'success');}
-  function verb(r){return r.mode==='enable'?'启用':'停用';}
   function status(r){return r.review==='pending'?'待审核':r.review==='rejected'?'已驳回':r.execution==='success'?'已生效':r.execution==='failed'?'执行失败':r.execution==='closed'?'已结束':'审核通过待执行';}
   function link(id){return 'mdm_audit_enable_disable.html?request='+encodeURIComponent(id);}
   function modal(title,body,buttons){
@@ -18,8 +17,7 @@
   }
   function errors(err){var el=document.getElementById('edError');if(el)el.textContent=err.message||err;}
   function list(items){return '<ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
-  function impacts(e,mode){
-    if(mode==='enable')return e.kind==='party'?['启用主体后，关联档案仍保持停用，需分别申请启用','已关闭订单和已撤销、作废合同不会自动恢复']:e.kind==='warehouse'?['恢复本仓作业能力，不自动启用关联门店']:['恢复新业务，仍受当前商品、仓库及合同规则约束','不自动恢复已关闭订单、已撤销或作废的合同；门店不自动切回已转走用户'];
+  function impacts(e){
     if(e.kind==='store')return ['停止新零售、代采、直播及扫码进店；工作台不可开直播和进货','已付订单继续履约，核销、合法售后、充值和提现保留','待支付自提单在执行成功后关闭；已发起支付的成功订单继续履约','关联仓库不自动停用；未签完合同撤销，已签完合同发起作废'];
     if(e.kind==='supplier')return ['停止承接新供货业务，历史订单仍可发货和处理责任内售后','结算、退款和合同查看保留；未签完合同撤销，已签完合同发起作废'];
     if(e.kind==='party')return ['主体停用后不能新建或启用关联档案','待审核期间任一关联档案重新启用或新增启用档案，本申请自动驳回'];
@@ -29,11 +27,11 @@
     var s=api.load(),e=s.entities[k],p=api.pending(s,k);if(!e)return;
     /* 停用后不可再启用：已停用对象不再发起启用申请 */
     if(e.disabled){if(g.showToast)g.showToast('已停用的档案不可再启用','warning');return;}
-    if(p){if(g.showToast)g.showToast('已有'+verb(p)+'申请（'+status(p)+'），请到审核中心查看','warning');return;}
-    var mode=e.disabled?'enable':'disable',v=mode==='enable'?'启用':'停用',blocks=api.precheck(s,e,mode);
+    if(p){if(g.showToast)g.showToast('已有停用申请（'+status(p)+'），请到审核中心查看','warning');return;}
+    var mode='disable',v='停用',blocks=api.precheck(s,e,mode);
     var body='<p>'+esc(api.labels[e.kind]+'「'+e.name+'」（'+e.id+'）')+'</p>';
     if(blocks.length){modal('无法申请'+v,body+'<div class="ed-alert ed-alert--error">'+list(blocks)+'</div>','<button class="btn btn-secondary" data-close>关闭</button>');return;}
-    body+='<div class="ed-alert">提交后实际状态保持“'+(e.disabled?'停用':'启用')+'”，由'+esc(e.kind==='party'?'主体审核员':'档案审核员')+'审核。审核通过并执行成功后生效。</div>'+list(impacts(e,mode));
+    body+='<div class="ed-alert">提交后实际状态保持“启用”，由'+esc(e.kind==='party'?'主体审核员':'档案审核员')+'审核。审核通过并执行成功后生效。</div>'+list(impacts(e));
     body+='<label for="edReason">'+v+'原因 <span style="color:#cf1322">*</span></label><textarea id="edReason" maxlength="500" placeholder="请填写申请原因"></textarea><label><input id="edAck" type="checkbox"> 我已知晓'+v+'影响</label>';
     var m=modal(v+'申请',body,'<button class="btn btn-secondary" data-close>取消</button><button class="btn btn-primary" id="edSubmit">提交申请</button>');
     m.querySelector('#edSubmit').onclick=function(){try{
@@ -55,12 +53,11 @@
     if(!plan)plan=results.length?results.map(function(c){return Object.assign({},c,{beforeStatus:c.beforeStatus||'',beforeLabel:c.beforeLabel||'历史未留存',targetLabel:contractStatus(c.status),actionLabel:c.actionLabel||'历史未留存'});}):live;
     var html='';
     if(r.kind==='warehouse')return {revision:api.contractRevision(live),html:'<p class="ed-muted">本次仓库启停不涉及合同状态变更。</p>'};
-    if(r.mode==='disable')html+='<div class="ed-alert">本次停用审批包含关联合同处置：未完成签署的撤销；已完成的按合同管理的作废流程处理——新建「解除协议 · 原合同名称」（签署中），原合同先变为作废中，原签署方签完解除协议后，原合同才变为已作废。'+(r.review==='pending'?'点击“通过”即同意按下列清单处理；停用执行失败或审核驳回时不执行合同变更。':'')+'</div>';
-    else html+='<p>本次启用不自动恢复、作废或撤销合同，以下关联合同保留当前状态。</p>';
+    html+='<div class="ed-alert">本次停用审批包含关联合同处置：未完成签署的撤销；已完成的按合同管理的作废流程处理——新建「解除协议 · 原合同名称」（签署中），原合同先变为作废中，原签署方签完解除协议后，原合同才变为已作废。'+(r.review==='pending'?'点击“通过”即同意按下列清单处理；停用执行失败或审核驳回时不执行合同变更。':'')+'</div>';
     if(historyMissing)html+='<p class="ed-muted">历史申请未留存提交时合同快照；当前合同状态与历史审核内容分别展示，缺失项标为“未留存”。</p>';
     if(!plan.length)html+='<p class="ed-muted">'+(r.review==='pending'?'当前未查到关联合同，本次无合同状态变更。':'本次审核未涉及关联合同状态变更。')+'</p>';
     else{
-      html+='<p class="ed-contract-summary">关联合同 '+plan.length+' 项；'+(r.mode==='disable'?'撤销 '+plan.filter(function(c){return c.action==='cancel';}).length+' 项，发起作废 '+plan.filter(function(c){return c.action==='abolish';}).length+' 项。':'本次变更 0 项。')+'</p>';
+      html+='<p class="ed-contract-summary">关联合同 '+plan.length+' 项；'+('撤销 '+plan.filter(function(c){return c.action==='cancel';}).length+' 项，发起作废 '+plan.filter(function(c){return c.action==='abolish';}).length+' 项。')+'</p>';
       html+='<div class="ed-contract-table-wrap"><table class="table ed-contract-table"><thead><tr><th>合同任务／名称</th><th>申请时状态</th><th>当前状态</th><th>本次审核操作</th><th>目标状态</th></tr></thead><tbody>'+plan.map(function(c){
         var submitted=snapshot.find(function(x){return x.id===c.id;}), current=live.find(function(x){return x.id===c.id;});
         /* 仅待审核时比对：审核通过后合同状态是本次处置造成的，不再算「较申请时变化」 */
@@ -83,13 +80,13 @@
   }
   function details(id){
     activeId=id;var s=api.load(),r=s.requests.find(function(x){return x.id===id;});if(!r)return;
-    var e=s.entities[r.entityKey],can=audit&&assignedActor()===r.assigned,body='<div class="ed-grid"><div>申请单号：'+esc(r.id)+'</div><div>申请类型：'+esc(api.labels[r.kind]+' · '+verb(r))+'</div><div>对象：'+esc(r.name)+'（'+esc(r.entityId)+'）</div><div>实际状态：'+(e.disabled?'停用':'启用')+'</div><div>申请人：'+esc(r.applicant)+'</div><div>申请时间：'+esc(r.createdAt)+'</div><div>指定审核角色：'+esc(r.assigned)+'</div><div>申请状态：'+status(r)+'</div></div><p>申请原因：'+esc(r.reason)+'</p><h3>审核结果</h3><p>'+esc(r.review==='pending'?'待对应人员审核':r.review==='approved'?'审核通过':'审核驳回')+'；审核人：'+esc(r.reviewer||'—')+'；时间：'+esc(r.reviewedAt||'—')+'</p><p>审核意见：'+esc(r.note||'—')+'</p><h3>检查与执行结果</h3>';
+    var e=s.entities[r.entityKey],can=audit&&assignedActor()===r.assigned,body='<div class="ed-grid"><div>申请单号：'+esc(r.id)+'</div><div>申请类型：'+esc(api.labels[r.kind]+' · 停用')+'</div><div>对象：'+esc(r.name)+'（'+esc(r.entityId)+'）</div><div>实际状态：'+(e.disabled?'停用':'启用')+'</div><div>申请人：'+esc(r.applicant)+'</div><div>申请时间：'+esc(r.createdAt)+'</div><div>指定审核角色：'+esc(r.assigned)+'</div><div>申请状态：'+status(r)+'</div></div><p>申请原因：'+esc(r.reason)+'</p><h3>审核结果</h3><p>'+esc(r.review==='pending'?'待对应人员审核':r.review==='approved'?'审核通过':'审核驳回')+'；审核人：'+esc(r.reviewer||'—')+'；时间：'+esc(r.reviewedAt||'—')+'</p><p>审核意见：'+esc(r.note||'—')+'</p><h3>检查与执行结果</h3>';
     var current=api.precheck(s,e,r.mode);
     var snapBlocks=(r.snapshot&&r.snapshot.blocks)||[];
     body+='<p>提交时预检：'+(snapBlocks.length?'见下列快照':'通过')+'；最新复检时间：'+esc(r.checkedAt||'尚未执行')+'</p>';
     if(snapBlocks.length)body+='<div class="ed-alert">提交时预检快照'+list(snapBlocks)+'</div>';
     if(r.latestBlocks&&r.latestBlocks.length)body+='<div class="ed-alert ed-alert--error">执行失败'+list(r.latestBlocks)+'</div>';
-    else if(r.execution==='success')body+='<div class="ed-alert ed-alert--success">'+verb(r)+'已生效；执行时间：'+esc(r.executedAt)+'</div>';
+    else if(r.execution==='success')body+='<div class="ed-alert ed-alert--success">停用已生效；执行时间：'+esc(r.executedAt)+'</div>';
     if(r.review==='pending'&&current.length)body+='<div class="ed-alert ed-alert--error">当前存在阻断项，审核通过后执行将失败：'+list(current)+'</div>';
     if(e.kind==='party'){body+='<h3>全部关联档案</h3>'+list(api.related(s,e).map(function(x){return (api.labels[x.kind]||x.kind)+'：'+x.name+'（'+x.id+'） · '+(x.disabled?'停用':'启用');}));}
     var contractView=contractRows(e,r);
@@ -152,7 +149,7 @@
     if(!audit)return;var s=api.load(),q=document.getElementById('edQuery').value.trim().toLowerCase(),kindFilter=document.getElementById('edKind').value,mode=document.getElementById('edMode').value,st=document.getElementById('edStatus').value;
     var rows=s.requests.filter(function(r){return (!q||(r.id+r.name+r.entityId+r.applicant).toLowerCase().includes(q))&&(!kindFilter||kindFilter===r.kind)&&(!mode||mode===r.mode)&&(!st||status(r)===st);});
     pageIndex=Math.min(pageIndex,Math.max(1,Math.ceil(rows.length/10)));
-    document.getElementById('edAuditBody').innerHTML=rows.slice((pageIndex-1)*10,pageIndex*10).map(function(r){return '<tr><td><a href="#" data-ed-request="'+r.id+'">'+esc(r.id)+'</a></td><td>'+esc(api.labels[r.kind])+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.entityId)+'</td><td>'+verb(r)+'</td><td>'+esc(r.applicant)+'</td><td>'+esc(r.createdAt)+'</td><td>'+esc(r.assigned)+'</td><td>'+status(r)+'</td><td>'+esc(r.reviewer||'—')+'</td><td class="action-links"><a href="#" data-ed-request="'+r.id+'">审核详情</a>'+(r.review==='pending'&&assignedActor()===r.assigned?' <a href="#" data-ed-request="'+r.id+'">审核</a>':'')+'</td></tr>';}).join('')||'<tr><td colspan="11" style="text-align:center;padding:36px;color:#888">暂无启停用申请，请从主体或档案提交申请</td></tr>';
+    document.getElementById('edAuditBody').innerHTML=rows.slice((pageIndex-1)*10,pageIndex*10).map(function(r){return '<tr><td><a href="#" data-ed-request="'+r.id+'">'+esc(r.id)+'</a></td><td>'+esc(api.labels[r.kind])+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.entityId)+'</td><td>停用</td><td>'+esc(r.applicant)+'</td><td>'+esc(r.createdAt)+'</td><td>'+esc(r.assigned)+'</td><td>'+status(r)+'</td><td>'+esc(r.reviewer||'—')+'</td><td class="action-links"><a href="#" data-ed-request="'+r.id+'">审核详情</a>'+(r.review==='pending'&&assignedActor()===r.assigned?' <a href="#" data-ed-request="'+r.id+'">审核</a>':'')+'</td></tr>';}).join('')||'<tr><td colspan="11" style="text-align:center;padding:36px;color:#888">暂无启停用申请，请从主体或档案提交申请</td></tr>';
     document.getElementById('edCount').textContent='共 '+rows.length+' 条，第 '+pageIndex+' / '+Math.max(1,Math.ceil(rows.length/10))+' 页';
     document.getElementById('edPrev').disabled=pageIndex<=1;document.getElementById('edNext').disabled=pageIndex*10>=rows.length;
   }

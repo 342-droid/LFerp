@@ -407,7 +407,6 @@
         '<div style="margin-top:4px;font-size:12px;color:#999">请输入「<span id="mdmArchEdNameHint"></span>」以确认</div>' +
         '</div>' +
         '</div>' +
-        '<div id="mdmArchEdEnableBody" style="display:none;font-size:13px;color:#555"></div>' +
         '</div>' +
         '<div class="modal-footer">' +
         '<button type="button" class="btn btn-secondary" id="mdmArchEdCancel">取消</button>' +
@@ -461,7 +460,7 @@
 
   /**
    * @param {{
-   *   mode: 'disable'|'enable',
+   *   mode: 'disable',
    *   entityType: 'store'|'warehouse',
    *   entityName: string,
    *   precheck?: {canDisable:boolean,hardBlocks:Array,warnings:Array},
@@ -477,7 +476,6 @@
     var hardEl = document.getElementById('mdmArchEdHard');
     var warnEl = document.getElementById('mdmArchEdWarn');
     var formEl = document.getElementById('mdmArchEdForm');
-    var enableBody = document.getElementById('mdmArchEdEnableBody');
     var okBtn = document.getElementById('mdmArchEdOk');
     var nameInput = document.getElementById('mdmArchEdNameConfirm');
     var nameHint = document.getElementById('mdmArchEdNameHint');
@@ -485,34 +483,10 @@
     var reasonSel = document.getElementById('mdmArchEdReason');
     var reasonOther = document.getElementById('mdmArchEdReasonOther');
     var entityName = String(opts.entityName || '').trim();
-    var isDisable = opts.mode !== 'enable';
     document.getElementById('mdmArchEdCancel').style.display = '';
     var precheck = opts.precheck || { canDisable: true, hardBlocks: [], warnings: [] };
 
-    titleEl.textContent = isDisable
-      ? opts.entityType === 'warehouse'
-        ? '停用仓库'
-        : '停用门店'
-      : opts.entityType === 'warehouse'
-        ? '启用仓库'
-        : '启用门店';
-
-    if (!isDisable) {
-      leadEl.textContent = opts.lead || '确认启用「' + entityName + '」？启用后恢复经营/作业能力。';
-      hardEl.style.display = 'none';
-      warnEl.style.display = 'none';
-      formEl.style.display = 'none';
-      enableBody.style.display = 'block';
-      enableBody.textContent = '';
-      okBtn.disabled = false;
-      okBtn.textContent = '确认启用';
-      okBtn.onclick = function () {
-        modal.style.display = 'none';
-        if (typeof opts.onConfirm === 'function') opts.onConfirm({ mode: 'enable' });
-      };
-      modal.style.display = 'block';
-      return;
-    }
+    titleEl.textContent = opts.entityType === 'warehouse' ? '停用仓库' : '停用门店';
 
     leadEl.textContent =
       opts.lead ||
@@ -524,7 +498,6 @@
     hardEl.style.display = precheck.hardBlocks.length ? 'block' : 'none';
     warnEl.innerHTML = listHtml('请确认以下影响：', precheck.warnings, 'warn');
     warnEl.style.display = precheck.warnings.length ? 'block' : 'none';
-    enableBody.style.display = 'none';
 
     var blocked = !precheck.canDisable;
     if (blocked) { warnEl.style.display = 'none'; document.getElementById('mdmArchEdCancel').style.display = 'none'; }

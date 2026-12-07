@@ -1738,19 +1738,6 @@
         var off = (api && api.isStoreDisabledByMeta({ id: meta.storeId, name: meta.name })) ||
             normalizeStoreArchiveStatus(meta.storeStatus) === '停用';
         if (off) return showToast('门店停用后不可再启用', 'error');
-        /* 保留 sisi 仓库可用性预检：启用门店前配送仓须可用 */
-        function enableAllowed() {
-            if (!api) return true;
-            var cellText = (tr.querySelectorAll('td')[8] || {}).textContent || '';
-            var code = cellText.match(/WH[A-Za-z0-9–—_-]*/);
-            var warehouseId = tr.getAttribute('data-warehouse-id') || (code ? code[0] : '');
-            if (!warehouseId) return false;
-            return !api.isWarehouseDisabledByMeta({ id: warehouseId }) &&
-                archiveStatus('warehouse', warehouseId, '启用') === '启用';
-        }
-        if (off && !enableAllowed()) {
-            return showToast('配送仓库不可用，请先启用仓库或更换有效配送仓', 'error');
-        }
         /* 门店启停必须走「申请→审核→合同处置」；禁止再直写 setStoreDisabled / openDialog */
         var ed = window.MdmEnableDisable;
         if (!ed) {
