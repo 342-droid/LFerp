@@ -118,10 +118,6 @@
                 if (product && product.rejectReason) changes.push({ field: '审核原因', before: '—', after: product.rejectReason });
             }
             if (action === 'spu.audit.resubmit') changes = [{ field: '审核状态', before: '审核未通过', after: '待审核' }];
-            if (action === 'spu.delete') changes = [
-                { field: '商品名称', before: name, after: '—' },
-                { field: '商品编码', before: productCode, after: '—' }
-            ];
         }
         return {
             id: 'mol-' + hex(12), scene: scene, action: action, actionLabel: label, timestamp: opts.time || timeAgo(30),
