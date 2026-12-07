@@ -1,10 +1,75 @@
 {
-  "latestSha": "86bf9cc439faf57422cd46259b312e7cf17418ab",
-  "total": 795,
+  "latestSha": "acccb3fadaa57ff7b3887e61a9ab5d6cae5c82b5",
+  "total": 796,
   "days": [
     {
       "date": "2026-12-07",
       "items": [
+        {
+          "sha": "acccb3f",
+          "type": "fix",
+          "text": "完善停用门店选择弹窗与多页面提示",
+          "author": "u ｌ",
+          "time": "11:58",
+          "pages": [
+            {
+              "file": "user-app/h5/cart.html",
+              "module": "",
+              "title": "购物车 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/category.html",
+              "module": "",
+              "title": "分类 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/goods-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/home.html",
+              "module": "",
+              "title": "首页 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-share.html",
+              "module": "",
+              "title": "直播邀请 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/mall.html",
+              "module": "",
+              "title": "商城 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/profile.html",
+              "module": "",
+              "title": "我的 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/scan-store.html",
+              "module": "",
+              "title": "扫一扫 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/switch-address.html",
+              "module": "",
+              "title": "切换门店 · 用户 APP"
+            }
+          ],
+          "global": true
+        },
         {
           "sha": "86bf9cc",
           "type": "feat",
@@ -3621,11 +3686,6 @@
               "title": "门店配置"
             },
             {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
-            },
-            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -4447,11 +4507,6 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -5756,11 +5811,6 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -7875,11 +7925,6 @@
               "title": "仓库档案"
             },
             {
-              "file": "MDM/mdm_audit_enable_disable.html",
-              "module": "冷丰ERP",
-              "title": "启停用审核"
-            },
-            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
@@ -7925,11 +7970,6 @@
               "title": "会员管理"
             },
             {
-              "file": "MDM/mdm_party_all.html",
-              "module": "冷丰WMS",
-              "title": "所有主体"
-            },
-            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -7963,11 +8003,6 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
             },
             {
               "file": "prototype-prd/view.html",
@@ -16457,29 +16492,14 @@
               "title": "仓库档案"
             },
             {
-              "file": "MDM/mdm_audit_enable_disable.html",
-              "module": "冷丰ERP",
-              "title": "启停用审核"
-            },
-            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
             },
             {
-              "file": "MDM/mdm_bd_stores.html",
-              "module": "",
-              "title": "冷丰 MDM · BD 门店模块"
-            },
-            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
-            },
-            {
-              "file": "MDM/mdm_party_all.html",
-              "module": "冷丰WMS",
-              "title": "所有主体"
             },
             {
               "file": "MDM/mdm_people_anchor.html",
@@ -16515,36 +16535,6 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
-              "module": "",
-              "title": "BD经营 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission-list.html",
-              "module": "",
-              "title": "佣金明细 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission.html",
-              "module": "",
-              "title": "佣金分析 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-store.html",
-              "module": "",
-              "title": "门店详情 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-stores.html",
-              "module": "",
-              "title": "门店业务 · BD"
             },
             {
               "file": "store-app/h5/biz-commission.html",
@@ -17102,29 +17092,14 @@
               "title": "仓库档案"
             },
             {
-              "file": "MDM/mdm_audit_enable_disable.html",
-              "module": "冷丰ERP",
-              "title": "启停用审核"
-            },
-            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
             },
             {
-              "file": "MDM/mdm_bd_stores.html",
-              "module": "",
-              "title": "冷丰 MDM · BD 门店模块"
-            },
-            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
-            },
-            {
-              "file": "MDM/mdm_party_all.html",
-              "module": "冷丰WMS",
-              "title": "所有主体"
             },
             {
               "file": "MDM/mdm_people_anchor.html",
@@ -17160,36 +17135,6 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
-            },
-            {
-              "file": "SCM/warehouse.html",
-              "module": "冷丰WMS",
-              "title": "仓库管理"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
-              "module": "",
-              "title": "BD经营 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission-list.html",
-              "module": "",
-              "title": "佣金明细 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission.html",
-              "module": "",
-              "title": "佣金分析 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-store.html",
-              "module": "",
-              "title": "门店详情 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-stores.html",
-              "module": "",
-              "title": "门店业务 · BD"
             },
             {
               "file": "store-app/h5/biz-commission.html",
@@ -25961,19 +25906,9 @@
               "title": "仓库档案"
             },
             {
-              "file": "MDM/mdm_audit_enable_disable.html",
-              "module": "冷丰ERP",
-              "title": "启停用审核"
-            },
-            {
               "file": "MDM/mdm_audit_store_registration.html",
               "module": "冷丰WMS",
               "title": "入驻审核"
-            },
-            {
-              "file": "MDM/mdm_bd_stores.html",
-              "module": "",
-              "title": "冷丰 MDM · BD 门店模块"
             },
             {
               "file": "MDM/mdm_member_c.html",
@@ -26019,31 +25954,6 @@
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/biz-bd-center.html",
-              "module": "",
-              "title": "BD经营 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission-list.html",
-              "module": "",
-              "title": "佣金明细 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-commission.html",
-              "module": "",
-              "title": "佣金分析 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-store.html",
-              "module": "",
-              "title": "门店详情 · BD"
-            },
-            {
-              "file": "store-app/h5/biz-bd-stores.html",
-              "module": "",
-              "title": "门店业务 · BD"
             },
             {
               "file": "store-app/h5/biz-center.html",
