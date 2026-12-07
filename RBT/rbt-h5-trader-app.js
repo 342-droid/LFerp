@@ -487,6 +487,29 @@
                 order.push(row);
                 return;
             }
+            if (row.kind === 'refreeze') {
+                var retryKey = 'refreeze:' + (row.date || '');
+                if (!grouped[retryKey]) {
+                    grouped[retryKey] = {
+                        date: row.date,
+                        time: row.time || '',
+                        kind: 'refreeze',
+                        amountCents: 0,
+                        turnoverCents: 0,
+                        commissionCents: 0,
+                        actualCents: 0,
+                        stage: row.stage || 'due',
+                        fundStatus: row.fundStatus || ''
+                    };
+                    order.push(grouped[retryKey]);
+                }
+                var retryBucket = grouped[retryKey];
+                retryBucket.amountCents += centsOf(row.amount) || 0;
+                retryBucket.turnoverCents += centsOf(row.turnover) || 0;
+                retryBucket.commissionCents += centsOf(row.commission) || 0;
+                retryBucket.actualCents += centsOf(row.actual) || 0;
+                return;
+            }
             var key = row.date || '';
             if (!grouped[key]) {
                 grouped[key] = {
@@ -514,14 +537,15 @@
                 date: row.date,
                 time: row.time,
                 channel: '',
-                kind: '',
+                kind: row.kind === 'refreeze' ? 'refreeze' : '',
                 amount: fromCents(row.amountCents),
                 turnover: fromCents(row.turnoverCents),
                 commission: fromCents(row.commissionCents),
                 ratio: '',
                 actual: fromCents(row.actualCents),
                 payMethod: '营业收入',
-                stage: row.stage
+                stage: row.stage,
+                fundStatus: row.fundStatus || ''
             };
         });
     }
@@ -557,13 +581,14 @@
         };
     }
 
+    /* 作废只发生在待接单、待确认签约、待重新确认、待签署。驳回也停在生成付款主单之前。这两种没有付款主单，不进收款。 */
     function closedBid(item) {
-        return item && (item.status === '已完成' || item.status === '已作废' || item.status === '已驳回');
+        return item && item.status === '已完成';
     }
 
-    /* 收款列表的跟进中只放付款中。待确认签约、待签署、待付款不在这里。 */
+    /* 付款单在进入发货中时生成。付款中包含发货中、门店付款中、还款中。待确认签约、待签署不在这里。 */
     function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
+        return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中');
     }
 
     function collectDemands(closed) {
@@ -590,14 +615,60 @@
                 (collectFilter === id ? ' class="is-on"' : '') + '>' + label + '</button>';
         }
         return '<div class="rbt-fund__tabs" role="tablist">' +
-            tab('open', '付款中') + tab('closed', '已结束') + tab('board', '数据总览') +
+            tab('open', '付款中') + tab('closed', '已完成') + tab('board', '数据总览') +
             '</div>';
+    }
+
+    /* 付款子单：同一张付款主单、同一天的自动扣款合成一笔；手动付款单独一笔。结款失败也是一笔子单。 */
+    function settleShares(item) {
+        return (fundOf(item).shares || []).filter(function (share) {
+            return centsOf(share.amount) != null;
+        });
+    }
+
+    /* 子单状态只有结款结果，和结款卡片一致：已结款、在途、结款失败。没有待签署、付款中、已完成。 */
+    function shareState(share) {
+        if (share.stage === 'failed' || share.fundStatus === 'failed') return 'failed';
+        if (share.stage === 'pending') return 'pending';
+        return 'due';
+    }
+
+    function tallyShares(items) {
+        var stat = {
+            count: 0,
+            due: 0, pending: 0, failed: 0,
+            dueCents: 0, pendingCents: 0, failedCents: 0,
+            auto: 0, manual: 0,
+            autoCents: 0, manualCents: 0
+        };
+        items.forEach(function (item) {
+            settleShares(item).forEach(function (share) {
+                var cents = centsOf(share.amount) || 0;
+                var state = shareState(share);
+                stat.count += 1;
+                stat[state] += 1;
+                stat[state + 'Cents'] += cents;
+                if (share.kind === 'manual') {
+                    stat.manual += 1;
+                    stat.manualCents += cents;
+                } else {
+                    stat.auto += 1;
+                    stat.autoCents += cents;
+                }
+            });
+        });
+        return stat;
     }
 
     function packFunds(items) {
         var funds = items.map(function (item) { return fundOf(item); });
+        var count = 0;
+        items.forEach(function (item) {
+            count += settleShares(item).length;
+        });
         return {
-            count: items.length,
+            orders: items.length,
+            shares: count,
             receivable: sumMoney(funds, 'receivable'),
             settled: sumMoney(funds, 'settled'),
             pending: sumMoney(funds, 'pending')
@@ -611,65 +682,110 @@
         return '—';
     }
 
+    function moneyMetrics(pack, kind) {
+        return '<div><span>应收</span><b>' + esc(pack.receivable ? yuan(pack.receivable) : '—') + '</b></div>' +
+            '<div><span>已结款</span><b>' + esc(pack.settled ? yuan(pack.settled) : '未产生') + '</b></div>' +
+            '<div><span>待结款</span><b>' + esc(pendingText(pack.pending, kind)) + '</b></div>';
+    }
+
     function boardMetrics(pack, kind) {
         return '<div class="rbt-board-metrics">' +
-            '<div><span>笔数</span><b>' + pack.count + '</b></div>' +
-            '<div><span>应收</span><b>' + esc(pack.receivable ? yuan(pack.receivable) : '—') + '</b></div>' +
-            '<div><span>已结款</span><b>' + esc(pack.settled ? yuan(pack.settled) : '未产生') + '</b></div>' +
-            '<div><span>待结款</span><b>' + esc(pendingText(pack.pending, kind)) + '</b></div>' +
+            '<div><span>付款单</span><b>' + pack.orders + ' 笔</b></div>' +
+            '<div><span>子单</span><b>' + pack.shares + ' 笔</b></div>' +
+            moneyMetrics(pack, kind) +
             '</div>';
     }
 
-    /* 收款总览：付款中、已结束的汇总从列表挪到这里，并按状态、门店汇总当前贸易商在平台上的单。 */
+    function stateHint(stat) {
+        var hint = [];
+        if (stat.due) hint.push('已结款 ' + stat.due + ' 笔');
+        if (stat.pending) hint.push('在途 ' + stat.pending + ' 笔');
+        if (stat.failed) hint.push('结款失败 ' + stat.failed + ' 笔');
+        return hint.join(' · ') || '暂无子单';
+    }
+
+    /* 按结款状态只统计这一档子单。应收是这些子单的金额；已结款是其中已到账的；待结款是其中还没到账的。结款失败的钱没有到账，记在待结款。 */
+    function statusPack(items, state) {
+        var seen = {};
+        var orders = 0;
+        var shares = 0;
+        var cents = 0;
+        items.forEach(function (item) {
+            var hit = false;
+            settleShares(item).forEach(function (share) {
+                if (shareState(share) !== state) return;
+                var amount = centsOf(share.amount);
+                if (amount == null) return;
+                hit = true;
+                shares += 1;
+                cents += amount;
+            });
+            if (!hit) return;
+            var key = item.code || '';
+            if (seen[key]) return;
+            seen[key] = true;
+            orders += 1;
+        });
+        var amount = cents ? fromCents(cents) : '';
+        if (state === 'due') return { orders: orders, shares: shares, receivable: amount, settled: amount, pending: '' };
+        return { orders: orders, shares: shares, receivable: amount, settled: '', pending: amount };
+    }
+
+    function statusCard(label, pack, kind) {
+        return '<article class="rbt-board-card"><header><strong>' + esc(label) + '</strong></header>' +
+            boardMetrics(pack, kind) + '</article>';
+    }
+
+    function moneyText(cents) {
+        return cents ? yuan(fromCents(cents)) : '未产生';
+    }
+
+    function orderCard(label, items, kind) {
+        return '<article class="rbt-board-card"><header><strong>' + esc(label) + '</strong></header>' +
+            boardMetrics(packFunds(items), kind) + '</article>';
+    }
+
+    /* 收款总览同时给出付款单和子单。付款单从进入发货中起算；子单是它下面的结款明细。发货中可以还没有子单。 */
     function renderCollectBoard() {
         var paying = collectDemands(false);
         var closed = collectDemands(true);
-        var scoped = paying.concat(closed);
-        var all = acceptedDemands();
-        var total = packFunds(all);
-        var statuses = [
-            { label: '付款中', items: paying, kind: 'paying' },
-            { label: '已完成', items: closed.filter(function (item) { return item.status === '已完成'; }), kind: 'done' }
+        var masters = paying.concat(closed);
+        var total = packFunds(masters);
+        var tally = tallyShares(masters);
+        var statusRows = [
+            { label: '已结款', pack: statusPack(masters, 'due'), kind: 'done' },
+            { label: '在途', pack: statusPack(masters, 'pending'), kind: 'paying' }
         ];
-        var extraMap = {};
-        var extras = [];
-        acceptedDemands().forEach(function (item) {
-            if (fulfillingBid(item) || closedBid(item)) return;
-            var label = item.status || '其他';
-            if (label === '发货中') return;
-            if (!extraMap[label]) {
-                extraMap[label] = { label: label, items: [], kind: 'other' };
-                extras.push(extraMap[label]);
-            }
-            extraMap[label].items.push(item);
-        });
-        var statusHtml = statuses.concat(extras).map(function (row) {
-            return '<article class="rbt-board-card"><header><strong>' + esc(row.label) + '</strong><em>' +
-                row.items.length + ' 笔</em></header>' + boardMetrics(packFunds(row.items), row.kind) + '</article>';
+        var failedPack = statusPack(masters, 'failed');
+        if (failedPack.shares) statusRows.push({ label: '结款失败', pack: failedPack, kind: 'paying' });
+        var statusHtml = statusRows.map(function (row) {
+            return statusCard(row.label, row.pack, row.kind);
         }).join('');
         var stores = {};
         var storeOrder = [];
-        acceptedDemands().forEach(function (item) {
+        masters.forEach(function (item) {
             var name = item.storeName || '—';
             if (!stores[name]) {
-                stores[name] = { name: name, items: [], paying: 0, closed: 0, other: 0 };
+                stores[name] = { name: name, items: [] };
                 storeOrder.push(stores[name]);
             }
-            var bucket = stores[name];
-            bucket.items.push(item);
-            if (fulfillingBid(item)) bucket.paying += 1;
-            else if (closedBid(item)) bucket.closed += 1;
-            else bucket.other += 1;
+            stores[name].items.push(item);
         });
         var storeRows = storeOrder.map(function (row) {
             var pack = packFunds(row.items);
-            var hint = [];
-            if (row.paying) hint.push('付款中 ' + row.paying + ' 笔');
-            if (row.closed) hint.push('已结束 ' + row.closed + ' 笔');
-            if (row.other) hint.push('其他 ' + row.other + ' 笔');
+            var payingOrders = 0;
+            var doneOrders = 0;
+            row.items.forEach(function (item) {
+                if (fulfillingBid(item)) payingOrders += 1;
+                else if (closedBid(item)) doneOrders += 1;
+            });
+            var orderHint = [];
+            if (payingOrders) orderHint.push('付款中 ' + payingOrders + ' 笔付款单');
+            if (doneOrders) orderHint.push('已完成 ' + doneOrders + ' 笔付款单');
+            var shareHint = stateHint(tallyShares(row.items)).replace(/笔/g, '笔子单');
             return {
                 name: row.name,
-                hint: hint.join(' · '),
+                hint: orderHint.concat(shareHint && shareHint !== '暂无子单' ? [shareHint] : []).join(' · '),
                 pack: pack,
                 receivableCents: centsOf(pack.receivable) || 0
             };
@@ -677,42 +793,27 @@
             return b.receivableCents - a.receivableCents || a.name.localeCompare(b.name, 'zh');
         });
         var storeHtml = storeRows.length ? storeRows.map(function (row) {
-            return '<article class="rbt-board-store"><header><strong>' + esc(row.name) + '</strong><em>' +
-                row.pack.count + ' 笔</em></header><p>' + esc(row.hint || '暂无分状态') + '</p>' +
-                boardMetrics(row.pack, 'mixed') + '</article>';
+            return '<article class="rbt-board-store"><header><strong>' + esc(row.name) + '</strong><em>付款单 ' +
+                row.pack.orders + ' 笔 · 子单 ' + row.pack.shares + ' 笔</em></header><p>' + esc(row.hint) + '</p>' +
+                '<div class="rbt-board-metrics">' + moneyMetrics(row.pack, 'mixed') + '</div></article>';
         }).join('') : '<p class="rbt-h5-empty">暂无门店数据</p>';
-        var dailyCents = 0;
-        var manualCents = 0;
-        var dueCount = 0;
-        var waitCount = 0;
-        scoped.forEach(function (item) {
-            (fundOf(item).shares || []).forEach(function (share) {
-                var cents = centsOf(share.amount);
-                if (cents == null) return;
-                if (share.stage === 'failed' || share.fundStatus === 'failed') return;
-                if (share.stage === 'pending') {
-                    waitCount += 1;
-                    return;
-                }
-                dueCount += 1;
-                if (share.kind === 'manual') manualCents += cents;
-                else dailyCents += cents;
-            });
-        });
         setHead('收款');
         return '<div class="rbt-fund">' + collectTabs() +
             '<div class="rbt-board">' +
             '<h2>平台合计</h2>' +
             '<section class="rbt-board__total">' + boardMetrics(total, 'paying') + '</section>' +
-            '<h2>按状态</h2>' + statusHtml +
+            '<h2>按付款单</h2>' +
+            orderCard('付款中', paying, 'paying') +
+            orderCard('已完成', closed, 'done') +
+            '<h2>按结款状态</h2>' + statusHtml +
             '<h2>按门店</h2>' + storeHtml +
             '<h2>结款构成</h2>' +
             '<section class="rbt-board__total">' +
             '<div class="rbt-board-metrics">' +
-            '<div><span>自动扣款</span><b>' + esc(dailyCents ? yuan(fromCents(dailyCents)) : '未产生') + '</b></div>' +
-            '<div><span>手动付款</span><b>' + esc(manualCents ? yuan(fromCents(manualCents)) : '未产生') + '</b></div>' +
-            '<div><span>已到账笔数</span><b>' + dueCount + '</b></div>' +
-            '<div><span>待到账笔数</span><b>' + waitCount + '</b></div>' +
+            '<div><span>自动扣款子单</span><b>' + tally.auto + ' 笔</b></div>' +
+            '<div><span>自动扣款金额</span><b>' + esc(moneyText(tally.autoCents)) + '</b></div>' +
+            '<div><span>手动付款子单</span><b>' + tally.manual + ' 笔</b></div>' +
+            '<div><span>手动付款金额</span><b>' + esc(moneyText(tally.manualCents)) + '</b></div>' +
             '</div></section></div></div>';
     }
 
@@ -734,7 +835,7 @@
                     '<div><span>已结款</span><b>' + esc(fund.settled ? yuan(fund.settled) : '未产生') + '</b></div>' +
                     '<div><span>待结款</span><b>' + esc(fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) + '</b></div>' +
                     '</div></button>';
-            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已结束的接单' : '暂无付款中的接单') + '</div>') +
+            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已完成的接单' : '暂无付款中的接单') + '</div>') +
             '</div>';
     }
 
@@ -923,7 +1024,9 @@
 
     function shareTitle(row) {
         var day = monthDay(row && row.date);
-        return day + (row && row.kind === 'manual' ? ' · 手动付款' : ' · 自动扣款');
+        if (row && row.kind === 'manual') return day + ' · 手动付款';
+        if (row && row.kind === 'refreeze') return day + ' · 重新冻结';
+        return day + ' · 自动扣款';
     }
 
     function opsMoney(value) {

@@ -11,11 +11,45 @@
     sessionStorage.setItem('mdmBdAccountRole', AUDIT_ROLE === 'super' ? 'super' : 'bd');
   } catch (e) {}
 
-  var STATUS_TABS = ['全部', '待提交', '待审核', '待总监审核', '审核成功', '审核失败'];
+  var BIZ_STATUS_OPTIONS = ['全部', '停用', '启用'];
+  var AUDIT_STATUS_OPTIONS = ['全部', '待提交', '待审核', '待总监审核', '审核成功'];
   var stores = [];
   var statusFilter = '全部';
+  var bizStatusFilter = '全部';
   var searchQuery = '';
   var route = { name: 'list', id: null, sub: null };
+
+  function isStorePaused(store) {
+    if (!store) return false;
+    var api = window.MdmArchiveEnableDisable;
+    var keys = [store.merchantUid, store.storeCode, store.id, store.name].filter(function (x) {
+      return x != null && String(x).trim() !== '';
+    });
+    if (api && typeof api.isStoreDisabledByMeta === 'function') {
+      for (var i = 0; i < keys.length; i++) {
+        if (
+          api.isStoreDisabledByMeta({
+            id: String(keys[i]),
+            storeId: String(keys[i]),
+            name: store.name
+          })
+        ) {
+          return true;
+        }
+      }
+    }
+    try {
+      var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+      for (var j = 0; j < keys.length; j++) {
+        var k = String(keys[j]);
+        if (map[k] && map[k].disabled) return true;
+      }
+      if (store.name && map[store.name] && map[store.name].disabled) return true;
+    } catch (e) {
+      /* ignore */
+    }
+    return false;
+  }
 
   function qs(sel) {
     return document.querySelector(sel);
@@ -305,19 +339,6 @@
     return stores.filter(canSee);
   }
 
-  function counts() {
-    var c = {};
-    STATUS_TABS.forEach(function (t) {
-      c[t] = 0;
-    });
-    visibleList().forEach(function (s) {
-      var d = accountDisplayStatus(s);
-      c['全部']++;
-      c[d]++;
-    });
-    return c;
-  }
-
   function matchesSearch(store) {
     var q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -329,60 +350,90 @@
     return blob.indexOf(q) >= 0;
   }
 
+  function agreementStatusLabel(store) {
+    var st = store.companyAgreementStatus || '';
+    if (!isStorePaused(store)) return st;
+    if (st === '待签署') return '已撤销';
+    if (st === '已签署') return '作废中';
+    return st;
+  }
+
   function filteredStores() {
-    var cnt = counts();
     var list = visibleList().filter(function (s) {
-      if (statusFilter === '全部') return true;
-      return accountDisplayStatus(s) === statusFilter;
+      if (statusFilter !== '全部' && accountDisplayStatus(s) !== statusFilter) return false;
+      if (bizStatusFilter === '停用' && !isStorePaused(s)) return false;
+      if (bizStatusFilter === '启用' && isStorePaused(s)) return false;
+      return true;
     });
     list = list.filter(matchesSearch);
     list.sort(function (a, b) {
+      var pa = isStorePaused(a) ? 1 : 0;
+      var pb = isStorePaused(b) ? 1 : 0;
+      if (pa !== pb) return pa - pb; /* 停用门店沉底 */
       function rank(s) {
         var d = accountDisplayStatus(s);
         if (d === '待提交') return 0;
         if (d === '待审核') return 1;
         if (d === '待总监审核') return 2;
         return 3;
-      };
+      }
       var ra = rank(a);
       var rb = rank(b);
       if (ra !== rb) return ra - rb;
       return (b.submittedAt || '').localeCompare(a.submittedAt || '');
     });
-    return { list: list, cnt: cnt };
+    return { list: list };
+  }
+
+  function filterSelectHtml(id, label, options, value) {
+    return (
+      '<label class="bd-list-filter">' +
+      '<span class="bd-list-filter__label">' +
+      escapeHtml(label) +
+      '</span>' +
+      '<select id="' +
+      id +
+      '" aria-label="' +
+      escapeHtml(label) +
+      '">' +
+      options
+        .map(function (opt) {
+          return (
+            '<option value="' +
+            escapeHtml(opt) +
+            '"' +
+            (opt === value ? ' selected' : '') +
+            '>' +
+            escapeHtml(opt) +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select></label>'
+    );
   }
 
   function renderList() {
     var fr = filteredStores();
-    var tabs = STATUS_TABS.map(function (tab) {
-      var active = tab === statusFilter ? ' bd-active' : '';
-      return (
-        '<button type="button" class="bd-status-tab' +
-        active +
-        '" data-tab="' +
-        escapeHtml(tab) +
-        '">' +
-        escapeHtml(tab) +
-        '<span class="c">' +
-        fr.cnt[tab] +
-        '</span></button>'
-      );
-    }).join('');
 
     var cards = fr.list
       .map(function (store) {
         var d = accountDisplayStatus(store);
         var onbSummary = resolveStoreOnboardingSummary(store);
         var showAudit = canAudit(store);
+        var paused = isStorePaused(store);
         var whClass = store.warehouseNeedsAttention ? ' style="color:var(--bd-destructive);font-weight:700"' : '';
         return (
-          '<article class="bd-store-card" data-id="' +
+          '<article class="bd-store-card' +
+          (paused ? ' is-paused' : '') +
+          '" data-id="' +
           store.id +
           '">' +
           '<div class="bd-store-head">' +
           '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
           '<div style="min-width:0"><h3 style="margin:0;font-size:16px;font-weight:800">' +
           escapeHtml((store.name || '').trim() || '未命名门店') +
+          (paused ? ' <span class="bd-chip-paused">停用</span>' : '') +
           '</h3>' +
           '<p style="margin:6px 0 0;font-size:10px;color:var(--bd-muted);font-variant-numeric:tabular-nums">门店编号 ' +
           escapeHtml(store.merchantUid || '') +
@@ -402,6 +453,9 @@
           chipsHTML(store) +
           '</div></div>' +
           '<div class="bd-info-grid">' +
+          (store.phase === 'approved'
+            ? cell('营业状态', paused ? '停用' : '启用')
+            : '') +
           cell('进件状态', onboardingDisplayBySummary(store, onbSummary)) +
           cell('门店联系人', dash(store.contact)) +
           cell('绑定 BD', dash(store.boundBd)) +
@@ -441,8 +495,9 @@
       '<div class="bd-search-wrap"><input type="search" placeholder="搜索门店名称、BD名称" id="bdLeadSearch" value="' +
       escapeHtml(searchQuery) +
       '"/></div>' +
-      '<div class="bd-status-tabs" id="bdStatusTabs">' +
-      tabs +
+      '<div class="bd-list-filters" id="bdListFilters">' +
+      filterSelectHtml('bdBizStatusFilter', '营业状态', BIZ_STATUS_OPTIONS, bizStatusFilter) +
+      filterSelectHtml('bdAuditStatusFilter', '审核状态', AUDIT_STATUS_OPTIONS, statusFilter) +
       '</div>' +
       '<div class="bd-store-card-list">' +
       cards +
@@ -475,7 +530,7 @@
     var statusDisplay =
       store.phase === 'awaiting_leader' && !store.companyAgreementStatus
         ? '待终审完成后自动生成'
-        : dash(store.companyAgreementStatus);
+        : dash(agreementStatusLabel(store) || store.companyAgreementStatus);
     return (
       archiveCard(
         '📄',
@@ -522,23 +577,6 @@
     );
   }
 
-  function rbfArchiveCard(store) {
-    var quota = archiveText(store.rbfQuota);
-    var times = archiveText(store.rbfTimes);
-    var fields = fieldBlock('是否申请RBF联营', archiveText(store.rbfApply), 'rbfApply', store);
-    if (store.rbfApply === '是') {
-      fields +=
-        fieldBlock('RBF等级', archiveText(store.rbfLevel), 'rbfLevel', store) +
-        fieldBlock('门店额度', quota === '—' ? '—' : quota + ' 元', 'rbfQuota', store) +
-        fieldBlock('需求发布次数', times === '—' ? '—' : times + ' 次', 'rbfTimes', store) +
-        fieldBlock('保证金是否缴纳', archiveText(store.rbfDeposit), 'rbfDeposit', store);
-      if (store.rbfDeposit === '是') {
-        fields += fieldBlock('缴纳凭证', archiveText(store.rbfVoucherName), 'rbfVoucherName', store);
-      }
-    }
-    return archiveCard('R', 'RBF联营', '申请时填写的等级、额度和保证金', fields);
-  }
-
   function mapPreview(store) {
     var ok = dash(store.regionCascade) !== '—' && dash(store.detailAddress) !== '—';
     if (!ok) {
@@ -574,8 +612,6 @@
           fieldBlock('审核通过时间', archiveText(store.approvedAt))
       )
     );
-
-    parts.push(rbfArchiveCard(store));
 
     if (window.MdmEntryMaterials && typeof window.MdmEntryMaterials.groupSummary === 'function') {
       var entryData = store.entryMaterials || window.MdmEntryMaterials.load('store', store.name);
@@ -741,11 +777,6 @@
     };
     if (policyReq[fieldKey]) return true;
     if (fr && (fieldKey === 'storeArea' || fieldKey === 'storeFloors')) return true;
-    if (fieldKey === 'rbfApply') return true;
-    if (store && store.rbfApply === '是') {
-      if (fieldKey === 'rbfLevel' || fieldKey === 'rbfQuota' || fieldKey === 'rbfTimes' || fieldKey === 'rbfDeposit') return true;
-      if (fieldKey === 'rbfVoucherName' && store.rbfDeposit === '是') return true;
-    }
     return false;
   }
 
@@ -827,7 +858,7 @@
         '</span></div>' +
         '<div style="font-size:12px"><span style="color:var(--bd-muted)">协议状态 </span>' +
         '<span style="font-weight:700">' +
-        escapeHtml(store.companyAgreementStatus) +
+        escapeHtml(agreementStatusLabel(store)) +
         '</span></div>' +
         (store.companyAgreementNo
           ? '<button type="button" style="margin-top:10px;width:100%;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--bd-border);background:rgba(249,250,251,.8);cursor:pointer" data-open-contract><span style="font-size:11px;color:var(--bd-muted);display:block">协议编号</span><span style="font-family:monospace;color:var(--bd-primary);font-weight:700">' +
@@ -916,6 +947,7 @@
       '<div style="display:flex;justify-content:space-between;gap:8px">' +
       '<h2 style="margin:0;font-size:17px;font-weight:800;line-height:1.3">' +
       escapeHtml(store.name) +
+      (isStorePaused(store) ? ' <span class="bd-chip-paused">停用</span>' : '') +
       '</h2><div style="display:flex;flex-wrap:wrap;gap:6px">' +
       topBtns +
       '</div></div>' +
@@ -926,6 +958,11 @@
       (store.phase === 'approved' && ensureStoreCode(store)
         ? '<div><span style="color:var(--bd-muted);font-size:12px">门店编码：</span><span style="font-weight:700;font-family:monospace">' +
           escapeHtml(store.storeCode) +
+          '</span></div>'
+        : '') +
+      (store.phase === 'approved'
+        ? '<div><span style="color:var(--bd-muted);font-size:12px">营业状态：</span><span style="font-weight:700">' +
+          (isStorePaused(store) ? '停用' : '启用') +
           '</span></div>'
         : '') +
       '<div><div style="font-size:11px;font-weight:600;color:var(--bd-muted);margin-bottom:8px">当前状态</div>' +
@@ -1131,6 +1168,57 @@
     );
   }
 
+  function mountBdPauseDemo() {
+    if (document.getElementById('sa-bd-mgmt-pause-demo')) return;
+    var approved = stores.filter(function (s) {
+      return s && s.phase === 'approved';
+    });
+    if (!approved.length) return;
+    var panel = document.createElement('div');
+    panel.id = 'sa-bd-mgmt-pause-demo';
+    panel.className = 'bd-pause-demo';
+    panel.setAttribute('aria-label', 'BD门店停用验收开关');
+    panel.innerHTML =
+      '<div class="bd-pause-demo__title">停用验收开关</div>' +
+      '<p class="bd-pause-demo__hint">勾选模拟档案已停用的门店；列表店名旁显示「停用」标。BD 仅查看，不在此启停。</p>' +
+      approved
+        .map(function (s) {
+          return (
+            '<label class="bd-pause-demo__row"><input type="checkbox" data-bd-mgmt-pause-id="' +
+            escapeHtml(String(s.merchantUid || s.storeCode || s.id)) +
+            '" data-bd-mgmt-pause-name="' +
+            escapeHtml(s.name || '') +
+            '"' +
+            (isStorePaused(s) ? ' checked' : '') +
+            '> ' +
+            escapeHtml(s.name || '未命名') +
+            '</label>'
+          );
+        })
+        .join('') +
+      '<button type="button" class="bd-pause-demo__apply" id="bdMgmtPauseDemoApply">应用并刷新</button>';
+    document.body.appendChild(panel);
+    var apply = document.getElementById('bdMgmtPauseDemoApply');
+    if (!apply) return;
+    apply.addEventListener('click', function () {
+      var apiEd = window.MdmArchiveEnableDisable;
+      approved.forEach(function (s) {
+        var key = String(s.merchantUid || s.storeCode || s.id);
+        var el = panel.querySelector('[data-bd-mgmt-pause-id="' + key + '"]');
+        var on = !!(el && el.checked);
+        if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
+          apiEd.setStoreDisabled({ id: key, name: s.name, disabled: on });
+          if (s.storeCode && String(s.storeCode) !== key) {
+            apiEd.setStoreDisabled({ id: String(s.storeCode), name: s.name, disabled: on });
+          }
+          if (s.name) apiEd.setStoreDisabled({ id: s.name, name: s.name, disabled: on });
+        }
+        /* 验收开关只改实际状态；合同处置须经 PC 启停审核执行 */
+      });
+      location.reload();
+    });
+  }
+
   function mount() {
     var root = qs('#bd-stores-root');
     if (!root) return;
@@ -1142,6 +1230,7 @@
     else if (route.name === 'agreements') html = renderAgreements();
     root.innerHTML = html;
     wire();
+    mountBdPauseDemo();
   }
 
   function wire() {
@@ -1172,6 +1261,20 @@
       };
       search.onkeydown = function (e) {
         if (e.key === 'Enter') mount();
+      };
+    }
+    var bizSel = qs('#bdBizStatusFilter');
+    if (bizSel) {
+      bizSel.onchange = function () {
+        bizStatusFilter = bizSel.value || '全部';
+        mount();
+      };
+    }
+    var auditSel = qs('#bdAuditStatusFilter');
+    if (auditSel) {
+      auditSel.onchange = function () {
+        statusFilter = auditSel.value || '全部';
+        mount();
       };
     }
     var tabs = qs('#bdStatusTabs');
@@ -1524,29 +1627,6 @@
     return changed;
   }
 
-  function fillDemoRbf(list) {
-    var demo = {
-      1: { rbfApply: '是', rbfLevel: 'A', rbfQuota: '80000.00', rbfTimes: '1', rbfDeposit: '是', rbfVoucherName: '保证金缴纳凭证.pdf' },
-      2: { rbfApply: '是', rbfLevel: 'B', rbfQuota: '50000.00', rbfTimes: '2', rbfDeposit: '否' },
-      3: { rbfApply: '是', rbfLevel: 'C', rbfQuota: '20000.00', rbfTimes: '1', rbfDeposit: '是', rbfVoucherName: '悦读保证金回单.jpg' },
-      4: { rbfApply: '是', rbfLevel: 'A', rbfQuota: '15000.00', rbfTimes: '1', rbfDeposit: '否' },
-      5: { rbfApply: '否' },
-      6: { rbfApply: '是', rbfLevel: 'D', rbfQuota: '10000.00', rbfTimes: '3', rbfDeposit: '是', rbfVoucherName: '茶语保证金回单.pdf' },
-      7: { rbfApply: '否' }
-    };
-    var changed = false;
-    (list || []).forEach(function (s) {
-      if (!s || s.rbfApply === '是' || s.rbfApply === '否') return;
-      var row = demo[s.id];
-      if (!row) return;
-      Object.keys(row).forEach(function (k) {
-        s[k] = row[k];
-      });
-      changed = true;
-    });
-    return changed;
-  }
-
   function init() {
     function bootstrap(data) {
       var raw = sessionStorage.getItem('lf_bd_stores_v1');
@@ -1559,7 +1639,7 @@
             stores.forEach(function (s) {
               if (s.phase === 'approved' && !s.storeCode && ensureStoreCode(s)) coded = true;
             });
-            if (migrateFreshPartner(stores) || coded || fillDemoRbf(stores)) {
+            if (migrateFreshPartner(stores) || coded) {
               try {
                 sessionStorage.setItem('lf_bd_stores_v1', JSON.stringify(stores));
               } catch (e2) {}
@@ -1572,7 +1652,6 @@
       }
       stores = JSON.parse(JSON.stringify(Array.isArray(data) ? data : []));
       migrateFreshPartner(stores);
-      fillDemoRbf(stores);
       stores.forEach(function (s) {
         ensureStoreCode(s);
       });
@@ -1618,3 +1697,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+window.addEventListener("storage", function(e){ if(e.key === "lferp_store_disabled_v1") window.location.reload(); });

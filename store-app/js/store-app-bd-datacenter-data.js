@@ -13,13 +13,43 @@
 
   function stores() {
     return [
-      { id: 'S-CN', name: '城南生鲜店', scope: 'current' },
-      { id: 'S-HP', name: '湖畔优选店', scope: 'current' },
-      { id: 'S-BJ', name: '滨江鲜选店', scope: 'current' },
-      { id: 'S-XX', name: '西溪社区店', scope: 'current' },
+      { id: 'S-CN', name: '城南生鲜店', scope: 'current', archiveId: 'TSN00001' },
+      { id: 'S-HP', name: '湖畔优选店', scope: 'current', archiveId: 'BJS00001' },
+      { id: 'S-BJ', name: '滨江鲜选店', scope: 'current', archiveId: 'SHA00001' },
+      { id: 'S-XX', name: '西溪社区店', scope: 'current', archiveId: 'HGH00001' },
       { id: 'S-TEST', name: '测试门店', scope: 'current' },
       { id: 'S-DC', name: '东城交接店', scope: 'history' }
     ];
+  }
+
+  /** 是否暂停营业：读门店档案停用表（含 archiveId / 本店 id / 名称） */
+  function isStorePaused(store) {
+    if (!store) return false;
+    var meta = { id: store.id, storeId: store.id, name: store.name };
+    if (store.archiveId) {
+      if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function') {
+        if (global.MdmArchiveEnableDisable.isStoreDisabledByMeta({ id: store.archiveId, storeId: store.archiveId, name: store.name })) {
+          return true;
+        }
+      }
+    }
+    if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function') {
+      return !!global.MdmArchiveEnableDisable.isStoreDisabledByMeta(meta);
+    }
+    try {
+      var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+      var ids = [store.id, store.archiveId, store.name].filter(Boolean);
+      for (var i = 0; i < ids.length; i++) {
+        if (map[ids[i]] && map[ids[i]].disabled) return true;
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    return false;
+  }
+
+  function pausedStoreCount() {
+    return currentStores().filter(isStorePaused).length;
   }
   function storeById(id) {
     var list = stores();
@@ -296,6 +326,7 @@
   function businessCounts(bounds) {
     var retailIds = {};
     var proxyIds = {};
+    var paused = pausedStoreCount();
     retailIn(bounds).forEach(function (o) {
       retailIds[o.store] = true;
     });
@@ -308,6 +339,7 @@
     });
     return {
       responsible: currentStores().length,
+      paused: paused,
       retailStores: Object.keys(retailIds).length,
       proxyStores: Object.keys(proxyIds).length,
       both: both
@@ -344,7 +376,15 @@
     } else if (key !== 'paid' && key !== 'orders' && key !== 'users') key = 'paid';
     var rows = storeRoll(bounds).map(function (s) {
       var cur = tab === 'proxy' ? (key === 'orders' ? s.proxy.orders : key === 'total' ? s.proxy.total : s.proxy.goods) : key === 'orders' ? s.retail.orders : key === 'users' ? s.retail.users : s.retail.paid;
-      return { id: s.id, name: s.name, value: cur, orders: tab === 'proxy' ? s.proxy.orders : s.retail.orders, extra: s };
+      var meta = storeById(s.id);
+      return {
+        id: s.id,
+        name: s.name,
+        value: cur,
+        orders: tab === 'proxy' ? s.proxy.orders : s.retail.orders,
+        paused: isStorePaused(meta || s),
+        extra: s
+      };
     });
     var prevRows = storeRoll(prev);
     rows.forEach(function (row) {
@@ -359,6 +399,9 @@
       row.delta = K().deltaPack(row.value, prevVal);
     });
     rows.sort(function (a, b) {
+      var pa = a.paused ? 1 : 0;
+      var pb = b.paused ? 1 : 0;
+      if (pa !== pb) return pa - pb; /* 停用门店沉底，与 PC BD 一致 */
       if (b.value !== a.value) return b.value - a.value;
       return a.name < b.name ? -1 : 1;
     });
@@ -513,6 +556,8 @@
       blocked: '',
       id: store.id,
       name: store.name,
+      archiveId: store.archiveId || '',
+      paused: isStorePaused(store),
       updatedAt: p.updatedAt,
       bounds: p.bounds,
       compareLabel: p.compareLabel,
@@ -547,9 +592,8 @@
     cur.rows.forEach(function (o) {
       var c = commissionOf(o);
       if (c.amount == null || c.bucket === 'abnormal' || !c.bucket) return;
-      var name = storeById(o.store).name;
-      if (!byStore[name]) byStore[name] = 0;
-      byStore[name] = K().add(byStore[name], c.amount);
+      var id = o.store;
+      byStore[id] = K().add(byStore[id] || 0, c.amount);
       var src = sourceName(o.channel);
       if (!bySource[src]) bySource[src] = 0;
       bySource[src] = K().add(bySource[src], c.amount);
@@ -564,10 +608,10 @@
       pending: cur.pending,
       settled: cur.settled,
       delta: K().deltaPack(cur.total, prev.total),
-      byStore: Object.keys(byStore).map(function (name) {
-        return { name: name, amount: byStore[name] };
+      byStore: Object.keys(byStore).map(function (id) {
+        return { id: id, name: storeById(id).name, amount: byStore[id] };
       }).sort(function (a, b) {
-        return b.amount - a.amount;
+        return b.amount - a.amount || a.id.localeCompare(b.id);
       }),
       bySource: ['商城', '直播'].map(function (name) {
         return { name: name, amount: Object.prototype.hasOwnProperty.call(bySource, name) ? bySource[name] : 0 };
@@ -695,6 +739,9 @@
     BD_NAME: BD_NAME,
     stores: stores,
     storeById: storeById,
+    isStorePaused: isStorePaused,
+    pausedStoreCount: pausedStoreCount,
+    currentStores: currentStores,
     overview: overview,
     storesView: storesView,
     businessCommission: businessCommission,

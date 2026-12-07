@@ -576,6 +576,20 @@
     var message = opts.message || copy.scan;
     var primaryText = opts.primaryText || '我知道了';
     var secondaryText = opts.secondaryText || '';
+    var storeOptions = Array.isArray(opts.storeOptions) ? opts.storeOptions : [];
+    var requireStorePick = !!opts.requireStorePick && storeOptions.length > 0;
+    var listHtml = storeOptions.length
+      ? '<div style="margin:0 0 4px;max-height:220px;overflow:auto;border:1px solid #f0f0f0;border-radius:10px">' +
+        storeOptions.map(function (store, index) {
+          return '<button type="button" class="lferp-store-pick" data-store-id="' + escapeHtml(store.id) +
+            '" style="display:block;width:100%;text-align:left;padding:12px;border:none;border-bottom:' +
+            (index === storeOptions.length - 1 ? 'none' : '1px solid #f5f5f5') +
+            ';background:#fff;cursor:pointer">' +
+            '<div style="font-size:14px;font-weight:600;color:#1f1f1f">' + escapeHtml(store.homeName || store.name || '门店') + '</div>' +
+            (store.addr ? '<div style="margin-top:4px;font-size:12px;color:#8c8c8c">' + escapeHtml(store.addr) + '</div>' : '') +
+            '</button>';
+        }).join('') + '</div>'
+      : '';
     document.body.insertAdjacentHTML(
       'beforeend',
       '<div id="lferpStoreDisabledNotice" style="position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">' +
@@ -586,7 +600,8 @@
         '<div style="font-size:14px;line-height:1.65;color:#595959;text-align:center;margin-bottom:18px">' +
         escapeHtml(message) +
         '</div>' +
-        '<div style="display:flex;gap:10px">' +
+        listHtml +
+        (requireStorePick ? '' : '<div style="display:flex;gap:10px">' +
         (secondaryText
           ? '<button type="button" id="lferpStoreDisabledNoticeSec" style="flex:1;height:40px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;color:#595959;font-size:15px">' +
             escapeHtml(secondaryText) +
@@ -595,7 +610,7 @@
         '<button type="button" id="lferpStoreDisabledNoticeOk" style="flex:1;height:40px;border:none;border-radius:8px;background:#ff7019;color:#fff;font-size:15px;font-weight:600">' +
         escapeHtml(primaryText) +
         '</button>' +
-        '</div></div></div>'
+        '</div>') + '</div></div>'
     );
     var root = document.getElementById('lferpStoreDisabledNotice');
     function close() {
@@ -615,8 +630,15 @@
         if (typeof opts.onSecondary === 'function') opts.onSecondary();
       });
     }
+    root.querySelectorAll('.lferp-store-pick').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var storeId = button.getAttribute('data-store-id');
+        if (typeof opts.onSelectStore === 'function') opts.onSelectStore(storeId);
+        close();
+      });
+    });
     root.addEventListener('click', function (e) {
-      if (e.target === root) close();
+      if (e.target === root && !requireStorePick) close();
     });
   }
 

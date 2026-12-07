@@ -225,17 +225,19 @@
     return bind;
   }
 
-  function writeBind(bind) {
+  function writeBind(bind, skipSync) {
     writeJson(BIND_KEY, bind);
-    try {
-      global.dispatchEvent(new CustomEvent('ua-store-bind-change', { detail: bind }));
-    } catch (e) {
-      /* ignore */
+    if (!skipSync) {
+      try {
+        global.dispatchEvent(new CustomEvent('ua-store-bind-change', { detail: bind }));
+      } catch (e) {
+        /* ignore */
+      }
+      syncLocateCtx(bind);
     }
-    syncLocateCtx(bind);
   }
 
-  function applyDemoToBind() {
+  function applyDemoToBind(skipSync) {
     var demo = readDemo();
     var bind = emptyBind();
     var def = getSystemDefaultStore();
@@ -259,7 +261,7 @@
       bind.currentStoreId = def.id;
     }
     if (!bind.currentStoreId) bind.currentStoreId = def.id;
-    writeBind(bind);
+    writeBind(bind, skipSync);
     return bind;
   }
 
@@ -282,11 +284,36 @@
     return list[0];
   }
 
+  function clearPausedNoticeKeys() {
+    try {
+      Object.keys(sessionStorage).forEach(function (key) {
+        if (key.indexOf('ua_paused_') === 0) sessionStorage.removeItem(key);
+      });
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function notifyPausedStoreOnce(key, payload) {
+    try {
+      if (sessionStorage.getItem(key) === '1') return;
+      sessionStorage.setItem(key, '1');
+    } catch (e) {
+      /* ignore */
+    }
+    setTimeout(function () {
+      if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.showUserNotice === 'function') {
+        global.MdmArchiveEnableDisable.showUserNotice(payload);
+      }
+    }, 0);
+  }
+
   function resolveCurrentStore(bind) {
+    bind = bind || readBind();
     var def = getSystemDefaultStore();
     var scanned = getNonDefaultScanned(bind);
     var preferred = null;
-    if (scanned.length === 0) preferred = def;
+    if (bind.currentStoreId === def.id || scanned.length === 0) preferred = def;
     else if (scanned.length === 1) preferred = getCatalogById(scanned[0]) || def;
     else {
       var latestId = scanned[0];
@@ -305,22 +332,43 @@
       }
     }
     if (preferred && !isStoreDisabled(preferred)) return preferred;
-    var ordered = scanned.map(function(id, index) {
-      var raw = (bind.firstBoundAt || {})[id];
-      var at = raw ? new Date(String(raw).replace(' ', 'T')).getTime() : NaN;
-      return {store:getCatalogById(id), at:at, index:index};
-    }).filter(function(row) {return row.store && !isStoreDisabled(row.store);});
-    ordered.sort(function(a,b) {
-      if (isFinite(a.at) && isFinite(b.at)) return a.at - b.at || a.index - b.index;
-      return a.index - b.index;
+    var enabledBound = scanned.map(getCatalogById).filter(function (store) {
+      return store && !isStoreDisabled(store);
     });
-    var next = ordered.length ? ordered[0].store : (!isStoreDisabled(def) ? def : null);
+    var copy = disabledCopy(preferred);
+    if (enabledBound.length) {
+      notifyPausedStoreOnce('ua_paused_choose_' + preferred.id, {
+        storeName: preferred.name,
+        title: copy.title,
+        message: '「' + preferred.name + '」已停用，请选择其他已绑定门店继续购物。',
+        storeOptions: enabledBound,
+        requireStorePick: true,
+        onSelectStore: function (storeId) {
+          var selected = getCatalogById(storeId);
+          if (!selected || isStoreDisabled(selected)) return;
+          clearPausedNoticeKeys();
+          markVisited(storeId);
+          global.location.reload();
+        }
+      });
+      return preferred;
+    }
+    var next = def && !isStoreDisabled(def) ? def : null;
     if (next && bind.currentStoreId !== next.id) {
       bind.currentStoreId = next.id;
       writeBind(bind);
-      var confirmPage = /cart|confirm/.test(global.location.pathname || '');
-      setTimeout(function(){ var text='已切换门店至：' + next.name + (confirmPage ? '，请确认商品及配送信息' : ''); if (typeof global.showToast === 'function') global.showToast(text); else global.dispatchEvent(new CustomEvent('ua-store-auto-switched',{detail:{message:text}})); },0);
     }
+    if (next) notifyPausedStoreOnce('ua_paused_fallback_' + preferred.id + '_' + next.id, {
+      storeName: preferred.name,
+      title: copy.title,
+      message: '「' + preferred.name + '」已停用，暂无其他可选门店，已为您切换至系统默认门店「' + next.name + '」。',
+      primaryText: '进入默认门店'
+    });
+    if (!next) notifyPausedStoreOnce('ua_paused_retry_' + preferred.id, {
+      storeName: preferred.name,
+      title: copy.title,
+      message: '暂无可用门店，请在验收开关中恢复门店状态后重试。'
+    });
     return next;
   }
 
@@ -568,7 +616,7 @@
       '<label class="ua-rg-demo__row">模拟停用门店' +
       '<select id="uaStoreDemoDisabled">' +
       '<option value="">无</option>' +
-      CATALOG.map(function (s) {
+      CATALOG.filter(function (s) { return !isSystemDefaultId(s.id); }).map(function (s) {
         return (
           '<option value="' +
           escapeHtml(s.id) +
@@ -580,7 +628,7 @@
         );
       }).join('') +
       '</select></label>' +
-      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">编码与门店档案一致；后台停用同名同编码门店后，此处也会拦截</p>' +
+      '<p class="ua-rg-demo__hint" style="margin:0 0 8px;color:#999;font-size:10px;line-height:1.4">0 家停用→提示进入默认店；1 家/多家→弹窗必选可用门店。默认店不可停用。</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="uaStoreDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var userSel = $('uaStoreDemoUser');
@@ -593,25 +641,49 @@
     if (apply) {
       apply.addEventListener('click', function () {
         var disabledId = (disabledSel && disabledSel.value) || '';
+        if (disabledId && isSystemDefaultId(disabledId)) return;
+        var scanCount = (scanSel && scanSel.value) || '0';
+        var previousDisabledId = readDemo().disabledStoreId || '';
         writeDemo({
           userMode: (userSel && userSel.value) || 'new',
-          scannedCount: (scanSel && scanSel.value) || '0',
+          scannedCount: scanCount,
           disabledStoreId: disabledId
         });
-        applyDemoDisabledStore(disabledId);
-        applyDemoToBind();
+        var bind = applyDemoToBind(true);
+        applyDemoDisabledStore(disabledId, previousDisabledId);
+        if (disabledId) {
+          if (scanCount === '0') {
+            bind.scannedIds = [disabledId];
+            bind.visitAt = {};
+            bind.firstBoundAt = {};
+          } else if (bind.scannedIds.indexOf(disabledId) < 0) {
+            bind.scannedIds.push(disabledId);
+          }
+          bind.visitAt[disabledId] = Date.now();
+          bind.firstBoundAt[disabledId] = new Date().toISOString();
+          bind.currentStoreId = disabledId;
+          bind.confirmed = true;
+          writeBind(bind, true);
+        }
+        clearPausedNoticeKeys();
         global.location.reload();
       });
     }
   }
 
-  function applyDemoDisabledStore(disabledId) {
-    try {
-      localStorage.setItem('lferp_store_disabled_v1', JSON.stringify({}));
-    } catch (e) {
-      /* ignore */
+  function applyDemoDisabledStore(disabledId, previousDisabledId) {
+    var previous = getCatalogById(previousDisabledId);
+    if (previous && previous.id !== disabledId) {
+      if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
+        global.MdmArchiveEnableDisable.setStoreDisabled({ id: previous.id, name: previous.name, disabled: false });
+      } else {
+        var oldMap = readDisabledStoreMap();
+        delete oldMap[previous.id];
+        delete oldMap[previous.name];
+        writeJson('lferp_store_disabled_v1', oldMap);
+      }
     }
-    if (!disabledId) return;
+    if (!disabledId || isSystemDefaultId(disabledId)) return;
     var store = getCatalogById(disabledId);
     if (!store) return;
     if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.setStoreDisabled === 'function') {
@@ -622,14 +694,10 @@
       });
       return;
     }
-    var map = {};
+    var map = readDisabledStoreMap();
     map[store.id] = { id: store.id, name: store.name, disabled: true };
     map[store.name] = map[store.id];
-    try {
-      localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
-    } catch (e2) {
-      /* ignore */
-    }
+    writeJson('lferp_store_disabled_v1', map);
   }
 
   function ensureBindSeeded() {
@@ -673,6 +741,7 @@
       window.UaLiveInvite.flushToast();
     }
     var bind = readBind();
+    var store = resolveCurrentStore(bind);
     syncHomeHeader();
     syncLocateCtx(bind);
 
@@ -710,7 +779,7 @@
     var curHost = $('saCurrentPickup');
     var otherHost = $('saSwitchablePickup');
     var emptyEl = $('saSwitchableEmpty');
-    ensureDisabledCurrentBanner(null);
+    ensureDisabledCurrentBanner(rawCurrent && isStoreDisabled(rawCurrent) ? rawCurrent : null);
     if (curHost) curHost.innerHTML = current ? storeCardHtml(current, {asButton:false}) : '';
     if (otherHost) {
       otherHost.innerHTML = filtered
@@ -988,6 +1057,7 @@
     initScanPage: initScanPage,
     getSystemDefaultStore: getSystemDefaultStore,
     resolveCurrentStore: resolveCurrentStore,
+    isStoreDisabled: isStoreDisabled,
     readBind: readBind,
     markVisited: markVisited,
     parseScanPayload: parseScanPayload,

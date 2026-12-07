@@ -765,10 +765,7 @@
     }
 
     /* 工单按付款单记。本机提交过的用本机记录；没有提交过的，用原型里预置的历史。 */
-    var syncingReopen = false;
-
     function handleHistory(id) {
-        if (!syncingReopen) syncReturnedDemands();
         return readHandleHistory(id);
     }
 
@@ -790,62 +787,96 @@
         return String(at).slice(0, 10);
     }
 
-    /* 关闭之后又回到过正常，现在再次不是正常：自动补一张待处置，旧工单保留。仍处在同一次异常里时，关闭保持已关闭。 */
-    function returnedAfterClose(item, rows, ticket) {
-        var closedDay = ticketDay(ticket && ticket.at);
-        if (!closedDay) return false;
-        var dates = watchDates(item, rows);
-        var base = receivableOf(item);
-        var total = item && item.amount;
-        var sawNormal = false;
-        dates.forEach(function (date) {
-            if (date <= closedDay) return;
-            var fact = assessDays(rows, base, total, item, date);
-            if ((fact.grade || '正常') === '正常') sawNormal = true;
-        });
-        return sawNormal;
-    }
-
-    function syncReturnedDemands() {
-        if (syncingReopen) return;
-        var daily = global.RbtDailyFulfill;
-        if (!daily || typeof daily.daysOf !== 'function') return;
-        syncingReopen = true;
-        try {
-            activeDemands().forEach(function (item) {
-                var rows = daily.daysOf(item);
-                var fact = assessDays(rows, receivableOf(item), item.amount, item);
-                if (!fact || fact.grade === '正常' || fact.grade === '—') return;
-                var id = paymentHandleId(item.code);
-                var list = readHandleHistory(id);
-                var latest = list.length ? list[list.length - 1] : null;
-                if (!latest || latest.status !== '已关闭') return;
-                if (!returnedAfterClose(item, rows, latest)) return;
-                saveHandle(id, {
-                    status: '待处置',
-                    note: '等级恢复正常后又再次异常，自动回到待处置',
-                    measure: '',
-                    result: '',
-                    handler: '',
-                    pauseNew: false,
-                    grade: fact.grade,
-                    streak: fact.streak,
-                    gap: fact.gap
-                });
-            });
-        } finally {
-            syncingReopen = false;
-        }
-    }
-
     function paymentHandleId(demandCode) {
         return demandCode ? ('ledger:' + demandCode) : '';
     }
 
-    function handleOf(id) {
+    /* 当前这一段连续同一等级的开始日。等级升高或降低，或中间回到过正常，都从新的一段算。 */
+    function currentGradeSince(item, grade) {
+        if (!item || !grade || grade === '正常' || grade === '—') return '';
+        var episodes = alertHistory(item);
+        var current = episodes.length ? episodes[0] : null;
+        if (!current || current.grade !== grade) return '';
+        return current.start || '';
+    }
+
+    /* 第一次离开正常的日期。之后等级怎么变，包括回到正常再进入，都不改这一天。 */
+    function firstRiskHit(item) {
+        var episodes = alertHistory(item);
+        if (!episodes.length) return '';
+        var earliest = episodes[episodes.length - 1];
+        return (earliest && earliest.start) || '';
+    }
+
+    function tailDates(dates, count, end) {
+        if (!(count > 0)) return [];
+        if (dates.length >= count) return dates.slice(dates.length - count);
+        var list = [];
+        var cursor = dates.length ? dates[dates.length - 1] : end;
+        if (!cursor) return [];
+        var i;
+        for (i = 0; i < count; i++) {
+            list.unshift(cursor);
+            cursor = shiftIso(cursor, -1);
+            if (!cursor) break;
+        }
+        return list;
+    }
+
+    /* 逐日回放。正常断开当前这一档，不改首次命中日。 */
+    function replayMarks(points) {
+        var since = '';
+        var firstHit = '';
+        var current = '';
+        (points || []).forEach(function (point) {
+            var grade = point && point.grade;
+            if (!grade || grade === '正常' || grade === '—') {
+                current = '';
+                return;
+            }
+            if (!firstHit) firstHit = point.date;
+            if (grade !== current) {
+                since = point.date;
+                current = grade;
+            }
+        });
+        return { gradeSince: since, firstHit: firstHit };
+    }
+
+    /* 样例不回写每日付款。连续未付款落在该需求最近的营业日上逐日回放，命中当前等级的第一天就是本档开始日。 */
+    function sampleGradeSpan(item, script) {
+        var daily = global.RbtDailyFulfill;
+        var days = item && daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
+        var dates = watchDates(item, days);
+        var end = dates.length ? dates[dates.length - 1] : observeEnd(item);
+        var line = productRule(item);
+        if (script && script.lowProgress) {
+            var floor = 1 - Number(line.badProgress) / 100;
+            var progress = floor > 0 ? floor * 0.8 : 0;
+            var anchors = dates.length ? dates : (end ? [end] : []);
+            return replayMarks(anchors.map(function (date, index) {
+                return { date: date, grade: gradeOf(0, progress, Math.max(index + 1, 1), line) };
+            }));
+        }
+        var streak = Number(script && script.streak) || 0;
+        var anchors = tailDates(dates, streak, end);
+        return replayMarks(anchors.map(function (date, index) {
+            return { date: date, grade: gradeOf(index + 1, 1, Math.max(dates.length, index + 1), line) };
+        }));
+    }
+
+    /* 工单只对提交时的那一档等级生效。这一档还没有工单时，状态是待处置。旧工单留在历史里。 */
+    function handleOf(id, grade, since) {
         var list = handleHistory(id);
-        if (!list.length) return ticketOf({ status: '待处置' });
-        return list[list.length - 1];
+        var useEpisode = arguments.length >= 3;
+        var matched = list.filter(function (ticket) {
+            if (!grade || ticket.grade !== grade) return false;
+            if (!useEpisode) return true;
+            var day = ticketDay(ticket.at);
+            return !!since && !!day && day >= since;
+        });
+        if (!matched.length) return ticketOf({ status: '待处置' });
+        return matched[matched.length - 1];
     }
 
     function saveHandle(id, patch) {
@@ -929,7 +960,8 @@
             var item = row.item || demands[script.demandIndex] || demands[0] || null;
             var id = 'sample:' + (item && item.code ? item.code : 'none') + ':' + index;
             var handleId = paymentHandleId(item && item.code);
-            var handle = handleOf(handleId);
+            var span = sampleGradeSpan(item, script);
+            var handle = handleOf(handleId, row.grade, span.gradeSince);
             var history = handleHistory(handleId);
             return {
                 id: id,
@@ -945,6 +977,8 @@
                 baseline: row.baseline,
                 grade: row.grade,
                 lastMiss: row.streak ? latestDate(item) : '—',
+                gradeSince: span.gradeSince,
+                firstHit: span.firstHit,
                 alert: row.alert,
                 source: '持续未付款样例',
                 scene: script.name,
@@ -964,7 +998,8 @@
     function ledgerRows() {
         return liveRows().filter(function (row) { return row.grade !== '正常'; }).map(function (row) {
             var id = paymentHandleId(row.demandCode);
-            var handle = handleOf(id);
+            var item = global.RbtDemandData && global.RbtDemandData.get ? global.RbtDemandData.get(row.demandCode) : null;
+            var handle = handleOf(id, row.grade, currentGradeSince(item, row.grade));
             var history = handleHistory(id);
             return {
                 id: id,
@@ -980,6 +1015,8 @@
                 baseline: row.baseline,
                 grade: row.grade,
                 lastMiss: row.lastMiss,
+                gradeSince: currentGradeSince(item, row.grade),
+                firstHit: firstRiskHit(item),
                 alert: row.alert,
                 source: '当前台账',
                 scene: '当前台账',

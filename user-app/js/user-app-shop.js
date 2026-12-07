@@ -971,6 +971,7 @@
   ];
 
   var CART_LEFT_DEMO_SELECTORS = [
+    '#uaStoreBindDemo',
     '.ua-sale-time-demo--cart',
     '.ua-sk-demo--cart',
     '.ua-live-invite-demo',
@@ -2100,6 +2101,28 @@
     });
   }
 
+  function supplierMetaOfProduct(p) {
+    if (getProductFulfillType(p) !== 'express') return null;
+    var merchant = getProductMerchant(p || {});
+    if (!merchant || !merchant.id) return null;
+    var id = String(merchant.id || '').replace(/^supplier:/, '');
+    if (!id) return null;
+    return { id: id, name: merchant.name || id };
+  }
+
+  function blockIfSupplierDisabled(meta, silent) {
+    if (!meta || !global.LfSupplierAvailability) return false;
+    if (typeof global.LfSupplierAvailability.isDisabled === 'function' && !global.LfSupplierAvailability.isDisabled(meta)) {
+      return false;
+    }
+    if (!silent && typeof global.LfSupplierAvailability.guard === 'function') {
+      global.LfSupplierAvailability.guard(meta);
+    } else if (!silent) {
+      showToast('该供应商已停用，暂不可新增供货订单');
+    }
+    return true;
+  }
+
   function addToCart(id, qty, opts) {
     opts = opts || {};
     var addQty = qty || 1;
@@ -2117,6 +2140,7 @@
       if (!opts.silent) showToast(marginMsg);
       return null;
     }
+    if (blockIfSupplierDisabled(supplierMetaOfProduct(p), opts.silent)) return null;
     var price = opts.price != null ? opts.price : p ? p.price : 0;
     var spec = opts.spec != null ? opts.spec : p ? p.spec : '';
 
@@ -4930,6 +4954,9 @@
     if (global.UaSeckill && typeof global.UaSeckill.mountDemoPanel === 'function') {
       global.UaSeckill.mountDemoPanel({ className: 'ua-sk-demo--cart' });
     }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--cart');
+    }
     mountRestockDemo();
     layoutLiveRoomLeftDemos();
     scheduleLiveRoomLeftDemos();
@@ -5419,6 +5446,9 @@
         variant: 'checkout'
       });
     }
+    if (global.UaStoreSwitch && typeof global.UaStoreSwitch.mountDemoPanel === 'function') {
+      global.UaStoreSwitch.mountDemoPanel('ua-store-demo--confirm');
+    }
 
     renderConfirmBody();
     consumeCheckoutToast();
@@ -5490,6 +5520,27 @@
           }
         });
         return null;
+      }
+      /* 【940】提交时再校验：门店停用／供应商停用不可创建新单 */
+      if (
+        global.UaStoreSwitch &&
+        typeof global.UaStoreSwitch.resolveCurrentStore === 'function' &&
+        typeof global.UaStoreSwitch.isStoreDisabled === 'function'
+      ) {
+        var curStore = global.UaStoreSwitch.resolveCurrentStore(
+          global.UaStoreSwitch.readBind ? global.UaStoreSwitch.readBind() : null
+        );
+        if (curStore && global.UaStoreSwitch.isStoreDisabled(curStore)) {
+          showToast('当前门店已停用，暂不可下单，请先切换门店');
+          return null;
+        }
+      }
+      for (var si = 0; si < items.length; si++) {
+        var it = items[si];
+        var sid = String(it.merchantId || it.supplierId || '').replace(/^supplier:/, '');
+        if (sid && blockIfSupplierDisabled({ id: sid, name: it.merchantName || it.supplierName || sid }, false)) {
+          return null;
+        }
       }
       var newcomerCheck = validateNewcomerCheckout();
       if (!newcomerCheck.ok) {

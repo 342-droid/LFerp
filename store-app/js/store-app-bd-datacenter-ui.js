@@ -8,12 +8,58 @@
   var routeParams = new URLSearchParams(location.search);
   var dcGroup = routeParams.get('group') || 'stores';
   var storeListPage = page === 'stores' && routeParams.get('view') === 'list';
-  var listStoreFilter = '';
+  var listStoreFilter = routeParams.get('listStore') || '';
+  var listPauseFilter = routeParams.get('listStatus') || '';
+
+  // Each breadcrumb is a local BD page and its own filters, without nested return URLs.
+  function trail() {
+    return routeParams.getAll('backPage').filter(function (item) {
+      return /^biz-bd-(center|store|stores|commission-list)\.html(?:\?[A-Za-z0-9%_&=+.*~-]*)?$/.test(item);
+    });
+  }
+
+  function withTrail(path, parents) {
+    var url = new URL(path, location.href);
+    url.searchParams.delete('backPage');
+    parents.forEach(function (item) { url.searchParams.append('backPage', item); });
+    return url.pathname.split('/').pop() + url.search;
+  }
+
+  function childHref(path, patch) {
+    var current = new URL(location.href);
+    current.searchParams.delete('backPage');
+    var snapshot = current.pathname.split('/').pop() + current.search;
+    return withTrail(api.href(path, patch), trail().concat(snapshot));
+  }
+
+  function backHref(fallback) {
+    var parents = trail();
+    var previous = parents.pop();
+    return previous ? withTrail(previous, parents) : fallback;
+  }
+
+  function centerHref(group) {
+    var url = new URL(api.href('biz-bd-center.html', { store: '', tab: 'retail' }), location.href);
+    url.searchParams.set('group', group);
+    return 'biz-bd-center.html' + url.search;
+  }
 
   function K() { return window.StoreAppRoleDc; }
   function D() { return window.StoreAppBdDcData; }
   function st() { return api.get(); }
   function esc(s) { return K().esc(s); }
+
+  function storePaused(storeOrRow) {
+    if (!storeOrRow) return false;
+    /* 始终读档案停用表，避免行上缓存的 paused 布尔挡住验收开关写入结果 */
+    if (D() && typeof D().isStorePaused === 'function') return !!D().isStorePaused(storeOrRow);
+    if (typeof storeOrRow.paused === 'boolean') return storeOrRow.paused;
+    return false;
+  }
+
+  function pauseTagHtml(paused) {
+    return paused ? '<span class="bd-store-pause-tag">停用</span>' : '';
+  }
 
   var BACK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>';
   var HELP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7.5h.01" stroke-linecap="round"/></svg>';
@@ -53,21 +99,96 @@
     if (!rank.rows.length) return '<div class="sa-dc-empty">这个时段没有门店数据</div>';
     return rank.rows.map(function (r) {
       var shown = rank.money ? K().moneyFmt(r.value) : K().intFmt(r.value);
-      var href = api.href('biz-bd-store.html', { tab: tab, store: r.id });
+      var href = childHref('biz-bd-store.html', { tab: tab, store: r.id });
       if (page === 'stores') href += '&returnTo=stores';
-      return '<a class="sa-dc-list-row" href="' + href + '"><div class="sa-dc-list-row__main"><div class="sa-dc-list-row__title">' + esc(r.name) + '</div><div class="sa-dc-list-row__meta">' + esc(rank.label) + ' · 订单 ' + K().intFmt(r.orders) + '</div></div><div><div class="sa-dc-list-amt">' + shown + (rank.money ? '' : '') + '</div>' + (r.delta ? K().deltaHtml(r.delta, '') : '') + '</div></a>';
+      var paused = storePaused(r);
+      return '<a class="sa-dc-list-row' + (paused ? ' is-paused' : '') + '" href="' + href + '"><div class="sa-dc-list-row__main"><div class="sa-dc-list-row__title">' + esc(r.name) + pauseTagHtml(paused) + '</div><div class="sa-dc-list-row__meta">' + esc(rank.label) + ' · 订单 ' + K().intFmt(r.orders) + '</div></div><div><div class="sa-dc-list-amt">' + shown + '</div>' + (r.delta ? K().deltaHtml(r.delta, '') : '') + '</div></a>';
     }).join('');
+  }
+
+  function writeBdPauseKeys(storeId, archiveId, name, disabled) {
+    var keys = [archiveId, storeId, name].filter(Boolean);
+    var apiEd = window.MdmArchiveEnableDisable;
+    // setStoreDisabled 只认 { id, name, disabled }，不能把布尔量当第二参数
+    if (apiEd && typeof apiEd.setStoreDisabled === 'function') {
+      keys.forEach(function (key) {
+        apiEd.setStoreDisabled({ id: key, name: name, disabled: !!disabled });
+      });
+    }
+    try {
+      var map = JSON.parse(localStorage.getItem('lferp_store_disabled_v1') || '{}') || {};
+      var at = new Date().toISOString();
+      keys.forEach(function (key) {
+        if (disabled) map[key] = { id: storeId || archiveId || key, name: name, disabled: true, at: at };
+        else delete map[key];
+      });
+      localStorage.setItem('lferp_store_disabled_v1', JSON.stringify(map));
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function mountBdPauseDemo() {
+    if (document.getElementById('sa-bd-pause-demo')) return;
+    var list = (D().currentStores ? D().currentStores() : []).filter(function (s) {
+      return s && s.scope !== 'history';
+    });
+    if (!list.length) return;
+    var panel = document.createElement('div');
+    panel.id = 'sa-bd-pause-demo';
+    panel.className = 'sa-lp-demo sa-lp-demo--pause';
+    panel.setAttribute('aria-label', 'BD门店停用验收开关');
+    panel.innerHTML =
+      '<div class="sa-lp-demo__title">停用验收开关</div>' +
+      '<p class="sa-lp-demo__hint">勾选模拟档案已停用的负责门店；列表/排行/详情标题显示「停用」标（停用店排行沉底）。BD 仅查看，不在此启停。</p>' +
+      list.map(function (s) {
+        return (
+          '<label class="sa-lp-demo__row" style="justify-content:flex-start;gap:8px">' +
+          '<input type="checkbox" data-bd-pause-id="' + esc(s.id) + '" data-bd-pause-name="' + esc(s.name) + '" data-bd-pause-archive="' + esc(s.archiveId || '') + '"' +
+          (storePaused(s) ? ' checked' : '') + '> ' + esc(s.name) + '</label>'
+        );
+      }).join('') +
+      '<button type="button" class="sa-lp-demo__apply" data-bd-pause-apply>应用并刷新</button>';
+    document.body.appendChild(panel);
+    panel.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-bd-pause-apply]');
+      if (!btn) return;
+      e.preventDefault();
+      panel.querySelectorAll('[data-bd-pause-id]').forEach(function (input) {
+        writeBdPauseKeys(
+          input.getAttribute('data-bd-pause-id') || '',
+          input.getAttribute('data-bd-pause-archive') || '',
+          input.getAttribute('data-bd-pause-name') || '',
+          !!input.checked
+        );
+      });
+      /* 完整重载以重读停用表；加时间戳避免同 URL 不跳转 */
+      var next = new URL(location.href);
+      next.searchParams.set('_pause', String(Date.now()));
+      location.replace(next.pathname + next.search + next.hash);
+    });
   }
 
   function head(active) {
     var s = st();
     if (active === 'comm') return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + api.href('biz-bd-center.html', {store:''}) + '" aria-label="返回总览">' + BACK_SVG + '</a><h1 class="bd-page-title">佣金明细</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
-    return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">数据中心</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
+    return '<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">BD经营</h1><button type="button" class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>' + rangeBlock();
   }
-  function nav(title, href) {
+  function nav(title, href, opts) {
     var el = document.getElementById('dcNav');
     if (!el) return;
-    el.innerHTML = '<a class="sa-rpt-nav__back" href="' + href + '" aria-label="返回">' + BACK_SVG + '</a><h1 class="sa-rpt-nav__title">' + esc(title) + '</h1><button type="button" class="sa-rpt-nav__link sa-dc-nav-help" data-tip aria-label="指标说明">' + HELP_SVG + '</button>';
+    var extra = opts && opts.paused ? pauseTagHtml(true) : '';
+    el.innerHTML =
+      '<a class="sa-rpt-nav__back" href="' +
+      href +
+      '" aria-label="返回">' +
+      BACK_SVG +
+      '</a><h1 class="sa-rpt-nav__title">' +
+      esc(title) +
+      extra +
+      '</h1><button type="button" class="sa-rpt-nav__link sa-dc-nav-help" data-tip aria-label="指标说明">' +
+      HELP_SVG +
+      '</button>';
   }
   function rangeBlock() {
     return '<div class="sa-dc-ranges" id="dcRanges"></div><p class="sa-dc-period" id="dcPeriod"></p>';
@@ -79,7 +200,7 @@
     var source = tab === 'proxy' ? '代采' : '零售';
     var comparison = D().businessCommission(s.range, customOf(), tab, storeId);
     var result = D().commissionList(s.range, customOf(), 'current', 'pay', source, 'all', storeId);
-    var href = api.href('biz-bd-commission-list.html', {
+    var href = childHref('biz-bd-commission-list.html', {
       store: storeId,
       scope: 'current',
       source: source,
@@ -120,10 +241,13 @@
       var detail = D().storeView(s.range, customOf(), r.id, 'retail');
       var retail = detail.retail;
       var retailComm = D().businessCommission(s.range, customOf(), 'retail', r.id);
-      var href = api.href('biz-bd-store.html', { tab: 'retail', store: r.id }) + '&returnTo=store-list';
+      var href = childHref('biz-bd-store.html', { tab: 'retail', store: r.id }) + '&returnTo=store-list';
+      var paused = storePaused(r);
+      if (listPauseFilter === 'open' && paused) return '';
+      if (listPauseFilter === 'paused' && !paused) return '';
       return (
-        '<a class="bd-store-card" href="' + href + '">' +
-          '<div class="bd-store-card__head"><strong>' + esc(r.name) + '</strong><span>查看详情 ›</span></div>' +
+        '<a class="bd-store-card' + (paused ? ' is-paused' : '') + '" href="' + href + '">' +
+          '<div class="bd-store-card__head"><strong>' + esc(r.name) + pauseTagHtml(paused) + '</strong><span>查看详情 ›</span></div>' +
           '<div class="bd-store-card__lines">' +
             '<div class="bd-store-card__line">' +
               '<div class="bd-store-card__amount"><span>营业额</span><strong>' + K().moneyFmt(retail.paid) + '<small>元</small></strong></div>' +
@@ -139,11 +263,30 @@
     document.getElementById('dcMain').innerHTML =
       rangeBlock() +
       block('负责门店', '',
-        '<p class="bd-coverage">当前负责 <strong>' + c.responsible + '</strong> 家门店</p>' +
+        '<p class="bd-coverage">当前负责 <strong>' + c.responsible + '</strong> 家门店' +
+        (function () {
+          var pausedCnt = currentStores.filter(storePaused).length;
+          return pausedCnt ? '，其中 <strong class="bd-coverage__paused">' + pausedCnt + '</strong> 家停用' : '';
+        })() +
+        '</p>' +
+        '<div class="bd-compact-filters bd-compact-filters--two">' +
         selectFilter('list-store', listStoreFilter, [['', '全部门店']].concat(currentStores.map(function (store) {
-          return [store.id, store.name];
+          return [store.id, store.name + (storePaused(store) ? '（停用）' : '')];
         })), '选择门店') +
+        selectFilter('list-pause', listPauseFilter, [
+          ['', '全部状态'],
+          ['open', '启用'],
+          ['paused', '停用']
+        ], '营业状态') +
+        '</div>' +
         (rows || '<div class="sa-dc-empty">当前筛选门店暂无数据</div>'));
+
+    var listUrl = new URL(location.href);
+    [['listStore', listStoreFilter], ['listStatus', listPauseFilter]].forEach(function (pair) {
+      if (pair[1]) listUrl.searchParams.set(pair[0], pair[1]);
+      else listUrl.searchParams.delete(pair[0]);
+    });
+    history.replaceState(null, '', listUrl.href);
 
     paintRanges();
     setCaption(data);
@@ -225,9 +368,12 @@
           return Object.assign({}, r, { value: c.total, delta: c.delta });
         });
         retailRanked.sort(function (a, b) {
+          var pa = a.paused ? 1 : 0;
+          var pb = b.paused ? 1 : 0;
+          if (pa !== pb) return pa - pb;
           if (a.value == null) return b.value == null ? 0 : 1;
           if (b.value == null) return -1;
-          return b.value - a.value;
+          return b.value - a.value || String(a.id).localeCompare(String(b.id));
         });
         data.rank = { rows: retailRanked, key: 'commission', label: '佣金', money: true };
       }
@@ -269,12 +415,9 @@
   }
 
   function storeBackHref() {
-    try {
-      var ret = new URLSearchParams(location.search || '').get('returnTo');
-      if (ret === 'store-list') return storeListHref();
-      if (ret === 'stores') return api.href('biz-bd-stores.html', { store: '' });
-    } catch (e) { /* ignore */ }
-    return api.href('biz-bd-center.html', { store: '' });
+    var ret = routeParams.get('returnTo');
+    if (ret === 'stores' || ret === 'store-list') return backHref(api.href('biz-bd-stores.html', { store: '' }));
+    return backHref(centerHref('stores'));
   }
 
   function renderStore() {
@@ -287,9 +430,10 @@
     }
     var data = D().storeView(s.range, customOf(), storeId, tab);
     var title = data.name || (data.blocked === 'missing' || data.blocked === 'unknown' ? '无法查看门店' : '门店');
-    nav(title, storeBackHref());
+    var paused = !data.blocked && storePaused(data);
+    nav(title, storeBackHref(), { paused: paused });
     if (data.blocked) {
-      var hist = api.href('biz-bd-commission-list.html', {
+      var hist = childHref('biz-bd-commission-list.html', {
         scope: 'history',
         store: data.blocked === 'history' ? data.id : '',
         tab: '',
@@ -369,7 +513,7 @@
         { t: '已结算佣金（元）', v: K().moneyFmt(data.settled) }
       ], 2) +
       '</section>' +
-      '<div class="sa-dc-entry"><a class="sa-dc-entry__btn" href="' + api.href('biz-bd-commission-list.html', {
+      '<div class="sa-dc-entry"><a class="sa-dc-entry__btn" href="' + childHref('biz-bd-commission-list.html', {
         scope: scope,
         dim: dim,
         store: '',
@@ -410,7 +554,7 @@
         '<br>结算单创建 ' + esc(r.settleAt || '—') +
         (r.history
           ? '<br>这是历史佣金对账摘要，不能打开该门店的完整成交。'
-          : '<br><a class="sa-dc-link" href="' + api.href('biz-bd-store.html', { store: r.storeId, tab: 'retail' }) + '">查看该店当前业务</a>') +
+          : '<br><a class="sa-dc-link" href="' + childHref('biz-bd-store.html', { store: r.storeId, tab: 'retail' }) + '">查看该店当前业务</a>') +
         '</div>';
       return '<button type="button" class="sa-dc-list-row' + (open ? ' is-open' : '') + '" data-row="' + esc(r.id) + '"><div class="sa-dc-list-row__main"><div class="sa-dc-list-row__title">' + esc(r.storeName) + ' · ' + esc(r.id) + '</div><div class="sa-dc-list-row__meta">' + esc(r.source) + ' · ' + esc(r.settle || '—') + ' · ' + esc(when) + '</div></div><div class="sa-dc-list-amt">' + K().moneyFmt(r.amount) + '</div>' + (open ? detail : '') + '</button>';
     }).join('') : '<div class="sa-dc-empty">当前日期及筛选条件下暂无佣金<br><button type="button" data-reset-commission>查看近30天全部佣金</button></div>';
@@ -438,7 +582,7 @@
       if (dcGroup === 'commission') renderAnalysis();
       else renderStores();
       var headEl=document.getElementById('dcHead');
-      headEl.innerHTML='<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">数据中心</h1><button class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>';
+      headEl.innerHTML='<div class="sa-dc-head__row"><a class="sa-dc-head__back" href="' + WORKBENCH + '" aria-label="返回工作台">' + BACK_SVG + '</a><h1 class="bd-page-title">BD经营</h1><button class="sa-dc-tip-btn" data-tip aria-label="指标说明">' + HELP_SVG + '</button></div>';
       var main=document.getElementById('dcMain');
       var oldRange=main.querySelector('#dcRanges');
       if(!oldRange) main.insertAdjacentHTML('afterbegin',rangeBlock());
@@ -487,7 +631,8 @@
       var key=e.target.getAttribute('data-filter');
       if(!key) return;
       if (key === 'list-store') { listStoreFilter = e.target.value; render(); return; }
-      if (key === 'store') { api.update({ store: e.target.value, settle: 'all' }); render(); return; }
+      if (key === 'list-pause') { listPauseFilter = e.target.value; render(); return; }
+      if (key === 'store' || key === 'source') { var change = { settle: 'all' }; change[key] = e.target.value; api.update(change); render(); return; }
       var patch={}; patch[key]=e.target.value;
       api.update(patch); render();
     });
@@ -589,24 +734,37 @@
 
   function boot() {
     api = K().createState('sa_bd_dc_v1');
-    var defaults = { range: 'today', tab: 'overview', scope: 'current', rank: 'commission' };
+    var defaults = { range: 'today', tab: 'retail', scope: 'current', rank: 'paid' };
     if (page === 'comm' || page === 'analysis') defaults.tab = '';
     if (page === 'store') defaults.tab = 'retail';
     api.load(defaults);
     var legacySection = routeParams.get('section');
     if (page === 'overview' && dcGroup === 'stores' && (legacySection === 'retail' || legacySection === 'proxy' || legacySection === 'overview' || legacySection === 'business')) {
-      api.update({ tab: legacySection === 'business' ? 'overview' : legacySection });
+      api.update({ tab: legacySection === 'business' ? 'retail' : legacySection });
     }
-    /* 旧链接或本地缓存仍是代采时，门店数据首页回到总览。 */
-    if (page === 'overview' && dcGroup === 'stores' && !routeParams.get('tab') && !legacySection) {
-      api.update({ tab: 'overview', rank: routeParams.get('rank') || 'commission' });
+    /* 门店数据首页默认零售：7 指标 + 排行四项。 */
+    if (page === 'overview' && dcGroup === 'stores') {
+      var rank = routeParams.get('rank');
+      var ranksOk = { paid: 1, orders: 1, users: 1, commission: 1 };
+      api.update({
+        store: '',
+        tab: routeParams.get('tab') === 'overview' ? 'overview' : (routeParams.get('tab') === 'proxy' ? 'proxy' : 'retail'),
+        rank: ranksOk[rank] ? rank : 'paid'
+      });
+    }
+    if (page === 'analysis') {
+      location.replace(centerHref('commission'));
+      return;
     }
     var root = document.getElementById('dcRoot');
     var top = page === 'overview' || page === 'comm';
     root.innerHTML = (top ? '<div class="sa-dc-head" id="dcHead"></div>' : '<header class="sa-rpt-nav" id="dcNav"></header>') + '<div class="sa-rpt-scroll" id="dcMain"></div>' + sheets();
     bind();
     render();
+    mountBdPauseDemo();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+window.addEventListener("storage", function(e){ if(e.key === "lferp_store_disabled_v1") window.location.reload(); });

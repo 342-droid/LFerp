@@ -57,7 +57,7 @@
         if (next === '已完成') return '需求完成，状态：' + prev + ' → 已完成';
         return '状态：' + prev + ' → ' + next;
     }
-    /* 各方签完后系统自动划款，进入发货中，不生成交易单。确认发货完成后才进入门店付款中并生成交易单。门店付款中：门店按日还款。 */
+    /* 各方签完后系统自动划款，进入发货中，同时生成付款单，门店可以手动支付。这一步不生成交易单。确认发货完成后才进入门店付款中，生成交易单，并开始按日自动扣款。 */
     var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
     var CLOSED_STATUSES = ['已作废', '已驳回'];
     /* 门店付款中之前，平台可在需求单列表作废。撤回接单后的待重新确认也可作废。 */
@@ -159,7 +159,7 @@
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
-       五角场已完成一笔，需求次数为 2；余杭已驳回不占次数。这两家额度够再发一笔铺货包。 */
+       五角场额度盖不住铺货包，余杭未关联商品包，这两家没有需求单。 */
     function extraStoreSeeds() {
         var fresh = { code: 'SPB00001', name: '汉言开业铺货包' };
         var image = { code: 'SPB00002', name: '门店形象配置包' };
@@ -324,7 +324,7 @@
                 creator: '周海', createdAt: '2026-10-20 11:06:28', updater: '喻巧', updatedAt: '2026-10-28 11:20:06',
                 acceptedAt: '2026-10-22 14:08:11'
             }, xianDa)),
-            /* 已结束：接单后被驳回。 */
+            /* 接单后被驳回。驳回停在生成付款主单之前，不进贸易商收款。 */
             rowSeed(Object.assign({
                 code: 'XQ00029', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
                 pkg: fresh, plan: freshPlan, status: '已驳回', rejectReason: '门店近期流水不足',
@@ -1057,26 +1057,6 @@
         return true;
     }
 
-    /* 商品包金额 = 标准售卖单价 × 数量，不乘结算系数。标准价取商品包目录。 */
-    function packageAmountText(demand) {
-        var cents = 0;
-        var known = false;
-        (demand && demand.skus || []).forEach(function (sku) {
-            var qty = Number(sku && sku.qty);
-            if (!isFinite(qty) || qty < 0) qty = 0;
-            var unit = 0;
-            SHIP_CATALOG.some(function (item) {
-                if (item.code !== (sku && sku.code)) return false;
-                unit = centsOf(item.salePrice);
-                return true;
-            });
-            if (!unit) return;
-            known = true;
-            cents += unit * qty;
-        });
-        return known ? fromCents(Math.round(cents)) : '';
-    }
-
     /* 某门店当前占用额度所关联的需求单（本店作为需求门店）。 */
     function listOccupyingDemands(storeCode) {
         if (!storeCode) return [];
@@ -1089,7 +1069,6 @@
                 storeName: demand.storeName,
                 packageCode: demand.packageCode,
                 packageName: demand.packageName,
-                packageAmount: packageAmountText(demand),
                 goodsAmount: demand.goodsAmount,
                 serviceFee: demand.serviceFee,
                 amount: demand.amount,
@@ -1389,7 +1368,7 @@
     /* 余额尚未对接。演示余额按贸易商名称，可被 session 覆盖。 */
     var TRADER_BALANCE_KEY = 'rbt_trader_balance_mock_v1';
     var TRADER_BALANCE_DEFAULTS = {
-        '杭州鲜达贸易有限公司': '160480.00',
+        '杭州鲜达贸易有限公司': '100000.00',
         '上海冷链融资租赁有限公司': '200000.00',
         '宁波海丰商业保理有限公司': '50000.00'
     };
@@ -1592,7 +1571,7 @@
         });
     }
 
-    /* 当前签署方确认其中一份合同。冻结已在确认签约完成，这里不再校验余额。各方都签完后系统自动划款，需求进入发货中，先不生成交易单。 */
+    /* 当前签署方确认其中一份合同。冻结已在确认签约完成，这里不再校验余额。各方都签完后系统自动划款，需求进入发货中并生成付款单，先不生成交易单。 */
     function signDemand(code, actor, contractKey) {
         var rows = list();
         var target = null;
@@ -1800,11 +1779,17 @@
         }));
     }
 
-    /* 待接单到门店付款中可改本单结算比例，不改需求状态。付款开始前也要填生效日。 */
+    /* 待接单到门店付款中可改本单结算比例，不改需求状态。 */
     function canEditSettleRatios(item) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.canEdit === 'function') return ratioApi.canEdit(item);
         return !!(item && ['待接单', '待确认签约', '待签署', '发货中', '门店付款中'].indexOf(item.status) >= 0);
+    }
+
+    function settleRatioLogText(list) {
+        var ratioApi = window.RbtSettleRatio;
+        var text = ratioApi && typeof ratioApi.summary === 'function' ? ratioApi.summary(list) : '';
+        return text || '无';
     }
 
     function copyRatios(list) {

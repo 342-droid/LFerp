@@ -788,7 +788,7 @@
             '<span class="rbt-demand__status' + statusClass + '">' + esc(shownPhase || item.status || '—') + '</span></div>' +
             '<p class="rbt-demand__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageCode || '—') + '</p>' +
             (storeLine ? '<p class="rbt-demand__meta">' + esc(storeLine) + '</p>' : '') +
-            '<div class="rbt-demand__total"><span>总金额</span><b>' + esc(yuanText(item.amount)) + '</b></div>' +
+            '<div class="rbt-demand__total"><span>商品金额</span><b>' + esc(yuanText(item.goodsAmount)) + '</b></div>' +
             '<div class="rbt-demand__grid">' +
             demandCell('结算周期', item.repayCycle || '—') +
             demandCell('结算方式', item.repayMethod || '—') +
@@ -905,32 +905,23 @@
         return '<section class="rbt-demand-sheet"><h3>关联合同</h3>' + rows + '</section>';
     }
 
-    function demandStatusClass(status) {
-        if (status === '已完成') return ' is-done';
-        if (CLOSED_DEMAND_STATUSES.indexOf(status) >= 0) return ' is-off';
-        return '';
-    }
-
-    /* 需求详情和去签署页顶部用同一块基础信息。 */
-    function renderDemandBrief(item) {
-        var row = item || {};
-        return '<article class="rbt-demand">' +
-            '<div class="rbt-demand__top"><h2 class="rbt-demand__name">' + esc(row.packageName || '—') + '</h2>' +
-            '<span class="rbt-demand__status' + demandStatusClass(row.status) + '">' + esc(row.status || '—') + '</span></div>' +
-            '<p class="rbt-demand__meta">' + esc(row.code || '—') + ' · ' + esc(row.packageCode || '—') + '</p>' +
-            '<div class="rbt-demand__total"><span>总金额</span><b>' + esc(yuanText(row.amount)) + '</b></div>' +
-            '<div class="rbt-demand__grid">' +
-            demandCell('结算周期', row.repayCycle || '—') +
-            demandCell('结算方式', row.repayMethod || '—') +
-            '</div>' +
-            '<p class="rbt-demand__meta">创建时间 ' + esc(row.createdAt || '—') + '</p>' +
-            (row.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(row.acceptedAt) + '</p>' : '') +
-            '</article>';
-    }
-
     function renderDemandDetail(item) {
         setHead('需求详情');
-        return renderDemandBrief(item) +
+        var statusClass = item.status === '已完成'
+            ? ' is-done'
+            : (CLOSED_DEMAND_STATUSES.indexOf(item.status) >= 0 ? ' is-off' : '');
+        return '<article class="rbt-demand">' +
+            '<div class="rbt-demand__top"><h2 class="rbt-demand__name">' + esc(item.packageName || '—') + '</h2>' +
+            '<span class="rbt-demand__status' + statusClass + '">' + esc(item.status || '—') + '</span></div>' +
+            '<p class="rbt-demand__meta">' + esc(item.code || '—') + ' · ' + esc(item.packageCode || '—') + '</p>' +
+            '<div class="rbt-demand__total"><span>商品金额</span><b>' + esc(yuanText(item.goodsAmount)) + '</b></div>' +
+            '<div class="rbt-demand__grid">' +
+            demandCell('结算周期', item.repayCycle || '—') +
+            demandCell('结算方式', item.repayMethod || '—') +
+            '</div>' +
+            '<p class="rbt-demand__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
+            (item.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(item.acceptedAt) + '</p>' : '') +
+            '</article>' +
             '<section class="rbt-demand-sheet"><h3>商品</h3>' + renderDemandSkus(item) + '</section>' +
             renderDemandContracts(item) +
             renderShipDetail(item) +
@@ -1287,7 +1278,7 @@
 
     function repayDemands() {
         return repayViews().filter(function (item) {
-            return item && (item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
+            return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
         });
     }
 
@@ -1713,7 +1704,7 @@
         });
     }
 
-    /* 门店端把同一天的 POS、商城、直播合成一条。一键付款仍单独成行。后台每日付款仍按渠道分行。 */
+    /* 同一天的 POS、商城、直播已经在每日付款里合成一条。一键付款仍单独成行。 */
     function displayDays(item) {
         var grouped = {};
         var days = [];
@@ -2355,9 +2346,9 @@
         if (screen === 'sign') {
             setHead('合同签署');
             var signing = window.RbtDemandData && window.RbtDemandData.get(signCode);
-            scroll.innerHTML = (signing ? renderDemandBrief(signing) : '') +
+            scroll.innerHTML = '' +
                 (window.RbtContractSign
-                    ? window.RbtContractSign.render(signing, { role: 'store', code: account && account.code, name: account && account.name }, { omitDemand: true })
+                    ? window.RbtContractSign.render(signing, { role: 'store', code: account && account.code, name: account && account.name })
                     : '<div class="rbt-h5-empty">合同签署页不可用</div>');
             return;
         }

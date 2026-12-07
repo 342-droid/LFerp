@@ -229,7 +229,7 @@
                 closeDay();
                 var item = demandOf(row);
                 if (item && window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item, { manage: true });
+                    window.RbtDemandDetail.open(item);
                 }
             }
 
@@ -259,6 +259,7 @@
                     payWay: detail.payWay || detail.channel || '',
                     payAccount: detail.payAccount || '',
                     kind: detail.kind || '',
+                    failReason: detail.failReason || '',
                     storeName: detail.storeName || '',
                     storeCode: detail.storeCode || '',
                     demandCode: detail.demandCode || '',
@@ -327,9 +328,15 @@
                 if (day.payeeRole === '服务商' || day.channel === '放款划拨') {
                     return '冷丰供应链收到贸易商货款后，把服务商这笔转出去，记在服务费。不进门店每日还款。';
                 }
+                if (day.failReason === 'freeze-withdraw') {
+                    return '当天 11:55 日切后的冻结款被门店提走：汇付商户被改成自动提现，余额转到了门店银行卡，冻结金额归零。这笔每日付款没有还款金额，记结款失败。系统已按原付款子单号末位加一另开一张子单，重新冻结可用余额，并于次日连同当日新的付款子单一起结款。';
+                }
+                if (day.kind === 'refreeze') {
+                    return '上一笔冻结款被提走、结款失败后，按原付款子单号末位加一生成这笔，重新冻结门店可用余额，并与当日新的付款子单一起在次日结款。';
+                }
                 if (day.settleStatus === '结款失败') return '付款子单已生成。提交汇付时失败，没有通道流水、实际付款和结款。';
                 if (day.settleStatus === '在途') return '付款子单已生成，并据此发起付款申请。钱还在途，到账后才有通道流水、实际付款和结款。';
-                return '这笔实付整笔结给贸易商，全部记在货款，不拆服务费。';
+                return '当天 POS、直播、商城分别按结算比例算出还款额，汇总成这一条。次日按这一条结款，只产生一条通道流水。实付整笔结给贸易商，全部记在货款，不拆服务费。';
             }
 
             /* 查看这一条结款，不打开需求单。 */

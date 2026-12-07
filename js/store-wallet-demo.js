@@ -307,6 +307,7 @@
         channelNo: 'SPLIT-1102',
         payMethod: DEMO_MERCHANT_SHORT,
         thawStatus: 'ready',
+        settleTag: '已入账',
         remark: '零售订单佣金结算·来自商户' + DEMO_MERCHANT_SHORT + '（计入可提现）'
       },
       {
@@ -333,6 +334,7 @@
         channelNo: 'SPLIT-3301',
         payMethod: DEMO_MERCHANT_SHORT,
         thawStatus: 'ready',
+        settleTag: '已入账',
         remark: '当日佣金结算·来自商户' + DEMO_MERCHANT_SHORT + '（计入可提现）'
       },
       {
@@ -346,6 +348,7 @@
         bizNo: 'AS-20260802-09',
         channelNo: 'ADJ-09',
         payMethod: '余额账户',
+        settleTag: '已入账',
         remark: '售后/责任类扣款·账户平台·余额账户付款（不扣货款）'
       },
       {
@@ -359,6 +362,7 @@
         bizNo: 'DP-OUT-20260802-12',
         channelNo: 'ADJ-12',
         payMethod: '保证金账户',
+        settleTag: '已入账',
         remark: '售后/责任类扣款·账户平台·保证金账户付款'
       },
       {
@@ -372,6 +376,7 @@
         bizNo: 'CM-R-20260802-03',
         channelNo: 'SPLIT-R-03',
         payMethod: '余额账户',
+        settleTag: '已入账',
         remark: '从余额账户将佣金回退给' + DEMO_MERCHANT_SHORT + '（不扣货款）'
       },
       {
@@ -384,6 +389,7 @@
         bizNo: 'CM-20260802-2201',
         channelNo: 'SPLIT-2201',
         payMethod: DEMO_MERCHANT_SHORT,
+        settleTag: '已入账',
         remark: '佣金结算入账优先补齐保证金缺口 300，剩余进可提现'
       },
       {
@@ -486,8 +492,92 @@
         payMethod: '平台',
         thawStatus: 'ready',
         remark: '进货售后仅退款·由平台退回钱包（计入可提现）'
+      },
+      {
+        id: 'L018',
+        time: '2026-12-06 18:20:00',
+        type: '平台佣金',
+        dir: 'in',
+        amount: 186.4,
+        account: '余额',
+        bizNo: 'CM-20261206-8810',
+        channelNo: '',
+        payMethod: DEMO_MERCHANT_SHORT,
+        settleTag: '待结款',
+        remark: '已生成结算单，打款前为待结款，金额已锁定可统计'
+      },
+      {
+        id: 'L019',
+        time: '2026-12-07 09:10:00',
+        type: '平台佣金',
+        dir: 'in',
+        amount: 428.6,
+        account: '余额',
+        bizNo: 'CM-20261207-1028',
+        channelNo: 'SPLIT-1028',
+        payMethod: DEMO_MERCHANT_SHORT,
+        settleTag: '已入账',
+        remark: '零售订单佣金已入账'
       }
     ]);
+  }
+
+  function ensureSettleTags(parsed) {
+    if (!parsed || !Array.isArray(parsed.ledgers)) return false;
+    var changed = false;
+    parsed.ledgers.forEach(function (row) {
+      if (!row) return;
+      if (row.id === 'L018' || row.settleTag === '待结算') {
+        if (row.settleTag !== '待结款') {
+          row.settleTag = '待结款';
+          row.remark = '已生成结算单，打款前为待结款，金额已锁定可统计';
+          changed = true;
+        }
+        return;
+      }
+      if (row.settleTag) return;
+      var type = row.type || '';
+      if (type === '平台佣金' || type === '佣金入账' || type === '订单佣金' || type === '佣金结算') {
+        row.settleTag = '已入账';
+        changed = true;
+      } else if (type === '售后/责任类扣款' || type === '佣金回退' || type === '售后赔付') {
+        row.settleTag = '已入账';
+        changed = true;
+      }
+    });
+    if (!parsed.ledgers.some(function (row) { return row && row.id === 'L019'; })) {
+      parsed.ledgers.unshift({
+        id: 'L019',
+        time: '2026-12-07 09:10:00',
+        type: '平台佣金',
+        dir: 'in',
+        amount: 428.6,
+        account: '余额',
+        bizNo: 'CM-20261207-1028',
+        channelNo: 'SPLIT-1028',
+        payMethod: DEMO_MERCHANT_SHORT,
+        settleTag: '已入账',
+        remark: '零售订单佣金已入账'
+      });
+      changed = true;
+    }
+    if (!parsed.ledgers.some(function (row) { return row && row.id === 'L018'; })) {
+      parsed.ledgers.unshift({
+        id: 'L018',
+        time: '2026-12-06 18:20:00',
+        type: '平台佣金',
+        dir: 'in',
+        amount: 186.4,
+        account: '余额',
+        bizNo: 'CM-20261206-8810',
+        channelNo: '',
+        payMethod: DEMO_MERCHANT_SHORT,
+        settleTag: '待结款',
+        remark: '已生成结算单，打款前为待结款，金额已锁定可统计'
+      });
+      changed = true;
+    }
+    return changed;
   }
 
   function load() {
@@ -506,6 +596,7 @@
             parsed.commissionTotal = DEFAULT.commissionTotal;
             save(parsed);
           }
+          if (ensureSettleTags(parsed)) save(parsed);
           return Object.assign({}, DEFAULT, parsed);
         }
       }
@@ -673,9 +764,8 @@
     return round2(Math.max(0, limit - used));
   }
 
-  /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提） */
+  /** 充值演示：优先补齐保证金缺口，其余进可提现（入账即可提）。停用后仍可充值／提现（【940】）。 */
   function applyRecharge(amount, meta) {
-    if (isStoreServiceDisabled(meta)) return {ok:false,message:'本门店已停用，暂不可充值',snapshot:snapshot(),filledGap:0,toPending:0};
     var amt = round2(amount);
     var d = normalizeRechargeDaily(load());
     var singleLimit = Number(d.rechargeSingleLimit || 5000);

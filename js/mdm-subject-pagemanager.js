@@ -77,7 +77,7 @@
             var stTxt = st ? st.textContent.trim() : '';
             var ok = true;
             if (qName && nm.indexOf(qName) === -1) ok = false;
-            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启') ok = false;
+            if ((qSt === 'normal' || qSt === 'open') && stTxt !== '正常' && stTxt !== '开启' && stTxt !== '启用') ok = false;
             if (qSt === 'frozen' && stTxt !== '冻结') ok = false;
             if ((qSt === 'stopped' || qSt === 'disabled') && stTxt !== '停用' && stTxt !== '禁用') ok = false;
             tr.style.display = ok ? '' : 'none';
@@ -857,9 +857,12 @@
         hero.appendChild(actions);
 
         var tabs = subjectDrawerNode('div', 'store-drawer__tabs store-drawer__tabs--sticky');
-        var tab = subjectDrawerNode('button', 'store-drawer__tab is-active', '基础信息');
-        tab.type = 'button';
-        tabs.appendChild(tab);
+        var tabBase = subjectDrawerNode('button', 'store-drawer__tab is-active', '基础信息');
+        var tabContract = subjectDrawerNode('button', 'store-drawer__tab', '合同管理');
+        tabBase.type = 'button';
+        tabContract.type = 'button';
+        tabs.appendChild(tabBase);
+        tabs.appendChild(tabContract);
 
         var grid = subjectDrawerNode('div', 'mdm-detail-grid');
         [
@@ -924,6 +927,31 @@
             });
             rail.appendChild(anchor);
         });
+
+        function contractPanel() {
+            var scene = {
+                '门店': 'store',
+                '供应商': 'supplier',
+                '贸易商': 'trader',
+                '服务商': 'provider',
+                '仓库': 'warehouse'
+            }[info.subjectType] || '';
+            if (window.LfContract && typeof window.LfContract.renderPartyTaskPanel === 'function') {
+                return window.LfContract.renderPartyTaskPanel(scene, info.shortName);
+            }
+            return subjectDrawerNode('div', 'supplier-detail-tab', '合同模块未加载');
+        }
+
+        function showDetailTab(which) {
+            var contract = which === 'contract';
+            tabBase.classList.toggle('is-active', !contract);
+            tabContract.classList.toggle('is-active', contract);
+            bodyHost.innerHTML = '';
+            bodyHost.appendChild(contract ? contractPanel() : panel);
+            rail.style.display = contract ? 'none' : '';
+        }
+        tabBase.addEventListener('click', function () { showDetailTab('base'); });
+        tabContract.addEventListener('click', function () { showDetailTab('contract'); });
 
         var layout = subjectDrawerNode('div', 'store-drawer__layout');
         var main = subjectDrawerNode('div', 'store-drawer__main');
@@ -1038,11 +1066,8 @@
             grid.appendChild(cell);
         });
         body.appendChild(grid);
-        if (window.LfArchiveSchema && typeof window.LfArchiveSchema.metricBlock === 'function') {
-            var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
-            var subjectMetrics = subjectScene ? window.LfArchiveSchema.metricBlock(subjectScene, info.shortName) : null;
-            if (subjectMetrics) body.appendChild(subjectMetrics);
-        }
+        var subjectScene = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
+        if (subjectScene) body.setAttribute('data-as-record-name', info.shortName || '');
 
         var materialsRoot = null;
         if (hasMaterials && materials && typeof materials.mount === 'function') {
@@ -1058,6 +1083,9 @@
             skipTip.style.marginTop = '16px';
             skipTip.innerHTML = '仓库、贸易商不维护营业执照、法人身份证、法人实名电话和整套结算信息。';
             body.appendChild(skipTip);
+        }
+        if (subjectScene && window.LfArchiveSchema && typeof window.LfArchiveSchema.paintMetricHints === 'function') {
+            window.LfArchiveSchema.paintMetricHints(body, subjectScene, info.shortName);
         }
 
         var footer = subjectDrawerNode('div', 'store-drawer__footer');

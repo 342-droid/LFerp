@@ -135,6 +135,26 @@
 
 .bd-page-title{margin:0;flex:1;text-align:center;font-size:18px;font-weight:600;line-height:44px}
 
+/* 停用验收：列表/排行/详情标题「停用」标 */
+.bd-store-pause-tag{
+  display:inline-flex;
+  align-items:center;
+  margin-left:6px;
+  vertical-align:middle;
+  padding:1px 7px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.4;
+  color:#9a3412;
+  background:rgba(251,146,60,.18);
+  border:1px solid rgba(234,88,12,.35);
+}
+.sa-role-dc .sa-rpt-nav__title .bd-store-pause-tag{vertical-align:2px}
+.sa-role-dc a.sa-dc-list-row.is-paused,
+.sa-role-dc a.bd-store-card.is-paused{opacity:.78}
+.sa-role-dc .bd-coverage__paused{color:#c2410c;font-weight:700}
+
 .bd-store-commission{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin:12px 0;background:#fff5eb;color:#9a4500;text-decoration:none;border-radius:8px;font-size:13px}.bd-store-commission strong{font-size:22px;color:#ed6500}.bd-store-commission small{font-size:12px;font-weight:400}
 
 .bd-business-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:14px;border-radius:10px;text-decoration:none;color:#ff6501;margin-bottom:12px;font-size:13px}.bd-business-entry strong{display:block;color:#202124;font-size:16px}.bd-business-entry small{display:block;color:#8a8f99;font-size:12px;margin-top:6px}

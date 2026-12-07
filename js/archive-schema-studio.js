@@ -556,6 +556,8 @@
         } else if (ui.tab === 'filter' && sel && sel.type === 'filter') {
             html = '<div class="pts-rule-field"><div class="pts-rule-field__label">筛选项</div><div class="pts-rule-field__control">' + esc(S.filterLabel(scene.id, { id: sel.id, kind: (state.filters.filter(function (row) { return row.id === sel.id; })[0] || {}).kind })) + '</div></div>' +
                 '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetFilterRemove">移出筛选</button></div></div>';
+        } else if (ui.tab === 'filter') {
+            html = '<p class="as-settings-empty">左侧把筛选项拖进中间画布，拖动可调整顺序。点选后可在右侧移出筛选。</p>';
         } else {
             html = '<p class="as-settings-empty">左侧把「提示语」或字段拖进中间画布。点选后可在右侧改文案、分组标题和必填。</p>';
         }

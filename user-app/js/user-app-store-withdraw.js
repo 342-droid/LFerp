@@ -7,6 +7,7 @@
     balance: 0,
     settle: null,
     keypadOpen: false,
+    replaceOnNextDigit: false,
     payPwd: '',
     payBusy: false
   };
@@ -33,6 +34,25 @@
 
   function moneyPlain(n) {
     return Number(n || 0).toFixed(2);
+  }
+
+  /* 整额：没有角分就只写元。输入框预填这笔，打开就能点提现。 */
+  function wholeYuan(n) {
+    var num = Math.round(Number(n || 0) * 100) / 100;
+    if (!(num > 0)) return '';
+    if (Math.abs(num - Math.round(num)) < 0.001) return String(Math.round(num));
+    return num.toFixed(2);
+  }
+
+  /* 可提现被提光后原型无法继续操作，补回演示用的整额。 */
+  function usableSnapshot() {
+    var snap = api.snapshot();
+    if (Number(snap.withdrawable) > 0) return snap;
+    if (typeof api.load !== 'function' || typeof api.save !== 'function') return snap;
+    var data = api.load();
+    data.withdrawable = 3000;
+    api.save(data);
+    return api.snapshot();
   }
 
   function bankShort(name) {
@@ -72,14 +92,25 @@
     if (name) name.textContent = settleLabel(settle);
   }
 
+  function sanitizeAmount(raw) {
+    var s = String(raw == null ? '' : raw).replace(/[^\d.]/g, '');
+    var dot = s.indexOf('.');
+    if (dot >= 0) {
+      s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    }
+    var parts = s.split('.');
+    parts[0] = parts[0].slice(0, 8);
+    if (parts[0].length > 1) parts[0] = parts[0].replace(/^0+/, '') || '0';
+    if (parts.length > 1) return parts[0] + '.' + parts[1].slice(0, 2);
+    return parts[0];
+  }
+
   function syncAmountUi() {
     var valueEl = $('wdAmountValue');
-    var caret = $('wdCaret');
     var err = $('wdErr');
     var submit = $('wdSubmit');
     var focusRow = $('wdAmountFocus');
-    if (valueEl) valueEl.textContent = state.amount;
-    if (caret) caret.hidden = !state.keypadOpen;
+    if (valueEl && valueEl.value !== state.amount) valueEl.value = state.amount;
     if (focusRow) focusRow.classList.toggle('is-focus', state.keypadOpen);
 
     var amt = parseAmount(state.amount);
@@ -102,9 +133,25 @@
     syncAmountUi();
   }
 
+  function selectAmount() {
+    var input = $('wdAmountValue');
+    if (!input) return;
+    input.focus();
+    if (!input.value) return;
+    try { input.setSelectionRange(0, input.value.length); } catch (e) {}
+    state.replaceOnNextDigit = true;
+  }
+
   function appendKey(key) {
     var s = state.amount;
+    if (state.replaceOnNextDigit && key !== 'del') {
+      state.replaceOnNextDigit = false;
+      s = '';
+    } else if (key !== 'del') {
+      state.replaceOnNextDigit = false;
+    }
     if (key === 'del') {
+      state.replaceOnNextDigit = false;
       state.amount = s.slice(0, -1);
       syncAmountUi();
       return;
@@ -170,19 +217,43 @@
 
     setupLinks();
 
-    var snap = api.snapshot();
+    var snap = usableSnapshot();
     state.balance = Number(snap.withdrawable || 0);
+    state.amount = wholeYuan(state.balance);
     state.settle = snap.settleAccount || null;
     var balEl = $('wdBalance');
     if (balEl) balEl.textContent = moneyPlain(state.balance);
     syncSettleUi();
     syncAmountUi();
+    state.replaceOnNextDigit = true;
     setKeypad(true);
+
+    var amountInput = $('wdAmountValue');
+    if (amountInput) {
+      amountInput.addEventListener('focus', function () {
+        setKeypad(true);
+        if (state.replaceOnNextDigit && amountInput.value) {
+          try { amountInput.setSelectionRange(0, amountInput.value.length); } catch (e) {}
+        }
+      });
+      amountInput.addEventListener('input', function () {
+        var next = sanitizeAmount(amountInput.value);
+        var pos = amountInput.selectionStart;
+        state.replaceOnNextDigit = false;
+        if (next !== amountInput.value) {
+          amountInput.value = next;
+          try { amountInput.setSelectionRange(pos, pos); } catch (e) {}
+        }
+        state.amount = next;
+        syncAmountUi();
+      });
+    }
 
     var focus = $('wdAmountFocus');
     if (focus) {
-      focus.addEventListener('click', function () {
-        setKeypad(true);
+      focus.addEventListener('click', function (e) {
+        if (!amountInput || e.target === amountInput) return;
+        amountInput.focus();
       });
     }
 
@@ -198,8 +269,11 @@
     var allBtn = $('wdAllBtn');
     if (allBtn) {
       allBtn.addEventListener('click', function () {
-        state.amount = moneyPlain(state.balance);
+        state.amount = wholeYuan(state.balance);
+        state.replaceOnNextDigit = true;
+        syncAmountUi();
         setKeypad(true);
+        selectAmount();
       });
     }
 
@@ -297,21 +371,38 @@
           window.alert('提现功能暂不可用');
           return;
         }
-        /* 平台提现须校验支付密码；已设密则半屏弹框输入 */
-        var settle = state.settle || snap.settleAccount || {};
-        var params = new URLSearchParams(window.location.search);
-        var appFrom = params.get('from') || '';
-        var returnUrl = 'store-withdraw.html' + walletQuery();
-        var guard = window.StorePayPasswordGuard;
-        if (!guard) {
-          window.alert('支付密码模块未加载');
+        /* 平台提现须校验支付密码；已设密则半屏弹框输入。先完成对账确认再进密码。 */
+        function continueToPay() {
+          var settle = state.settle || snap.settleAccount || {};
+          var params = new URLSearchParams(window.location.search);
+          var appFrom = params.get('from') || '';
+          var returnUrl = 'store-withdraw.html' + walletQuery();
+          var guard = window.StorePayPasswordGuard;
+          if (!guard) {
+            window.alert('支付密码模块未加载');
+            setKeypad(true);
+            return;
+          }
+          var gate = guard.gatePayPassword(
+            { from: 'withdraw', returnUrl: returnUrl, appFrom: appFrom, inlineVerify: true },
+            { action: 'withdraw', amount: amt, settle: settle }
+          );
+          if (gate === 'verify') openPaySheet(amt);
+          else if (gate !== 'redirect') setKeypad(true);
+        }
+
+        setKeypad(false);
+        var confirmApi = window.StoreWithdrawConfirm;
+        if (confirmApi && typeof confirmApi.open === 'function') {
+          confirmApi.open({
+            onPass: continueToPay,
+            onCancel: function () {
+              setKeypad(true);
+            }
+          });
           return;
         }
-        var gate = guard.gatePayPassword(
-          { from: 'withdraw', returnUrl: returnUrl, appFrom: appFrom, inlineVerify: true },
-          { action: 'withdraw', amount: amt, settle: settle }
-        );
-        if (gate === 'verify') openPaySheet(amt);
+        continueToPay();
       });
     }
 
@@ -336,6 +427,16 @@
         if (state.payPwd.length === 6) {
           setTimeout(tryVerifyPayPwd, 80);
         }
+      });
+    }
+
+    var reconcileNow = new URLSearchParams(window.location.search).get('reconcile');
+    if (reconcileNow === '1' && window.StoreWithdrawConfirm) {
+      var backUrl = 'store-reconcile.html?from=' + encodeURIComponent(new URLSearchParams(window.location.search).get('from') || 'store-app');
+      window.StoreWithdrawConfirm.open({
+        manual: true,
+        onPass: function () { window.location.href = backUrl; },
+        onCancel: function () { window.location.href = backUrl; }
       });
     }
 

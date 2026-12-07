@@ -469,6 +469,10 @@
             appendGroup('法人实名电话', 'phone');
             appendGroup('结算信息', 'settle');
             relocateSettle();
+            var sceneHost = root.closest && root.closest('[data-as-scene]');
+            if (sceneHost && global.LfArchiveSchema && typeof global.LfArchiveSchema.paintMetricHints === 'function') {
+                global.LfArchiveSchema.paintMetricHints(sceneHost);
+            }
         }
 
         function relocateSettle() {

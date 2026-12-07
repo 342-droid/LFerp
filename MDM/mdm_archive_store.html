@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261201-flow">
     <link rel="stylesheet" href="../css/mdm-store-duplicate-review.css?v=20261130-archive-acceptance">
+    <link rel="stylesheet" href="../css/mdm-enable-disable.css?v=20261204-ed">
     <style>
         /* 操作列加在 td 上的 .action-links 全局是 display:flex，会把单元格收成一块贴在行顶的线框。这里拉回整行高度，链接左对齐。 */
         .main-content .table.store-archive-table th.store-archive-actions,
@@ -376,6 +377,33 @@
                         </thead>
                         <tbody id="tableBody">
                             <tr
+                                data-region="浙江省/杭州市/萧山区"
+                                data-address="杭州市萧山区建设一路88号"
+                                data-latlng="120.26,30.18"
+                                data-phone="13812346688"
+                                data-withdraw="138****6688"
+                                data-settle-cycle="按确认对账"
+                                data-split="已开通"
+                            >
+                                <td>HF8886202608001</td>
+                                <td>悠悠生鲜</td>
+                                <td><a href="#" class="subject-name-link">悠悠生鲜超市</a></td>
+                                <td>加盟店</td>
+                                <td>社区生鲜店</td>
+                                <td>李泽峰</td>
+                                <td>张店长</td>
+                                <td>138****6688</td>
+                                <td>主仓库 / WH001</td>
+                                <td>营业中</td>
+                                <td class="mdm-store-hours-td" data-store-hours-col></td>
+                                <td>进件成功</td>
+                                <td>已开通</td>
+                                <td>对公</td>
+                                <td><span class="status active">已启用</span></td>
+                                <td>2026-08-08 10:00:00</td>
+                                <td class="action-links"><a href="#" class="edit-btn">编辑</a> <a href="#" class="mdm-onboard-btn">去进件</a></td>
+                            </tr>
+                            <tr
                                 data-region="浙江省/杭州市/西湖区"
                                 data-address="杭州市西湖区绿城西溪世纪中心1号楼"
                                 data-latlng="120.07,30.28"
@@ -554,7 +582,7 @@
     <script src="../js/mdm-store-site-slot.js?v=20260910-slot"></script>
     <script src="../js/mdm-subject-pagemanager.js?v=20261202-filters"></script>
     <script src="../js/mdm-entry-materials.js?v=20261117-em-grid"></script>
-    <script src="../js/archive-schema-store.js?v=20261203-apireq"></script>
+    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
     <script src="../js/mdm-subject-add-wizard.js?v=20261202-steps"></script>
     <script src="../js/mdm-store-duplicate-review.js?v=20261130-archive-acceptance-code"></script>
     <script src="../js/mdm-unified-onboarding-ui.js?v=20261112-contract-push"></script>
@@ -563,13 +591,14 @@
     <script src="../js/order-config-ui.js"></script>
     <script src="../js/store-account-config.js?v=20261112-deposit-gate"></script>
     <script src="../js/store-wallet-demo.js?v=20261124-archive"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261207-as"></script>
     <script src="../js/store-bind-card-demo.js?v=20260806-bank"></script>
     <script src="../store-app/js/store-app-biz-orders.js?v=20260928-comm-range"></script>
     <script src="../js/mdm-receive-address-store.js?v=20260909-store-code"></script>
     <script src="../js/contract-bodies.js?v=20261026-tpl-detail"></script>
     <script src="../js/mdm-low-margin-gate.js?v=20261119-commerce-tip"></script>
     <script src="../js/basic-settings-contract.js?v=20261130-contract-note"></script>
-    <script src="../js/mdm-archive-detail-drawer.js?v=20261202-archive6"></script>
+    <script src="../js/mdm-archive-detail-drawer.js?v=20261207-reconcile"></script>
     <script src="../js/mdm-system-default-store.js?v=20260827-sys-default"></script>
     <script src="../js/mdm-erp-lists.js?v=20261202-filters"></script>
     <script>
@@ -582,5 +611,11 @@
     <script src="../js/business-tag-prototype-pages.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-oplog-dict.js"></script>
     <script src="../js/mdm-oplog-drawer.js"></script>
+    <script src="../js/mdm-trader-archive-store.js"></script>
+    <script src="../js/mdm-provider-archive-store.js"></script>
+    <script src="../RBT/rbt-demand-data.js"></script>
+    <script src="../js/mdm-enable-disable-seed.js?v=20261204-audit-demo"></script>
+    <script src="../js/mdm-enable-disable-store.js?v=20261204-audit-demo"></script>
+    <script src="../js/mdm-enable-disable-ui.js?v=20261204-audit-demo"></script>
 </body>
 </html>

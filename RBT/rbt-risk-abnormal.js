@@ -88,6 +88,8 @@
                 { dataIndex: 'demand', title: '需求单号', minWidth: 128, search: { control: 'input' } },
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'select', options: productOptions(), placeholder: '请选择' }, formatter: function (row) { return blank(row.installmentName) ? '—' : row.installmentName; } },
                 { dataIndex: 'streak', title: '连续未付款天数', minWidth: 120 },
+                { dataIndex: 'firstHit', title: '首次命中日', minWidth: 120, formatter: function (row) { return blank(row.firstHit) ? '—' : row.firstHit; } },
+                { dataIndex: 'gradeSince', title: '本档开始日', minWidth: 120, formatter: function (row) { return blank(row.gradeSince) ? '—' : row.gradeSince; } },
                 { dataIndex: 'gap', title: '剩余应付金额', minWidth: 120, formatter: function (row) { return yuan(row.gap); } },
                 { dataIndex: 'progress', title: '日均付款额', minWidth: 120 },
                 { dataIndex: 'baseline', title: '生效基准', minWidth: 180 },
@@ -128,6 +130,15 @@
                     if (!blank(handle) && row.handleStatus !== handle) return false;
                     return true;
                 });
+                matched.sort(function (a, b) {
+                    var left = a.gradeSince || '9999-99-99';
+                    var right = b.gradeSince || '9999-99-99';
+                    if (left !== right) return left < right ? -1 : 1;
+                    var firstLeft = a.firstHit || '9999-99-99';
+                    var firstRight = b.firstHit || '9999-99-99';
+                    if (firstLeft !== firstRight) return firstLeft < firstRight ? -1 : 1;
+                    return String(a.demandCode || '').localeCompare(String(b.demandCode || ''));
+                });
                 return Promise.resolve(paginate(matched, params));
             }
 
@@ -153,7 +164,7 @@
             function openDemand(row) {
                 var item = demandItem(row);
                 if (item && window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
-                    window.RbtDemandDetail.open(item, { manage: true });
+                    window.RbtDemandDetail.open(item);
                 }
             }
 
@@ -206,6 +217,8 @@
                     ['数据来源', row.scene || row.source || '—'],
                     ['连续未付款天数', row.streak],
                     ['最近未付款日期', row.lastMiss || '—'],
+                    ['首次命中日', row.firstHit || '—'],
+                    ['本档开始日', row.gradeSince || '—'],
                     ['应付款', yuan(row.due)],
                     ['实际付款', yuan(row.actual)],
                     ['剩余应付金额', yuan(row.gap)],

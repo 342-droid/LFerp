@@ -45,7 +45,6 @@
       RBT_STORE: {
         ONS00001: ['rbt-open-stock'],
         ONS00004: ['rbt-open-stock'],
-        ONS00005: ['rbt-open-stock'],
         ONS00002: ['rbt-store-image'],
         ONS00003: ['rbt-open-ops']
       },
@@ -134,7 +133,6 @@
     var demoBind = {
       ONS00001: ['rbt-open-stock'],
       ONS00004: ['rbt-open-stock'],
-      ONS00005: ['rbt-open-stock'],
       ONS00002: ['rbt-store-image'],
       ONS00003: ['rbt-open-ops']
     };

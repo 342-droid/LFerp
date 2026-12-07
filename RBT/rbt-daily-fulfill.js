@@ -1,35 +1,52 @@
-/* 每日付款：商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
+/* 每日付款：每天一条。POS、直播、商城的收入各自乘结算比例得到还款额，再汇总成这一条。
+   次日按这一条结款，只产生一条通道流水。
+   商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
 (function (global) {
-    var SPAN_DEMO_FACTS = [
-        { date: '2025-12-20', channel: 'POS', turnover: 540 },
-        { date: '2025-12-24', channel: '直播', turnover: 360 },
-        { date: '2025-12-28', channel: '商城', turnover: 280 },
-        { date: '2025-12-31', channel: 'POS', turnover: 610 },
-        { date: '2026-01-03', channel: '直播', turnover: 390 },
-        { date: '2026-01-08', channel: '商城', turnover: 250 },
-        { date: '2026-01-12', channel: 'POS', turnover: 700 },
-        { date: '2026-10-22', channel: 'POS', turnover: 640 },
-        { date: '2026-10-25', channel: '直播', turnover: 410 },
-        { date: '2026-10-28', channel: '商城', turnover: 300 },
-        { date: '2026-10-31', channel: 'POS', turnover: 760 }
+    /* 每个营业日都带齐三个渠道。原来落在某一渠道上的流水保留，另外两个渠道补上当天收入。 */
+    var SPAN_DEMO_DAYS = [
+        { date: '2025-12-20', POS: 540, '直播': 270, '商城': 180 },
+        { date: '2025-12-24', POS: 720, '直播': 360, '商城': 240 },
+        { date: '2025-12-28', POS: 840, '直播': 360, '商城': 280 },
+        { date: '2025-12-31', POS: 610, '直播': 300, '商城': 200 },
+        { date: '2026-01-03', POS: 780, '直播': 390, '商城': 260 },
+        { date: '2026-01-08', POS: 750, '直播': 360, '商城': 250 },
+        { date: '2026-01-12', POS: 700, '直播': 350, '商城': 230 },
+        { date: '2026-10-22', POS: 640, '直播': 320, '商城': 210 },
+        { date: '2026-10-25', POS: 820, '直播': 410, '商城': 270 },
+        { date: '2026-10-28', POS: 880, '直播': 420, '商城': 300 },
+        { date: '2026-10-31', POS: 760, '直播': 380, '商城': 250 }
     ];
-    var FACTS = [
-        { date: '2026-11-07', channel: 'POS', turnover: 860 },
-        { date: '2026-11-08', channel: '直播', turnover: 420 },
-        { date: '2026-11-09', channel: '商城', turnover: 310 },
-        { date: '2026-11-10', channel: 'POS', turnover: 980 },
-        { date: '2026-11-11', channel: '直播', turnover: 560 },
-        { date: '2026-11-12', channel: '商城', turnover: 240 },
+    var DEMO_DAYS = [
+        { date: '2026-11-07', POS: 860, '直播': 420, '商城': 310 },
+        { date: '2026-11-08', POS: 840, '直播': 420, '商城': 280 },
+        { date: '2026-11-09', POS: 910, '直播': 440, '商城': 310 },
+        { date: '2026-11-10', POS: 980, '直播': 470, '商城': 330 },
+        { date: '2026-11-11', POS: 1120, '直播': 560, '商城': 380 },
+        { date: '2026-11-12', POS: 710, '直播': 340, '商城': 240 },
         /* 签完合同后继续发生的营业日，便于贸易商按时段／单日查看 */
-        { date: '2026-11-13', channel: 'POS', turnover: 720 },
-        { date: '2026-11-14', channel: '直播', turnover: 380 },
-        { date: '2026-11-15', channel: '商城', turnover: 290 },
-        { date: '2026-11-16', channel: 'POS', turnover: 850 },
-        { date: '2026-11-18', channel: '直播', turnover: 410 },
-        { date: '2026-11-20', channel: '商城', turnover: 265 },
-        { date: '2026-11-22', channel: 'POS', turnover: 690 }
+        { date: '2026-11-13', POS: 720, '直播': 350, '商城': 240 },
+        { date: '2026-11-14', POS: 760, '直播': 380, '商城': 260 },
+        { date: '2026-11-15', POS: 850, '直播': 410, '商城': 290 },
+        { date: '2026-11-16', POS: 850, '直播': 410, '商城': 290 },
+        { date: '2026-11-18', POS: 820, '直播': 410, '商城': 280 },
+        { date: '2026-11-20', POS: 780, '直播': 370, '商城': 265 },
+        { date: '2026-11-22', POS: 690, '直播': 330, '商城': 230 }
     ];
+    var SPAN_DEMO_FACTS = expandChannelFacts(SPAN_DEMO_DAYS);
+    var FACTS = expandChannelFacts(DEMO_DAYS);
+
+    function expandChannelFacts(days) {
+        var out = [];
+        (days || []).forEach(function (day) {
+            ['POS', '直播', '商城'].forEach(function (channel) {
+                var turnover = Number(day && day[channel]) || 0;
+                if (!(turnover > 0)) return;
+                out.push({ date: day.date, channel: channel, turnover: turnover });
+            });
+        });
+        return out;
+    }
     /* 演示：商城、直播已入账佣金 = 当日营业流水 × 10%。POS 平台服务费同样按经营流水的 10% 扣除。 */
     var COMMISSION_RATE = 0.1;
     var POS_PLATFORM_FEE_RATE = 0.1;
@@ -194,7 +211,7 @@
     function phaseOf(item, remain) {
         if (!item) return '—';
         if (item.status === '已完成') return '已完成';
-        if (item.status === '门店付款中' || item.status === '还款中') {
+        if (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中') {
             if (remain != null && amountOf(remain) <= 0) return '已完成';
             if ((remain == null || amountOf(remain) <= 0) && isSettled(item.code)) return '已完成';
             return '付款中';
@@ -228,12 +245,21 @@
             progress: base.progress || '—',
             baseline: base.baseline || '—',
             grade: base.grade || '—',
-            phase: phaseLabel(item && item.status)
+            phase: phaseOf(item, gap)
         };
     }
 
-    function inPerformance(status) {
+    /* 付款单在自动划款进入发货中时就有。按日自动扣款仍从门店付款中开始。 */
+    function hasPayOrder(status) {
+        return status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成';
+    }
+
+    function inDailyPay(status) {
         return status === '门店付款中' || status === '还款中' || status === '已完成';
+    }
+
+    function inPerformance(status) {
+        return hasPayOrder(status);
     }
 
     function money(value) {
@@ -315,8 +341,17 @@
     }
 
     /* 最近一个入账日已日切冻结，次日批次还没到账，不能记成已付款，也不能当成 0 元未付款。 */
+    function arrivedManualRows(item) {
+        return manualLedgerRows(item).map(function (row) {
+            row.fundStatus = 'arrived';
+            return row;
+        });
+    }
+
+    /* 发货中已有付款单，只挂手动付款。按日自动扣款从门店付款中才开始。 */
     function daysOf(item) {
-        if (!item || (item.status !== '门店付款中' && item.status !== '还款中' && item.status !== '已完成') || item.repayMethod !== '比例付') return [];
+        if (!item || !hasPayOrder(item.status) || item.repayMethod !== '比例付') return [];
+        if (!inDailyPay(item.status)) return arrivedManualRows(item);
         var scale = scaleOf(item.code);
         var facts = FACTS;
         if (item.code === 'XQ00024') {
@@ -364,10 +399,57 @@
                 source: '获准营业事实'
             };
         });
-        return auto.concat(manualLedgerRows(item).map(function (row) {
-            row.fundStatus = 'arrived';
-            return row;
-        }));
+        return applyFreezeWithdraw(item, auto).concat(arrivedManualRows(item));
+    }
+
+    /* 演示：11 月 15 日收入按结算比例冻结，当天 11:55 日切，本应在 16 日汇总打给贸易商。
+       门店汇付被改成自动提现，冻结款转到银行卡，冻结金额归零，16 日这笔付款子单没有还款金额，记结款失败。
+       再按原付款子单号末位加一生成一张新子单，重新冻结可用余额，并与 16 日新的付款子单一起在 17 日结款。 */
+    function applyFreezeWithdraw(item, auto) {
+        if (!item || item.code !== 'XQ00027') return auto || [];
+        var incomeDate = '2026-11-15';
+        var failDate = '2026-11-16';
+        var retryDate = '2026-11-17';
+        var frozen = [];
+        var born = [];
+        var rest = [];
+        (auto || []).forEach(function (row) {
+            if (!row) return;
+            if (row.date === incomeDate) frozen.push(row);
+            else if (row.date === failDate) born.push(row);
+            else rest.push(row);
+        });
+        if (!frozen.length || !born.length) return auto || [];
+        var failed = frozen.map(function (row) {
+            return Object.assign({}, row, {
+                id: item.code + ':freeze-fail:' + row.channel,
+                date: failDate,
+                time: failDate + ' 09:10:00',
+                actual: '',
+                fundStatus: 'failed',
+                failReason: 'freeze-withdraw',
+                source: '冻结款被提走'
+            });
+        });
+        var retry = frozen.map(function (row) {
+            return Object.assign({}, row, {
+                id: item.code + ':freeze-retry:' + row.channel,
+                date: retryDate,
+                time: settledAt(failDate, item.code + ':freeze-retry:' + row.channel),
+                actual: row.due,
+                fundStatus: 'arrived',
+                kind: 'refreeze',
+                seqBaseId: item.code + ':day:' + failDate,
+                source: '冻结失败后重新冻结'
+            });
+        });
+        var moved = born.map(function (row) {
+            return Object.assign({}, row, {
+                date: retryDate,
+                time: settledAt(failDate, item.code + ':born:' + row.channel)
+            });
+        });
+        return rest.concat(failed, moved, retry);
     }
 
     function rows(onlyActive) {
@@ -549,15 +631,25 @@
         return rows;
     }
 
-    /* 同一天各渠道合成一条，全部结给贸易商。手动付款仍单独成行。 */
+    /* 同一天的 POS、直播、商城合成一条，次日只按这一条结款，一条通道流水。手动付款、重新冻结各单独成行。 */
     function traderDayRows(item) {
         var groups = {};
         var order = [];
         var manuals = [];
+        var refreezeGroups = {};
+        var refreezeOrder = [];
         daysOf(item).forEach(function (row) {
             if (!row) return;
             if (row.kind === 'manual') {
                 manuals.push(row);
+                return;
+            }
+            if (row.kind === 'refreeze') {
+                if (!refreezeGroups[row.date]) {
+                    refreezeGroups[row.date] = [];
+                    refreezeOrder.push(row.date);
+                }
+                refreezeGroups[row.date].push(row);
                 return;
             }
             if (!groups[row.date]) {
@@ -570,6 +662,38 @@
         var daily = [];
         order.forEach(function (date) {
             var list = groups[date];
+            var failedOnly = list.length && list.every(function (row) {
+                return row.fundStatus === 'failed';
+            });
+            if (failedOnly) {
+                daily.push(Object.assign({
+                    id: item.code + ':day:' + date,
+                    date: date,
+                    time: (list[0] && list[0].time) || '',
+                    storeCode: item.storeCode || '',
+                    storeName: item.storeName || '',
+                    demandCode: item.code,
+                    channel: '自动扣款',
+                    kind: '',
+                    turnover: sumField(list, 'turnover'),
+                    commission: sumField(list, 'commission'),
+                    ratio: '',
+                    due: sumField(list, 'due'),
+                    actual: '',
+                    payMethod: AUTO_PAY_METHOD,
+                    source: (list[0] && list[0].source) || '冻结款被提走',
+                    fundStatus: 'failed',
+                    failReason: (list[0] && list[0].failReason) || '',
+                    traderName: item.traderName || '',
+                    traderPay: '',
+                    goodsPay: '',
+                    feePay: '',
+                    lengfengPay: '',
+                    providerName: item.providerName || '',
+                    providerPay: ''
+                }, channelFields(item, list, true)));
+                return;
+            }
             var arrived = list.filter(function (row) {
                 return row.fundStatus !== 'inflight' && row.actual !== '';
             });
@@ -606,6 +730,41 @@
                 providerName: item.providerName || '',
                 providerPay: ''
             }, channelFields(item, basis, true)));
+        });
+        refreezeOrder.forEach(function (date) {
+            var list = refreezeGroups[date];
+            var actual = sumField(list, 'actual');
+            var parts = settledParts(item, actual);
+            var ratios = [];
+            list.forEach(function (row) {
+                if (row.ratio && ratios.indexOf(row.ratio) < 0) ratios.push(row.ratio);
+            });
+            daily.push(Object.assign({
+                id: item.code + ':refreeze:' + date,
+                date: date,
+                time: (list[0] && list[0].time) || '',
+                seqBaseId: (list[0] && list[0].seqBaseId) || '',
+                storeCode: item.storeCode || '',
+                storeName: item.storeName || '',
+                demandCode: item.code,
+                channel: '自动扣款',
+                kind: 'refreeze',
+                turnover: sumField(list, 'turnover'),
+                commission: sumField(list, 'commission'),
+                ratio: ratios.length === 1 ? ratios[0] : '',
+                due: sumField(list, 'due'),
+                actual: actual,
+                payMethod: AUTO_PAY_METHOD,
+                source: '冻结失败后重新冻结',
+                fundStatus: 'arrived',
+                traderName: item.traderName || '',
+                traderPay: actual,
+                goodsPay: parts.goods,
+                feePay: parts.fee,
+                lengfengPay: '',
+                providerName: item.providerName || '',
+                providerPay: ''
+            }, channelFields(item, list, true)));
         });
         failedRows(item).forEach(function (row) { manuals.push(row); });
         return daily.concat(manuals.map(function (row) {
@@ -646,7 +805,7 @@
         return row && row.actual != null && String(row.actual).trim() !== '';
     }
 
-    /* 结款失败是这笔子单提交时平台或汇付出错，钱没有划出。已结款才有通道流水和实际付款。 */
+    /* 结款失败：提交时平台或汇付出错，或冻结款被提走导致没有还款金额。已结款才有通道流水和实际付款。 */
     function settleStatus(row) {
         if (row && row.fundStatus === 'failed') return '结款失败';
         return paidRow(row) ? '已结款' : '在途';
@@ -721,7 +880,7 @@
     /* 列表按结款方拆开：贸易商、冷丰、服务商各一条，不再把三方结款并在同一行。 */
     function partyRows() {
         var rows = detailRows();
-        return rows.map(function (row) {
+        var mapped = rows.map(function (row) {
             var role = '贸易商';
             var name = row.traderName || '';
             var amount = row.traderPay || '';
@@ -755,6 +914,24 @@
                 settleStatus: settleStatus(row)
             });
         });
+        var byId = {};
+        mapped.forEach(function (row) {
+            if (row && row.id) byId[row.id] = row;
+        });
+        mapped.forEach(function (row) {
+            if (!row || !row.seqBaseId) return;
+            var base = byId[row.seqBaseId];
+            if (base && base.payNo) row.payNo = bumpPaySeq(base.payNo);
+        });
+        return mapped;
+    }
+
+    /* 重新冻结的子单沿用失败那张的编号，只把最后一位序列加一。 */
+    function bumpPaySeq(payNo) {
+        var text = String(payNo || '');
+        var digit = text.slice(-1);
+        if (!/^[0-8]$/.test(digit)) return text;
+        return text.slice(0, -1) + String(Number(digit) + 1);
     }
 
     /* 营业流水按原口径整段拆。一键付款单独按结算系数拆，不把尾差挤进这笔手动付款。 */

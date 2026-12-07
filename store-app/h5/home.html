@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>丰银宝 · 工作台</title>
-  <link rel="stylesheet" href="../css/store-app.css?v=20261117-sup-tab3">
+  <link rel="stylesheet" href="../css/store-app.css?v=20261202-demo-corners">
   <link rel="stylesheet" href="../css/store-app-scan.css?v=20260826-scan-fit">
   <link rel="stylesheet" href="../css/store-app-qrcode.css?v=20260826-scan-fit">
+<script src="../../js/lf-supplier-availability.js"></script>
 </head>
 <body class="store-app-body">
   <div class="sa-shell">
@@ -159,6 +160,16 @@
               <span class="sa-tool__label">门店钱包</span>
             </button>
 
+            <button type="button" class="sa-tool" data-sa-action="reconcile">
+              <span class="sa-tool__icon sa-tool__icon--orange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="4" y="3" width="16" height="18" rx="2"/>
+                  <path d="M8 8h8M8 12h8M8 16h5"/>
+                </svg>
+              </span>
+              <span class="sa-tool__label">对账记录</span>
+            </button>
+
             <button type="button" class="sa-tool" data-sa-action="bizCenter">
               <span class="sa-tool__icon sa-tool__icon--orange">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -167,7 +178,7 @@
                   <path d="M10 19v-5h4v5"/>
                 </svg>
               </span>
-              <span class="sa-tool__label">数据中心</span>
+              <span class="sa-tool__label">经营中心</span>
             </button>
 
             <button type="button" class="sa-tool" data-sa-action="inventory">
@@ -287,7 +298,7 @@
         </button>
         <button type="button" class="sa-tab" data-sa-action="bizCenter" data-tab-biz id="saTabBiz">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h14v3H5V4zm2 5h3v11H7V9zm5 0h3v8h-3V9zm5 0h3v11h-3V9z"/></svg>
-          <span>数据中心</span>
+          <span>经营中心</span>
         </button>
         <button type="button" class="sa-tab" data-sa-action="more">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -399,18 +410,20 @@
   </div>
 
   <script src="../../js/lf-app-shell.js?v=20260916-isolate"></script>
-  <script src="../../js/mdm-archive-enable-disable.js?v=20261124-archive"></script>
+  <script src="../../js/mdm-archive-enable-disable.js?v=20261130-demo0"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="../js/store-app-orders-mock.js?v=20260827-promo-qr"></script>
   <script src="../js/store-app-toast.js?v=20260826-cutoff"></script>
   <script src="../js/store-app-qrcode.js?v=20260826-cutoff"></script>
   <script src="../js/store-app-scan.js?v=20260826-cutoff"></script>
-  <script src="../js/store-app-live-session.js?v=20261110-store-disabled"></script>
+  <script src="../js/store-app-live-session.js?v=20261204-contract-void"></script>
   <script src="../js/store-app-org.js?v=20261105-org-shell"></script>
   <script src="../../js/contract-bodies.js?v=20261105-settle-sup"></script>
   <script src="../../js/basic-settings-contract.js?v=20261109-fdd-one-tpl"></script>
-  <script src="../js/store-app-home.js?v=20261124-archive"></script>
-  <script src="../js/store-app-phone-change.js?v=20261118-857-logout"></script>
+  <script src="../js/store-app-home.js?v=20261204-reconcile-entry"></script>
+  <script src="../js/store-app-phone-change.js?v=20261202-demo-corners"></script>
   <script src="../../js/pg-prd-float.js?v=20260924-prd-all"></script>
+<script src="../js/store-app-enable-disable.js?v=20261204-contract-void"></script>
+<script src="../../js/app-demo-panels.js?v=20261204-sides"></script>
 </body>
 </html>

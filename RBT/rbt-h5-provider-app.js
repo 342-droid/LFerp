@@ -13,7 +13,6 @@
 
     var account = null;
     var screen = 'home';
-    var collectFilter = 'open';
     var collectCode = '';
     var fundTab = 'base';
     var contractKey = '';
@@ -67,8 +66,9 @@
         return '¥' + value;
     }
 
+    /* 贸易商划转后服务费一次到账。对服务商来说收到即结束，不再按门店是否还在付款拆状态。 */
     function phaseLabel(status) {
-        if (status === '门店付款中' || status === '还款中') return '付款中';
+        if (status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成') return '已收款';
         return status || '—';
     }
 
@@ -152,18 +152,14 @@
         });
     }
 
-    function closedBid(item) {
-        return item && (item.status === '已完成' || item.status === '已作废' || item.status === '已驳回');
+    /* 已收款就是已结束。作废、驳回停在生成付款主单之前，不进这张列表。 */
+    function collectedBid(item) {
+        var status = item && item.status;
+        return status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成';
     }
 
-    function fulfillingBid(item) {
-        return item && (item.status === '门店付款中' || item.status === '还款中');
-    }
-
-    function collectDemands(closed) {
-        return mineDemands().filter(function (item) {
-            return closed ? closedBid(item) : fulfillingBid(item);
-        });
+    function collectDemands() {
+        return mineDemands().filter(collectedBid);
     }
 
     /* 服务商服务费在贸易商划转时一次结清。结款明细只有这一条，不再按日拆。 */
@@ -188,7 +184,7 @@
         };
     }
 
-    /* 跟进中：待结款 = 应收 − 已结款。已结束已经结清，已结款等于应收，待结款为 0。 */
+    /* 待结款 = 应收 − 已结款。服务费一次结清后，已结款等于应收。 */
     function pendingOf(receivable, settled) {
         var due = centsOf(receivable);
         if (due == null) return '';
@@ -248,17 +244,12 @@
     }
 
     function renderCollect() {
-        var closed = collectFilter === 'closed';
-        var rows = collectDemands(closed);
+        var rows = collectDemands();
         var funds = rows.map(fundOf);
         var receivable = sumMoney(funds, 'receivable');
         var settled = sumMoney(funds, 'settled');
         setHead('收款');
         return '<div class="rbt-fund">' +
-            '<div class="rbt-fund__tabs" role="tablist">' +
-            '<button type="button" data-collect-view="open"' + (closed ? '' : ' class="is-on"') + '>付款中</button>' +
-            '<button type="button" data-collect-view="closed"' + (closed ? ' class="is-on"' : '') + '>已结束</button>' +
-            '</div>' +
             '<div class="rbt-fund__summary">' +
             '<p class="rbt-fund__summary-name">汇总</p>' +
             '<div class="rbt-fund__summary-metrics">' +
@@ -268,16 +259,15 @@
             '</div></div>' +
             (rows.length ? rows.map(function (item) {
                 var fund = fundOf(item);
-                var tagClass = item.status === '已完成' ? ' is-done' : (item.status === '已作废' || item.status === '已驳回' ? ' is-off' : '');
                 return '<button type="button" class="rbt-fund-card" data-collect="' + esc(item.code) + '">' +
                     '<div class="rbt-fund-card__top"><strong>' + esc(item.code) + '</strong>' +
-                    '<span class="rbt-fund-card__tag' + tagClass + '">' + esc(phaseLabel(item.status)) + '</span></div>' +
+                    '<span class="rbt-fund-card__tag is-done">' + esc(phaseLabel(item.status)) + '</span></div>' +
                     '<p class="rbt-fund-card__store">' + esc(item.storeName || '—') + ' · ' + esc(item.traderName || '—') + '</p>' +
                     '<div class="rbt-fund-card__metrics">' +
                     '<div><span>应收</span><b>' + esc(yuan(fund.receivable)) + '</b></div>' +
                     '<div><span>已结款</span><b>' + esc(fund.settled ? yuan(fund.settled) : '未产生') + '</b></div>' +
                     '</div></button>';
-            }).join('') : '<div class="rbt-h5-empty">' + (closed ? '暂无已结束的收款' : '暂无付款中的收款') + '</div>') +
+            }).join('') : '<div class="rbt-h5-empty">暂无已收款</div>') +
             '</div>';
     }
 
@@ -366,7 +356,7 @@
         var wallet = window.RbtPartyWallet;
         var rows = [];
         mineDemands().forEach(function (item) {
-            if (!fulfillingBid(item) && !closedBid(item)) return;
+            if (!collectedBid(item)) return;
             (fundOf(item).shares || []).forEach(function (share) {
                 var amount = centsOf(share.amount);
                 if (amount == null) return;
@@ -504,7 +494,6 @@
         account = { phone: item.phone, name: item.name };
         writeSession(account);
         screen = 'home';
-        collectFilter = 'open';
         collectCode = '';
         fundTab = 'base';
         render();
@@ -676,7 +665,6 @@
             var next = entry.getAttribute('data-entry');
             screen = next === 'wallet' ? 'wallet' : 'collect';
             if (screen === 'wallet') walletPane = 'main';
-            if (screen === 'collect') collectFilter = 'open';
             render();
             return;
         }
@@ -802,13 +790,6 @@
                 });
                 return;
             }
-        }
-        var view = event.target.closest('[data-collect-view]');
-        if (view) {
-            collectFilter = view.getAttribute('data-collect-view') === 'closed' ? 'closed' : 'open';
-            screen = 'collect';
-            render();
-            return;
         }
         var card = event.target.closest('[data-collect]');
         if (card) {
