@@ -1,10 +1,198 @@
 {
-  "latestSha": "2303c134db6ab8a7a30cda31168683393544d93a",
-  "total": 816,
+  "latestSha": "21433d50f600b1c1c17417ee900587102ded88e1",
+  "total": 817,
   "days": [
     {
       "date": "2026-12-08",
       "items": [
+        {
+          "sha": "21433d5",
+          "type": "feat",
+          "text": "提现对账改为确认金额，并调整出账时间和建档字段",
+          "author": "sisi",
+          "time": "16:42",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "提现对账异议"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_supplier_portal.html",
+              "module": "冷丰结算",
+              "title": "供应商结算"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_metric_form.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "对账单改为本次确认金额，含账期内待结款和已结款；项目为直播佣金、商城佣金、POS收入、佣金回退、门店承担；验收开关改为有待确认或无需确认"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "对账单和明细与提现页同一份，待结款和已结款都可核对"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "已确认对账单可查看对账单和明细，金额列改为确认金额"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "对账确认里对账单号可打开对账单，金额列改为确认金额"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "策略管理的结算单生成时间避开22:00:00–05:59:59，只选到分，零售和代采共用"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "text": "系统字段只能改不能删；指标库入口去掉，旧地址转到字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "text": "是否必填改为是或否并默认是，衍生字段同样可配；显示名改为同一适用入口内不重复；日期的是否临期放到数据类型下并默认勾选，临期只提醒，过期拦住下一步和保存"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "同一步骤的分组卡片可拖拽排序；必填改在字段库设置，画布按字段库显示红星"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "text": "去掉已挂指标列"
+            }
+          ]
+        },
         {
           "sha": "2303c13",
           "type": "fix",
@@ -8883,12 +9071,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -8921,15 +9109,22 @@
               "title": "商户进件 · 丰银宝"
             }
           ],
-          "global": true,
           "notes": [
             {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "text": "去掉顶部说明；计算来源改为计算规则，只显示日期临期或是否为空"
+              "file": null,
+              "text": "指标库: 去掉顶部说明"
             },
             {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "text": "去掉根据指标、四则运算和第二个来源；同一个字段可以再绑别的指标"
+              "file": null,
+              "text": "计算来源改为计算规则，只显示日期临期或是否为空"
+            },
+            {
+              "file": null,
+              "text": "指标配置: 去掉根据指标、四则运算和第二个来源"
+            },
+            {
+              "file": null,
+              "text": "同一个字段可以再绑别的指标"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9220,12 +9415,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9253,7 +9448,6 @@
               "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -9281,16 +9475,6 @@
               "file": "SCM/basic_settings_archive_field_form.html",
               "module": "冷丰WMS",
               "title": "字段配置"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "module": "冷丰WMS",
-              "title": "指标库"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "module": "冷丰WMS",
-              "title": "指标配置"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9381,16 +9565,6 @@
               "file": "SCM/basic_settings_archive_field_form.html",
               "module": "冷丰WMS",
               "title": "字段配置"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "module": "冷丰WMS",
-              "title": "指标库"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "module": "冷丰WMS",
-              "title": "指标配置"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9500,12 +9674,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9533,7 +9707,6 @@
               "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -9731,12 +9904,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9764,7 +9937,6 @@
               "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -9866,12 +10038,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -9899,7 +10071,6 @@
               "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -9999,12 +10170,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -10032,7 +10203,6 @@
               "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -10043,8 +10213,8 @@
               "text": "列表按整数、小数展示；原「数值」自动记为小数"
             },
             {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "text": "四则运算来源改为整数或小数字段"
+              "file": null,
+              "text": "指标配置: 四则运算来源改为整数或小数字段"
             },
             {
               "file": "SCM/basic_settings_archive_template_form.html",
@@ -10167,12 +10337,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -10211,8 +10381,8 @@
               "text": "点选有联动的字段时，右侧说明随哪个上游带出"
             },
             {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "text": "底栏取消去掉下划线，和保存按钮对齐"
+              "file": null,
+              "text": "指标配置: 底栏取消去掉下划线，和保存按钮对齐"
             },
             {
               "file": "SCM/basic_settings_archive_field_form.html",
@@ -10360,12 +10530,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -10990,12 +11160,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -11092,6 +11262,16 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -11129,12 +11309,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -11155,9 +11335,13 @@
               "file": "SCM/basic_settings_archive_tip_form.html",
               "module": "冷丰WMS",
               "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
-          "global": true,
           "notes": [
             {
               "file": "SCM/basic_settings_archive_template_form.html",
@@ -11257,6 +11441,11 @@
               "title": "入驻审核"
             },
             {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
@@ -11329,12 +11518,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -11355,6 +11544,11 @@
               "file": "SCM/basic_settings_archive_tip_form.html",
               "module": "冷丰WMS",
               "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
           "global": true,
@@ -11482,6 +11676,11 @@
               "title": "入驻审核"
             },
             {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
@@ -11564,12 +11763,12 @@
             {
               "file": "SCM/basic_settings_archive_metric.html",
               "module": "冷丰WMS",
-              "title": "指标库"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_metric_form.html",
               "module": "冷丰WMS",
-              "title": "指标配置"
+              "title": "字段库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -11590,6 +11789,11 @@
               "file": "SCM/basic_settings_archive_tip_form.html",
               "module": "冷丰WMS",
               "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
           "global": true,
@@ -11603,12 +11807,12 @@
               "text": "可配置原生字段和衍生字段；计算一行与其它字段对齐"
             },
             {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "text": "基础设置新增指标库"
+              "file": null,
+              "text": "指标库: 基础设置新增指标库"
             },
             {
-              "file": "SCM/basic_settings_archive_metric_form.html",
-              "text": "可按字段或已有指标配置临期、为空和四则运算"
+              "file": null,
+              "text": "指标配置: 可按字段或已有指标配置临期、为空和四则运算"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -25504,11 +25708,6 @@
               "title": "字段库"
             },
             {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "module": "冷丰WMS",
-              "title": "指标库"
-            },
-            {
               "file": "SCM/basic_settings_archive_template.html",
               "module": "冷丰WMS",
               "title": "建档模板"
@@ -30101,11 +30300,6 @@
               "file": "SCM/basic_settings_archive_field.html",
               "module": "冷丰WMS",
               "title": "字段库"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "module": "冷丰WMS",
-              "title": "指标库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
@@ -35914,11 +36108,6 @@
               "file": "SCM/basic_settings_archive_field.html",
               "module": "冷丰WMS",
               "title": "字段库"
-            },
-            {
-              "file": "SCM/basic_settings_archive_metric.html",
-              "module": "冷丰WMS",
-              "title": "指标库"
             },
             {
               "file": "SCM/basic_settings_archive_template.html",
