@@ -57,6 +57,80 @@
   color: #888;
 }
 
+.ua-rc-range {
+  margin-bottom: 12px;
+  padding: 14px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.ua-rc-range__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ua-rc-range__field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ua-rc-range__field span {
+  font-size: 12px;
+  color: #999;
+}
+
+.ua-rc-range__field input {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  background: #f7f8fa;
+  font-size: 14px;
+  font-family: inherit;
+  color: #222;
+}
+
+.ua-rc-range__sep {
+  flex: none;
+  height: 36px;
+  line-height: 36px;
+  font-size: 13px;
+  color: #999;
+}
+
+.ua-rc-range__hint,
+.ua-rc-range__err {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ua-rc-range__hint {
+  color: #888;
+}
+
+.ua-rc-range__err {
+  color: #e54d42;
+}
+
+.ua-rc-range button {
+  width: 100%;
+  height: 36px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .ua-rc-make {
   margin-bottom: 12px;
   padding: 14px;
@@ -385,5 +459,32 @@
   background: #ff7a00;
   color: #fff;
   font-size: 14px;
+  cursor: pointer;
+}
+
+.ua-rc-handle {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: #fff7ef;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #333;
+}
+
+.ua-rc-handle p {
+  margin: 0 0 4px;
+}
+
+.ua-rc-close {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 15px;
   cursor: pointer;
 }
