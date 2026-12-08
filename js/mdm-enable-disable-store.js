@@ -5,7 +5,7 @@
   var ENT_KEY = KEY + '__entities';
   var REQ_KEY = KEY + '__requests';
   var META_KEY = KEY + '__meta';
-  var REQUEST_SEED_VERSION = 2;
+  var REQUEST_SEED_VERSION = 3;
   var labels = {store:'门店', warehouse:'仓库', supplier:'供应商', party:'主体', trader:'贸易商', provider:'服务商', carrier:'承运商', live_room:'直播间'};
   function read(key, fallback) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   function now() { return new Date().toLocaleString('sv-SE', {timeZone:'Asia/Shanghai'}); }
@@ -99,9 +99,8 @@
         var b=bindings[id], refs=typeof b==='string'?b:JSON.stringify(b), st=s.entities['store:'+id];
         if(refs.indexOf(e.id)>=0 && (!st || !st.disabled))blocks.push('启用门店 '+id+' 仍引用本仓库');
       });
-      var suppliers=read('mdm_supplier_inbound_warehouse_bindings_v1',{});
-      Object.keys(suppliers).forEach(function(id){if(JSON.stringify(suppliers[id]).indexOf(e.id)>=0 || JSON.stringify(suppliers[id]).indexOf(e.name)>=0)blocks.push('供应商入库仓配置 '+id.replace(/^(id|name):/,'')+' 仍引用本仓，请先改绑或解除');});
-      entities(s).filter(function(x){return x.kind!=='party' && !x.disabled && x.attrs && x.attrs['data-warehouse-id']===e.id;}).forEach(function(x){blocks.push((labels[x.kind]||x.kind)+'「'+x.name+'」仍有效引用本仓库');});
+      /* 供应商不再关联仓库：停用预检不再检查供应商入库仓配置或供应商引用 */
+      entities(s).filter(function(x){return x.kind!=='party' && x.kind!=='supplier' && !x.disabled && x.attrs && x.attrs['data-warehouse-id']===e.id;}).forEach(function(x){blocks.push((labels[x.kind]||x.kind)+'「'+x.name+'」仍有效引用本仓库');});
       var bd=read('mdm_bd_warehouse_bindings_v1',{});
       if(JSON.stringify(bd).indexOf(e.id)>=0)blocks.push('仍存在 BD 仓库绑定配置，请先解除或改绑');
     }
@@ -160,7 +159,18 @@
     });
     return changed;
   }
-  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s), c=healDefaultStore(s), d=purgeEnableRequests(s), f=purgePartyContracts(s); if(a||b||c||d||f)save(s);return s;}
+  /* 供应商不再关联仓库：清掉历史实体上残留的入库仓引用属性 */
+  function purgeSupplierWarehouseRefs(s) {
+    var changed=false;
+    Object.keys(s.entities||{}).forEach(function(k){
+      var e=s.entities[k];
+      if(!e || e.kind!=='supplier' || !e.attrs || e.attrs['data-warehouse-id']==null)return;
+      delete e.attrs['data-warehouse-id'];
+      changed=true;
+    });
+    return changed;
+  }
+  function refresh() {var s=load(); var a=autoReject(s), b=backfillSeedContractPlans(s), c=healDefaultStore(s), d=purgeEnableRequests(s), f=purgePartyContracts(s), h=purgeSupplierWarehouseRefs(s); if(a||b||c||d||f||h)save(s);return s;}
   function pending(s,k) {return s.requests.find(function(r){return r.entityKey===k && (r.review==='pending' || r.execution==='running' || r.execution==='failed');});}
   /* 主体没有合同内容：合同清单只按门店、供应商关联合同计算 */
   function contractPlan(e,mode){
@@ -258,15 +268,15 @@
     if(!demos.length)return;
     var s=load();
     if((s.requestSeedVersion||0)>=REQUEST_SEED_VERSION)return;
-    var have={};s.requests.forEach(function(r){have[r.id]=true;});
+    /* v3：演示申请恢复为初始可验证状态。删除测试期间对同一对象产生的申请及旧演示申请，按种子重新写入，并把对象实际状态对齐到种子。 */
+    var demoKeys={};demos.forEach(function(r){demoKeys[r.entityKey]=true;});
+    s.requests=s.requests.filter(function(r){return !demoKeys[r.entityKey] && !/^ED-DEMO-/.test(r.id);});
     demos.forEach(function(r){
-      if(have[r.id])return;
       s.requests.push(JSON.parse(JSON.stringify(r)));
       var e=s.entities[r.entityKey];
       if(!e)return;
-      /* 示例申请与对象实际状态对齐，避免一点“通过”就因状态不一致执行失败 */
-      if(r.review==='pending') e.disabled=false;
-      else if(r.review==='approved' && r.execution==='success') e.disabled=true;
+      e.disabled=!!(r.review==='approved' && r.execution==='success');
+      try{syncLegacy(e);}catch(ignore){}
     });
     s.requests.sort(function(a,b){return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
     s.requestSeedVersion=REQUEST_SEED_VERSION;

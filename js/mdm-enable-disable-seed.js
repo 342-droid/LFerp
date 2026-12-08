@@ -452,9 +452,7 @@ window.MdmEnableDisableSeed = [
     "name": "斯斯供应商商家",
     "subjectName": "斯斯供应商商家",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "supplier",
@@ -462,9 +460,7 @@ window.MdmEnableDisableSeed = [
     "name": "南京马群枢纽供应商",
     "subjectName": "南京马群枢纽供应商",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "supplier",
@@ -472,9 +468,7 @@ window.MdmEnableDisableSeed = [
     "name": "冷丰优选供应链",
     "subjectName": "冷丰优选供应链",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "supplier",
@@ -482,9 +476,7 @@ window.MdmEnableDisableSeed = [
     "name": "华东冷链供应商",
     "subjectName": "华东冷链供应商",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "supplier",
@@ -492,9 +484,7 @@ window.MdmEnableDisableSeed = [
     "name": "江南果蔬批发",
     "subjectName": "江南果蔬批发",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "supplier",
@@ -502,9 +492,7 @@ window.MdmEnableDisableSeed = [
     "name": "鲜丰蔬菜批发",
     "subjectName": "鲜丰蔬菜批发",
     "disabled": false,
-    "attrs": {
-      "data-warehouse-id": "WH001"
-    }
+    "attrs": {}
   },
   {
     "kind": "party",

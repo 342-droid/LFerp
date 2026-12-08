@@ -2258,15 +2258,12 @@
                     stores[id] = store.cells[8].textContent.trim();
                 }
             });
-            var suppliers = readJsonStore('mdm_supplier_inbound_warehouse_bindings_v1') || {};
+            /* 供应商不再关联仓库：引用清单只展示门店与 BD */
             var bd = readBdWarehouseBindings();
             return [
                 { label: '门店', ids: Object.keys(stores).filter(function (id) { var off = window.MdmArchiveEnableDisable && window.MdmArchiveEnableDisable.isStoreDisabledByMeta({id:id});
                     var state = archiveStatus('store',id,'已启用');
                     return !off && state === '已启用' && matchesWarehouse(stores[id]); }) },
-                { label: '供应商', ids: Object.keys(suppliers).filter(function (key) {
-                    return matchesWarehouse(suppliers[key]);
-                }).map(function (key) { return key.replace(/^(id|name):/, ''); }) },
                 { label: 'BD', ids: Object.keys(bd).filter(function (id) {
                     return (bd[id].warehouseIds || []).indexOf(warehouseId) !== -1;
                 }) }
