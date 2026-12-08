@@ -37,50 +37,199 @@
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
 
+  var MODERN_SUBJECTS = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
+
+  function settleTagOf(line) {
+    if (!line) return '待结款';
+    if (line.settleTag === '已结款' || line.settleState === 'settled') return '已结款';
+    return '待结款';
+  }
+
+  function clockLabel(text) {
+    return String(text || '').slice(5, 16);
+  }
+
+  /** 提现对账、对账记录、后台共用这一份汇总。本次确认金额 = 账期内待结款 + 已结款。 */
+  function statementFromLines(lines, cutoff, storedPeriod) {
+    var map = {};
+    var order = [];
+    var start = '';
+    (lines || []).forEach(function (line) {
+      var key = line.subject || (line.kind === 'pos' ? 'POS收入' : (line.kind === 'commission' ? '直播佣金' : '佣金回退'));
+      var tag = settleTagOf(line);
+      var id = key + '|' + tag;
+      if (!map[id]) {
+        map[id] = { key: key, kind: line.kind, tag: tag, count: 0, amount: 0 };
+        order.push(id);
+      }
+      map[id].count += 1;
+      map[id].amount = Math.round((map[id].amount + (Number(line.amount) || 0)) * 100) / 100;
+      var time = String(line.time || '');
+      if (time && (!start || time < start)) start = time;
+    });
+    order.sort(function (a, b) {
+      var ga = map[a];
+      var gb = map[b];
+      var ia = MODERN_SUBJECTS.indexOf(ga.key);
+      var ib = MODERN_SUBJECTS.indexOf(gb.key);
+      if (ia < 0) ia = 20;
+      if (ib < 0) ib = 20;
+      if (ia !== ib) return ia - ib;
+      if (ga.tag !== gb.tag) return ga.tag === '待结款' ? -1 : 1;
+      return 0;
+    });
+    var rows = order.map(function (id) { return map[id]; });
+    var dueIncome = 0;
+    var dueDeduct = 0;
+    var dueCount = 0;
+    var settledIncome = 0;
+    var settledDeduct = 0;
+    var settledCount = 0;
+    rows.forEach(function (row) {
+      var pen = row.kind === 'penalty';
+      if (row.tag === '已结款') {
+        settledCount += row.count;
+        if (pen) settledDeduct += row.amount;
+        else settledIncome += row.amount;
+      } else {
+        dueCount += row.count;
+        if (pen) dueDeduct += row.amount;
+        else dueIncome += row.amount;
+      }
+    });
+    dueIncome = Math.round(dueIncome * 100) / 100;
+    dueDeduct = Math.round(dueDeduct * 100) / 100;
+    settledIncome = Math.round(settledIncome * 100) / 100;
+    settledDeduct = Math.round(settledDeduct * 100) / 100;
+    var projects = {};
+    var projectOrder = [];
+    rows.forEach(function (row) {
+      if (!projects[row.key]) {
+        projects[row.key] = { key: row.key, kind: row.kind, count: 0, amount: 0 };
+        projectOrder.push(row.key);
+      }
+      projects[row.key].count += row.count;
+      projects[row.key].amount = Math.round((projects[row.key].amount + row.amount) * 100) / 100;
+    });
+    var confirmIncome = Math.round((dueIncome + settledIncome) * 100) / 100;
+    var confirmDeduct = Math.round((dueDeduct + settledDeduct) * 100) / 100;
+    var end = cutoff || '';
+    var period = storedPeriod || '';
+    if (!period && start && end) period = clockLabel(start) + ' 至 ' + clockLabel(end);
+    if (!period && end) period = '截至 ' + clockLabel(end);
+    return {
+      rows: rows,
+      dueGroups: rows.filter(function (row) { return row.tag !== '已结款'; }),
+      dueIncome: dueIncome,
+      dueDeduct: dueDeduct,
+      dueNet: Math.round((dueIncome - dueDeduct) * 100) / 100,
+      dueCount: dueCount,
+      settledIncome: settledIncome,
+      settledDeduct: settledDeduct,
+      settledCount: settledCount,
+      projects: projectOrder.map(function (key) { return projects[key]; }),
+      confirmIncome: confirmIncome,
+      confirmDeduct: confirmDeduct,
+      confirmNet: Math.round((confirmIncome - confirmDeduct) * 100) / 100,
+      confirmCount: dueCount + settledCount,
+      period: period
+    };
+  }
+
+  function isModernBill(bill) {
+    var keys = [];
+    (bill.subjects || []).forEach(function (row) { keys.push(row.key); });
+    (bill.lines || []).forEach(function (row) { keys.push(row.subject); });
+    return keys.some(function (key) { return MODERN_SUBJECTS.indexOf(key) >= 0; });
+  }
+
+  /**
+   * 已确认对账单与提现对账同一套内容：
+   * 直播佣金、商城佣金、POS收入、佣金回退、门店承担；待结款计入应结，已结款只核对。
+   */
+  function fillSnapshot(bill, salt) {
+    var goods = ['黄瓜 500g', '冰糖橙 2kg', '西兰花 400g', '番茄 500g', '鸡蛋 30枚', '牛奶 1L'];
+    var names = ['陈禾', '马文博', '孙宁', '郑兰', '周琪', '李哲'];
+    var lines = [];
+    var base = parseClock(bill.cutoff) || new Date();
+    salt = salt || 1;
+    function push(spec) {
+      var i;
+      for (i = 0; i < spec.count; i++) {
+        var at = new Date(base.getTime() - (spec.back + i * 7) * 60 * 60 * 1000);
+        var paid = Math.round((spec.paid + i * spec.step) * 100) / 100;
+        var amount = spec.rate ? Math.round(paid * spec.rate * 100) / 100 : paid;
+        var orderNo = String(spec.orderBase + i);
+        lines.push({
+          id: bill.id + '-' + spec.prefix + i,
+          kind: spec.kind,
+          subject: spec.subject,
+          channel: spec.channel,
+          settleTag: spec.tag,
+          title: spec.kind === 'pos' ? 'POS收款' : (spec.kind === 'penalty' ? spec.subject : goods[(i + salt) % goods.length] + ' * 1 共1件商品'),
+          amount: amount,
+          orderNo: orderNo,
+          billNo: spec.kind === 'penalty'
+            ? ('SH' + String(bill.cutoff || '').replace(/\D/g, '').slice(0, 8) + spec.prefix + i)
+            : orderNo,
+          reason: spec.reason || '',
+          contact: names[(i + salt) % names.length],
+          paid: spec.kind === 'penalty' ? 0 : paid,
+          time: formatNow(at)
+        });
+      }
+    }
+    push({ count: 3 + salt, prefix: 'LV', kind: 'commission', subject: '直播佣金', channel: '直播', tag: '待结款', paid: 86, rate: 0.1, step: 12, orderBase: 612966100000 + salt * 100, back: 6 });
+    push({ count: 2, prefix: 'LVs', kind: 'commission', subject: '直播佣金', channel: '直播', tag: '已结款', paid: 70, rate: 0.08, step: 8, orderBase: 612966200000 + salt * 100, back: 80 });
+    push({ count: 2 + (salt % 2), prefix: 'ML', kind: 'commission', subject: '商城佣金', channel: '商城', tag: '待结款', paid: 64, rate: 0.1, step: 10, orderBase: 612966300000 + salt * 100, back: 18 });
+    push({ count: 1, prefix: 'MLs', kind: 'commission', subject: '商城佣金', channel: '商城', tag: '已结款', paid: 58, rate: 0.08, step: 0, orderBase: 612966400000 + salt * 100, back: 96 });
+    push({ count: 2, prefix: 'POS', kind: 'pos', subject: 'POS收入', channel: 'POS', tag: '待结款', paid: 46 + salt * 6, rate: 0, step: 18, orderBase: 880027000000 + salt * 100, back: 12 });
+    push({ count: 1, prefix: 'POSs', kind: 'pos', subject: 'POS收入', channel: 'POS', tag: '已结款', paid: 52, rate: 0, step: 0, orderBase: 880027100000 + salt * 100, back: 110 });
+    push({ count: 1, prefix: 'CB', kind: 'penalty', subject: '佣金回退', channel: '直播', tag: '待结款', paid: 28 + salt * 4, rate: 0, step: 0, orderBase: 612966500000 + salt * 100, back: 20, reason: '用户退货退款，回退已经清分的佣金' });
+    push({ count: 1, prefix: 'CBs', kind: 'penalty', subject: '佣金回退', channel: '商城', tag: '已结款', paid: 16, rate: 0, step: 0, orderBase: 612966600000 + salt * 100, back: 120, reason: '用户退款，回退已经清分的佣金。确认时已经结款' });
+    push({ count: 1, prefix: 'BR', kind: 'penalty', subject: '门店承担', channel: '商城', tag: '待结款', paid: 36 + salt * 6, rate: 0, step: 0, orderBase: 612966700000 + salt * 100, back: 28, reason: '用户退货退款，责任方为门店，由门店承担' });
+    push({ count: 1, prefix: 'BRs', kind: 'penalty', subject: '门店承担', channel: '直播', tag: '已结款', paid: 22, rate: 0, step: 0, orderBase: 612966800000 + salt * 100, back: 140, reason: '用户退款，责任方为门店，由门店承担。确认时已经结款' });
+    lines.sort(function (a, b) { return String(b.time).localeCompare(String(a.time)); });
+    var view = statementFromLines(lines, bill.cutoff);
+    bill.lines = lines;
+    bill.subjects = view.projects.map(function (row) {
+      return { key: row.key, kind: row.kind, count: row.count, amount: row.amount };
+    });
+    bill.net = view.confirmNet;
+    bill.lineCount = lines.length;
+    bill.period = view.period;
+    bill.merchantNo = bill.merchantNo || 'HF8886202608001';
+    bill.storeName = bill.storeName || '悠悠生鲜超市';
+    return bill;
+  }
+
   function seed() {
+    var bills = [
+      fillSnapshot({
+        id: 'BILL-SEED-03',
+        billNo: 'RC20261203091500',
+        storeName: '悠悠生鲜超市',
+        cutoff: '2026-12-03 09:15:00',
+        confirmedAt: '2026-12-03 09:16:22'
+      }, 3),
+      fillSnapshot({
+        id: 'BILL-SEED-02',
+        billNo: 'RC20261202114000',
+        storeName: '悠悠生鲜超市',
+        cutoff: '2026-12-02 11:40:00',
+        confirmedAt: '2026-12-02 11:41:08'
+      }, 2),
+      fillSnapshot({
+        id: 'BILL-SEED-01',
+        billNo: 'RC20261128093000',
+        storeName: '悠悠生鲜超市',
+        cutoff: '2026-11-28 09:30:00',
+        confirmedAt: '2026-11-28 09:31:12'
+      }, 1)
+    ];
     return {
       seeded: true,
-      bills: [
-        {
-          id: 'BILL-SEED-03',
-          billNo: 'RC20261203091500',
-          storeName: '悠悠生鲜超市',
-          cutoff: '2026-12-03 09:15:00',
-          confirmedAt: '2026-12-03 09:16:22',
-          lineCount: 26,
-          net: 418.6,
-          subjects: [
-            { key: '平台佣金', kind: 'commission', count: 26, amount: 418.6 }
-          ]
-        },
-        {
-          id: 'BILL-SEED-02',
-          billNo: 'RC20261202114000',
-          storeName: '悠悠生鲜超市',
-          cutoff: '2026-12-02 11:40:00',
-          confirmedAt: '2026-12-02 11:41:08',
-          lineCount: 31,
-          net: 186.4,
-          subjects: [
-            { key: '平台佣金', kind: 'commission', count: 28, amount: 266.4 },
-            { key: '履约超时', kind: 'penalty', count: 2, amount: 50 },
-            { key: '商品少发', kind: 'penalty', count: 1, amount: 30 }
-          ]
-        },
-        {
-          id: 'BILL-SEED-01',
-          billNo: 'RC20261128093000',
-          storeName: '悠悠生鲜超市',
-          cutoff: '2026-11-28 09:30:00',
-          confirmedAt: '2026-11-28 09:31:12',
-          lineCount: 42,
-          net: 860.5,
-          subjects: [
-            { key: '平台佣金', kind: 'commission', count: 40, amount: 960.5 },
-            { key: '客诉责任', kind: 'penalty', count: 2, amount: 100 }
-          ]
-        }
-      ],
+      bills: bills,
       cases: [
         {
           id: 'YY20261202001',
@@ -181,6 +330,50 @@
     return true;
   }
 
+  var LEGACY_SUBJECT = {
+    '平台佣金': '直播佣金',
+    '商品少发': '佣金回退',
+    '客诉责任': '佣金回退',
+    '履约超时': '门店承担'
+  };
+
+  function retargetCase(parsed, item) {
+    if (!item) return false;
+    var bill = null;
+    (parsed.bills || []).forEach(function (row) {
+      if (row.id === item.billId) bill = row;
+    });
+    if (!bill || !bill.lines || !bill.lines.length) return false;
+    var want = LEGACY_SUBJECT[item.subject] || item.subject;
+    var line = null;
+    bill.lines.forEach(function (row) {
+      if (line) return;
+      if (row.caseId === item.id) line = row;
+    });
+    if (!line) {
+      bill.lines.forEach(function (row) {
+        if (line || (row.caseId && row.caseId !== item.id)) return;
+        if (row.subject === want && row.settleTag !== '已结款' && row.kind === 'penalty') line = row;
+      });
+    }
+    if (!line) {
+      bill.lines.forEach(function (row) {
+        if (line || (row.caseId && row.caseId !== item.id)) return;
+        if (row.subject === want) line = row;
+      });
+    }
+    if (!line) return false;
+    var same = item.subject === line.subject && item.lineNo === line.billNo && item.orderNo === line.orderNo && line.caseId === item.id;
+    item.subject = line.subject;
+    item.title = line.title;
+    item.kind = line.kind;
+    item.amount = line.amount;
+    item.orderNo = line.orderNo;
+    item.lineNo = line.billNo;
+    line.caseId = item.id;
+    return !same;
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -190,7 +383,24 @@
         localStorage.setItem(KEY, JSON.stringify(parsed));
       }
       var changed = false;
+      parsed.bills.forEach(function (bill) {
+        if (isModernBill(bill)) return;
+        var salt = 1;
+        if (bill.id === 'BILL-SEED-02') salt = 2;
+        if (bill.id === 'BILL-SEED-03') salt = 3;
+        fillSnapshot(bill, salt);
+        changed = true;
+      });
+      parsed.bills.forEach(function (bill) {
+        if (!bill.lines || !bill.lines.length) return;
+        var view = statementFromLines(bill.lines, bill.cutoff, bill.period);
+        if (bill.net !== view.confirmNet) {
+          bill.net = view.confirmNet;
+          changed = true;
+        }
+      });
       parsed.cases.forEach(function (item) {
+        if (retargetCase(parsed, item)) changed = true;
         if (attachDemoOfficialImage(item)) changed = true;
         if (!item.thread || !item.thread.length) {
           ensureThread(item);
@@ -244,6 +454,142 @@
     return null;
   }
 
+  var LINE_GOODS = ['黄瓜 500g', '冰糖橙 2kg', '西兰花 400g', '番茄 500g', '鸡蛋 30枚', '牛奶 1L'];
+  var LINE_NAMES = ['陈禾', '马文博', '孙宁', '郑兰', '周琪', '李哲'];
+
+  function parseClock(text) {
+    var d = new Date(String(text || '').replace(/-/g, '/'));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function splitCents(total, count) {
+    var out = [];
+    if (count <= 0) return out;
+    var base = Math.floor(total / count);
+    var rest = total - base * count;
+    var i;
+    for (i = 0; i < count; i++) out.push(base + (i < rest ? 1 : 0));
+    return out;
+  }
+
+  function penaltyReason(key) {
+    if (key === '履约超时') return '订单超时未核销，按加盟合同约定扣款';
+    if (key === '商品少发') return '实收短斤，按处罚单扣回差价';
+    if (key === '客诉责任') return '商品问题客诉成立，按责任扣款';
+    return '按约定扣款';
+  }
+
+  function sameStore(a, b) {
+    var codeA = String((a && a.merchantNo) || '');
+    var codeB = String((b && b.merchantNo) || '');
+    if (codeA && codeB && codeA === codeB) return true;
+    var nameA = String((a && a.storeName) || '');
+    var nameB = String((b && b.storeName) || '');
+    return !!(nameA && nameA === nameB);
+  }
+
+  /** 账期只在同一门店的已确认对账单之间衔接，门店端和后台用同一段文案。 */
+  function periodOf(bill) {
+    if (!bill) return '';
+    if (bill.period) return bill.period;
+    var prev = '';
+    listBills().forEach(function (item) {
+      if (!item || item.id === bill.id || !sameStore(item, bill)) return;
+      var cut = String(item.cutoff || '');
+      if (cut && cut < String(bill.cutoff || '') && cut > prev) prev = cut;
+    });
+    if (prev) return prev.slice(5, 16) + ' 至 ' + String(bill.cutoff || '').slice(5, 16);
+    return '截至 ' + (bill.cutoff || '');
+  }
+
+  /**
+   * 没有落库明细的历史单，按项目金额拆成与门店对账记录相同的明细。
+   * 有异议的那一笔用异议单上的单号和金额，避免两边对不上。
+   */
+  function synthesizeLines(bill) {
+    var cases = casesOf(bill.id);
+    var used = {};
+    var lines = [];
+    var base = parseClock(bill.cutoff) || new Date();
+    var seq = 0;
+    (bill.subjects || []).forEach(function (subject) {
+      var related = cases.filter(function (item) {
+        return item.subject === subject.key && !used[item.id];
+      });
+      var count = Number(subject.count) || 0;
+      if (count < related.length) count = related.length;
+      if (!count) return;
+      var relatedCents = 0;
+      related.forEach(function (item) {
+        relatedCents += Math.round((Number(item.amount) || 0) * 100);
+      });
+      var remain = Math.round((Number(subject.amount) || 0) * 100) - relatedCents;
+      if (remain < 0) remain = 0;
+      var filler = count - related.length;
+      var parts = splitCents(remain, filler);
+      related.forEach(function (item) {
+        used[item.id] = true;
+        seq += 1;
+        var at = new Date(base.getTime() - seq * 4 * 60 * 1000);
+        lines.push({
+          id: bill.id + '-L' + seq,
+          caseId: item.id,
+          kind: subject.kind,
+          subject: subject.key,
+          title: item.title || subject.key,
+          amount: Math.round((Number(item.amount) || 0) * 100) / 100,
+          orderNo: item.orderNo || '',
+          billNo: item.lineNo || item.orderNo || '',
+          reason: subject.kind === 'penalty' ? penaltyReason(subject.key) : '',
+          contact: '',
+          paid: 0,
+          time: formatNow(at)
+        });
+      });
+      var i;
+      for (i = 0; i < filler; i++) {
+        seq += 1;
+        var when = new Date(base.getTime() - seq * 4 * 60 * 1000);
+        var amount = Math.round(parts[i]) / 100;
+        var orderNo = String(612965400000 + seq);
+        lines.push({
+          id: bill.id + '-L' + seq,
+          kind: subject.kind,
+          subject: subject.key,
+          title: subject.kind === 'commission'
+            ? LINE_GOODS[seq % LINE_GOODS.length] + ' * 1 共1件商品'
+            : subject.key,
+          amount: amount,
+          orderNo: orderNo,
+          billNo: subject.kind === 'penalty' ? ('CF' + String(bill.cutoff || '').replace(/\D/g, '').slice(0, 8) + pad(seq)) : orderNo,
+          reason: subject.kind === 'penalty' ? penaltyReason(subject.key) : '',
+          contact: subject.kind === 'commission' ? LINE_NAMES[seq % LINE_NAMES.length] : '',
+          paid: subject.kind === 'commission' ? Math.round(amount / 0.08 * 100) / 100 : 0,
+          time: formatNow(when)
+        });
+      }
+    });
+    lines.sort(function (a, b) {
+      return String(b.time).localeCompare(String(a.time));
+    });
+    return lines;
+  }
+
+  function statementOf(bill) {
+    if (!bill) return statementFromLines([], '', '');
+    return statementFromLines(linesOf(bill), bill.cutoff, bill.period);
+  }
+
+  function linesOf(bill) {
+    if (!bill) return [];
+    if (bill.lines && bill.lines.length) {
+      return bill.lines.slice().sort(function (a, b) {
+        return String(b.time).localeCompare(String(a.time));
+      });
+    }
+    return synthesizeLines(bill);
+  }
+
   function addConfirmedBill(spec) {
     spec = spec || {};
     var data = load();
@@ -256,6 +602,7 @@
       billNo: spec.billNo || '',
       storeName: spec.storeName || '门店',
       cutoff: spec.cutoff || now,
+      period: spec.period || '',
       confirmedAt: now,
       lineCount: Number(spec.lineCount) || 0,
       net: Math.round((Number(spec.net) || 0) * 100) / 100,
@@ -280,6 +627,8 @@
           reason: row.reason || '',
           contact: row.contact || '',
           paid: Math.round((Number(row.paid) || 0) * 100) / 100,
+          channel: row.channel || '',
+          settleTag: row.settleTag || '',
           time: row.time || ''
         };
       })
@@ -406,6 +755,10 @@
     casesOf: casesOf,
     getBill: getBill,
     getCase: getCase,
+    linesOf: linesOf,
+    periodOf: periodOf,
+    statementOf: statementOf,
+    settleTagOf: settleTagOf,
     addConfirmedBill: addConfirmedBill,
     reviewCase: reviewCase,
     replyCase: replyCase,

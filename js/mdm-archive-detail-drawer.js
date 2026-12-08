@@ -6018,9 +6018,11 @@
                 link.href = 'mdm_aftersale_reconcile.html?tab=cases&bill=' + encodeURIComponent(bill.billNo || '');
                 cell = { node: link };
             }
-            return [bill.billNo || '—', bill.cutoff || '—', bill.confirmedAt || '—', String(bill.lineCount || 0), netText, cell];
+            var billLink = el('a', 'erp-link', bill.billNo || '查看对账单');
+            billLink.href = 'mdm_aftersale_reconcile.html?open=' + encodeURIComponent(bill.id || '');
+            return [{ node: billLink }, bill.cutoff || '—', bill.confirmedAt || '—', String(bill.lineCount || 0), netText, cell];
         });
-        root.appendChild(dataTable(['对账单号', '截止时间', '确认时间', '笔数', '应结净额', '异议'], rows));
+        root.appendChild(dataTable(['对账单号', '截止时间', '确认时间', '笔数', '确认金额', '异议'], rows));
         return root;
     }
 

@@ -1,7 +1,7 @@
 /* 基础设置 · 建档配置
    字段库：可复用的原生字段和衍生字段。系统字段只改显示名，控件沿用新增页上的原控件。
-   指标库：新增提交后计算，详情只读展示，不进填报表单。
-   建档模板：把字段、指标和列表筛选挂到主体、商家档案、人员入口。
+   保存后提醒写在字段上：未填写提示必填。日期提前 30 天只提示临期，不拦截；过了日期提示已过期，并拦住下一步和保存。
+   建档模板：把字段和列表筛选挂到主体、商家档案、人员入口。
    系统控件第一次按原标签对上后，把字段编号写在控件上，之后只认编号。 */
 (function (global) {
     var KEY = 'lf_archive_schema_v2';
@@ -711,6 +711,12 @@
         data.templates.forEach(function (tpl) {
             if (tpl.id === 'subject.store') tpl.metrics = ['m_license_due'];
         });
+        data.fields.forEach(function (field) {
+            if (field.id !== 'f_license_end') return;
+            field.remindDue = true;
+            field.dueDays = 30;
+            field.dueLabel = '证照是否临期';
+        });
         return data;
     }
 
@@ -757,6 +763,32 @@
                     metric.dataType = 'float';
                     repaired = true;
                 }
+                var rule = metric.rule || {};
+                if (!rule.fieldId) return;
+                var field = null;
+                data.fields.forEach(function (item) { if (item.id === rule.fieldId) field = item; });
+                if (!field) return;
+                if (rule.type === 'empty' && field.remindRequired == null) {
+                    field.remindRequired = true;
+                    repaired = true;
+                }
+                if (rule.type === 'due' && field.remindDue == null) {
+                    field.remindDue = true;
+                    field.dueDays = Number(rule.days) || 30;
+                    field.dueLabel = metric.label || '';
+                    repaired = true;
+                }
+            });
+            (data.templates || []).forEach(function (tpl) {
+                (tpl.placements || []).forEach(function (row) {
+                    if (!row || row.required !== true) return;
+                    var placed = null;
+                    data.fields.forEach(function (item) { if (item.id === row.fieldId) placed = item; });
+                    if (placed && placed.remindRequired == null && placed.kind !== 'derived') {
+                        placed.remindRequired = true;
+                        repaired = true;
+                    }
+                });
             });
             if (!Array.isArray(data.tips)) data.tips = seedTips();
             var tipCatalog = {};
@@ -924,7 +956,7 @@
         return (tpl.placements || []).map(function (row) {
             var field = fieldOf(row.fieldId);
             if (!field) return null;
-            return { field: field, section: row.section, required: !!row.required };
+            return { field: field, section: row.section, required: fieldIsRequired(field, row.required) };
         }).filter(Boolean);
     }
 
@@ -945,7 +977,7 @@
         var req = required ? ' data-as-required="1"' : '';
         var ph = (field.formType === 'date' || field.formType === 'time' || field.formType === 'datetime' ? '请选择' : '请输入') + field.label;
         if (field.kind === 'derived') {
-            return '<input class="erp-input" data-as-derived="' + esc(field.id) + '" value="" placeholder="' + esc(derivedPlaceholder(field)) + '" disabled>';
+            return '<input class="erp-input" data-as-derived="' + esc(field.id) + '" value="" placeholder="' + esc(derivedPlaceholder(field)) + '"' + req + ' disabled>';
         }
         if (field.formType === 'file') {
             return '<input type="file" data-as-file="1"' + req + '>';
@@ -974,8 +1006,8 @@
 
     function rowHtml(item, mode) {
         var field = item.field;
-        var star = item.required && field.kind !== 'derived' ? '<span class="store-form__req">*</span>' : '';
-        var control = controlHtml(field, item.required && field.kind !== 'derived', 'as_' + field.id);
+        var star = item.required ? '<span class="store-form__req">*</span>' : '';
+        var control = controlHtml(field, item.required, 'as_' + field.id);
         if (mode === 'people') {
             return '<div class="modal-form-group" style="width:100%" data-as-row="1" data-as-field="' + esc(field.id) + '" data-as-section="' + esc(item.section) + '">' +
                 '<label>' + star + esc(field.label) + '</label>' +
@@ -1394,6 +1426,14 @@
         return null;
     }
 
+    /* 字段上的「是否必填」优先，原生和衍生一样。是：红星并按未填提醒；否：可以空着。没配过的系统字段仍沿用页面上原来的星号。 */
+    function fieldIsRequired(field, placementRequired) {
+        if (!field) return false;
+        if (field.remindRequired === true) return true;
+        if (field.remindRequired === false) return false;
+        return placementRequired === true;
+    }
+
     function applyLabelAndRequired(node, field, placement) {
         if (node.classList && node.classList.contains('store-form__collapse')) {
             var title = node.querySelector('.store-form__collapse-title');
@@ -1402,7 +1442,8 @@
         }
         var lab = node.querySelector('.store-form__label') || node.querySelector('label');
         var hadStar = !!(lab && (lab.querySelector('.store-form__req, .mdm-people-req, .mdm-bd-req') || lab.textContent.indexOf('*') >= 0));
-        var required = placement.required == null ? hadStar : (placement.required === true && field.kind !== 'derived');
+        var chosen = field && (field.remindRequired === true || field.remindRequired === false);
+        var required = chosen ? field.remindRequired === true : (placement.required == null ? hadStar : placement.required === true);
         if (lab) {
             var star = required
                 ? (node.classList.contains('modal-form-group')
@@ -1412,12 +1453,12 @@
             lab.innerHTML = star + field.label;
         }
         node.setAttribute('data-as-required-flag', required ? '1' : '0');
-        if (placement.required == null) return;
+        if (!chosen && placement.required == null) return;
         var target = null;
         node.querySelectorAll('input, select, textarea').forEach(function (input) {
             if (!target && input.type !== 'hidden') target = input;
         });
-        if (placement.required === true) {
+        if (required) {
             if (target && target.getAttribute('data-as-req-off') === '1') {
                 target.setAttribute('data-required-msg', target.getAttribute('data-as-req-backup') || ('请填写' + field.label));
                 target.removeAttribute('data-as-req-off');
@@ -1520,7 +1561,7 @@
                 grid.insertAdjacentHTML('beforeend', rowHtml({
                     field: field,
                     section: placement.section,
-                    required: placement.required === true
+                    required: fieldIsRequired(field, placement.required)
                 }, 'wizard'));
                 placed[placement.fieldId] = true;
             }
@@ -1594,7 +1635,7 @@
                 form.insertAdjacentHTML('beforeend', rowHtml({
                     field: field,
                     section: placement.section,
-                    required: placement.required === true
+                    required: fieldIsRequired(field, placement.required)
                 }, 'people'));
                 placed[placement.fieldId] = true;
             }
@@ -1703,8 +1744,69 @@
             var host = (row && row.querySelector('.mdm-people-control, .store-form__control')) || row || root;
             host.appendChild(tip);
         });
-        if (!ok && typeof global.showToast === 'function') global.showToast('请先补全建档配置里的必填字段', 'error');
+        var fieldError = !ok;
+        var expiredMsg = markExpired(root);
+        if (expiredMsg) ok = false;
+        if (!ok && typeof global.showToast === 'function') {
+            global.showToast(fieldError ? '请先补全建档配置里的必填字段' : expiredMsg, 'error');
+        }
         return ok;
+    }
+
+    /* 临期只靠字段下的红字提醒。过期同样出红字，并且拦住下一步和保存。 */
+    function dueSubject(field) {
+        return field.dueLabel || (String(field.label || '').replace(/到期日$/, '') + '是否临期');
+    }
+
+    function expiredSentence(field) {
+        return metricLine({ label: dueSubject(field), rule: { type: 'due' } }, '已过期') || ((field && field.label) ? field.label + '已过期' : '已过期');
+    }
+
+    function sceneGroupOf(root) {
+        var node = root && root.closest ? (root.closest('[data-as-scene]') || root) : root;
+        var scene = sceneOf(node && node.getAttribute && node.getAttribute('data-as-scene'));
+        return scene ? scene.group : '';
+    }
+
+    function hostExpired(root, field) {
+        if (!field || !field.remindDue || !isDateField(field)) return '';
+        var group = sceneGroupOf(root);
+        var scopes = field.scopes || [];
+        if (group && scopes.length && scopes.indexOf(group) < 0) return '';
+        var host = metricHost(root, field);
+        if (!host) return '';
+        if (host.getAttribute('data-as-off') === '1') return '';
+        if (host.style && host.style.display === 'none') return '';
+        if (host.getAttribute('data-as-depend-hide') === '1') return '';
+        var value = readHostValue(host);
+        if (!value || foreverValue(value)) return '';
+        if (dueText(value, 30) !== '已过期') return '';
+        return expiredSentence(field);
+    }
+
+    function markExpired(root) {
+        var message = '';
+        read().fields.forEach(function (field) {
+            var sentence = hostExpired(root, field);
+            if (!sentence) return;
+            message = message || sentence;
+            var host = metricHost(root, field);
+            if (!host) return;
+            host.classList.add('is-error');
+            var hinted = false;
+            host.querySelectorAll('[data-as-metric-hint], [data-as-err]').forEach(function (node) {
+                if (node.textContent === sentence) hinted = true;
+            });
+            if (hinted) return;
+            var tip = global.document.createElement('div');
+            tip.className = 'subj-wiz__err';
+            tip.setAttribute('data-as-err', '1');
+            tip.setAttribute('data-as-expired', '1');
+            tip.textContent = sentence;
+            var parent = host.querySelector('.store-form__control, .mdm-people-control, .mdm-bd-control') || host;
+            parent.appendChild(tip);
+        });
+        return message;
     }
 
     function dayText(date) {
@@ -1968,28 +2070,50 @@
         sceneId = sceneId || root.getAttribute('data-as-scene') || '';
         name = name || root.getAttribute('data-as-record-name') || '';
         root.querySelectorAll('[data-as-metric-hint]').forEach(function (node) { node.remove(); });
-        var tpl = templateOf(sceneId);
-        if (!tpl || !(tpl.metrics || []).length) return;
+        var scene = sceneOf(sceneId);
         var snap = snapOf(sceneId, name);
         ensureMetricStyle();
-        (tpl.metrics || []).forEach(function (id) {
-            var metric = metricOf(id);
-            if (!metric || !metric.rule || !metric.rule.fieldId) return;
-            var field = fieldOf(metric.rule.fieldId);
-            if (!field) return;
-            var host = metricHost(root, field);
-            if (!host) return;
-            var sentence = metricSentence(metric, field, host, metricValue(host, field, snap));
-            if (!sentence) return;
-            var tip = global.document.createElement('div');
-            tip.className = 'subj-wiz__err';
-            tip.setAttribute('data-as-metric-hint', metric.id);
-            tip.textContent = sentence;
-            var parent = host.querySelector('.store-form__control, .mdm-people-control, .mdm-bd-control') || host;
-            var note = parent.querySelector('.em-tip');
-            if (note) parent.insertBefore(tip, note);
-            else parent.appendChild(tip);
+        read().fields.forEach(function (field) {
+            var scopes = field.scopes || [];
+            if (scene && scopes.length && scopes.indexOf(scene.group) < 0) return;
+            remindersOf(field).forEach(function (metric) {
+                var host = metricHost(root, field);
+                if (!host) return;
+                var sentence = metricSentence(metric, field, host, metricValue(host, field, snap));
+                if (!sentence) return;
+                var tip = global.document.createElement('div');
+                tip.className = 'subj-wiz__err';
+                tip.setAttribute('data-as-metric-hint', metric.id);
+                tip.textContent = sentence;
+                var parent = host.querySelector('.store-form__control, .mdm-people-control, .mdm-bd-control') || host;
+                var note = parent.querySelector('.em-tip');
+                if (note) parent.insertBefore(tip, note);
+                else parent.appendChild(tip);
+            });
         });
+    }
+
+    function isDateField(field) {
+        if (!field) return false;
+        return field.formType === 'date' || field.formType === 'datetime' || field.dataType === 'date' || field.dataType === 'datetime';
+    }
+
+    /* 必填、临期写在字段上。红字仍贴在字段下面，不看模板勾选了哪些指标。 */
+    function remindersOf(field) {
+        var list = [];
+        if (!field) return list;
+        if (field.remindRequired) {
+            list.push({ id: 'req:' + field.id, label: field.label, rule: { type: 'empty', fieldId: field.id } });
+        }
+        if (field.remindDue && isDateField(field)) {
+            var subject = field.dueLabel || (String(field.label || '').replace(/到期日$/, '') + '是否临期');
+            list.push({
+                id: 'due:' + field.id,
+                label: subject,
+                rule: { type: 'due', fieldId: field.id, days: 30 }
+            });
+        }
+        return list;
     }
 
     function metricBlock() {
@@ -2178,7 +2302,7 @@
             node.removeAttribute('data-as-off');
             node.removeAttribute('data-as-depend-hide');
             if (node.hasAttribute('data-entry-materials') || node.querySelector('[data-entry-materials]')) return;
-            writeSurfaceLabel(node, field.label, place.required);
+            writeSurfaceLabel(node, field.label, fieldIsRequired(field, place.required));
         });
         var tipHtml = opts.step == null ? noticesHtml(sceneId) : noticesHtml(sceneId, opts.step);
         if (tipHtml) {
@@ -2192,11 +2316,11 @@
             var field = fieldOf(place.fieldId);
             if (!field || field.origin === 'system') return;
             var value = opts.record && opts.record.archiveExtra ? opts.record.archiveExtra[field.id] : '';
-            var required = place.required === true && field.kind !== 'derived';
+            var required = fieldIsRequired(field, place.required);
             var control;
             if (opts.mode === 'detail') control = esc(value || '—');
             else if (field.kind === 'derived') {
-                control = controlHtml(field, false, 'as_' + field.id);
+                control = controlHtml(field, required, 'as_' + field.id);
                 if (value) control = control.replace('value=""', 'value="' + esc(value) + '"');
             } else if (field.formType === 'radio' || field.formType === 'check') {
                 control = controlHtml(field, required, 'as_' + field.id);
@@ -2236,7 +2360,11 @@
             extra[id] = value;
         });
         record.archiveExtra = extra;
-        return missing;
+        var expired = '';
+        read().fields.forEach(function (field) {
+            expired = expired || hostExpired(root, field);
+        });
+        return missing || expired;
     }
 
     function extraFilterControl(field) {
@@ -2383,6 +2511,7 @@
         read: read,
         sceneOf: sceneOf,
         fieldOf: fieldOf,
+        fieldIsRequired: fieldIsRequired,
         metricOf: metricOf,
         templateOf: templateOf,
         tipOf: tipOf,

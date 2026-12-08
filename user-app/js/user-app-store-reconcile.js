@@ -66,12 +66,21 @@
   function lineLabel(group) {
     var key = group.key || '';
     if (key === '全部') return '全部';
+    if (key === '直播佣金' || key === '商城佣金' || key === 'POS收入' || key === '佣金回退' || key === '门店承担') return key;
     if (group.kind === 'commission' || key === '平台佣金') return '销售佣金';
     if (key === '履约超时') return '履约扣款';
     if (key === '商品少发') return '少发扣款';
     if (key === '客诉责任') return '客诉扣款';
-    if (key.indexOf('扣款') >= 0) return key;
-    return key ? key + '扣款' : '扣款';
+    if (key.indexOf('扣款') >= 0 || key.indexOf('收入') >= 0 || key.indexOf('佣金') >= 0) return key;
+    return key || '其他';
+  }
+
+  function subjectRank(key, kind) {
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
+    var index = order.indexOf(key);
+    if (index >= 0) return index;
+    if (kind === 'commission' || kind === 'pos') return 20;
+    return 40;
   }
 
   function penaltyReason(key) {
@@ -114,6 +123,7 @@
   }
 
   function periodLabel(bill) {
+    if (api && typeof api.periodOf === 'function') return api.periodOf(bill);
     var prev = '';
     api.visibleBills().forEach(function (item) {
       var cut = String((item && item.cutoff) || '');
@@ -263,17 +273,21 @@
   }
 
   function renderPaper(bill) {
-    var subjects = bill.subjects || [];
-    var income = 0;
-    var deduct = 0;
-    subjects.forEach(function (row) {
-      if (row.kind === 'penalty') deduct += Number(row.amount) || 0;
-      else income += Number(row.amount) || 0;
-    });
-    income = Math.round(income * 100) / 100;
-    deduct = Math.round(deduct * 100) / 100;
+  function tagBadge(tag) {
+    if (tag === '已结款') return '<em class="ua-wd-st is-posted">已结款</em>';
+    return '<em class="ua-wd-st is-due">待结款</em>';
+  }
+
+  function statementOf(bill) {
+    if (api && typeof api.statementOf === 'function') return api.statementOf(bill);
+    var net = Number(bill && bill.net) || 0;
+    return { rows: [], dueGroups: [], projects: [], dueIncome: 0, dueDeduct: 0, dueNet: net, dueCount: 0, settledIncome: 0, settledDeduct: 0, settledCount: 0, confirmIncome: 0, confirmDeduct: 0, confirmNet: net, confirmCount: 0, period: '' };
+  }
+
+  function renderPaper(bill) {
+    var view = statementOf(bill);
     var day = String(bill.confirmedAt || bill.cutoff || '').slice(0, 10);
-    var lines = subjects.map(function (row) {
+    var lines = (view.projects || view.dueGroups).map(function (row) {
       return (
         '<div class="ua-wd-ntc__line">' +
           '<span class="ua-wd-ntc__name">' + esc(lineLabel(row)) + '</span>' +
@@ -282,16 +296,16 @@
         '</div>'
       );
     }).join('');
-    var rows = subjects.map(function (row) {
+    var rows = view.rows.map(function (row) {
       var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(row)) + '</td>' +
+          '<td>' + tagBadge(row.tag) + '</td>' +
           '<td>' + row.count + '</td>' +
           '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
           '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
           '<td>' + due + '</td>' +
-          '<td><button type="button" class="ua-wd-ntc__more" data-rc-subject="' + esc(row.key) + '">明细</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -304,35 +318,37 @@
             '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
             '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
             '<p><span>账期</span><b>' + esc(periodLabel(bill)) + '</b></p>' +
-          '</div>' +
+            '<p><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
           '<div>' +
             '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'HF8886202608001') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '</div>' +
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次应结金额<span>' + moneyDoc(bill.net) + '</span></div>' +
+        '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(view.confirmNet) + '</span></div>' +
+        '<p class="ua-wd-ntc__aside">出结算单之后的账都在这张单上确认。本次确认金额为账期内待结款与已结款的合计。</p>' +
         '<div class="ua-wd-ntc__lines">' +
           lines +
           '<div class="ua-wd-ntc__line is-total">' +
-            '<span class="ua-wd-ntc__name">应结净额</span>' +
+            '<span class="ua-wd-ntc__name">确认净额</span>' +
             '<em class="ua-wd-ntc__note"></em>' +
-            '<b>' + moneyDoc(bill.net) + '</b>' +
+            '<b>' + moneyDoc(view.confirmNet) + '</b>' +
           '</div>' +
         '</div>' +
         '<div class="ua-wd-ntc__entry"><button type="button" data-rc-open>查看明细</button></div>' +
         '<div class="ua-wd-ntc__table-wrap">' +
           '<table class="ua-wd-ntc__table">' +
-            '<thead><tr><th>项目</th><th>笔数</th><th>收入</th><th>扣款</th><th>应结</th><th></th></tr></thead>' +
+            '<thead><tr><th>项目</th><th>状态</th><th>笔数</th><th>收入</th><th>扣款</th><th>确认</th><th></th></tr></thead>' +
             '<tbody>' + rows +
               '<tr class="is-total">' +
-                '<td>总计</td>' +
-                '<td>' + (bill.lineCount || 0) + '</td>' +
-                '<td>' + moneyDoc(income) + '</td>' +
-                '<td>' + (deduct ? moneyDoc(deduct) : '—') + '</td>' +
-                '<td>' + moneyDoc(bill.net) + '</td>' +
+                '<td>本次确认</td>' +
+                '<td></td>' +
+                '<td>' + view.confirmCount + '</td>' +
+                '<td>' + moneyDoc(view.confirmIncome) + '</td>' +
+                '<td>' + (view.confirmDeduct ? moneyDoc(view.confirmDeduct) : '—') + '</td>' +
+                '<td>' + moneyDoc(view.confirmNet) + '</td>' +
                 '<td></td>' +
               '</tr>' +
-            '</tbody>' +
           '</table>' +
         '</div>' +
       '</article>'
@@ -443,9 +459,8 @@
     });
     order.sort(function (a, b) {
       var ak = map[a].kind === 'commission' ? 0 : 1;
-      var bk = map[b].kind === 'commission' ? 0 : 1;
-      if (ak !== bk) return ak - bk;
-      return a.localeCompare(b, 'zh');
+      var rank = subjectRank(a, map[a].kind) - subjectRank(b, map[b].kind);
+      if (rank) return rank;
     });
     var tabs = order.map(function (key) { return map[key]; });
     if (tabs.length) tabs.unshift({ key: '全部', kind: '' });
@@ -456,10 +471,12 @@
     var dispute = caseForLine(bill, line);
     var flag = dispute ? '<em class="ua-wd-rc-line__flag">有异议</em>' : '';
     return (
+    var badge = tagBadge(api && api.settleTagOf ? api.settleTagOf(line) : '待结款');
+    return (
       '<button type="button" class="ua-wd-rc-line" data-rc-line="' + esc(line.id) + '">' +
         '<span class="ua-wd-rc-line__main">' +
           '<span class="ua-wd-rc-line__title">' + esc(line.title) + '</span>' +
-          '<span class="ua-wd-rc-line__meta">' + flag + esc(line.time) + '</span>' +
+          '<span class="ua-wd-rc-line__meta">' + badge + flag + esc(line.time) + '</span>' +
         '</span>' +
         signed(line.kind, line.amount) +
       '</button>'
@@ -505,11 +522,13 @@
       if (row.id === lineId) line = row;
     });
     if (!line) return '<p class="ua-rc-empty">找不到这一笔</p>';
+    var tag = api && api.settleTagOf ? api.settleTagOf(line) : '待结款';
     var rows = [
-      ['金额', signed(line.kind, line.amount)],
+      ['状态', tagBadge(tag)],
       [line.kind === 'penalty' ? '处罚单' : '订单', esc(line.billNo || line.orderNo)]
+      [line.kind === 'penalty' ? ((line.subject === '佣金回退' || line.subject === '门店承担') ? '售后单' : '处罚单') : (line.kind === 'pos' ? '小票' : '订单'), esc(line.billNo || line.orderNo)]
     ];
-    if (line.kind === 'penalty' && line.orderNo) rows.push(['关联订单', esc(line.orderNo)]);
+    if (line.channel) rows.push(['渠道', esc(line.channel)]);
     if (line.contact) rows.push(['顾客', esc(line.contact)]);
     if (line.kind !== 'penalty' && line.paid) rows.push(['实付', '¥' + money(line.paid)]);
     if (line.reason) rows.push(['说明', esc(line.reason)]);
@@ -527,6 +546,9 @@
           signed(line.kind, line.amount) +
         '</div>' +
         body +
+        '<p class="ua-wd-rc__lead">' + (tag === '已结款'
+          ? '这笔已经结款，计入本次确认金额。'
+          : '生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。') + '</p>' +
         extra +
       '</article>'
     );

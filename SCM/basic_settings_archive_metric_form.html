@@ -2,74 +2,8 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰WMS - 指标配置</title>
-    <link rel="stylesheet" href="../css/common.css">
-    <link rel="stylesheet" href="../css/components.css">
-    <link rel="stylesheet" href="../css/basic-settings.css">
-    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
-    <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
-    <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
-    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-rbt-list">
+    <title>冷丰WMS - 字段库</title>
+    <script>location.replace('basic_settings_archive_field.html');</script>
 </head>
-<body data-as-page="metric-form">
-    <div id="sidebar-container"></div>
-    <script src="../js/path-prefix.js"></script>
-    <script src="../js/basic-settings-sidebar.js"></script>
-    <div id="header-container"></div>
-    <div class="container">
-        <main class="main-content mdm-edit-page">
-            <div class="content-tabs"><button type="button" class="active">指标库</button></div>
-            <hr class="content-divider">
-            <div class="mdm-biz-tip" role="note">
-                指标在档案或人员<strong>保存之后</strong>计算，不放进新增表单。日期临期命中后自动提示已临期或已过期，没填用是否为空。同一个字段可以绑多个指标。
-            </div>
-            <section class="pts-rule-card">
-                <div class="pts-rule-card__title">指标信息</div>
-                <div class="pts-rule-card__body">
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>指标显示名</div>
-                        <div class="pts-rule-field__control"><input class="erp-input" id="asLabel" maxlength="20" placeholder="最多 20 字"></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>指标名</div>
-                        <div class="pts-rule-field__control"><div class="as-code"><span>metric_</span><input id="asCode" maxlength="13" placeholder="英文开头"></div></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>计算规则</div>
-                        <div class="pts-rule-field__control">
-                            <select class="erp-select" id="asMetricRule">
-                                <option value="due">日期临期</option>
-                                <option value="empty">是否为空</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>来源</div>
-                        <div class="pts-rule-field__control">
-                            <select class="erp-select" id="asMetricSource"></select>
-                            <p class="pts-rule-tip">同一个字段可以再配别的指标。证照到期日可以同时挂「证照是否临期」和一条是否为空。</p>
-                        </div>
-                    </div>
-                    <div class="pts-rule-field" id="asDueWrap">
-                        <div class="pts-rule-field__label">临期天数</div>
-                        <div class="pts-rule-field__control"><input class="erp-input" id="asDueDays" type="number" min="1" value="30"></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">说明</div>
-                        <div class="pts-rule-field__control"><textarea class="erp-input" id="asDesc" rows="3" style="height:auto;padding:8px 10px;"></textarea></div>
-                    </div>
-                </div>
-            </section>
-            <div class="mdm-edit-page__footer">
-                <a class="erp-btn" href="basic_settings_archive_metric.html">取消</a>
-                <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
-            </div>
-        </main>
-    </div>
-    <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
-    <script src="../js/archive-schema-pages.js?v=20261203-metricauto"></script>
-</body>
+<body></body>
 </html>

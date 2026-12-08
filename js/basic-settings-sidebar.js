@@ -48,12 +48,7 @@
         {
             href: 'basic_settings_archive_field.html',
             text: '字段库',
-            match: ['basic_settings_archive_field_form.html']
-        },
-        {
-            href: 'basic_settings_archive_metric.html',
-            text: '指标库',
-            match: ['basic_settings_archive_metric_form.html']
+            match: ['basic_settings_archive_field_form.html', 'basic_settings_archive_metric.html', 'basic_settings_archive_metric_form.html']
         },
         {
             href: 'basic_settings_archive_template.html',
