@@ -396,6 +396,7 @@
             return name + (vals.length ? '＝' + vals.join('/') : '＝已选');
         }).join('；');
     }
+
     function labelCounts() {
         var counts = {};
         S.read().fields.forEach(function (field) {
@@ -480,7 +481,7 @@
             var rows = fieldsOfGroup(g.id).map(function (row) {
                 var field = S.fieldOf(row.fieldId);
                 if (!field) return '';
-                var star = row.required === true ? '<i>*</i>' : '';
+                var star = S.fieldIsRequired(field, row.required) ? '<i>*</i>' : '';
                 var fon = ui.selected && ui.selected.type === 'field' && ui.selected.id === row.fieldId;
                 var mark = fieldMark(field);
                 return '<div class="as-canvas-field' + (fon ? ' is-on' : '') + '" draggable="true" data-drag="place:' + esc(row.fieldId) + '" data-drop="before-field:' + esc(row.fieldId) + '" data-sel="field:' + esc(row.fieldId) + '">' +
@@ -488,10 +489,10 @@
                     '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) +
                     (mark ? '<em>' + esc(mark) + '</em>' : '') + '</span></div>';
             }).join('');
-            body += '<section class="as-canvas-group' + (on ? ' is-on' : '') + '" data-drop="group:' + esc(g.id) + '" data-sel="group:' + esc(g.id) + '">' +
-                '<div class="as-canvas-group__hd"><span class="as-handle" draggable="true" data-drag="group:' + esc(g.id) + '">::</span>' +
-                '<input class="erp-input" data-group-title="' + esc(g.id) + '" value="' + esc(g.name) + '" placeholder="分组标题">' +
-                '<button type="button" class="erp-btn" data-group-del="' + esc(g.id) + '">删除分组</button></div>' +
+            body += '<section class="as-canvas-group' + (on ? ' is-on' : '') + '" draggable="true" data-drag="group:' + esc(g.id) + '" data-drop="group:' + esc(g.id) + '" data-sel="group:' + esc(g.id) + '">' +
+                '<div class="as-canvas-group__hd"><span class="as-handle">::</span>' +
+                '<input class="erp-input" draggable="false" data-group-title="' + esc(g.id) + '" value="' + esc(g.name) + '" placeholder="分组标题">' +
+                '<button type="button" class="erp-btn" draggable="false" data-group-del="' + esc(g.id) + '">删除分组</button></div>' +
                 '<div class="as-canvas-group__body" data-drop="group:' + esc(g.id) + '">' +
                 (rows || '<div class="as-canvas-group__empty">把左侧字段拖到这个分组</div>') +
                 '</div></section>';
@@ -511,13 +512,6 @@
             state.placements.forEach(function (item) { if (item.fieldId === sel.id) row = item; });
             var field = S.fieldOf(sel.id);
             if (row && field) {
-                var mode = row.required === true ? 'on' : row.required === false ? 'off' : 'keep';
-                var req = field.kind === 'derived'
-                    ? '<select class="erp-select" disabled><option>自动生成</option></select>'
-                    : '<select class="erp-select" id="asSetRequired">' +
-                        '<option value="keep"' + (mode === 'keep' ? ' selected' : '') + '>沿用原页面</option>' +
-                        '<option value="on"' + (mode === 'on' ? ' selected' : '') + '>必填</option>' +
-                        '<option value="off"' + (mode === 'off' ? ' selected' : '') + '>选填</option></select>';
                 var stepOpts = state.steps.map(function (step, index) {
                     var g = groupOf(row.groupId);
                     return '<option value="' + index + '"' + (g && g.step === index ? ' selected' : '') + '>步骤 ' + (index + 1) + ' ' + esc(step.title) + '</option>';
@@ -529,8 +523,9 @@
                 var dependHint = parentField
                     ? '<p class="as-settings-empty">「' + esc(parentField.label) + '」为「' + esc(dependVals.length ? dependVals.join('、') : '已选任意项') + '」时带出，规则在字段库配置。</p>'
                     : '';
+                var requiredText = S.fieldIsRequired(field, row.required) ? '是，字段前显示红星' : '否，可以不填';
                 html = '<div class="pts-rule-field"><div class="pts-rule-field__label">字段</div><div class="pts-rule-field__control">' + esc(field.label) + (fieldMark(field) ? '<p class="as-settings-empty">' + esc(fieldMark(field)) + '</p>' : '') + '</div></div>' +
-                    '<div class="pts-rule-field"><div class="pts-rule-field__label">必填</div><div class="pts-rule-field__control">' + req + '</div></div>' +
+                    '<div class="pts-rule-field"><div class="pts-rule-field__label">是否必填</div><div class="pts-rule-field__control">' + esc(requiredText) + '<p class="as-settings-empty">在字段库里改。</p></div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label">所在步骤</div><div class="pts-rule-field__control"><select class="erp-select" id="asSetStep">' + stepOpts + '</select></div></div>' +
                     '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetRemove">移出流程</button></div></div>' +
                     dependHint;
@@ -538,7 +533,7 @@
         } else if (ui.tab === 'form' && sel && sel.type === 'group') {
             var g = groupOf(sel.id);
             html = g ? '<div class="pts-rule-field"><div class="pts-rule-field__label">分组标题</div><div class="pts-rule-field__control"><input class="erp-input" id="asSetGroupName" value="' + esc(g.name) + '"></div></div>' +
-                '<p class="as-settings-empty">分组标题会出现在新增页这一步里。可直接在中间画布改名，或把字段拖进这一组。</p>' : '';
+                '<p class="as-settings-empty">分组标题会出现在新增页这一步里。可直接在中间画布改名，或把字段拖进这一组。同一步骤里拖动分组卡片可调整顺序。</p>' : '';
         } else if (ui.tab === 'form' && sel && sel.type === 'tip') {
             var notice = noticeOf(sel.id);
             var stepOpts = state.steps.map(function (step, index) {
@@ -559,15 +554,7 @@
         } else if (ui.tab === 'filter') {
             html = '<p class="as-settings-empty">左侧把筛选项拖进中间画布，拖动可调整顺序。点选后可在右侧移出筛选。</p>';
         } else {
-            html = '<p class="as-settings-empty">左侧把「提示语」或字段拖进中间画布。点选后可在右侧改文案、分组标题和必填。</p>';
-        }
-        if (ui.tab === 'form') {
-            html += '<div class="pts-rule-field"><div class="pts-rule-field__label">保存后指标</div><div class="pts-rule-field__control" id="asMetricPicks">';
-            html += S.read().metrics.map(function (metric) {
-                var on = state.metrics.indexOf(metric.id) >= 0 ? ' checked' : '';
-                return '<label class="pts-rule-check-label"><input type="checkbox" data-metric="' + esc(metric.id) + '"' + on + '> ' + esc(metric.label) + '</label>';
-            }).join('') || '<span style="color:#999;">还没有指标</span>';
-            html += '</div></div>';
+            html = '<p class="as-settings-empty">左侧把「提示语」或字段拖进中间画布。点选后可在右侧改文案和分组标题。是否必填在字段库里改。</p>';
         }
         box.innerHTML = html;
         if (actions) actions.hidden = !(sel && (sel.type === 'field' || sel.type === 'filter' || sel.type === 'group'));
@@ -588,10 +575,59 @@
         return { kind: parts[0], rest: parts.slice(1).join(':'), parts: parts };
     }
 
-    function onDrop(raw, drop) {
+    function groupIdFromZone(zone) {
+        if (!zone) return '';
+        if (zone.kind === 'group') return zone.rest;
+        if (zone.kind === 'before-field') {
+            var row = state.placements.filter(function (item) { return item.fieldId === zone.rest; })[0];
+            return row ? row.groupId : '';
+        }
+        return '';
+    }
+
+    function reorderGroups(movingId, targetId, after) {
+        var moving = groupOf(movingId);
+        var target = groupOf(targetId);
+        if (!moving || !target || moving.id === target.id || moving.step !== target.step) return;
+        var list = [];
+        state.groups.forEach(function (g) {
+            if (g.step === moving.step && g.id !== moving.id) list.push(g);
+        });
+        var at = list.length;
+        list.forEach(function (g, i) { if (g.id === target.id) at = i; });
+        list.splice(after ? at + 1 : at, 0, moving);
+        var rebuilt = [];
+        var inserted = false;
+        state.groups.forEach(function (g) {
+            if (g.step !== moving.step) {
+                rebuilt.push(g);
+                return;
+            }
+            if (!inserted) {
+                list.forEach(function (item) { rebuilt.push(item); });
+                inserted = true;
+            }
+        });
+        state.groups = rebuilt;
+        paint();
+    }
+
+    function onDrop(raw, drop, zoneEl, clientY) {
         var drag = parseDrag(raw);
         var zone = parseDrag(drop);
         if (!drag || !zone) return;
+        if (drag.kind === 'group') {
+            var targetId = groupIdFromZone(zone);
+            if (!targetId || targetId === drag.rest) return;
+            var card = zoneEl && zoneEl.closest ? (zoneEl.classList.contains('as-canvas-group') ? zoneEl : zoneEl.closest('.as-canvas-group')) : null;
+            var after = false;
+            if (card && typeof clientY === 'number') {
+                var rect = card.getBoundingClientRect();
+                after = clientY > rect.top + rect.height / 2;
+            }
+            reorderGroups(drag.rest, targetId, after);
+            return;
+        }
         if (drag.kind === 'field' && (zone.kind === 'group' || zone.kind === 'before-field')) {
             addField(drag.rest, zone.kind === 'group' ? zone.rest : (function () {
                 var row = state.placements.filter(function (item) { return item.fieldId === zone.rest; })[0];
@@ -617,23 +653,6 @@
         if (drag.kind === 'filter-item' && (zone.kind === 'before-filter' || zone.kind === 'filters')) {
             moveFilter(drag.rest, zone.kind === 'before-filter' ? zone.rest : '');
         }
-        if (drag.kind === 'group' && zone.kind === 'group' && drag.rest !== zone.rest) {
-            var moving = groupOf(drag.rest);
-            var target = groupOf(zone.rest);
-            if (!moving || !target || moving.step !== target.step) return;
-            var list = [];
-            var rest = [];
-            state.groups.forEach(function (g) {
-                if (g.step === moving.step) list.push(g);
-                else rest.push(g);
-            });
-            list = list.filter(function (g) { return g.id !== moving.id; });
-            var at = -1;
-            list.forEach(function (g, i) { if (g.id === target.id) at = i; });
-            list.splice(at < 0 ? list.length : at, 0, moving);
-            state.groups = rest.concat(list);
-            paint();
-        }
     }
 
     function bind() {
@@ -652,6 +671,7 @@
         document.getElementById('asAddGroup').addEventListener('click', addGroup);
         document.getElementById('asAddStep').addEventListener('click', addStep);
         var root = document.getElementById('asStudio');
+        var dragToken = '';
         root.addEventListener('click', function (event) {
             var tab = event.target.closest('[data-step]');
             if (tab && event.target.tagName === 'BUTTON') {
@@ -685,34 +705,54 @@
         root.addEventListener('dragstart', function (event) {
             var item = event.target.closest('[data-drag]');
             if (!item) return;
-            event.dataTransfer.setData('text/plain', item.getAttribute('data-drag'));
-            event.dataTransfer.effectAllowed = 'copyMove';
+            var token = item.getAttribute('data-drag') || '';
+            if (token.indexOf('group:') === 0 && event.target.closest('input, textarea, button, .as-canvas-field, a')) {
+                event.preventDefault();
+                return;
+            }
+            dragToken = token;
+            event.dataTransfer.setData('text/plain', token);
+            event.dataTransfer.effectAllowed = token.indexOf('group:') === 0 ? 'move' : 'copyMove';
+            if (token.indexOf('group:') === 0) item.classList.add('is-dragging');
+        });
+        root.addEventListener('dragend', function () {
+            dragToken = '';
+            root.querySelectorAll('.is-dragging, .is-over, .is-before, .is-after').forEach(function (node) {
+                node.classList.remove('is-dragging', 'is-over', 'is-before', 'is-after');
+            });
         });
         root.addEventListener('dragover', function (event) {
             var zone = event.target.closest('[data-drop]');
             if (!zone) return;
             event.preventDefault();
+            if (dragToken.indexOf('group:') === 0) {
+                var card = zone.closest('.as-canvas-group') || zone;
+                root.querySelectorAll('.as-canvas-group.is-over, .as-canvas-group.is-before, .as-canvas-group.is-after').forEach(function (node) {
+                    if (node !== card) node.classList.remove('is-over', 'is-before', 'is-after');
+                });
+                var rect = card.getBoundingClientRect();
+                var after = event.clientY > rect.top + rect.height / 2;
+                card.classList.add('is-over');
+                card.classList.toggle('is-before', !after);
+                card.classList.toggle('is-after', after);
+                return;
+            }
             zone.classList.add('is-over');
         });
         root.addEventListener('dragleave', function (event) {
             var zone = event.target.closest('[data-drop]');
-            if (zone) zone.classList.remove('is-over');
+            if (zone) zone.classList.remove('is-over', 'is-before', 'is-after');
         });
         root.addEventListener('drop', function (event) {
             var zone = event.target.closest('[data-drop]');
             if (!zone) return;
             event.preventDefault();
-            zone.classList.remove('is-over');
-            onDrop(event.dataTransfer.getData('text/plain'), zone.getAttribute('data-drop'));
+            root.querySelectorAll('.is-over, .is-before, .is-after').forEach(function (node) {
+                node.classList.remove('is-over', 'is-before', 'is-after');
+            });
+            onDrop(event.dataTransfer.getData('text/plain') || dragToken, zone.getAttribute('data-drop'), zone, event.clientY);
         });
         document.getElementById('asSettings').addEventListener('change', function (event) {
-            if (event.target.id === 'asSetRequired' && ui.selected && ui.selected.type === 'field') {
-                state.placements.forEach(function (row) {
-                    if (row.fieldId !== ui.selected.id) return;
-                    row.required = event.target.value === 'on' ? true : event.target.value === 'off' ? false : null;
-                });
-                paint();
-            }
             if (event.target.id === 'asSetStep' && ui.selected && ui.selected.type === 'field') {
                 var step = Number(event.target.value);
                 var g = groupsOfStep(step)[0];
@@ -738,14 +778,6 @@
                     ui.step = moving.step;
                 }
                 paint();
-            }
-            if (event.target.getAttribute('data-metric')) {
-                var id = event.target.getAttribute('data-metric');
-                if (event.target.checked) {
-                    if (state.metrics.indexOf(id) < 0) state.metrics.push(id);
-                } else {
-                    state.metrics = state.metrics.filter(function (item) { return item !== id; });
-                }
             }
         });
         document.getElementById('asSettings').addEventListener('input', function (event) {
@@ -830,7 +862,7 @@
                 groups: groups.map(function (g) { return { step: g.step, name: g.name }; }),
                 placements: placements,
                 notices: state.notices,
-                metrics: state.metrics,
+                metrics: [],
                 filters: state.filters
             });
             toast('已保存建档模板');

@@ -122,6 +122,7 @@
                 }).map(function (field) {
                     return {
                         id: field.id,
+                        origin: field.origin,
                         label: field.label,
                         code: field.code,
                         kind: kindText(field),
@@ -139,6 +140,10 @@
                 openCreate: function () { window.location.href = fieldLink(); },
                 openEdit: function (row) { window.location.href = fieldLink(row.id); },
                 removeRow: function (row) {
+                    if (row && row.origin === 'system') {
+                        toast('系统字段不能删除，只能修改', 'error');
+                        return;
+                    }
                     if (!confirmDelete('是否确认删除字段', '删除后将无法恢复此字段的相关记录。如果已经被衍生字段、指标或建档模板调用，将无法删除。')) return;
                     var err = S.removeField(row.id);
                     if (err) { toast(err, 'error'); return; }
@@ -211,8 +216,7 @@
                 },
                 { dataIndex: 'name', title: '模板', minWidth: 140, align: 'left' },
                 { dataIndex: 'entry', title: '对应新增入口', minWidth: 220, align: 'left', showOverflowTooltip: true },
-                { dataIndex: 'fieldCount', title: '已挂字段', minWidth: 100 },
-                { dataIndex: 'metricCount', title: '已挂指标', minWidth: 100 }
+                { dataIndex: 'fieldCount', title: '已挂字段', minWidth: 100 }
             ];
             function requestRows(params) {
                 var rows = S.scenes.filter(function (scene) {
@@ -224,8 +228,7 @@
                         group: scene.group,
                         name: scene.name,
                         entry: scene.entry,
-                        fieldCount: tpl.placements.length,
-                        metricCount: tpl.metrics.length
+                        fieldCount: tpl.placements.length
                     };
                 });
                 return Promise.resolve(paginate(rows, params));
@@ -251,10 +254,21 @@
         }).join('');
     }
 
+    function scopeTag(field) {
+        return (field.scopes || []).join('、') || '未选入口';
+    }
+
+    function labelWithScope(field, list) {
+        var dup = (list || []).some(function (item) {
+            return item.id !== field.id && item.label === field.label;
+        });
+        return dup ? field.label + '（' + scopeTag(field) + '）' : field.label;
+    }
+
     function fieldOptions(list, selected, placeholder) {
         var html = '<option value="">' + esc(placeholder || '请选择') + '</option>';
         list.forEach(function (field) {
-            html += '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(field.label) + '</option>';
+            html += '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(labelWithScope(field, list)) + '</option>';
         });
         return html;
     }
@@ -316,7 +330,7 @@
     function mapSourceOptions(selected) {
         return '<option value="">选择字段</option>' + mapSources().map(function (field) {
             var kind = isSelectField(field) ? '选择' : '非选择';
-            return '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(field.label + '（' + kind + '）') + '</option>';
+            return '<option value="' + esc(field.id) + '"' + (field.id === selected ? ' selected' : '') + '>' + esc(labelWithScope(field, mapSources()) + '（' + kind + '）') + '</option>';
         }).join('');
     }
 
@@ -517,12 +531,22 @@
         document.querySelectorAll('input[name="asKind"]').forEach(function (input) {
             input.addEventListener('change', function () {
                 setKindPanels(input.value);
+                syncRemindPanel();
             });
         });
         document.getElementById('asRuleType').addEventListener('change', function () {
             setRulePanels(this.value);
         });
         document.getElementById('asFormType').addEventListener('change', syncNativeExtra);
+        document.getElementById('asDataType').addEventListener('change', syncRemindPanel);
+        var requiredYes = document.querySelector('input[name="asRemindRequired"][value="1"]');
+        var requiredNo = document.querySelector('input[name="asRemindRequired"][value="0"]');
+        if (current && current.remindRequired === false) {
+            if (requiredNo) requiredNo.checked = true;
+        } else if (requiredYes) requiredYes.checked = true;
+        var dueBox = document.getElementById('asRemindDue');
+        if (dueBox) dueBox.checked = !(current && current.remindDue === false);
+        syncRemindPanel();
         document.getElementById('asAddMath').addEventListener('click', function () {
             var rows = readMath();
             rows.push({ fieldId: '', op: '+' });
@@ -609,7 +633,7 @@
         var parentId = depend.fieldId || (depend.all && depend.all[0] && depend.all[0].fieldId) || sel.value || '';
         var sources = S.enumFields(qs('id'));
         sel.innerHTML = '<option value="">不联动，始终显示</option>' + sources.map(function (field) {
-            return '<option value="' + esc(field.id) + '"' + (field.id === parentId ? ' selected' : '') + '>' + esc(field.label) + (field.origin === 'system' ? '（系统）' : '') + '</option>';
+            return '<option value="' + esc(field.id) + '"' + (field.id === parentId ? ' selected' : '') + '>' + esc(labelWithScope(field, sources)) + (field.origin === 'system' ? '（系统）' : '') + '</option>';
         }).join('');
         sel.disabled = system;
         if (sysTip) sysTip.hidden = !system || !depend.all;
@@ -716,6 +740,39 @@
         else if (dataType.selectedOptions[0] && dataType.selectedOptions[0].disabled) dataType.value = 'string';
         dataType.disabled = system || formType === 'date' || formType === 'time' || formType === 'datetime' || formType === 'file';
         renderDepend();
+        syncRemindPanel();
+    }
+
+    function formIsDate() {
+        var kind = document.querySelector('input[name="asKind"]:checked');
+        if (kind && kind.value === 'derived') return false;
+        var formType = document.getElementById('asFormType').value;
+        var dataType = document.getElementById('asDataType').value;
+        return formType === 'date' || formType === 'datetime' || dataType === 'date' || dataType === 'datetime';
+    }
+
+    function syncRemindPanel() {
+        var kind = document.querySelector('input[name="asKind"]:checked');
+        var derived = !!(kind && kind.value === 'derived');
+        var reqWrap = document.getElementById('asRemindRequiredWrap');
+        var dueWrap = document.getElementById('asRemindDueWrap');
+        if (reqWrap) reqWrap.hidden = false;
+        if (dueWrap) dueWrap.hidden = derived || !formIsDate();
+    }
+
+    function remindPayload(existing) {
+        var kind = document.querySelector('input[name="asKind"]:checked');
+        var derived = !!(kind && kind.value === 'derived');
+        var picked = document.querySelector('input[name="asRemindRequired"]:checked');
+        var due = !derived && formIsDate() && document.getElementById('asRemindDue').checked;
+        var label = document.getElementById('asLabel').value.trim();
+        var dueLabel = due ? ((existing && existing.dueLabel) || (label.replace(/到期日$/, '') + '是否临期')) : '';
+        return {
+            remindRequired: !!(picked && picked.value === '1'),
+            remindDue: due,
+            dueDays: 30,
+            dueLabel: dueLabel
+        };
     }
 
     function nativeOptions() {
@@ -730,10 +787,20 @@
         });
     }
 
-    function labelTaken(label, exceptId) {
-        return S.read().fields.some(function (field) {
-            return field.id !== exceptId && field.label === label;
+    /* 显示名只在勾选的适用入口里判重。主体和档案可以各有一个「柜体品牌」，枚举各自维护。 */
+    function labelClashScopes(label, exceptId, scopes) {
+        var names = [];
+        S.read().fields.forEach(function (field) {
+            if (!field || field.id === exceptId || field.label !== label) return;
+            (field.scopes || []).forEach(function (scope) {
+                if ((scopes || []).indexOf(scope) >= 0 && names.indexOf(scope) < 0) names.push(scope);
+            });
         });
+        return names;
+    }
+
+    function labelClashMessage(names) {
+        return '字段显示名在「' + names.join('、') + '」已存在，同一适用入口不能重复';
     }
 
     function saveFieldForm() {
@@ -744,12 +811,18 @@
                 toast('字段显示名不能为空，最多 20 个字符', 'error');
                 return;
             }
-            if (labelTaken(systemLabel, existing.id)) {
-                toast('字段显示名已存在，不能重复', 'error');
+            var systemClash = labelClashScopes(systemLabel, existing.id, existing.scopes || []);
+            if (systemClash.length) {
+                toast(labelClashMessage(systemClash), 'error');
                 return;
             }
             existing.label = systemLabel;
             existing.desc = document.getElementById('asDesc').value.trim();
+            var systemRemind = remindPayload(existing);
+            existing.remindRequired = systemRemind.remindRequired;
+            existing.remindDue = systemRemind.remindDue;
+            existing.dueDays = systemRemind.dueDays;
+            existing.dueLabel = systemRemind.dueLabel;
             S.saveField(existing);
             toast('已更新系统字段');
             window.location.href = 'basic_settings_archive_field.html';
@@ -766,16 +839,17 @@
             toast('字段显示名只支持中文、英文、数字，最多 20 个字符', 'error');
             return;
         }
-        if (labelTaken(label, qs('id'))) {
-            toast('字段显示名已存在，不能重复', 'error');
+        if (!scopes.length) {
+            toast('请选择字段适用的新增入口', 'error');
+            return;
+        }
+        var labelClash = labelClashScopes(label, qs('id'), scopes);
+        if (labelClash.length) {
+            toast(labelClashMessage(labelClash), 'error');
             return;
         }
         if (!/^[A-Za-z][A-Za-z0-9_]{0,13}$/.test(suffix) || code.length > 20) {
             toast('字段名只支持英文、数字、下划线，含前缀最多 20 个字符', 'error');
-            return;
-        }
-        if (!scopes.length) {
-            toast('请选择字段适用的新增入口', 'error');
             return;
         }
         if (desc.length > 200) {
@@ -802,6 +876,11 @@
             dataType: 'string',
             rule: null
         };
+        var remind = remindPayload(existing);
+        field.remindRequired = remind.remindRequired;
+        field.remindDue = remind.remindDue;
+        field.dueDays = remind.dueDays;
+        field.dueLabel = remind.dueLabel;
         if (kind === 'native') {
             field.formType = document.getElementById('asFormType').value;
             if (field.formType === 'date') field.dataType = 'date';
@@ -1514,11 +1593,13 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         var page = document.body.getAttribute('data-as-page');
+        if (page === 'metric' || page === 'metric-form') {
+            window.location.replace('basic_settings_archive_field.html');
+            return;
+        }
         if (page === 'field') mountFieldList();
-        if (page === 'metric') mountMetricList();
         if (page === 'template') mountTemplateList();
         if (page === 'field-form') bootFieldForm();
-        if (page === 'metric-form') bootMetricForm();
         if (page === 'template-form') return;
         if (page === 'tip' || page === 'tip-form') {
             window.location.replace('basic_settings_archive_template.html');

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-aftersale.css">
     <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
-    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261207-as">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261207-confirm">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -29,7 +29,7 @@
                     </div>
 
                     <div data-rc-panel="bills">
-                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的提现对账单。某一笔有异议时，由售后在<strong>异议处理</strong>里采纳或驳回。</div>
+                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的提现对账单。点<strong>查看对账单</strong>可看对账单和明细。某一笔有异议时，由售后在<strong>异议处理</strong>里采纳或驳回。</div>
                         <div class="mdm-rc-stats" id="rcBillStats"></div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
@@ -56,8 +56,9 @@
                                             <th>截止时间</th>
                                             <th>确认时间</th>
                                             <th>笔数</th>
-                                            <th>应结净额</th>
+                                            <th>确认金额</th>
                                             <th>异议</th>
+                                            <th>操作</th>
                                         </tr>
                                     </thead>
                                     <tbody id="rcBillBody"></tbody>
@@ -134,7 +135,6 @@
     </div>
 
     <script src="../js/common.js"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261207-as"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261207-as"></script>
-</body>
+    <script src="../js/store-reconcile-archive.js?v=20261207-confirm"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261207-confirm"></script>
 </html>
