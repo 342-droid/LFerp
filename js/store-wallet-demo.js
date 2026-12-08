@@ -41,6 +41,10 @@
     frozenGoodsQuota: 0,
     frozenWithdrawable: 0,
     frozenPending: 0,
+    /* 对账收入异议冻结：不进可提现，异议处理完毕后清零 */
+    disputeFrozen: 0,
+    /* 未确认对账单占用的可提现。确认对账单后清零，不并进异议冻结 */
+    billFrozen: 0,
     freezeRecord: null,
     commissionTotal: 3260.5,
     /* 已完成首次充值（含保证金划拨） */
@@ -669,8 +673,10 @@
     var fq = round2(d.frozenGoodsQuota || 0);
     var fw = round2(d.frozenWithdrawable || 0);
     var fp = round2(d.frozenPending || 0);
+    var dw = round2(d.disputeFrozen || 0);
+    var bf = round2(d.billFrozen || 0);
     var goodsQuota = round2(Math.max(0, Number(d.goodsQuota || 0) - fq));
-    var withdrawable = round2(Math.max(0, Number(d.withdrawable || 0) - fw));
+    var withdrawable = round2(Math.max(0, Number(d.withdrawable || 0) - fw - dw - bf));
     var pendingAvail = round2(Math.max(0, pending - fp));
     /* 余额含在途（资金仍在钱包）；进货 / 提现不含在途 */
     var restockAvailable = isStoreServiceDisabled() ? 0 : round2(goodsQuota + withdrawable);
@@ -702,7 +708,9 @@
       restockAvailable: restockAvailable,
       pending: pendingAvail,
       inTransit: pendingAvail,
-      frozenAmount: round2(fq + fw + fp),
+      frozenAmount: round2(fq + fw + fp + dw + bf),
+      disputeFrozen: dw,
+      billFrozen: bf,
       freezeRecord: d.freezeRecord || null,
       /* 货款不可提现，仅可用于门店进货 */
       goodsQuotaWithdrawable: 0,
@@ -924,7 +932,7 @@
       return { ok: false, message: '保证金存在缺口，请先补齐后再提现', snapshot: snapshot(d) };
     }
     var canWithdraw = round2(
-      Math.max(0, Number(d.withdrawable || 0) - Number(d.frozenWithdrawable || 0))
+      Math.max(0, Number(d.withdrawable || 0) - Number(d.frozenWithdrawable || 0) - Number(d.disputeFrozen || 0) - Number(d.billFrozen || 0))
     );
     if (amt > canWithdraw + 0.001) {
       return { ok: false, message: '提现金额不能超过可提现余额（货款不可提现）', snapshot: snapshot(d) };
@@ -1490,6 +1498,22 @@
     return { ok: true, snapshot: snapshot(d), amount: amt };
   }
 
+  /** 对账收入异议占用的可提现金额。扣款异议不进这里。 */
+  function setDisputeFrozen(amount) {
+    var d = load();
+    d.disputeFrozen = round2(Math.max(0, Number(amount) || 0));
+    save(d);
+    return snapshot(d);
+  }
+
+  /** 未确认对账单占用的可提现金额。确认对账单后由提现页清零。 */
+  function setBillFrozen(amount) {
+    var d = load();
+    d.billFrozen = round2(Math.max(0, Number(amount) || 0));
+    save(d);
+    return snapshot(d);
+  }
+
   function money(n) {
     return '¥' + round2(n).toFixed(2);
   }
@@ -1524,6 +1548,8 @@
     NON_GOODS_BALANCE_EXPENSE: NON_GOODS_BALANCE_EXPENSE,
     DEMO_MERCHANT_SHORT: DEMO_MERCHANT_SHORT,
     applyWithdraw: applyWithdraw,
+    setDisputeFrozen: setDisputeFrozen,
+    setBillFrozen: setBillFrozen,
     applyManualAdjust: applyManualAdjust,
     applyRecharge: applyRecharge,
     rechargeDailyRemain: rechargeDailyRemain,

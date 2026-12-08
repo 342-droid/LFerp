@@ -4,9 +4,16 @@
  * 门店每次点提现，生成截至当前时刻的对账单和明细：
  * - 收入：直播佣金、商城佣金、POS收入
  * - 退货退款：回退已经清分的佣金；责任方是门店时由门店承担
- * - 本次确认金额 = 账期内待结款 + 已结款。待结算仍有售后，不进这张单
+ * - 本次确认金额 = 账期内待结款 + 已结款 − 收入异议。待结算仍有售后，不进这张单
+ * - 扣款有异议时，确认金额不减这笔扣款
+ * - 收入异议从可提现中冻结，处理完毕后解冻；门店再回复则重新冻结
  * - 只有自提单经过门店，门店不发货，没有少发扣款
- * 确认一次即可。只对有问题的笔标异议。不改清分、不改可提现余额。
+ * 确认一次即可。只对有问题的笔标异议。不改清分。
+ * 收入异议，以及还没确认的对账单金额，都从可提现里冻结。确认对账单后，未确认的那部分才解冻。
+ * 同一张单、同一范围、同一金额，当天点提现只提示一次：先提示几秒，再进入对账单。
+ * 确认后提示「对账单确认完毕，将返回提现页」，几秒后回到提现页，不立刻进入支付密码。
+ * 取消不生成对账单，也不出现在列表里。下一周期内容变了，或换了一天，再提示一次。
+ * 当天已提示过的，用可提现下方的「去确认」继续对账。
  */
 (function (global) {
   var STORE_KEY = 'lf_store_wd_reconcile_v1';
@@ -23,8 +30,14 @@
     subjectKey: '',
     page: 1,
     onPass: null,
-    onCancel: null
+    onCancel: null,
+    manual: false,
+    guide: false,
+    stay: false,
+    openedKey: ''
   };
+  var guideTimer = 0;
+  var GUIDE_SECONDS = 3;
 
   function pad(n) {
     return n < 10 ? '0' + n : String(n);
@@ -131,16 +144,18 @@
     try {
       var raw = localStorage.getItem(STORE_KEY);
       var parsed = raw ? JSON.parse(raw) : null;
-      if (!parsed || typeof parsed !== 'object') return { mode: 'due', records: {} };
+      if (!parsed || typeof parsed !== 'object') return { mode: 'due', records: {}, seen: null };
       var mode = parsed.mode === 'none' ? 'none' : 'due';
       var records = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+      var seen = parsed.seen && typeof parsed.seen === 'object' ? parsed.seen : null;
       if (parsed.mode !== 'none' && parsed.mode !== 'due') {
         records = {};
-        saveStore({ mode: mode, records: records });
+        seen = null;
+        saveStore({ mode: mode, records: records, seen: null });
       }
-      return { mode: mode, records: records };
+      return { mode: mode, records: records, seen: seen };
     } catch (e) {
-      return { mode: 'mixed', records: {} };
+      return { mode: 'due', records: {}, seen: null };
     }
   }
 
@@ -385,17 +400,36 @@
     return (store.records && store.records[id]) || null;
   }
 
+  function syncFreeze() {
+    var archive = global.StoreReconcileArchive;
+    if (archive && typeof archive.syncDisputeFreeze === 'function') archive.syncDisputeFreeze();
+    var hold = pendingHold();
+    var wallet = global.StoreWalletDemo;
+    if (wallet && typeof wallet.setBillFrozen === 'function') wallet.setBillFrozen(hold.amount);
+    if (global.StoreWithdrawPage && typeof global.StoreWithdrawPage.refreshBalance === 'function') {
+      global.StoreWithdrawPage.refreshBalance();
+    }
+  }
+
   function writeRecord(id, status, feedback, images) {
     var store = loadStore();
+    var it = null;
+    session.bill.forEach(function (row) {
+      if (row.id === id) it = row;
+    });
     store.records[id] = {
       status: status,
       feedback: feedback || '',
       images: (images || []).map(function (img) {
         return { name: img.name || '图片', url: img.url || '' };
       }),
-      at: formatNow()
+      at: formatNow(),
+      amount: it ? Math.abs(Number(it.amount) || 0) : 0,
+      kind: it ? it.kind : '',
+      subject: it ? subjectKey(it) : ''
     };
     saveStore(store);
+    syncFreeze();
   }
 
   function photoHtml(images, removable) {
@@ -447,8 +481,10 @@
     var next = mode === 'none' ? 'none' : 'due';
     saveStore({
       mode: next,
-      records: {}
+      records: {},
+      seen: null
     });
+    syncFreeze();
     global.location.reload();
   }
 
@@ -542,23 +578,124 @@
     return tabs;
   }
 
-  function disputeCount() {
-    var n = 0;
-    session.bill.forEach(function (it) {
-      var rec = recordOf(it.id);
-      if (rec && rec.status === 'dispute') n += 1;
-    });
-    return n;
+  function roundMoney(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
   }
 
-  function netAmount() {
+  function isDisputed(it) {
+    var rec = recordOf(it.id);
+    return !!(rec && rec.status === 'dispute');
+  }
+
+  /** 异议笔数、异议金额，以及其中要从确认金额里扣除的收入。 */
+  function disputeSummary() {
+    var count = 0;
+    var amount = 0;
+    var income = 0;
+    var deduct = 0;
+    session.bill.forEach(function (it) {
+      if (!isOnBill(it) || !isDisputed(it)) return;
+      var amt = Math.abs(Number(it.amount) || 0);
+      count += 1;
+      amount += amt;
+      if (it.kind === 'penalty') deduct += amt;
+      else income += amt;
+    });
+    return {
+      count: count,
+      amount: roundMoney(amount),
+      income: roundMoney(income),
+      deduct: roundMoney(deduct)
+    };
+  }
+
+  function disputeCount() {
+    return disputeSummary().count;
+  }
+
+  function grossAmount() {
     var n = 0;
     session.bill.forEach(function (it) {
       if (!isOnBill(it)) return;
       var amt = Number(it.amount) || 0;
       n += it.kind === 'penalty' ? -amt : amt;
     });
-    return Math.round(n * 100) / 100;
+    return roundMoney(n);
+  }
+
+  function netAmount() {
+    return lineNet(session.bill);
+  }
+
+  /** 本次确认金额：收入减扣款，再减去有异议的收入。扣款异议不减。 */
+  function lineNet(lines) {
+    var gross = 0;
+    var income = 0;
+    (lines || []).forEach(function (it) {
+      if (!isOnBill(it)) return;
+      var amt = Math.abs(Number(it.amount) || 0);
+      gross += it.kind === 'penalty' ? -amt : amt;
+      if (isDisputed(it) && it.kind !== 'penalty') income += amt;
+    });
+    return roundMoney(gross - income);
+  }
+
+  /**
+   * 同一张单、同一范围、同一金额。不用生成出来的单号和截止时间，那每次打开都会变。
+   */
+  function statementKey(lines) {
+    var ids = [];
+    var start = '';
+    var end = '';
+    (lines || []).forEach(function (it) {
+      if (!isOnBill(it)) return;
+      ids.push(String(it.id));
+      var time = String(it.time || '');
+      if (time && (!start || time < start)) start = time;
+      if (time > end) end = time;
+    });
+    ids.sort();
+    return ids.join(',') + '|' + start + '|' + end + '|' + lineNet(lines).toFixed(2);
+  }
+
+  function todayStr() {
+    return formatDate(new Date());
+  }
+
+  function readSeen() {
+    var seen = loadStore().seen;
+    if (!seen || typeof seen !== 'object') return null;
+    return seen;
+  }
+
+  function writeSeen(seen) {
+    var store = loadStore();
+    store.seen = {
+      day: seen.day,
+      key: seen.key,
+      prompted: !!seen.prompted,
+      confirmed: !!seen.confirmed
+    };
+    saveStore(store);
+  }
+
+  /** 今天这张未确认单还冻着多少。确认过的当天不再冻账单金额，收入异议另算。 */
+  function pendingHold() {
+    var lines = pendingItems().filter(isOnBill);
+    if (!lines.length) {
+      return { amount: 0, key: '', lines: [], confirmed: false, prompted: false };
+    }
+    var key = statementKey(lines);
+    var seen = readSeen();
+    var same = !!(seen && seen.day === todayStr() && seen.key === key);
+    var confirmed = !!(same && seen.confirmed);
+    return {
+      amount: confirmed ? 0 : lineNet(lines),
+      key: key,
+      lines: lines,
+      confirmed: confirmed,
+      prompted: !!(same && seen.prompted)
+    };
   }
 
   function signedMoney(kind, amount) {
@@ -596,11 +733,22 @@
     income = Math.round(income * 100) / 100;
     deduct = Math.round(deduct * 100) / 100;
     var day = session.cutoff ? String(session.cutoff).slice(0, 10) : '';
-    var disputes = disputeCount();
+    var ds = disputeSummary();
     var skipped = skippedCount();
-    var warn = '本次确认金额是账期内待结款和已结款的合计。待结算仍有售后，不在这张单上。有问题的，点明细打开那一条写说明。';
-    if (disputes) warn += '已标异议 ' + disputes + ' 笔。';
+    var aside = '出结算单之后的账都在这张单上确认。本次确认金额为账期内待结款与已结款的合计。确认前，这笔金额在可提现中冻结。';
+    if (ds.count) {
+      aside += '已提出异议 ' + ds.count + ' 笔，金额 ' + moneyDoc(ds.amount) + '。';
+      if (ds.income) aside += '收入异议 ' + moneyDoc(ds.income) + ' 已从本次确认金额中扣除，并在可提现金额中冻结，处理完毕后解冻。';
+      if (ds.deduct) aside += '扣款异议 ' + moneyDoc(ds.deduct) + ' 不改变本次确认金额。';
+    }
+    var warn = '有问题的，点明细打开那一条写说明。待结算仍有售后，不在这张单上。';
     if (skipped) warn += '已确认过的 ' + skipped + ' 笔不再出现。';
+    var disputeBox = ds.count
+      ? '<div class="ua-wd-ntc__dispute">' +
+          '<p><span>异议明细</span><b>' + ds.count + ' 笔</b></p>' +
+          '<p><span>异议金额</span><b>' + moneyDoc(ds.amount) + '</b></p>' +
+        '</div>'
+      : '';
     var lines = groups.map(function (group) {
       return (
         '<div class="ua-wd-ntc__line">' +
@@ -643,7 +791,8 @@
           '</div>' +
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(net) + '</span></div>' +
-        '<p class="ua-wd-ntc__aside">出结算单之后的账都在这张单上确认。本次确认金额为账期内待结款与已结款的合计。</p>' +
+        disputeBox +
+        '<p class="ua-wd-ntc__aside">' + esc(aside) + '</p>' +
         '<div class="ua-wd-ntc__lines">' +
           lines +
           '<div class="ua-wd-ntc__line is-total">' +
@@ -732,9 +881,13 @@
     var rec = recordOf(it.id);
     var settled = billState(it) === 'settled';
     var badge = settleBadge(it);
-    var facts = settled
-      ? '<p class="ua-wd-rc__lead">这笔已经结款，计入本次确认金额。</p>'
-      : '<p class="ua-wd-rc__lead">生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。</p>';
+    var facts = rec && rec.status === 'dispute'
+      ? (it.kind === 'penalty'
+        ? '<p class="ua-wd-rc__lead">这笔扣款已提出异议，本次确认金额不变。</p>'
+        : '<p class="ua-wd-rc__lead">这笔收入已提出异议，不计入本次确认金额，并在可提现金额中冻结。</p>')
+      : (settled
+        ? '<p class="ua-wd-rc__lead">这笔已经结款，计入本次确认金额。</p>'
+        : '<p class="ua-wd-rc__lead">生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。</p>');
     var rows = [
       ['状态', badge],
       ['金额', signedMoney(it.kind, it.amount)],
@@ -799,18 +952,18 @@
     }
     var progress = $('wdRcProgress');
     var next = $('wdRcNext');
-    var disputes = disputeCount();
+    var dsFoot = disputeSummary();
     var dueCount = session.bill.filter(isDue).length;
     var settledCount = session.bill.filter(function (it) { return billState(it) === 'settled'; }).length;
     if (progress) {
       progress.hidden = session.view === 'subjects';
-      progress.textContent = session.view === 'subjects' ? '' : (disputes
-        ? '已标异议 ' + disputes + ' 笔，确认后其余记为无误'
+      progress.textContent = session.view === 'subjects' ? '' : (dsFoot.count
+        ? '已标异议 ' + dsFoot.count + ' 笔，金额 ' + moneyDoc(dsFoot.amount) + '。收入异议会从本次确认金额中扣除'
         : '待结款 ' + dueCount + ' 笔，已结款待确认 ' + settledCount + ' 笔');
     }
     if (next) {
       next.disabled = !session.bill.filter(isOnBill).length;
-      next.textContent = session.manual ? '确认对账单' : '确认并继续';
+      next.textContent = '确认对账单';
     }
     if (host) host.scrollTop = keepTop;
     session.keepScroll = false;
@@ -827,21 +980,71 @@
     render();
   }
 
-  function open(opts) {
-    opts = opts || {};
-    session.onPass = opts.onPass || null;
-    session.onCancel = opts.onCancel || null;
-    session.manual = !!opts.manual;
-    var pending = pendingItems();
-    if (!pending.some(isOnBill)) {
-      if (session.manual) {
-        window.alert('上一周期到现在没有待确认的账');
-        if (session.onCancel) session.onCancel();
-        return;
-      }
-      if (session.onPass) session.onPass();
+  function clearGuideTimer() {
+    if (guideTimer) {
+      clearInterval(guideTimer);
+      guideTimer = 0;
+    }
+  }
+
+  function hideBridge() {
+    var layer = $('wdRcBridge');
+    if (layer) layer.hidden = true;
+  }
+
+  /** 居中过渡：倒计时结束后进入对账单，或回到提现页。 */
+  function showBridge(opts) {
+    var layer = $('wdRcBridge');
+    var card = $('wdRcBridgeCard');
+    var title = $('wdRcBridgeTitle');
+    var text = $('wdRcBridgeText');
+    var count = $('wdRcBridgeCount');
+    var mark = $('wdRcBridgeMark');
+    var bar = $('wdRcBridgeBar');
+    if (!layer) {
+      if (opts.onDone) opts.onDone();
       return;
     }
+    if (title) title.textContent = opts.title;
+    if (text) {
+      text.hidden = !opts.text;
+      text.textContent = opts.text || '';
+    }
+    if (mark) {
+      mark.textContent = opts.done ? '✓' : '账';
+      mark.classList.toggle('is-done', !!opts.done);
+    }
+    if (card) {
+      card.classList.remove('is-in');
+      void card.offsetWidth;
+      card.classList.add('is-in');
+    }
+    if (bar) {
+      bar.classList.remove('is-run');
+      bar.style.animationDuration = GUIDE_SECONDS + 's';
+      void bar.offsetWidth;
+      bar.classList.add('is-run');
+    }
+    layer.hidden = false;
+    var left = GUIDE_SECONDS;
+    function paint() {
+      if (count) count.textContent = left + ' 秒后' + opts.action;
+    }
+    paint();
+    clearGuideTimer();
+    guideTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        clearGuideTimer();
+        hideBridge();
+        if (opts.onDone) opts.onDone();
+        return;
+      }
+      paint();
+    }, 1000);
+  }
+
+  function fillBill(pending) {
     var now = new Date();
     session.bill = pending;
     session.cutoff = formatNow(now);
@@ -853,6 +1056,55 @@
     session.subjectKey = '';
     session.lineId = '';
     session.page = 1;
+  }
+
+  function open(opts) {
+    opts = opts || {};
+    session.onPass = opts.onPass || null;
+    session.onCancel = opts.onCancel || null;
+    session.manual = !!opts.manual;
+    session.stay = !!opts.stay;
+    session.guide = !!opts.guide && !session.manual;
+    session.openedKey = '';
+    clearGuideTimer();
+    hideBridge();
+    var hold = pendingHold();
+    if (!hold.lines.length) {
+      if (session.manual) {
+        window.alert('上一周期到现在没有待确认的账');
+        if (session.onCancel) session.onCancel();
+        return;
+      }
+      if (session.onPass) session.onPass();
+      return;
+    }
+    if (hold.confirmed) {
+      if (session.manual) {
+        window.alert('这张对账单今天已经确认过了');
+        if (session.onCancel) session.onCancel();
+        return;
+      }
+      if (session.onPass) session.onPass();
+      return;
+    }
+    /* 同一张单、同一范围、同一金额，当天不再弹出两次提示。未确认的金额仍冻结。 */
+    if (!session.manual && hold.prompted) {
+      if (session.onPass) session.onPass();
+      return;
+    }
+    fillBill(hold.lines);
+    session.openedKey = hold.key;
+    if (session.guide) {
+      writeSeen({ day: todayStr(), key: hold.key, prompted: true, confirmed: false });
+      showBridge({
+        title: '还有对账单未确认',
+        text: '提现前需要先完成对账，即将进入对账单。',
+        action: '进入对账单',
+        done: false,
+        onDone: function () { show(); }
+      });
+      return;
+    }
     show();
   }
 
@@ -874,7 +1126,23 @@
   }
 
   function cancel() {
+    clearGuideTimer();
+    hideBridge();
     hide();
+    /* 取消不入账、不进对账记录。内容没变时记成今天已提示，避免再弹两次。 */
+    if (session.openedKey && session.bill && session.bill.length) {
+      var key = statementKey(session.bill.filter(isOnBill));
+      if (key === session.openedKey) {
+        var seen = readSeen();
+        var already = seen && seen.day === todayStr() && seen.key === key && seen.confirmed;
+        if (!already) {
+          writeSeen({ day: todayStr(), key: key, prompted: true, confirmed: false });
+        }
+      }
+    }
+    session.openedKey = '';
+    syncFreeze();
+    renderMine();
     if (session.onCancel) session.onCancel();
   }
 
@@ -911,6 +1179,7 @@
       var rec = saved.records[it.id];
       if (!rec || rec.status !== 'dispute') return;
       disputes.push({
+        lineId: it.id,
         subject: subjectKey(it),
         title: it.title,
         kind: it.kind,
@@ -947,7 +1216,8 @@
           paid: it.paid,
           channel: it.channel || '',
           settleTag: billState(it) === 'settled' ? '已结款' : '待结款',
-          time: it.time
+          time: it.time,
+          disputed: !!(saved.records[it.id] && saved.records[it.id].status === 'dispute')
         };
       }),
       disputes: disputes
@@ -971,8 +1241,22 @@
     }
     confirmRest();
     publishBill();
+    var key = statementKey(session.bill.filter(isOnBill));
+    writeSeen({ day: todayStr(), key: key, prompted: true, confirmed: true });
+    session.openedKey = '';
+    syncFreeze();
     renderMine();
     hide();
+    if (session.guide || session.stay) {
+      showBridge({
+        title: '对账单确认完毕，将返回提现页',
+        text: '',
+        action: '返回提现页',
+        done: true,
+        onDone: function () {}
+      });
+      return;
+    }
     if (session.onPass) session.onPass();
   }
 
@@ -1118,9 +1402,16 @@
     if (!host) return;
     var archive = window.StoreReconcileArchive;
     var bills = archive && typeof archive.visibleBills === 'function' ? archive.visibleBills() : [];
-    var note = loadStore().mode === 'none'
-      ? '当前没有待确认的对账单。点提现会直接进入支付密码。'
-      : '有一张待确认的对账单，含直播佣金、商城佣金、POS收入，以及退货退款的佣金回退和门店承担。';
+    bills = bills.filter(function (bill) { return bill && bill.confirmedAt; });
+    var hold = pendingHold();
+    var note = '当前没有待确认的对账单。';
+    if (hold.lines.length && hold.confirmed) {
+      note = '这张对账单今天已确认。同一张单当天不会再提示。';
+    } else if (hold.lines.length && hold.prompted) {
+      note = '这张对账单今天已提示过，未确认金额仍冻结。可点可提现下方的「去确认」继续。取消的单不在下面的列表里。';
+    } else if (hold.lines.length) {
+      note = '有未确认的对账单，金额已冻结。同一张单、同一范围、同一金额，当天点提现只提示一次。';
+    }
     var list = bills.slice(0, 3).map(function (bill) {
       var net = Number(bill.net) || 0;
       var sign = net < 0 ? '-' : '';
@@ -1152,7 +1443,7 @@
           '<option value="none">无需确认</option>' +
         '</select>' +
       '</label>' +
-      '<p class="ua-wd-rc-demo__hint">有待确认时，对账单带上直播佣金、商城佣金、POS收入，以及退货退款的佣金回退和门店承担。无需确认时，提现不再弹出对账单。</p>' +
+      '<p class="ua-wd-rc-demo__hint">有待确认时，未确认金额从可提现里冻结，确认后才解冻。同一张单、同一范围、同一金额，当天点提现只提示一次，也可点金额下方的「去确认」。取消不留下这张单，下一周期再生成。无需确认时，没有这笔待确认的账。</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="wdRcDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var select = $('wdRcDemoMode');
@@ -1166,6 +1457,7 @@
   }
 
   function bind() {
+    syncFreeze();
     renderMine();
     mountDemo();
     var back = $('wdRcBack');
@@ -1209,6 +1501,8 @@
     open: open,
     pendingCount: function () {
       return pendingItems().length;
-    }
+    },
+    holdState: pendingHold,
+    syncHold: syncFreeze
   };
 })(window);

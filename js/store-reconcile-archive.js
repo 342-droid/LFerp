@@ -10,9 +10,45 @@
 
   var STATUS_TEXT = {
     pending: '待处理',
+    negotiate: '待沟通',
+    await_store: '待门店确认',
+    closed: '已关闭',
     accepted: '已采纳',
     rejected: '已驳回'
   };
+
+  /** 扣款和收入能选的处理方式不同。协商不结案；其余给出结果，等门店确认关闭。 */
+  var HANDLE_METHODS = {
+    penalty: [
+      { id: 'compensate', label: '手动补款', talk: false, credit: 'full', release: true, hint: '扣款不成立。按这笔金额补进门店可提现。门店确认关闭后结案。' },
+      { id: 'refund_back', label: '资金原路退回', talk: false, credit: 'full', release: true, hint: '这笔是从余额扣出的，原路退回可提现。门店确认关闭后结案。' },
+      { id: 'keep', label: '维持原扣款', talk: false, credit: 'none', release: true, hint: '扣款成立，不补钱。门店确认关闭后结案。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。' }
+    ],
+    income: [
+      { id: 'keep', label: '维持原入账', talk: false, credit: 'none', release: true, hint: '收入成立。门店确认关闭后，冻结的可提现解冻。' },
+      { id: 'topup', label: '手动补差', talk: false, credit: 'input', release: true, hint: '收入少了。补差记入可提现。门店确认关闭后，原来冻住的金额一并解冻。' },
+      { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '这笔收入不入账。门店确认关闭后，冻结金额冲掉，不再回到可提现。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' }
+    ]
+  };
+
+  function methodsFor(item) {
+    return item && item.kind === 'penalty' ? HANDLE_METHODS.penalty : HANDLE_METHODS.income;
+  }
+
+  function methodOf(item, id) {
+    var list = methodsFor(item);
+    var found = null;
+    list.forEach(function (row) {
+      if (row.id === id) found = row;
+    });
+    return found;
+  }
+
+  function holdsFreeze(status) {
+    return status === 'pending' || status === 'negotiate' || status === 'await_store';
+  }
 
   function pad(n) {
     return n < 10 ? '0' + n : String(n);
@@ -49,11 +85,19 @@
     return String(text || '').slice(5, 16);
   }
 
-  /** 提现对账、对账记录、后台共用这一份汇总。本次确认金额 = 账期内待结款 + 已结款。 */
+  /**
+   * 提现对账、对账记录、后台共用这一份汇总。
+   * 本次确认金额 = 账期内待结款 + 已结款 − 收入异议。
+   * 扣款有异议时，确认金额不减这笔扣款。
+   */
   function statementFromLines(lines, cutoff, storedPeriod) {
     var map = {};
     var order = [];
     var start = '';
+    var disputeCount = 0;
+    var disputeAmount = 0;
+    var disputeIncome = 0;
+    var disputeDeduct = 0;
     (lines || []).forEach(function (line) {
       var key = line.subject || (line.kind === 'pos' ? 'POS收入' : (line.kind === 'commission' ? '直播佣金' : '佣金回退'));
       var tag = settleTagOf(line);
@@ -66,6 +110,12 @@
       map[id].amount = Math.round((map[id].amount + (Number(line.amount) || 0)) * 100) / 100;
       var time = String(line.time || '');
       if (time && (!start || time < start)) start = time;
+      if (!line.disputed) return;
+      var dAmt = Math.abs(Number(line.amount) || 0);
+      disputeCount += 1;
+      disputeAmount += dAmt;
+      if (line.kind === 'penalty') disputeDeduct += dAmt;
+      else disputeIncome += dAmt;
     });
     order.sort(function (a, b) {
       var ga = map[a];
@@ -130,8 +180,12 @@
       projects: projectOrder.map(function (key) { return projects[key]; }),
       confirmIncome: confirmIncome,
       confirmDeduct: confirmDeduct,
-      confirmNet: Math.round((confirmIncome - confirmDeduct) * 100) / 100,
+      confirmNet: Math.round((confirmIncome - confirmDeduct - disputeIncome) * 100) / 100,
       confirmCount: dueCount + settledCount,
+      disputeCount: disputeCount,
+      disputeAmount: Math.round(disputeAmount * 100) / 100,
+      disputeIncome: Math.round(disputeIncome * 100) / 100,
+      disputeDeduct: Math.round(disputeDeduct * 100) / 100,
       period: period
     };
   }
@@ -629,7 +683,8 @@
           paid: Math.round((Number(row.paid) || 0) * 100) / 100,
           channel: row.channel || '',
           settleTag: row.settleTag || '',
-          time: row.time || ''
+          time: row.time || '',
+          disputed: !!row.disputed
         };
       })
     });
@@ -643,6 +698,7 @@
         storeName: spec.storeName || '门店',
         subject: item.subject || '',
         title: item.title || '',
+        lineId: item.lineId || '',
         kind: item.kind || '',
         amount: Math.round((Number(item.amount) || 0) * 100) / 100,
         orderNo: item.orderNo || '',
@@ -668,12 +724,79 @@
       });
     });
     save(data);
+    syncDisputeFreeze();
     return { ok: true, billId: billId };
+  }
+
+  /**
+   * 收入异议在门店确认关闭前一直冻着。
+   * 待处理、待沟通、待门店确认都冻。门店关闭后才解冻。扣款异议不冻。
+   */
+  function pendingIncomeDisputeAmount() {
+    var data = load();
+    var pendingByLine = {};
+    var closed = {};
+    var orphan = 0;
+    (data.cases || []).forEach(function (item) {
+      var lineId = item.lineId || '';
+      var income = item.kind !== 'penalty';
+      var amt = Math.abs(Number(item.amount) || 0);
+      if (!lineId) {
+        if (income && holdsFreeze(item.status)) orphan += amt;
+        return;
+      }
+      if (income && holdsFreeze(item.status)) pendingByLine[lineId] = amt;
+      else closed[lineId] = true;
+    });
+    var sum = orphan;
+    Object.keys(pendingByLine).forEach(function (id) { sum += pendingByLine[id]; });
+    try {
+      var raw = localStorage.getItem('lf_store_wd_reconcile_v1');
+      var store = raw ? JSON.parse(raw) : null;
+      var records = store && store.records ? store.records : {};
+      Object.keys(records).forEach(function (id) {
+        var rec = records[id];
+        if (!rec || rec.status !== 'dispute' || rec.kind === 'penalty') return;
+        if (pendingByLine[id] || closed[id]) return;
+        sum += Math.abs(Number(rec.amount) || 0);
+      });
+    } catch (e) { /* 本地对账记录读不到时，只按已归档异议冻结 */ }
+    return Math.round(sum * 100) / 100;
+  }
+
+  function syncDisputeFreeze() {
+    var amount = pendingIncomeDisputeAmount();
+    var wallet = global.StoreWalletDemo;
+    if (wallet && typeof wallet.setDisputeFrozen === 'function') {
+      wallet.setDisputeFrozen(amount);
+      return amount;
+    }
+    try {
+      var key = 'lf_store_wallet_demo_v27';
+      var raw = localStorage.getItem(key);
+      if (!raw) return amount;
+      var saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.ledgers)) return amount;
+      saved.disputeFrozen = amount;
+      localStorage.setItem(key, JSON.stringify(saved));
+    } catch (e) { /* 钱包还没打开过时，下次进提现页会再对一次 */ }
+    return amount;
+  }
+
+  function adjustBalance(direction, amount, detail) {
+    var wallet = global.StoreWalletDemo;
+    if (!wallet || typeof wallet.applyManualAdjust !== 'function') {
+      return { ok: false, message: '钱包模块未加载，没法入账' };
+    }
+    return wallet.applyManualAdjust('余额账户', direction, amount, {
+      reason: '其他',
+      reasonDetail: String(detail || '').slice(0, 100),
+      operator: '财务 / caiwu'
+    });
   }
 
   function reviewCase(id, patch) {
     patch = patch || {};
-    var status = patch.status === 'rejected' ? 'rejected' : 'accepted';
     var result = String(patch.result || '').trim();
     var images = copyImages(patch.images);
     if (!result) return { ok: false, message: '请填写处理说明' };
@@ -683,15 +806,46 @@
       if (item.id === id) found = item;
     });
     if (!found) return { ok: false, message: '找不到这张异议' };
-    if (found.status !== 'pending') return { ok: false, message: '这张异议已处理，等门店回复后再处理' };
+    if (found.status === 'negotiate') return { ok: false, message: '已发给门店沟通，等门店回复后再处理' };
+    if (found.status !== 'pending') return { ok: false, message: '这张异议已处理，等门店回复或确认后再处理' };
+    var method = methodOf(found, patch.method);
+    if (!method) return { ok: false, message: '请选择处理方式' };
+    var lineAmount = Math.abs(Number(found.amount) || 0);
+    var creditAmount = 0;
+    if (method.credit === 'input') {
+      creditAmount = Math.round(Number(patch.amount) * 100) / 100;
+      if (!(creditAmount > 0)) return { ok: false, message: '请填写补差金额' };
+    } else if (method.credit === 'full') {
+      creditAmount = lineAmount;
+    }
+    var alreadyCredited = Number(found.creditedAmount) || 0;
+    if (method.credit === 'full' || method.credit === 'input') {
+      var delta = Math.round((creditAmount - alreadyCredited) * 100) / 100;
+      if (delta > 0.009) {
+        var pay = adjustBalance('增加', delta, method.label + ' ' + (found.billNo || '') + ' ' + (found.subject || ''));
+        if (!pay || !pay.ok) return { ok: false, message: (pay && pay.message) || '入账失败' };
+        found.creditedAmount = Math.round((alreadyCredited + delta) * 100) / 100;
+      }
+    }
     ensureThread(found);
     var now = formatNow();
     var reviewer = patch.reviewer || '财务 / caiwu';
+    var status = method.talk ? 'negotiate' : 'await_store';
+    found.handle = {
+      method: method.id,
+      methodLabel: method.label,
+      credit: method.credit,
+      amount: method.credit === 'writeoff' ? lineAmount : creditAmount,
+      release: !!method.release,
+      writtenOff: false
+    };
     found.thread.push({
       role: 'official',
       text: result,
       images: images,
       status: status,
+      method: method.id,
+      methodLabel: method.label,
       reviewer: reviewer,
       at: now
     });
@@ -701,6 +855,38 @@
     found.reviewer = reviewer;
     found.reviewedAt = now;
     save(data);
+    syncDisputeFreeze();
+    return { ok: true, item: found };
+  }
+
+  /** 门店确认平台的处理结果并关闭。收入异议在这里解冻；冲减的不再回到可提现。 */
+  function closeCase(id) {
+    var data = load();
+    var found = null;
+    data.cases.forEach(function (item) {
+      if (item.id === id) found = item;
+    });
+    if (!found) return { ok: false, message: '找不到这张异议' };
+    if (found.status !== 'await_store') return { ok: false, message: '平台还没给出可确认的处理结果' };
+    var handle = found.handle || {};
+    if (handle.credit === 'writeoff' && !handle.writtenOff) {
+      var pay = adjustBalance('减少', handle.amount, '冲减收入 ' + (found.billNo || '') + ' ' + (found.subject || ''));
+      if (!pay || !pay.ok) return { ok: false, message: (pay && pay.message) || '冲减失败' };
+      handle.writtenOff = true;
+      found.handle = handle;
+    }
+    ensureThread(found);
+    var now = formatNow();
+    var unfreeze = !!handle.release && found.kind !== 'penalty';
+    found.thread.push({
+      role: 'store',
+      text: unfreeze ? '已确认处理结果并关闭，冻结金额解冻' : '已确认处理结果并关闭',
+      at: now
+    });
+    found.status = 'closed';
+    found.closedAt = now;
+    save(data);
+    syncDisputeFreeze();
     return { ok: true, item: found };
   }
 
@@ -715,7 +901,10 @@
       if (item.id === id) found = item;
     });
     if (!found) return { ok: false, message: '找不到这张异议' };
-    if (found.status === 'pending') return { ok: false, message: '官方处理中，暂不能回复' };
+    if (found.status === 'pending') return { ok: false, message: '平台处理中，暂不能回复' };
+    if (found.status === 'closed' || found.status === 'accepted' || found.status === 'rejected') {
+      return { ok: false, message: '这张异议已关闭' };
+    }
     ensureThread(found);
     var now = formatNow();
     found.thread.push({
@@ -728,6 +917,7 @@
     found.text = text;
     found.images = images;
     save(data);
+    syncDisputeFreeze();
     return { ok: true, item: found };
   }
 
@@ -750,6 +940,11 @@
 
   global.StoreReconcileArchive = {
     STATUS_TEXT: STATUS_TEXT,
+    methodsFor: methodsFor,
+    closeCase: closeCase,
+    awaitingStoreCount: function () {
+      return listCases().filter(function (item) { return item.status === 'await_store'; }).length;
+    },
     listBills: listBills,
     listCases: listCases,
     casesOf: casesOf,
@@ -758,6 +953,7 @@
     linesOf: linesOf,
     periodOf: periodOf,
     statementOf: statementOf,
+    syncDisputeFreeze: syncDisputeFreeze,
     settleTagOf: settleTagOf,
     addConfirmedBill: addConfirmedBill,
     reviewCase: reviewCase,

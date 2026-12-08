@@ -35,6 +35,12 @@
     setText('swDepositWithdrawable', '0.00');
     setText('swAvailable', moneyPlain(snap.available));
     setText('swWithdrawable', moneyPlain(snap.withdrawable));
+    var freezeEl = document.getElementById('swDisputeFreeze');
+    var frozen = Number(snap.disputeFrozen || 0) + Number(snap.billFrozen || 0);
+    if (freezeEl) {
+      freezeEl.hidden = !(frozen > 0.001);
+      freezeEl.textContent = frozen > 0.001 ? '冻结 ' + moneyPlain(frozen) + ' 元，账单确认后可提现' : '';
+    }
     setText('swGoodsQuota', moneyPlain(snap.goodsQuota));
     setText('swInTransit', moneyPlain(snap.inTransit != null ? snap.inTransit : snap.pending));
     var gap = Number(snap.depositGap || 0);
@@ -687,6 +693,7 @@
         points: [
           '货款：不可提现，仅用于门店进货支付。',
           '可提款：当前可发起提现的资金，入账即可提（不含货款、不含在途）。',
+          '对账里有异议的收入会从可提现中冻结，异议处理完毕后解冻。扣款异议不冻结。',
           '在途：已发起提现、待 T+1 到账的资金，不可再次提现，也不可用于进货。',
           '进货支付 / 售后·责任类扣款（余额账户付款）/ 佣金回退等：不扣货款与在途，可扣 = 可提款'
         ]
