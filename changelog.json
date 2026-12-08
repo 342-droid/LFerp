@@ -1,7 +1,116 @@
 {
-  "latestSha": "f5a7a33b48428e81169f2b152929c3195be08774",
-  "total": 815,
+  "latestSha": "2303c134db6ab8a7a30cda31168683393544d93a",
+  "total": 816,
   "days": [
+    {
+      "date": "2026-12-08",
+      "items": [
+        {
+          "sha": "2303c13",
+          "type": "fix",
+          "text": "停用审核改名并恢复演示申请，仓库停用不再校验供应商关联",
+          "author": "u ｌ",
+          "time": "15:16",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "停用审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "text": "菜单与页面标题改为「停用审核」；去掉「申请操作」筛选；演示申请恢复为可验证初始数据"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "停用预检与引用清单不再展示供应商关联仓库的阻断提示"
+            },
+            {
+              "file": null,
+              "text": "940 需求文档同步去掉供应商入库仓引用说明；补充知页 921 同步清单"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-07",
       "items": [
@@ -50,7 +159,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -290,7 +399,7 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "申请列表与详情统一按停用展示，启用分支已移除"
+              "text": "启停用审核: 申请列表与详情统一按停用展示，启用分支已移除"
             },
             {
               "file": null,
@@ -343,7 +452,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -780,7 +889,11 @@
           "notes": [
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "主体停用申请详情不再展示合同清单，停用不执行合同处置；启用申请类型已移除"
+              "text": "启停用审核: 主体停用申请详情不再展示合同清单，停用不执行合同处置"
+            },
+            {
+              "file": null,
+              "text": "启用申请类型已移除"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -1047,7 +1160,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_bd_stores.html",
@@ -1170,7 +1283,7 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "系统默认门店的停用拦截口径与门店档案统一"
+              "text": "启停用审核: 系统默认门店的停用拦截口径与门店档案统一"
             },
             {
               "file": null,
@@ -1213,7 +1326,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -1224,7 +1337,7 @@
           "notes": [
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "合同执行结果表的合同任务列与上方合同清单一致，显示任务编号链接并在下方给出合同名称，表头统一为「合同任务／名称」"
+              "text": "启停用审核: 合同执行结果表的合同任务列与上方合同清单一致，显示任务编号链接并在下方给出合同名称，表头统一为「合同任务／名称」"
             }
           ]
         },
@@ -1273,7 +1386,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -1395,7 +1508,11 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "审核详情合同表「申请时状态」按提交时快照展示，已完成合同显示「已完成」，审核通过后不再误标「较申请时变化」；解除协议说明改为按合同管理的作废流程描述"
+              "text": "启停用审核: 审核详情合同表「申请时状态」按提交时快照展示，已完成合同显示「已完成」，审核通过后不再误标「较申请时变化」"
+            },
+            {
+              "file": null,
+              "text": "解除协议说明改为按合同管理的作废流程描述"
             },
             {
               "file": "MDM/mdm_archive_store.html",
@@ -3215,7 +3332,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -3286,7 +3403,11 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "修复通过结果被覆盖，并补充列表示例；恢复合同预览与停用处置"
+              "text": "启停用审核: 修复通过结果被覆盖，并补充列表示例"
+            },
+            {
+              "file": null,
+              "text": "恢复合同预览与停用处置"
             },
             {
               "file": null,
@@ -3329,7 +3450,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -3340,7 +3461,15 @@
           "notes": [
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "审核通过不再被档案页写回冲掉；列表补充待审、驳回、执行失败、已生效等示例单；通过后给出结果提示"
+              "text": "启停用审核: 审核通过不再被档案页写回冲掉"
+            },
+            {
+              "file": null,
+              "text": "列表补充待审、驳回、执行失败、已生效等示例单"
+            },
+            {
+              "file": null,
+              "text": "通过后给出结果提示"
             },
             {
               "file": null,
@@ -3701,7 +3830,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -3957,7 +4086,11 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "合同预览与停用撤销／作废处置恢复；提交留存预检快照"
+              "text": "启停用审核: 合同预览与停用撤销／作废处置恢复"
+            },
+            {
+              "file": null,
+              "text": "提交留存预检快照"
             },
             {
               "file": "user-app/h5/store-recharge.html",
@@ -4481,7 +4614,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -5737,7 +5870,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -5837,7 +5970,7 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "监听档案停用存储变更并刷新列表与详情"
+              "text": "启停用审核: 监听档案停用存储变更并刷新列表与详情"
             },
             {
               "file": "MDM/mdm_bd_stores.html",
@@ -6021,7 +6154,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -6704,7 +6837,11 @@
             },
             {
               "file": "MDM/mdm_audit_enable_disable.html",
-              "text": "新增审核列表，详情可核对合同撤销或作废后再通过、驳回；执行失败可重试，驳回原因必填"
+              "text": "启停用审核: 新增审核列表，详情可核对合同撤销或作废后再通过、驳回"
+            },
+            {
+              "file": null,
+              "text": "执行失败可重试，驳回原因必填"
             },
             {
               "file": "MDM/mdm_bd_stores.html",
@@ -6829,7 +6966,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -8178,7 +8315,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -10365,7 +10502,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -18302,7 +18439,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -23874,7 +24011,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -25209,7 +25346,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -26066,7 +26203,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -28908,7 +29045,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -33959,7 +34096,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -34846,7 +34983,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -35871,7 +36008,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -50296,7 +50433,7 @@
             {
               "file": "MDM/mdm_audit_enable_disable.html",
               "module": "冷丰ERP",
-              "title": "启停用审核"
+              "title": "停用审核"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
