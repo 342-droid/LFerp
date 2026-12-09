@@ -220,6 +220,45 @@
     "status": "diff",
     "date": "2026-12-02"
   },
+  "04dfe45|MDM/mdm_settle_purchase_invoice.html": {
+    "before": "changelog-assets/04dfe45/MDM__mdm_settle_purchase_invoice.html.before.jpg",
+    "after": "changelog-assets/04dfe45/MDM__mdm_settle_purchase_invoice.html.after.jpg",
+    "regions": 15,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/invoice-apply.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/invoice-manage.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/invoice-profile.html": {
+    "before": "changelog-assets/04dfe45/store-app__h5__invoice-profile.html.before.jpg",
+    "after": "changelog-assets/04dfe45/store-app__h5__invoice-profile.html.after.jpg",
+    "regions": 27,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "04dfe45|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
   "0ac47c3|MDM/mdm_aftersale_reconcile.html": {
     "before": "changelog-assets/0ac47c3/MDM__mdm_aftersale_reconcile.html.before.jpg",
     "after": "changelog-assets/0ac47c3/MDM__mdm_aftersale_reconcile.html.after.jpg",
@@ -5674,6 +5713,13 @@
     "regions": 7,
     "status": "diff",
     "date": "2026-11-27"
+  },
+  "486807c|MDM/mdm_settle_purchase_invoice.html": {
+    "before": "changelog-assets/486807c/MDM__mdm_settle_purchase_invoice.html.before.jpg",
+    "after": "changelog-assets/486807c/MDM__mdm_settle_purchase_invoice.html.after.jpg",
+    "regions": 12,
+    "status": "diff",
+    "date": "2026-12-09"
   },
   "4b703e1|MDM/mdm_archive_carrier.html": {
     "regions": 0,

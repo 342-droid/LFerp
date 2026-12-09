@@ -1,10 +1,30 @@
 {
-  "latestSha": "0ac47c367d4a109b62d09b97855657c441cc8ee8",
-  "total": 823,
+  "latestSha": "486807c1e38e296f6faf1d327aa846a9f8303304",
+  "total": 825,
   "days": [
     {
       "date": "2026-12-09",
       "items": [
+        {
+          "sha": "486807c",
+          "type": "feat",
+          "text": "代采开票订单号改为打开代采订单详情",
+          "author": "u ｌ",
+          "time": "22:06",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "text": "列表和详情里的订单号改为新开代采订单页并打开该单详情"
+            }
+          ]
+        },
         {
           "sha": "0ac47c3",
           "type": "feat",
@@ -104,6 +124,72 @@
             {
               "file": "RBT/rbt_h5_store.html",
               "text": "需求详情里的补缴凭证改为确认发货完成、进入门店付款中或已完成后再显示"
+            }
+          ]
+        },
+        {
+          "sha": "04dfe45",
+          "type": "feat",
+          "text": "代采开票改为使用门店主体资料且线上不可修改",
+          "author": "u ｌ",
+          "time": "17:30",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "text": "开票资料只读带出本店主体，提交时写入申请，不再每次填写"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "text": "去掉添加和编辑，打开后回到申请页"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "text": "去掉联系对接BD修改开票资料"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "text": "开票中的申请统一展示门店主体开票资料"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "text": "去掉修改开票资料，详情只读展示提交时的主体资料"
             }
           ]
         },
