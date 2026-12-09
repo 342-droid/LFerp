@@ -1,10 +1,63 @@
 {
-  "latestSha": "30c25529d5bfdee04b6d776e6eb4720a4fb5f6d0",
-  "total": 818,
+  "latestSha": "d9add9633a2c9aaa39bd005c955fb90ed824e69d",
+  "total": 819,
   "days": [
     {
       "date": "2026-12-09",
       "items": [
+        {
+          "sha": "d9add96",
+          "type": "feat",
+          "text": "提现页去掉对账单列表，并缩短对账单说明",
+          "author": "sisi",
+          "time": "12:07",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "对账异议"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "去掉页面下方的对账单列表；「去确认」改到「冻结¥金额，账单确认后可提现」整句后面；对账单说明缩短，异议笔数和金额改为浅色卡片，并去掉底部操作提示"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "对账单说明与提现页对齐，异议信息改为浅色卡片"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "对账单说明与门店端对齐，异议明细和异议金额改为浅色卡片"
+            }
+          ]
+        },
         {
           "sha": "30c2552",
           "type": "feat",

@@ -11490,6 +11490,38 @@
     "status": "diff",
     "date": "2026-11-26"
   },
+  "d9add96|MDM/mdm_aftersale_reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "d9add96|user-app/h5/store-bind-card.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "d9add96|user-app/h5/store-recharge.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "d9add96|user-app/h5/store-reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "d9add96|user-app/h5/store-withdraw-records.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "d9add96|user-app/h5/store-withdraw.html": {
+    "before": "changelog-assets/d9add96/user-app__h5__store-withdraw.html.before.jpg",
+    "after": "changelog-assets/d9add96/user-app__h5__store-withdraw.html.after.jpg",
+    "regions": 6,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
   "df5a619|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,
     "status": "diff",
