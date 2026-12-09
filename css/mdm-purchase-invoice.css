@@ -1,0 +1,320 @@
+/* 进货开票管理：沿用售后列表的筛选、表格和分页，补抽屉与上传区 */
+.pi-pc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pi-pc-table-wrap {
+  overflow: auto;
+}
+
+.pi-pc-table {
+  min-width: 1480px;
+}
+
+.pi-pc-table .col-check {
+  width: 42px;
+  text-align: center;
+}
+
+.pi-pc-table .col-amt {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pi-pc-link {
+  color: var(--color-primary, #ff7019);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.pi-pc-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.pi-badge {
+  display: inline-block;
+  min-width: 52px;
+  padding: 0 6px;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.pi-badge--ing {
+  color: #e56516;
+  background: #fff4ec;
+}
+
+.pi-badge--done {
+  color: #1aae39;
+  background: #f0faf3;
+}
+
+.pi-badge--item {
+  color: #606266;
+  background: #f4f4f5;
+}
+
+.erp-modal-backdrop[hidden],
+.pi-drawer-mask[hidden] {
+  display: none !important;
+}
+
+.pi-drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.erp-modal-backdrop {
+  z-index: 5200;
+}
+
+#piConfirm {
+  z-index: 5400;
+}
+
+.pi-edit-form .aftersale-refund-form-item {
+  grid-template-columns: 112px minmax(0, 1fr);
+  margin-bottom: 14px;
+}
+
+.pi-edit-form .aftersale-refund-form-item__label {
+  white-space: nowrap;
+}
+
+.pi-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(760px, 100vw);
+  height: 100%;
+  background: #f5f7fa;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.pi-drawer__hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #ebeef5;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pi-drawer__hd button {
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: #909399;
+}
+
+.pi-drawer__bd {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+
+.pi-block {
+  margin-bottom: 12px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 14px 4px;
+}
+
+.pi-block h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: #303133;
+}
+
+.pi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.pi-grid__row {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pi-grid__row span {
+  width: 108px;
+  flex-shrink: 0;
+  color: #909399;
+  text-align: right;
+}
+
+.pi-grid__row b {
+  color: #303133;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.pi-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #f2f3f5;
+  font-size: 13px;
+}
+
+.pi-line:first-of-type {
+  border-top: 0;
+}
+
+.pi-drop {
+  margin-top: 8px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 8px;
+  background: #fafafa;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #909399;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  padding: 16px;
+}
+
+.pi-drop.is-over {
+  border-color: #ff7019;
+  background: #fff7f0;
+  color: #e56516;
+}
+
+.pi-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f5f7fa;
+  font-size: 13px;
+}
+
+.pi-file button {
+  border: 0;
+  background: none;
+  color: #f56c6c;
+  cursor: pointer;
+}
+
+.pi-kv-plain {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 6px 8px;
+  font-size: 13px;
+}
+
+.pi-kv-plain span {
+  color: #909399;
+  text-align: right;
+}
+
+.pi-rule {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff7f0;
+  color: #606266;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pi-import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.pi-import-table th,
+.pi-import-table td {
+  border-bottom: 1px solid #ebeef5;
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pi-import-table th {
+  background: #f5f7fa;
+  color: #909399;
+  font-weight: 500;
+}
+
+.pi-result-ok { color: #1aae39; }
+.pi-result-fail { color: #f56c6c; }
+.pi-result-skip { color: #e6a23c; }
+
+.pi-summary {
+  margin: 10px 0;
+  font-size: 13px;
+  color: #303133;
+}
+
+.pi-form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.pi-form-grid label {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #606266;
+}
+
+.pi-form-grid label i {
+  color: #f56c6c;
+  font-style: normal;
+  margin-right: 2px;
+}
+
+.pi-form-grid input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.pi-preview {
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #303133;
+}
+
+.erp-modal--wide {
+  max-width: 920px;
+}

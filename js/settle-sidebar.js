@@ -23,11 +23,15 @@
         return;
     }
     if (!names[view]) view = 'summary';
+    var onInvoice = currentPage === 'mdm_settle_purchase_invoice';
     var items = Object.keys(names).map(function (key) {
-        return '<li class="menu-item"><a class="menu-link' + (view === key ? ' active' : '') +
+        return '<li class="menu-item"><a class="menu-link' + (!onInvoice && view === key ? ' active' : '') +
             '" href="' + wp.page('mdm_settle_index.html') + '?view=' + key + '">' +
             '<span>' + names[key] + '</span></a></li>';
     }).join('');
+    items += '<li class="menu-item"><a class="menu-link' + (onInvoice ? ' active' : '') +
+        '" href="' + wp.page('mdm_settle_purchase_invoice.html') + '">' +
+        '<span>进货开票管理</span></a></li>';
     var host = document.getElementById('sidebar-container');
     if (!host) return;
     /* 平台/供应商视角改由版头组织切换，侧栏不再放门户互跳入口 */

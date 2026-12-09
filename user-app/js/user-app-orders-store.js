@@ -227,11 +227,14 @@
       asType: order.asType || '',
       asStage: order.asStage || '',
       asFilter: order.asFilter || '',
-      asLabel: order.asLabel || ''
+      asLabel: order.asLabel || '',
+      /* 进货开票演示单：不进入代采订单镜像，避免冲掉真实订单列表 */
+      invoiceDemo: !!order.invoiceDemo
     };
   }
 
   function publishMdmMirror(order) {
+    if (order && order.invoiceDemo) return;
     try {
       var raw = global.localStorage.getItem(MDM_MIRROR_KEY);
       var list = raw ? JSON.parse(raw) : [];

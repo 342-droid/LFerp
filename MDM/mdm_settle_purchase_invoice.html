@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>冷丰结算 - 进货开票管理</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+  <link rel="stylesheet" href="../css/lf-aftersale.css?v=20261124-retry-confirm">
+  <link rel="stylesheet" href="../css/mdm-purchase-invoice.css?v=20261209-pi3">
+</head>
+<body>
+  <div id="sidebar-container"></div>
+  <script src="../js/path-prefix.js"></script>
+  <script src="../js/settle-sidebar.js?v=20261209-pi"></script>
+  <div id="header-container"></div>
+  <div class="container">
+    <main class="main-content">
+      <div class="content-header"><div class="content-title">财务 / 进货开票管理</div></div>
+      <div class="aftersale-page">
+        <div class="aftersale-page-body">
+          <section class="erp-page__card aftersale-filter-card">
+            <form class="aftersale-filter-form" id="piFilter" onsubmit="return false;">
+              <div class="aftersale-filter-grid">
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qSub">订单号</label>
+                  <input class="aftersale-filter-field__input" id="qSub" type="text" placeholder="请输入订单号" autocomplete="off">
+                </div>
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qStore">门店名称</label>
+                  <input class="aftersale-filter-field__input" id="qStore" type="text" placeholder="请输入门店名称" autocomplete="off">
+                </div>
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qSupplier">供应商名称</label>
+                  <input class="aftersale-filter-field__input" id="qSupplier" type="text" placeholder="请输入供应商名称" autocomplete="off">
+                </div>
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qTitle">发票抬头</label>
+                  <input class="aftersale-filter-field__input" id="qTitle" type="text" placeholder="请输入发票抬头" autocomplete="off">
+                </div>
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qKind">开票项目</label>
+                  <select class="aftersale-filter-field__select" id="qKind">
+                    <option value="">全部</option>
+                    <option value="goods">商品</option>
+                    <option value="freight">运费</option>
+                  </select>
+                </div>
+                <div class="aftersale-filter-field">
+                  <label class="aftersale-filter-field__label" for="qStatus">开票状态</label>
+                  <select class="aftersale-filter-field__select" id="qStatus">
+                    <option value="">全部</option>
+                    <option value="processing">开票中</option>
+                    <option value="invoiced">已开票</option>
+                  </select>
+                </div>
+                <div class="aftersale-filter-field" style="grid-column: span 2;">
+                  <label class="aftersale-filter-field__label">申请时间</label>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input class="aftersale-filter-field__input" id="qStart" type="date" aria-label="申请开始日期">
+                    <span style="color:#909399">至</span>
+                    <input class="aftersale-filter-field__input" id="qEnd" type="date" aria-label="申请结束日期">
+                  </div>
+                </div>
+                <div class="aftersale-filter-field aftersale-filter-field--btns">
+                  <span class="aftersale-filter-field__label" aria-hidden="true"></span>
+                  <div class="aftersale-filter-actions aftersale-filter-actions--inline">
+                    <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="qQuery">查询</button>
+                    <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" id="qReset">重置</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <section class="erp-page__card aftersale-table-card">
+            <div class="pi-pc-toolbar">
+              <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="btnExport">批量导出</button>
+              <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" id="btnImport">批量导入发票</button>
+            </div>
+            <div class="aftersale-table-wrap pi-pc-table-wrap">
+              <table class="aftersale-table pi-pc-table">
+                <thead>
+                  <tr>
+                    <th class="col-check"><input type="checkbox" id="piCheckAll" aria-label="全选当前页"></th>
+                    <th>订单号</th>
+                    <th>门店名称</th>
+                    <th>商品供应商</th>
+                    <th>开票项目</th>
+                    <th>开票金额</th>
+                    <th>发票抬头</th>
+                    <th>税号</th>
+                    <th>开票状态</th>
+                    <th>申请时间</th>
+                    <th>文件上传时间</th>
+                    <th class="aftersale-table__th aftersale-table__th--action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="piTbody"></tbody>
+              </table>
+            </div>
+            <div class="aftersale-empty" id="piEmpty" hidden>暂无开票明细</div>
+            <div class="aftersale-pagination" id="piPagination">
+              <span id="piTotal">共 0 条</span>
+              <div class="aftersale-pagination__right">
+                <select class="aftersale-pagination__size" id="piPageSize" aria-label="每页条数">
+                  <option value="20" selected>20条/页</option>
+                  <option value="50">50条/页</option>
+                  <option value="100">100条/页</option>
+                </select>
+                <div class="aftersale-pagination__pages" id="piPages"></div>
+                <div class="aftersale-pagination__jump">
+                  前往
+                  <input type="text" id="piJump" inputmode="numeric" aria-label="跳转页码" value="1">
+                  页
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="pi-drawer-mask" id="piDrawer" hidden>
+    <aside class="pi-drawer" role="dialog" aria-labelledby="piDrawerTitle">
+      <div class="pi-drawer__hd">
+        <span id="piDrawerTitle">开票详情</span>
+        <button type="button" id="piDrawerClose" aria-label="关闭">×</button>
+      </div>
+      <div class="pi-drawer__bd" id="piDrawerBody"></div>
+    </aside>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piUpload" hidden>
+    <div class="erp-modal" role="dialog" aria-labelledby="piUploadTitle">
+      <div class="erp-modal__header">
+        <h3 class="erp-modal__title" id="piUploadTitle">上传发票</h3>
+        <button type="button" class="erp-modal__header-btn" data-close="piUpload" aria-label="关闭">×</button>
+      </div>
+      <div class="erp-modal__body" id="piUploadBody"></div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-close="piUpload">取消</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piUploadOk">确认上传</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piReplace" hidden>
+    <div class="erp-modal" role="dialog" aria-labelledby="piReplaceTitle">
+      <div class="erp-modal__header">
+        <h3 class="erp-modal__title" id="piReplaceTitle">重新上传</h3>
+        <button type="button" class="erp-modal__header-btn" data-close="piReplace" aria-label="关闭">×</button>
+      </div>
+      <div class="erp-modal__body" id="piReplaceBody"></div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-close="piReplace">取消</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piReplaceOk">确认替换</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piImport" hidden>
+    <div class="erp-modal erp-modal--wide" role="dialog" aria-labelledby="piImportTitle">
+      <div class="erp-modal__header">
+        <h3 class="erp-modal__title" id="piImportTitle">批量导入发票</h3>
+        <button type="button" class="erp-modal__header-btn" data-close="piImport" aria-label="关闭">×</button>
+      </div>
+      <div class="erp-modal__body" id="piImportBody"></div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-close="piImport">关闭</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piImportOk">确认导入</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piEdit" hidden>
+    <div class="erp-modal" role="dialog" aria-labelledby="piEditTitle">
+      <div class="erp-modal__header">
+        <h3 class="erp-modal__title" id="piEditTitle">修改开票资料</h3>
+        <button type="button" class="erp-modal__header-btn" data-close="piEdit" aria-label="关闭">×</button>
+      </div>
+      <div class="erp-modal__body" id="piEditBody"></div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-close="piEdit">取消</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piEditOk">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piConfirm" hidden>
+    <div class="erp-modal erp-modal--confirm" role="dialog">
+      <div class="erp-modal__body">
+        <p class="erp-modal-confirm__msg" id="piConfirmText"></p>
+      </div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" id="piConfirmCancel">取消</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piConfirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="erp-modal-backdrop" id="piPreview" hidden>
+    <div class="erp-modal" role="dialog">
+      <div class="erp-modal__header">
+        <h3 class="erp-modal__title" id="piPreviewTitle">查看发票</h3>
+        <button type="button" class="erp-modal__header-btn" data-close="piPreview" aria-label="关闭">×</button>
+      </div>
+      <div class="erp-modal__body"><div class="pi-preview" id="piPreviewBody"></div></div>
+      <div class="erp-modal__footer">
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-close="piPreview">关闭</button>
+        <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="piPreviewDown">下载发票</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/common.js"></script>
+  <script src="../js/lf-purchase-invoice-store.js?v=20261209-pi3"></script>
+  <script src="../js/mdm-purchase-invoice.js?v=20261209-pi3"></script>
+</body>
+</html>

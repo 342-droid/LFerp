@@ -245,7 +245,7 @@
   var ME_ACTION_LABELS = {
     returns: '退款/售后',
     address: '地址管理',
-    invoice: '开发票',
+    invoice: '发票管理',
     bill: '账单',
     support: '联系客服',
     sales: '销售经理',
@@ -415,6 +415,10 @@
       window.location.href =
         'order-refund-address-book.html?addrFrom=profile&from=' +
         encodeURIComponent('restock.html?tab=me');
+      return;
+    }
+    if (action === 'invoice') {
+      window.location.href = '../../store-app/h5/invoice-manage.html';
       return;
     }
     window.alert(label + '（演示）');
