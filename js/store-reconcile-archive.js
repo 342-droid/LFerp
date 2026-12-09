@@ -10,26 +10,26 @@
 
   var STATUS_TEXT = {
     pending: '待处理',
-    negotiate: '待沟通',
     await_store: '待门店确认',
     closed: '已关闭',
-    accepted: '已采纳',
     rejected: '已驳回'
   };
 
-  /** 扣款和收入能选的处理方式不同。协商不结案；其余给出结果，等门店确认关闭。 */
+  /** 扣款和收入能选的处理方式不同。协商不结案；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
   var HANDLE_METHODS = {
     penalty: [
       { id: 'compensate', label: '手动补款', talk: false, credit: 'full', release: true, hint: '扣款不成立。按这笔金额补进门店可提现。门店确认关闭后结案。' },
       { id: 'refund_back', label: '资金原路退回', talk: false, credit: 'full', release: true, hint: '这笔是从余额扣出的，原路退回可提现。门店确认关闭后结案。' },
       { id: 'keep', label: '维持原扣款', talk: false, credit: 'none', release: true, hint: '扣款成立，不补钱。门店确认关闭后结案。' },
-      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。' }
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。' },
+      { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ],
     income: [
       { id: 'keep', label: '维持原入账', talk: false, credit: 'none', release: true, hint: '收入成立。门店确认关闭后，冻结的可提现解冻。' },
       { id: 'topup', label: '手动补差', talk: false, credit: 'input', release: true, hint: '收入少了。补差记入可提现。门店确认关闭后，原来冻住的金额一并解冻。' },
       { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '这笔收入不入账。门店确认关闭后，冻结金额冲掉，不再回到可提现。' },
-      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' }
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' },
+      { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ]
   };
 
@@ -46,8 +46,31 @@
     return found;
   }
 
+  /** 对外只认四个状态。协商仍记在待处理里，旧的已采纳并进已关闭。 */
+  function statusLabel(status) {
+    if (!status) return '';
+    if (status === 'negotiate') return STATUS_TEXT.pending;
+    if (status === 'accepted') return STATUS_TEXT.closed;
+    return STATUS_TEXT[status] || status;
+  }
+
+  function statusMatches(status, filter) {
+    if (!filter) return true;
+    if (filter === 'pending') return status === 'pending' || status === 'negotiate';
+    if (filter === 'closed') return status === 'closed' || status === 'accepted';
+    return status === filter;
+  }
+
   function holdsFreeze(status) {
     return status === 'pending' || status === 'negotiate' || status === 'await_store';
+  }
+
+  /** 收入异议在结案前一直冻着。「其他」只做图文说明，关闭后也不把冻结放回可提现。 */
+  function incomeStillHeld(item) {
+    if (!item || item.kind === 'penalty') return false;
+    if (holdsFreeze(item.status)) return true;
+    var handle = item.handle || {};
+    return handle.credit === 'note';
   }
 
   function pad(n) {
@@ -257,6 +280,171 @@
     return bill;
   }
 
+  /**
+   * 异议单样例覆盖门店能看到的状态：待平台处理、待确认、待处理（协商）、已关闭、已驳回。
+   * 都挂在扣款明细上，不额外冻结可提现。已有同号的不覆盖，避免把门店处理过的结果改回去。
+   */
+  function demoStatusCases() {
+    function img(title, line) {
+      return [{ name: title + '.jpg', url: shot(title, line) }];
+    }
+    function talk(text, at, images) {
+      return { role: 'store', text: text, images: images || [], at: at };
+    }
+    function official(text, at, status, method, methodLabel) {
+      return {
+        role: 'official',
+        text: text,
+        images: [],
+        status: status,
+        method: method,
+        methodLabel: methodLabel,
+        reviewer: '财务 / caiwu',
+        at: at
+      };
+    }
+    function row(spec) {
+      var images = spec.images || [];
+      var thread = [talk(spec.text, spec.createdAt, images)];
+      if (spec.result) thread.push(official(spec.result, spec.reviewedAt, spec.status, spec.method, spec.methodLabel));
+      return {
+        id: spec.id,
+        billId: spec.billId,
+        billNo: spec.billNo,
+        storeName: '悠悠生鲜超市',
+        subject: spec.subject,
+        title: spec.subject,
+        kind: 'penalty',
+        amount: 20,
+        orderNo: '',
+        lineNo: '',
+        text: spec.text,
+        images: images,
+        status: spec.status,
+        result: spec.result || '',
+        resultImages: [],
+        reviewer: spec.result ? '财务 / caiwu' : '',
+        reviewedAt: spec.reviewedAt || '',
+        createdAt: spec.createdAt,
+        handle: spec.handle ? JSON.parse(JSON.stringify(spec.handle)) : undefined,
+        thread: thread
+      };
+    }
+    var keep = { method: 'keep', methodLabel: '维持原扣款', credit: 'none', amount: 0, release: true, writtenOff: false };
+    var note = { method: 'other', methodLabel: '其他', credit: 'note', amount: 0, release: false, writtenOff: false };
+    var talkHandle = { method: 'negotiate', methodLabel: '与门店协商沟通', credit: 'none', amount: 0, release: false, writtenOff: false };
+    return [
+      row({
+        id: 'YY-DEMO-PENDING-1',
+        billId: 'BILL-SEED-03',
+        billNo: 'RC20261203091500',
+        subject: '佣金回退',
+        status: 'pending',
+        text: '这笔佣金回退和退款单金额对不上，请平台核对。',
+        images: img('退款单', '回退金额不一致'),
+        createdAt: '2026-12-09 16:20:00'
+      }),
+      row({
+        id: 'YY-DEMO-PENDING-2',
+        billId: 'BILL-SEED-02',
+        billNo: 'RC20261202114000',
+        subject: '门店承担',
+        status: 'pending',
+        text: '这笔门店承担不是我店责任，短少发生在仓配环节。',
+        images: img('收货照片', '到店已短少'),
+        createdAt: '2026-12-08 18:20:00'
+      }),
+      row({
+        id: 'YY-DEMO-CONFIRM-1',
+        billId: 'BILL-SEED-03',
+        billNo: 'RC20261203091500',
+        subject: '门店承担',
+        status: 'await_store',
+        text: '顾客退货原因不是门店造成的，这笔不该由门店承担。',
+        images: img('退货说明', '质量问题'),
+        result: '已核对退款单，扣款成立，维持原扣款。请确认后关闭。',
+        createdAt: '2026-12-09 15:10:00',
+        reviewedAt: '2026-12-09 17:06:00',
+        method: 'keep',
+        methodLabel: '维持原扣款',
+        handle: keep
+      }),
+      row({
+        id: 'YY-DEMO-CONFIRM-2',
+        billId: 'BILL-SEED-02',
+        billNo: 'RC20261202114000',
+        subject: '门店承担',
+        status: 'await_store',
+        text: '这笔承担金额和售后单不一致。',
+        result: '已和门店电话沟通，按线下处理。线上不补款、不冲减。请确认后关闭。',
+        createdAt: '2026-12-08 11:30:00',
+        reviewedAt: '2026-12-09 09:40:00',
+        method: 'other',
+        methodLabel: '其他',
+        handle: note
+      }),
+      row({
+        id: 'YY-DEMO-TALK-1',
+        billId: 'BILL-SEED-03',
+        billNo: 'RC20261203091500',
+        subject: '佣金回退',
+        status: 'negotiate',
+        text: '顾客只退了一件，回退佣金却按整单计算。',
+        images: img('订单明细', '只退 1 件'),
+        result: '请补充退货照片和与顾客的沟通记录，补充后再处理。',
+        createdAt: '2026-12-09 14:05:00',
+        reviewedAt: '2026-12-09 16:12:00',
+        method: 'negotiate',
+        methodLabel: '与门店协商沟通',
+        handle: talkHandle
+      }),
+      row({
+        id: 'YY-DEMO-TALK-2',
+        billId: 'BILL-SEED-02',
+        billNo: 'RC20261202114000',
+        subject: '佣金回退',
+        status: 'negotiate',
+        text: '退款完成后佣金没有按比例退回。',
+        result: '责任方还要和仓库核对，请说明当时的收货情况。',
+        createdAt: '2026-12-07 16:40:00',
+        reviewedAt: '2026-12-08 10:18:00',
+        method: 'negotiate',
+        methodLabel: '与门店协商沟通',
+        handle: talkHandle
+      }),
+      row({
+        id: 'YY-DEMO-REJECT-1',
+        billId: 'BILL-SEED-03',
+        billNo: 'RC20261203091500',
+        subject: '门店承担',
+        status: 'rejected',
+        text: '这笔门店承担和合同约定的比例不一致。',
+        images: img('合同比例', '约定 50%'),
+        result: '已核对售后单，扣款与退款一致，异议不成立。',
+        createdAt: '2026-12-06 09:15:00',
+        reviewedAt: '2026-12-06 15:20:00',
+        method: 'keep',
+        methodLabel: '维持原扣款',
+        handle: keep
+      })
+    ];
+  }
+
+  function ensureDemoCases(parsed) {
+    if (!parsed || !Array.isArray(parsed.cases)) return false;
+    var have = {};
+    parsed.cases.forEach(function (item) {
+      if (item && item.id) have[item.id] = true;
+    });
+    var changed = false;
+    demoStatusCases().forEach(function (item) {
+      if (have[item.id]) return;
+      parsed.cases.push(item);
+      changed = true;
+    });
+    return changed;
+  }
+
   function seed() {
     var bills = [
       fillSnapshot({
@@ -281,7 +469,7 @@
         confirmedAt: '2026-11-28 09:31:12'
       }, 1)
     ];
-    return {
+    var data = {
       seeded: true,
       bills: bills,
       cases: [
@@ -321,7 +509,7 @@
           images: [
             { name: '合同条款.jpg', url: shot('合同条款', '约定扣款 50 元') }
           ],
-          status: 'accepted',
+          status: 'closed',
           result: '已核对合同，本笔多扣 30 元，将在下一结算周期冲回。',
           resultImages: [
             { name: '合同核对.jpg', url: shot('合同核对', '多扣 30 元') }
@@ -332,6 +520,8 @@
         }
       ]
     };
+    ensureDemoCases(data);
+    return data;
   }
 
   function copyImages(list) {
@@ -356,7 +546,7 @@
         role: 'official',
         text: item.result,
         images: copyImages(item.resultImages),
-        status: item.status === 'rejected' ? 'rejected' : 'accepted',
+        status: item.status === 'rejected' ? 'rejected' : 'closed',
         reviewer: item.reviewer || '',
         at: item.reviewedAt || ''
       });
@@ -453,6 +643,7 @@
           changed = true;
         }
       });
+      if (ensureDemoCases(parsed)) changed = true;
       parsed.cases.forEach(function (item) {
         if (retargetCase(parsed, item)) changed = true;
         if (attachDemoOfficialImage(item)) changed = true;
@@ -460,6 +651,16 @@
           ensureThread(item);
           changed = true;
         }
+        if (item.status === 'accepted') {
+          item.status = 'closed';
+          changed = true;
+        }
+        (item.thread || []).forEach(function (msg) {
+          if (msg && msg.status === 'accepted') {
+            msg.status = 'closed';
+            changed = true;
+          }
+        });
       });
       if (changed) localStorage.setItem(KEY, JSON.stringify(parsed));
       return parsed;
@@ -730,7 +931,7 @@
 
   /**
    * 收入异议在门店确认关闭前一直冻着。
-   * 待处理、待沟通、待门店确认都冻。门店关闭后才解冻。扣款异议不冻。
+   * 待处理（含已发给门店沟通、还没回复的）、待门店确认都冻。门店关闭后，除「其他」外才解冻。「其他」只做图文说明，冻结继续留着。扣款异议不冻。已关闭、已驳回不冻。
    */
   function pendingIncomeDisputeAmount() {
     var data = load();
@@ -739,14 +940,14 @@
     var orphan = 0;
     (data.cases || []).forEach(function (item) {
       var lineId = item.lineId || '';
-      var income = item.kind !== 'penalty';
       var amt = Math.abs(Number(item.amount) || 0);
+      var held = incomeStillHeld(item);
       if (!lineId) {
-        if (income && holdsFreeze(item.status)) orphan += amt;
+        if (held) orphan += amt;
         return;
       }
-      if (income && holdsFreeze(item.status)) pendingByLine[lineId] = amt;
-      else closed[lineId] = true;
+      if (held) pendingByLine[lineId] = amt;
+      else if (item.kind !== 'penalty') closed[lineId] = true;
     });
     var sum = orphan;
     Object.keys(pendingByLine).forEach(function (id) { sum += pendingByLine[id]; });
@@ -878,9 +1079,12 @@
     ensureThread(found);
     var now = formatNow();
     var unfreeze = !!handle.release && found.kind !== 'penalty';
+    var noteOnly = handle.credit === 'note';
     found.thread.push({
       role: 'store',
-      text: unfreeze ? '已确认处理结果并关闭，冻结金额解冻' : '已确认处理结果并关闭',
+      text: unfreeze
+        ? '已确认处理结果并关闭，冻结金额解冻'
+        : (noteOnly ? '已确认处理结果并关闭。线上资金未变动。' : '已确认处理结果并关闭'),
       at: now
     });
     found.status = 'closed';
@@ -940,6 +1144,8 @@
 
   global.StoreReconcileArchive = {
     STATUS_TEXT: STATUS_TEXT,
+    statusLabel: statusLabel,
+    statusMatches: statusMatches,
     methodsFor: methodsFor,
     closeCase: closeCase,
     awaitingStoreCount: function () {

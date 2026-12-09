@@ -423,6 +423,18 @@
   padding-top: 8px;
 }
 
+.mdm-rc-after__act {
+  margin: 8px 0 16px;
+}
+
+.mdm-rc-review {
+  margin-top: 8px;
+}
+
+.mdm-rc-form-actions {
+  margin-top: 12px;
+}
+
 .mdm-rc-after h3 {
   margin: 0 0 12px;
   font-size: 15px;

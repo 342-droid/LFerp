@@ -50,6 +50,77 @@
   padding: 12px;
 }
 
+.ua-rc-tabs {
+  display: flex;
+  margin: -12px -12px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.ua-rc-tabs button {
+  position: relative;
+  flex: 1;
+  height: 44px;
+  border: 0;
+  background: #fff;
+  font-size: 15px;
+  color: #666;
+  cursor: pointer;
+}
+
+.ua-rc-tabs button.is-on {
+  color: #ff7019;
+  font-weight: 600;
+}
+
+.ua-rc-tabs button.is-on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28px;
+  height: 3px;
+  margin-left: -14px;
+  border-radius: 2px;
+  background: #ff7019;
+}
+
+.ua-rc-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+
+.ua-rc-filters button {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+}
+
+.ua-rc-filters button.is-on {
+  border-color: #ffd7b8;
+  background: #fff7f2;
+  color: #ff7019;
+}
+
+.ua-rc-case__bill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: #ff7019;
+  cursor: pointer;
+}
+
 .ua-rc-lead {
   margin: 0 0 10px;
   font-size: 12px;
@@ -58,10 +129,9 @@
 }
 
 .ua-rc-range {
-  margin-bottom: 12px;
-  padding: 14px;
-  background: #fff;
-  border-radius: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  background: transparent;
 }
 
 .ua-rc-range__row {
@@ -83,7 +153,7 @@
   color: #999;
 }
 
-.ua-rc-range__field input {
+.ua-rc-range__date {
   width: 100%;
   height: 36px;
   box-sizing: border-box;
@@ -91,9 +161,16 @@
   border: 1px solid #eee;
   border-radius: 6px;
   background: #f7f8fa;
-  font-size: 14px;
+  font-size: 13px;
   font-family: inherit;
   color: #222;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ua-rc-range__date.is-open {
+  border-color: #ff7a00;
+  background: #fff;
 }
 
 .ua-rc-range__sep {
@@ -104,22 +181,14 @@
   color: #999;
 }
 
-.ua-rc-range__hint,
 .ua-rc-range__err {
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.5;
-}
-
-.ua-rc-range__hint {
-  color: #888;
-}
-
-.ua-rc-range__err {
   color: #e54d42;
 }
 
-.ua-rc-range button {
+.ua-rc-range button[data-rc-range-query] {
   width: 100%;
   height: 36px;
   margin-top: 10px;
@@ -129,6 +198,112 @@
   color: #fff;
   font-size: 14px;
   cursor: pointer;
+}
+
+.ua-rc-cal {
+  margin-top: 10px;
+  padding: 8px 4px 4px;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.ua-rc-cal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.ua-rc-cal__bar b {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222;
+}
+
+.ua-rc-cal__nav {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #666;
+  font-size: 18px;
+  line-height: 32px;
+  cursor: pointer;
+}
+
+.ua-rc-cal__week,
+.ua-rc-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.ua-rc-cal__week span {
+  font-size: 11px;
+  line-height: 24px;
+  color: #999;
+}
+
+.ua-rc-cal__pad {
+  height: 32px;
+}
+
+.ua-rc-cal__day {
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 13px;
+  color: #222;
+  cursor: pointer;
+}
+
+.ua-rc-cal__day:disabled {
+  color: #c0c4cc;
+  cursor: default;
+}
+
+.ua-rc-cal__day.is-on {
+  background: #ff7a00;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ua-rc-history {
+  padding: 14px;
+  background: #fff;
+  border-radius: 10px;
+}
+
+.ua-rc-history__title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #222;
+}
+
+.ua-rc-history__list {
+  border-top: 1px solid #f3f3f3;
+}
+
+.ua-rc-history .ua-rc-bill {
+  margin: 0;
+  padding: 12px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ua-rc-history .ua-rc-bill + .ua-rc-bill {
+  border-top: 1px solid #f3f3f3;
+}
+
+.ua-rc-history .ua-rc-bill:last-child {
+  padding-bottom: 0;
+}
+
+.ua-rc-history .ua-rc-empty {
+  padding: 28px 8px 8px;
 }
 
 .ua-rc-make {
