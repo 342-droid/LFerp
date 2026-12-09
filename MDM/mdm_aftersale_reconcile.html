@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-aftersale.css">
+    <link rel="stylesheet" href="../css/lf-aftersale.css?v=20261209-rc-bill">
     <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
-    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-bill-handle">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-rc-bill">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -30,25 +30,30 @@
 
                     <div data-rc-panel="bills">
                         <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。门店提出的异议，可在这张对账单里直接<strong>处理异议</strong>，也可以到<strong>异议处理</strong>里操作。</div>
-                        <div class="mdm-rc-stats" id="rcBillStats"></div>
-                        <section class="search-section">
-                            <form class="search-form" onsubmit="return false;">
-                                <div class="form-group">
-                                    <label>门店/单号:</label>
-                                    <div class="input-wrapper">
-                                        <input id="qBillKeyword" placeholder="门店、对账单号" autocomplete="off">
-                                        <span class="clear-btn">×</span>
+                        <section class="erp-page__card aftersale-filter-card">
+                            <form class="aftersale-filter-form" onsubmit="return false;">
+                                <div class="aftersale-filter-grid">
+                                    <div class="aftersale-filter-field">
+                                        <label class="aftersale-filter-field__label" for="qBillKeyword">门店/单号</label>
+                                        <input class="aftersale-filter-field__input" id="qBillKeyword" type="text" placeholder="门店、对账单号" autocomplete="off">
                                     </div>
                                 </div>
-                                <div class="form-actions">
-                                    <button type="button" class="btn btn-secondary" id="rcBillReset">重置</button>
-                                    <button type="button" class="btn btn-primary" id="rcBillQuery">查询</button>
+                                <div class="aftersale-filter-actions">
+                                    <button type="button" class="aftersale-filter-btn aftersale-filter-btn--primary" id="rcBillQuery">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                                        查询
+                                    </button>
+                                    <button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" id="rcBillReset">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M5 19a9 9 0 0014-7"/><path d="M19 5a9 9 0 00-14 7"/></svg>
+                                        重置
+                                    </button>
                                 </div>
                             </form>
                         </section>
-                        <section class="table-section">
-                            <div class="table-scroll-container">
-                                <table class="table">
+                        <section class="erp-page__card aftersale-table-card">
+                            <div class="mdm-rc-bill-summary" id="rcBillStats"></div>
+                            <div class="aftersale-table-wrap" id="rcBillWrap">
+                                <table class="aftersale-table">
                                     <thead>
                                         <tr>
                                             <th>门店</th>
@@ -58,12 +63,14 @@
                                             <th>笔数</th>
                                             <th>确认金额</th>
                                             <th>异议</th>
-                                            <th>操作</th>
+                                            <th class="aftersale-table__th aftersale-table__th--action">操作</th>
                                         </tr>
                                     </thead>
                                     <tbody id="rcBillBody"></tbody>
                                 </table>
                             </div>
+                            <div class="aftersale-empty" id="rcBillEmpty" hidden>暂无已确认的对账单</div>
+                            <div class="aftersale-pagination"><span id="rcBillTotal">共 0 条</span></div>
                         </section>
                     </div>
 
@@ -85,7 +92,6 @@
                                         <option value="pending">待处理</option>
                                         <option value="await_store">待门店确认</option>
                                         <option value="closed">已关闭</option>
-                                        <option value="rejected">已驳回</option>
                                     </select>
                                 </div>
                                 <div class="form-actions">
@@ -136,7 +142,7 @@
     </div>
 
     <script src="../js/common.js"></script>
-    <script src="../js/store-wallet-demo.js?v=20261209-handle"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261209-democases"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-status"></script>
+    <script src="../js/store-wallet-demo.js?v=20261209-dispute-ledger"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261209-dispute-ledger"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-rc-bill"></script>
 </html>
