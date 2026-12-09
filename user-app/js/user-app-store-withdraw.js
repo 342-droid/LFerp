@@ -142,12 +142,10 @@
       if (!show) {
         freezeEl.innerHTML = '';
       } else {
-        var html = '冻结¥' + moneyPlain(total);
+        var html = '冻结¥' + moneyPlain(total) + '，账单确认后可提现';
         if (canConfirm) {
           html += '<button type="button" class="ua-wd-amount__confirm" id="wdFreezeConfirm">去确认</button>';
-        }
-        html += '，账单确认后可提现';
-        if (!canConfirm && dispute > 0.001) {
+        } else if (dispute > 0.001) {
           html += '<a href="' + reconcileHref() + '">去对账记录</a>';
         }
         freezeEl.innerHTML = html;

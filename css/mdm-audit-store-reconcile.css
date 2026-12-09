@@ -326,23 +326,32 @@
 
 .mdm-rc-paper__dispute {
   display: flex;
-  gap: 32px;
-  margin: -8px 0 12px;
+  gap: 12px;
+  margin: 12px 0 0;
   font-size: 13px;
 }
 
 .mdm-rc-paper__dispute p {
+  flex: 0 0 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f0e6dc;
+  border-radius: 6px;
+  background: #faf7f5;
 }
 
 .mdm-rc-paper__dispute span {
-  margin-right: 8px;
   color: #888;
+  font-size: 12px;
 }
 
 .mdm-rc-paper__dispute b {
-  color: #c2410c;
-  font-weight: 700;
+  color: #9a4d2a;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .mdm-rc-paper__line {

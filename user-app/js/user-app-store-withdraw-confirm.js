@@ -12,7 +12,7 @@
  * 收入异议，以及还没确认的对账单金额，都从可提现里冻结。确认对账单后，未确认的那部分才解冻。
  * 同一张单、同一范围、同一金额，当天点提现只提示一次：先提示几秒，再进入对账单。
  * 确认后提示「对账单确认完毕，将返回提现页」，几秒后回到提现页，不立刻进入支付密码。
- * 取消不生成对账单，也不出现在列表里。下一周期内容变了，或换了一天，再提示一次。
+ * 取消不生成对账单，也不出现在对账记录里。下一周期内容变了，或换了一天，再提示一次。
  * 当天已提示过的，用可提现下方的「去确认」继续对账。
  */
 (function (global) {
@@ -735,14 +735,10 @@
     var day = session.cutoff ? String(session.cutoff).slice(0, 10) : '';
     var ds = disputeSummary();
     var skipped = skippedCount();
-    var aside = '出结算单之后的账都在这张单上确认。本次确认金额为账期内待结款与已结款的合计。确认前，这笔金额在可提现中冻结。';
-    if (ds.count) {
-      aside += '已提出异议 ' + ds.count + ' 笔，金额 ' + moneyDoc(ds.amount) + '。';
-      if (ds.income) aside += '收入异议 ' + moneyDoc(ds.income) + ' 已从本次确认金额中扣除，并在可提现金额中冻结，处理完毕后解冻。';
-      if (ds.deduct) aside += '扣款异议 ' + moneyDoc(ds.deduct) + ' 不改变本次确认金额。';
-    }
-    var warn = '有问题的，点明细打开那一条写说明。待结算仍有售后，不在这张单上。';
-    if (skipped) warn += '已确认过的 ' + skipped + ' 笔不再出现。';
+    var aside = '本次确认金额为账期内待结款与已结款合计。确认前冻结，确认后可提现。';
+    if (ds.income) aside += '收入异议已从确认金额扣除并冻结，结案后解冻。';
+    if (ds.deduct) aside += '扣款异议不调整确认金额。';
+    var warn = skipped ? ('已确认过的 ' + skipped + ' 笔不再出现。') : '';
     var disputeBox = ds.count
       ? '<div class="ua-wd-ntc__dispute">' +
           '<p><span>异议明细</span><b>' + ds.count + ' 笔</b></p>' +
@@ -818,7 +814,7 @@
           '</tbody>' +
         '</table>' +
         '</div>' +
-        '<p class="ua-wd-ntc__warn">' + esc(warn) + '</p>' +
+        (warn ? '<p class="ua-wd-ntc__warn">' + esc(warn) + '</p>' : '') +
       '</article>'
     );
   }
@@ -1142,7 +1138,6 @@
     }
     session.openedKey = '';
     syncFreeze();
-    renderMine();
     if (session.onCancel) session.onCancel();
   }
 
@@ -1245,7 +1240,6 @@
     writeSeen({ day: todayStr(), key: key, prompted: true, confirmed: true });
     session.openedKey = '';
     syncFreeze();
-    renderMine();
     hide();
     if (session.guide || session.stay) {
       showBridge({
@@ -1389,46 +1383,6 @@
     });
   }
 
-  function billsHref(billId) {
-    var params = new URLSearchParams(window.location.search);
-    var from = params.get('from') || 'store-app';
-    var href = 'store-reconcile.html?from=' + encodeURIComponent(from) + '&return=withdraw';
-    if (billId) href += '&bill=' + encodeURIComponent(billId);
-    return href;
-  }
-
-  function renderMine() {
-    var host = document.getElementById('wdBills');
-    if (!host) return;
-    var archive = window.StoreReconcileArchive;
-    var bills = archive && typeof archive.visibleBills === 'function' ? archive.visibleBills() : [];
-    bills = bills.filter(function (bill) { return bill && bill.confirmedAt; });
-    var hold = pendingHold();
-    var note = '当前没有待确认的对账单。';
-    if (hold.lines.length && hold.confirmed) {
-      note = '这张对账单今天已确认。同一张单当天不会再提示。';
-    } else if (hold.lines.length && hold.prompted) {
-      note = '这张对账单今天已提示过，未确认金额仍冻结。可点可提现下方的「去确认」继续。取消的单不在下面的列表里。';
-    } else if (hold.lines.length) {
-      note = '有未确认的对账单，金额已冻结。同一张单、同一范围、同一金额，当天点提现只提示一次。';
-    }
-    var list = bills.slice(0, 3).map(function (bill) {
-      var net = Number(bill.net) || 0;
-      var sign = net < 0 ? '-' : '';
-      return (
-        '<a class="ua-wd-bills__item" href="' + billsHref(bill.id) + '">' +
-          '<span><b>' + esc(bill.billNo) + '</b><em>已确认 · ' + esc(bill.confirmedAt) + '</em></span>' +
-          '<strong>' + sign + '¥' + money(Math.abs(net)) + '</strong>' +
-        '</a>'
-      );
-    }).join('');
-    if (!list) list = '<p class="ua-wd-bills__empty">确认后的对账单会出现在这里。</p>';
-    host.innerHTML =
-      '<div class="ua-wd-bills__head"><span>对账单</span><a href="' + billsHref('') + '">对账记录</a></div>' +
-      '<p class="ua-wd-bills__note">' + esc(note) + '</p>' +
-      list;
-  }
-
   function mountDemo() {
     if (document.getElementById('wdRcDemo')) return;
     var store = loadStore();
@@ -1458,7 +1412,6 @@
 
   function bind() {
     syncFreeze();
-    renderMine();
     mountDemo();
     var back = $('wdRcBack');
     if (back) back.addEventListener('click', onBack);
