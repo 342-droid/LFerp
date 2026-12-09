@@ -117,8 +117,7 @@
       var checked = selected[row.line.id] ? ' checked' : '';
       return '<tr>' +
         '<td class="col-check"><input type="checkbox" data-check="' + esc(row.line.id) + '"' + checked + '></td>' +
-        '<td><a class="pi-pc-link" target="_blank" href="../store-app/h5/restock-order-detail.html?orderNo=' +
-        encodeURIComponent(row.app.subOrderNo) + '&status=completed">' + esc(row.app.subOrderNo) + '</a></td>' +
+        '<td>' + proxyOrderLink(row.app.subOrderNo) + '</td>' +
         '<td>' + esc(row.app.storeName) + '</td>' +
         '<td>' + esc(row.app.supplierName) + '</td>' +
         '<td><span class="pi-badge pi-badge--item">' + esc(PI.kindLabel(row.line.kind)) + '</span></td>' +
@@ -264,6 +263,11 @@
     return '<div class="pi-grid__row"><span>' + esc(label) + '</span><b>' + esc(value || '—') + '</b></div>';
   }
 
+  function proxyOrderLink(sub) {
+    return '<a class="pi-pc-link" target="_blank" href="mdm_order_proxy.html?orderId=' +
+      encodeURIComponent(sub) + '">' + esc(sub) + '</a>';
+  }
+
   function openDetail(sub) {
     var app = PI.get(sub);
     if (!app) return;
@@ -281,7 +285,8 @@
     }).join('');
     document.getElementById('piDrawerBody').innerHTML =
       '<section class="pi-block"><h3>基础信息</h3><div class="pi-grid">' +
-      kv('订单号', app.subOrderNo) + kv('门店名称', app.storeName) +
+      '<div class="pi-grid__row"><span>订单号</span><b>' + proxyOrderLink(app.subOrderNo) + '</b></div>' +
+      kv('门店名称', app.storeName) +
       kv('商品供应商', app.supplierName) + kv('对接BD', (app.bdName || '') + (app.bdPhone ? ' ' + app.bdPhone : '')) +
       kv('申请时间', app.appliedAt) + kv('整体开票状态', PI.statusLabel(PI.overall(app))) +
       '</div></section>' +
