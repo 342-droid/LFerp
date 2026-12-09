@@ -9958,6 +9958,112 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "9d69a3e|MDM/mdm_settle_index.html": {
+    "before": "changelog-assets/9d69a3e/MDM__mdm_settle_index.html.before.jpg",
+    "after": "changelog-assets/9d69a3e/MDM__mdm_settle_index.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|MDM/mdm_settle_purchase_invoice.html": {
+    "before": "changelog-assets/9d69a3e/MDM__mdm_settle_purchase_invoice.html.before.jpg",
+    "after": "changelog-assets/9d69a3e/MDM__mdm_settle_purchase_invoice.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/invoice-apply.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/invoice-manage.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/invoice-profile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/restock-aftersale-list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|store-app/h5/restock-refund-detail.html": {
+    "before": "changelog-assets/9d69a3e/store-app__h5__restock-refund-detail.html.before.jpg",
+    "after": "changelog-assets/9d69a3e/store-app__h5__restock-refund-detail.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/checkout.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/live-room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/newcomer-zone.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/order-aftersale-list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/order-confirm.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/order-detail-pickup.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/order-refund-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "9d69a3e|user-app/h5/points-order-confirm.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
   "9db3493|MDM/mdm_archive_store.html": {
     "regions": 0,
     "status": "diff",
@@ -10410,6 +10516,119 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-03"
+  },
+  "ac9e619|MDM/mdm_settle_index.html": {
+    "before": "changelog-assets/ac9e619/MDM__mdm_settle_index.html.before.jpg",
+    "after": "changelog-assets/ac9e619/MDM__mdm_settle_index.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|MDM/mdm_settle_purchase_invoice.html": {
+    "after": "changelog-assets/ac9e619/MDM__mdm_settle_purchase_invoice.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/invoice-apply.html": {
+    "after": "changelog-assets/ac9e619/store-app__h5__invoice-apply.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/invoice-detail.html": {
+    "after": "changelog-assets/ac9e619/store-app__h5__invoice-detail.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/invoice-manage.html": {
+    "after": "changelog-assets/ac9e619/store-app__h5__invoice-manage.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/invoice-profile.html": {
+    "after": "changelog-assets/ac9e619/store-app__h5__invoice-profile.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/restock-aftersale-list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/restock-orders.html": {
+    "before": "changelog-assets/ac9e619/store-app__h5__restock-orders.html.before.jpg",
+    "after": "changelog-assets/ac9e619/store-app__h5__restock-orders.html.after.jpg",
+    "regions": 15,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|store-app/h5/restock-refund-detail.html": {
+    "before": "changelog-assets/ac9e619/store-app__h5__restock-refund-detail.html.before.jpg",
+    "after": "changelog-assets/ac9e619/store-app__h5__restock-refund-detail.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/checkout.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/live-room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/newcomer-zone.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/order-aftersale-list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/order-confirm.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/order-detail-pickup.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/order-refund-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/orders.html": {
+    "before": "changelog-assets/ac9e619/user-app__h5__orders.html.before.jpg",
+    "after": "changelog-assets/ac9e619/user-app__h5__orders.html.after.jpg",
+    "regions": 15,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/points-order-confirm.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "ac9e619|user-app/h5/restock.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
   },
   "acccb3f|user-app/h5/cart.html": {
     "before": "changelog-assets/acccb3f/user-app__h5__cart.html.before.jpg",

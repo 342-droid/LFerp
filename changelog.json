@@ -1,10 +1,289 @@
 {
-  "latestSha": "d9add9633a2c9aaa39bd005c955fb90ed824e69d",
-  "total": 819,
+  "latestSha": "9d69a3efa62b3b90256b2550d917b7159d3ec6cf",
+  "total": 821,
   "days": [
     {
       "date": "2026-12-09",
       "items": [
+        {
+          "sha": "9d69a3e",
+          "type": "style",
+          "text": "开票文案由进货开票改为代采开票",
+          "author": "u ｌ",
+          "time": "17:11",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/newcomer-zone.html",
+              "module": "",
+              "title": "新人专区 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail-pickup.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-order-confirm.html",
+              "module": "",
+              "title": "确认兑换 · 用户 APP"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "text": "页面标题、面包屑和批量导出文件名改为「代采开票」"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "text": "财务结算: 侧栏菜单由「进货开票管理」改为「代采开票管理」"
+            }
+          ]
+        },
+        {
+          "sha": "ac9e619",
+          "type": "feat",
+          "text": "门店进货订单支持在线申请开票并回传发票",
+          "author": "u ｌ",
+          "time": "17:07",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/newcomer-zone.html",
+              "module": "",
+              "title": "新人专区 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail-pickup.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-order-confirm.html",
+              "module": "",
+              "title": "确认兑换 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "text": "新增待开票、开票中、已开票列表，可按订单号搜索并申请或查看发票"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "text": "按订单展示只读开票金额；商品和运费都要开时提示分别开票"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "text": "必填发票抬头和税号，选填开户银行、银行账号、企业地址、企业电话；税号按15/18/20位校验"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "text": "展示整体进度；已回传发票可查看和下载，未回传提示处理中"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "text": "已完成订单按售后期和售后状态显示申请开票或查看发票"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "text": "底部增加申请开票或查看发票；售后期未结束、售后处理中点击会提示原因"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "text": "进货 · 丰银宝: 我的常用服务「发票管理」进入开票列表"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "text": "进货开票管理: 财务按商品和运费明细处理申请"
+            },
+            {
+              "file": null,
+              "text": "可改未出票资料、上传、重新上传"
+            },
+            {
+              "file": null,
+              "text": "未勾选按筛选结果导出，勾选则只导出勾选"
+            },
+            {
+              "file": null,
+              "text": "按「订单号_开票项目」批量导入发票"
+            }
+          ]
+        },
         {
           "sha": "d9add96",
           "type": "feat",
@@ -13722,6 +14001,11 @@
               "title": "结算中心"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "store-app/h5/supplier-aftersale.html",
               "module": "",
               "title": "售后管理 · 丰银宝"
@@ -19197,6 +19481,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "RBT/rbt_admit_store.html",
@@ -33927,6 +34216,21 @@
               "title": "合同模板配置"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -36217,6 +36521,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ]
         },
@@ -36281,6 +36590,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ]
         },
@@ -36360,6 +36674,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "MDM/mdm_settle_supplier_portal.html",
@@ -37064,6 +37383,11 @@
               "title": "结算中心"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "MDM/mdm_settle_supplier_portal.html",
               "module": "冷丰结算",
               "title": "供应商结算"
@@ -37209,6 +37533,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "MDM/mdm_settle_supplier_portal.html",
@@ -37711,6 +38040,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -37781,6 +38115,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -38923,6 +39262,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "MDM/mdm_settle_supplier_portal.html",
@@ -40949,6 +41293,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -41490,6 +41839,11 @@
               "title": "结算中心"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "MDM/mdm_settle_supplier_portal.html",
               "module": "冷丰结算",
               "title": "供应商结算"
@@ -41636,6 +41990,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "MDM/mdm_settle_supplier_portal.html",
@@ -43505,6 +43864,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -44343,6 +44707,21 @@
               "title": "选品库"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -44632,6 +45011,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/live-promo.html",
@@ -45090,6 +45484,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -45348,6 +45747,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -46418,6 +46822,21 @@
               "title": "积分规则"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -46998,6 +47417,21 @@
               "title": "经营中心 · 丰银宝"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -47566,6 +48000,21 @@
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -50235,6 +50684,21 @@
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
               "title": "订单截单"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -53584,6 +54048,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -56459,6 +56928,11 @@
               "title": "结算中心"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
@@ -57973,6 +58447,11 @@
               "title": "结算中心"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -58180,6 +58659,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -58651,6 +59135,21 @@
               "file": "store-app/h5/biz-commission.html",
               "module": "",
               "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -59502,6 +60001,21 @@
           "author": "sisi",
           "time": "13:56",
           "pages": [
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
@@ -61902,6 +62416,11 @@
               "title": "零售订单"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -62075,6 +62594,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -63150,6 +63674,21 @@
               "title": "供货关系"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -63637,6 +64176,11 @@
               "title": "零售订单"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -63931,6 +64475,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -64087,6 +64636,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -64269,6 +64823,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -64854,6 +65423,21 @@
           "time": "09:01",
           "pages": [
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -65183,6 +65767,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -65525,6 +66114,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -66651,6 +67255,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -67028,6 +67637,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -67176,6 +67790,21 @@
               "file": "MDM/mdm_product_proxy_list.html",
               "module": "冷丰WMS",
               "title": "代采商品列表"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -67338,6 +67967,21 @@
               "file": "MDM/mdm_settle_freight_config.html",
               "module": "冷丰订单",
               "title": "运费配置"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/order-logistics.html",
@@ -68859,6 +69503,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "notes": [
@@ -68929,6 +69578,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "global": true,
@@ -69095,6 +69749,11 @@
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
             }
           ],
           "global": true,
@@ -70102,6 +70761,21 @@
           "time": "14:16",
           "pages": [
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/order-logistics.html",
               "module": "",
               "title": "订单跟踪 · 丰银宝"
@@ -70283,6 +70957,21 @@
               "file": "MDM/mdm_supplier_product.html",
               "module": "冷丰WMS",
               "title": "供货关系"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
@@ -71817,6 +72506,21 @@
               "title": "供应商订单"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -71899,6 +72603,21 @@
               "file": "SCM/mobile_index.html",
               "module": "冷丰WMS",
               "title": "移动端"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-order-detail.html",
