@@ -101,9 +101,6 @@
       html += '<button type="button" class="pi-pc-link" data-act="replace" data-id="' + esc(id) + '">重新上传</button>';
     } else {
       html += '<button type="button" class="pi-pc-link" data-act="upload" data-id="' + esc(id) + '">上传发票</button>';
-      if (!PI.locked(row.app)) {
-        html += '<button type="button" class="pi-pc-link" data-act="edit" data-sub="' + esc(sub) + '">修改开票资料</button>';
-      }
     }
     return html;
   }
@@ -263,43 +260,6 @@
     open('piPreview');
   }
 
-  function profileForm(profile) {
-    profile = profile || {};
-    function field(label, id, value, required, extra) {
-      return '<div class="aftersale-refund-form-item"><div class="aftersale-refund-form-item__label">' +
-        (required ? '<span class="is-required">*</span>' : '') + esc(label) +
-        '</div><div class="aftersale-refund-form-item__control"><input class="aftersale-refund-form-item__input" id="' +
-        id + '" value="' + esc(value || '') + '"' + (extra || '') + '></div></div>';
-    }
-    return '<div class="pi-edit-form">' +
-      field('发票抬头', 'eTitle', profile.title, true) +
-      field('税号', 'eTax', profile.taxNo, true, ' maxlength="20" autocomplete="off"') +
-      field('开户银行', 'eBank', profile.bank, false) +
-      field('银行账号', 'eAccount', profile.account, false) +
-      field('企业地址', 'eAddr', profile.address, false) +
-      field('企业电话', 'ePhone', profile.phone, false) +
-      '</div>';
-  }
-
-  function openEdit(sub) {
-    var app = PI.get(sub);
-    if (!app) return;
-    if (PI.locked(app)) {
-      toast('已有发票上传，开票资料已锁定', 'error');
-      return;
-    }
-    activeSub = sub;
-    document.getElementById('piEditBody').innerHTML = profileForm(app.profile);
-    var taxInput = document.getElementById('eTax');
-    if (taxInput) {
-      taxInput.addEventListener('input', function () {
-        var next = taxInput.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 20);
-        if (next !== taxInput.value) taxInput.value = next;
-      });
-    }
-    open('piEdit');
-  }
-
   function kv(label, value) {
     return '<div class="pi-grid__row"><span>' + esc(label) + '</span><b>' + esc(value || '—') + '</b></div>';
   }
@@ -319,9 +279,6 @@
         '<div style="margin-top:4px;color:#909399">文件 ' + esc(line.fileName || '—') +
         '　上传 ' + esc(line.uploadedAt || '—') + '　' + esc(line.uploader || '—') + '</div></div><div>' + actions + '</div></div>';
     }).join('');
-    var editBtn = PI.locked(app)
-      ? ''
-      : '<button type="button" class="aftersale-filter-btn aftersale-filter-btn--default" data-act="edit" data-sub="' + esc(app.subOrderNo) + '">修改开票资料</button>';
     document.getElementById('piDrawerBody').innerHTML =
       '<section class="pi-block"><h3>基础信息</h3><div class="pi-grid">' +
       kv('订单号', app.subOrderNo) + kv('门店名称', app.storeName) +
@@ -334,7 +291,7 @@
       kv('运费成功退款金额', PI.formatMoney(app.freightRefund)) + kv('运费开票金额', PI.formatMoney(amt.freight)) +
       kv('开票总金额', PI.formatMoney(amt.total)) +
       '</div></section>' +
-      '<section class="pi-block"><h3>开票资料 ' + editBtn + '</h3><div class="pi-grid">' +
+      '<section class="pi-block"><h3>开票资料</h3><div class="pi-grid">' +
       kv('发票抬头', profile.title) + kv('税号', profile.taxNo) +
       kv('开户银行', profile.bank) + kv('银行账号', profile.account) +
       kv('企业地址', profile.address) + kv('企业电话', profile.phone) +
@@ -474,7 +431,6 @@
     else if (type === 'upload') openUpload(act.getAttribute('data-id'));
     else if (type === 'replace') openReplace(act.getAttribute('data-id'));
     else if (type === 'preview') openPreview(act.getAttribute('data-id'));
-    else if (type === 'edit') openEdit(act.getAttribute('data-sub'));
   }
 
   document.getElementById('qQuery').addEventListener('click', function () {
@@ -562,32 +518,6 @@
       toast('发票已替换');
       renderTable();
       if (!document.getElementById('piDrawer').hidden) openDetail(res.app.subOrderNo);
-    });
-  });
-  document.getElementById('piEditOk').addEventListener('click', function () {
-    var profile = {
-      title: document.getElementById('eTitle').value,
-      taxNo: document.getElementById('eTax').value,
-      address: document.getElementById('eAddr').value,
-      phone: document.getElementById('ePhone').value,
-      bank: document.getElementById('eBank').value,
-      account: document.getElementById('eAccount').value
-    };
-    var profileErr = PI.validateProfile(profile);
-    if (profileErr) {
-      toast(profileErr, 'error');
-      return;
-    }
-    ask('请确认该订单所有发票均未开具，修改后将同步更新商品及运费开票资料。', function () {
-      var res = PI.updateProfile(activeSub, profile);
-      if (!res.ok) {
-        toast(res.msg, 'error');
-        return;
-      }
-      close('piEdit');
-      toast('开票资料已更新');
-      renderTable();
-      if (!document.getElementById('piDrawer').hidden) openDetail(activeSub);
     });
   });
   document.getElementById('piImportOk').addEventListener('click', function () {

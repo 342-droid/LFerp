@@ -1,7 +1,7 @@
 /**
  * 门店代采开票原型数据。
  * 门店以进货订单逐笔申请；商品、运费金额各自大于 0 才生成对应明细。
- * 门店状态只有待开票 / 开票中 / 已开票。任一发票上传后锁定整笔资料。
+ * 门店状态只有待开票 / 开票中 / 已开票。开票资料取门店主体材料，提交时写入申请，线上不支持修改。
  * APP 与 PC 共用 localStorage，刷新后仍保留操作结果。
  */
 (function (global) {
@@ -373,7 +373,10 @@
       var raw = global.localStorage.getItem(KEY);
       if (raw) {
         var data = JSON.parse(raw);
-        if (data && data.seedVer === SEED_VER && Array.isArray(data.apps)) return data;
+        if (data && data.seedVer === SEED_VER && Array.isArray(data.apps)) {
+          if (unifyProcessingProfiles(data)) save(data);
+          return data;
+        }
       }
     } catch (e) {
       /* reseed */
@@ -381,6 +384,27 @@
     var fresh = seed();
     save(fresh);
     return fresh;
+  }
+
+  /* 开票中的申请一律改用门店主体开票资料，不保留提交时另行填写的抬头和税号 */
+  function unifyProcessingProfiles(data) {
+    var changed = false;
+    (data.apps || []).forEach(function (app) {
+      if (overall(app) !== 'processing') return;
+      var next = storeProfile(app.storeId);
+      if (sameProfile(app.profile, next)) return;
+      app.profile = next;
+      app.draft = null;
+      changed = true;
+    });
+    return changed;
+  }
+
+  function sameProfile(a, b) {
+    a = normalizeProfile(a);
+    b = normalizeProfile(b);
+    return a.title === b.title && a.taxNo === b.taxNo && a.address === b.address &&
+      a.phone === b.phone && a.bank === b.bank && a.account === b.account;
   }
 
   function amounts(app) {
@@ -506,16 +530,8 @@
     return amounts(app).total > 0;
   }
 
-  function saveDraft(sub, profile) {
-    var err = validateProfile(profile);
-    if (err) return { ok: false, msg: err };
-    var data = load();
-    var app = findApp(data, sub);
-    if (!app) return { ok: false, msg: '订单不存在' };
-    if (app.submitted) return { ok: false, msg: '申请已提交，如需修改请联系对接BD' };
-    app.draft = normalizeProfile(profile);
-    save(data);
-    return { ok: true, profile: clone(app.draft) };
+  function storeProfile(storeId) {
+    return clone(storeId === 'st-bj' ? PROFILE_BJ : PROFILE_HZ);
   }
 
   function submit(sub) {
@@ -525,27 +541,16 @@
     if (app.submitted) return { ok: false, msg: '该订单已提交开票申请' };
     if (app.block && BLOCK_MSG[app.block]) return { ok: false, msg: BLOCK_MSG[app.block] };
     if (amounts(app).total <= 0) return { ok: false, msg: '开票金额为0，无法申请' };
-    var err = validateProfile(app.draft);
-    if (err) return { ok: false, msg: '请先补充开票资料' };
-    app.profile = normalizeProfile(app.draft);
+    var profile = storeProfile(app.storeId);
+    var err = validateProfile(profile);
+    if (err) return { ok: false, msg: '门店主体开票资料不完整' };
+    app.profile = normalizeProfile(profile);
     app.draft = null;
     app.submitted = true;
     app.appliedAt = nowText();
     app.lines = buildLines(app);
     save(data);
     return { ok: true };
-  }
-
-  function updateProfile(sub, profile) {
-    var err = validateProfile(profile);
-    if (err) return { ok: false, msg: err };
-    var data = load();
-    var app = findApp(data, sub);
-    if (!app || !app.submitted) return { ok: false, msg: '未找到开票申请' };
-    if (locked(app)) return { ok: false, msg: '已有发票上传，开票资料已锁定' };
-    app.profile = normalizeProfile(profile);
-    save(data);
-    return { ok: true, profile: clone(app.profile) };
   }
 
   function setLineFile(lineId, fileName, mode) {
@@ -809,9 +814,8 @@
     blockMessage: blockMessage,
     canApply: canApply,
     validateProfile: validateProfile,
-    saveDraft: saveDraft,
+    storeProfile: storeProfile,
     submit: submit,
-    updateProfile: updateProfile,
     upload: function (lineId, fileName) { return setLineFile(lineId, fileName, 'upload'); },
     replace: function (lineId, fileName) { return setLineFile(lineId, fileName, 'replace'); },
     previewImport: previewImport,

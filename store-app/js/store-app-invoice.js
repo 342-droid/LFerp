@@ -189,14 +189,12 @@
     if (amt.goods > 0) amountRows += '<div class="pi-amt__sub"><span>商品金额</span><b>' + esc(PI.yuan(amt.goods)) + '</b></div>';
     if (amt.freight > 0) amountRows += '<div class="pi-amt__sub"><span>运费金额</span><b>' + esc(PI.yuan(amt.freight)) + '</b></div>';
     var tip = amt.goods > 0 && amt.freight > 0 ? '<p class="pi-tip">商品与运费将分别开具发票。</p>' : '';
-    var profile = app.draft;
+    var profile = PI.storeProfile(app.storeId);
     var blockTip = blocked ? '<p class="pi-tip">' + esc(PI.blockMessage(app) || '当前订单不可申请开票') + '</p>' : '';
     var profileHtml = blocked
       ? blockTip
-      : profile
-        ? '<div class="pi-profile"><div class="pi-profile__title">' + esc(profile.title) + '</div><div class="pi-profile__sub">' +
-          profileLines(profile) + '</div><button type="button" class="pi-profile__edit" id="piEditProfile">编辑</button></div>'
-        : '<button type="button" class="pi-add" id="piAddProfile">+ 添加开票资料</button>';
+      : '<div class="pi-profile"><div class="pi-profile__title">' + esc(profile.title) + '</div><div class="pi-profile__sub">' +
+        profileLines(profile) + '</div></div>';
     shell.innerHTML =
       '<div class="ua-scroll pi-scroll">' + statusBar() + nav('申请开票', backHref()) +
       '<section class="pi-section"><h2 class="pi-section__title">订单信息</h2>' +
@@ -208,51 +206,12 @@
       amountRows + tip + '</section>' +
       '<section class="pi-section"><h2 class="pi-section__title">开票资料</h2>' + profileHtml + '</section>' +
       '<div class="pi-pad"></div></div>' +
-      (blocked ? '' : '<div class="pi-footer"><button type="button" class="pi-submit' + (profile ? '' : ' is-off') + '" id="piSubmit">提交申请</button></div>') +
+      (blocked ? '' : '<div class="pi-footer"><button type="button" class="pi-submit" id="piSubmit">提交申请</button></div>') +
       modal();
   }
 
   function renderProfile() {
-    var app = PI.get(sub);
-    if (!app || app.submitted) {
-      location.replace(app && app.submitted
-        ? 'invoice-detail.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(from)
-        : 'invoice-manage.html');
-      return;
-    }
-    var draft = app.draft || { title: '', taxNo: '', address: '', phone: '', bank: '', account: '' };
-    function field(label, id, value, placeholder, required, mode, maxLength) {
-      return '<label class="pi-field"><span class="pi-field__label">' +
-        (required ? '<i class="pi-req">*</i>' : '') + esc(label) + '</span>' +
-        '<input id="' + id + '" value="' + esc(value || '') + '" placeholder="' + esc(placeholder) + '"' +
-        (mode ? ' inputmode="' + mode + '"' : '') +
-        (maxLength ? ' maxlength="' + maxLength + '" autocapitalize="characters"' : '') + '></label>';
-    }
-    shell.innerHTML =
-      '<div class="ua-scroll pi-scroll">' + statusBar() +
-      nav(app.draft ? '编辑开票资料' : '添加开票资料', 'invoice-apply.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(params.get('src') || from)) +
-      '<div class="pi-section" style="margin-top:10px">' +
-      field('发票抬头', 'fTitle', draft.title, '请输入企业完整名称', true) +
-      field('税号', 'fTax', draft.taxNo, '15、18或20位', true, 'text', 20) +
-      field('开户银行', 'fBank', draft.bank, '选填', false) +
-      field('银行账号', 'fAccount', draft.account, '选填', false, 'numeric') +
-      field('企业地址', 'fAddr', draft.address, '选填', false) +
-      field('企业电话', 'fPhone', draft.phone, '选填', false, 'tel') +
-      '</div><div class="pi-pad"></div></div>' +
-      '<div class="pi-footer"><button type="button" class="pi-submit" id="piSave">保存</button></div>' + modal();
-    var account = q('#fAccount');
-    if (account) {
-      account.addEventListener('input', function () {
-        account.value = account.value.replace(/\D/g, '');
-      });
-    }
-    var tax = q('#fTax');
-    if (tax) {
-      tax.addEventListener('input', function () {
-        var next = tax.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 20);
-        if (next !== tax.value) tax.value = next;
-      });
-    }
+    location.replace('invoice-apply.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(params.get('src') || from));
   }
 
   function renderDetail() {
@@ -275,9 +234,6 @@
         '<span class="pi-status-tag' + (done ? ' is-done' : '') + '">' + esc(PI.statusLabel(row.status)) + '</span></div>' +
         '<div class="pi-inv__amt">金额：' + esc(PI.yuan(row.amount)) + '</div>' + ops + '</section>';
     }).join('');
-    var bd = app.bdPhone
-      ? '<a class="pi-bd" href="tel:' + esc(app.bdPhone) + '"><span>对接BD ' + esc(app.bdName) + '<small>' + esc(app.bdPhone) + '</small></span><em>拨打</em></a>'
-      : '';
     shell.innerHTML =
       '<div class="ua-scroll pi-scroll">' + statusBar() + nav('开票详情', backHref()) +
       '<section class="pi-hero"><div class="pi-hero__status' + (state === 'done' ? ' is-done' : '') + '">' + esc(PI.statusLabel(state)) +
@@ -291,7 +247,7 @@
       '<section class="pi-section"><h2 class="pi-section__title">开票资料</h2><div class="pi-profile"><div class="pi-profile__title">' +
       esc(profile.title || '') + '</div><div class="pi-profile__sub">' + profileLines(profile) + '</div></div></section>' +
       '<h2 class="pi-section__title" style="padding:12px 12px 0">发票明细</h2>' + lines +
-      '<p class="pi-note">如需修改开票资料，请联系本店对接BD。</p>' + bd + '</div>' + modal();
+      '</div>' + modal();
     var pendingToast = '';
     try {
       pendingToast = sessionStorage.getItem('lf_pi_toast') || '';
@@ -342,19 +298,10 @@
         render();
         return;
       }
-      if (e.target.id === 'piAddProfile' || e.target.id === 'piEditProfile') {
-        location.href = 'invoice-profile.html?sub=' + encodeURIComponent(sub) + '&from=apply&src=' + encodeURIComponent(from);
-        return;
-      }
       if (e.target.id === 'piSubmit') {
-        var app = PI.get(sub);
-        if (!app || !app.draft || !app.draft.title) {
-          toast('请先补充开票资料');
-          return;
-        }
         openModal(
           '确认提交开票申请？',
-          '请确认发票抬头及税号准确无误，提交后如需修改，请联系对应BD。',
+          '将使用本店主体开票资料提交申请。',
           '确认提交',
           function () {
             var res = PI.submit(sub);
@@ -366,22 +313,6 @@
             location.href = 'invoice-detail.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(from);
           }
         );
-        return;
-      }
-      if (e.target.id === 'piSave') {
-        var resSave = PI.saveDraft(sub, {
-          title: (q('#fTitle') || {}).value,
-          taxNo: (q('#fTax') || {}).value,
-          address: (q('#fAddr') || {}).value,
-          phone: (q('#fPhone') || {}).value,
-          bank: (q('#fBank') || {}).value,
-          account: (q('#fAccount') || {}).value
-        });
-        if (!resSave.ok) {
-          toast(resSave.msg);
-          return;
-        }
-        location.replace('invoice-apply.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(params.get('src') || from));
         return;
       }
       var view = e.target.closest('[data-view]');
