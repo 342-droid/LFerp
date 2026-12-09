@@ -829,7 +829,7 @@
         return '';
     }
 
-    /* 发货记录跟在商品下面。发货中且尚未确认的记录可以确认收货，确认数量等于发货数量。 */
+    /* 发货记录跟在商品下面。发货中且尚未确认的记录可以确认收货，确认数量等于发货数量。补缴凭证等确认发货完成、进入门店付款中或已完成后再显示。 */
     function renderShipDetail(item) {
         var rows = (item && item.shipments) || [];
         var shipped = 0;
@@ -857,7 +857,8 @@
             }).join('')
             : '<p class="rbt-demand-sheet__empty">暂无发货</p>';
         var voucher = item && item.supplementVoucher;
-        var supplement = over
+        var shipFinished = item && (item.status === '门店付款中' || item.status === '已完成');
+        var supplement = over && shipFinished
             ? '<div class="rbt-demand-ship rbt-demand-ship--extra"><strong>补缴凭证</strong><p>' +
                 esc(voucher && voucher.name ? voucher.name : '待补缴') +
                 '</p><label class="rbt-demand-ship__upload">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></div>'
@@ -2071,7 +2072,8 @@
         var goods = Number(String(item.goodsAmount || '').replace(/[¥,]/g, '')) || 0;
         var over = rows.length && shipped - goods > 0.001;
         var voucher = item.supplementVoucher;
-        var supplement = over
+        var shipFinished = item.status === '门店付款中' || item.status === '已完成';
+        var supplement = over && shipFinished
             ? '<section class="rbt-h5-card"><h2>补缴凭证</h2><p>' +
                 (voucher && voucher.name ? esc(voucher.name) : '待补缴') +
                 '</p><label class="rbt-h5-action" style="display:inline-block;">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></section>'

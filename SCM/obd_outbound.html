@@ -108,6 +108,60 @@
             white-space: nowrap;
         }
         .obd-action-more-menu a:hover { background: #f5f5f5; }
+        .shortage-qty {
+            color: #f5222d;
+            font-weight: 600;
+        }
+        .shortage-empty {
+            text-align: center;
+            color: #999;
+            padding: 28px 0;
+        }
+        .shortage-ship-input {
+            width: 72px;
+        }
+        #shortageRecordModal .modal-content {
+            width: 96%;
+            max-width: none;
+        }
+        #shortageExcludeConfirmModal,
+        #shortageShipConfirmModal {
+            z-index: 2600;
+        }
+        #shortageExcludeConfirmModal .modal-content,
+        #shortageShipConfirmModal .modal-content {
+            width: 480px;
+        }
+        .shortage-ship-reason-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .shortage-ship-reason-row label {
+            width: 84px;
+            line-height: 36px;
+            color: #666;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .shortage-ship-reason-row .required {
+            color: #f5222d;
+            margin-right: 2px;
+        }
+        #shortageShipReason {
+            flex: 1;
+            min-height: 72px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            resize: vertical;
+            outline: none;
+        }
+        #shortageShipReason:focus {
+            border-color: #ff6600;
+            box-shadow: 0 0 0 1px rgba(255, 102, 0, 0.2);
+        }
     </style>
 </head>
 <body>
@@ -208,6 +262,7 @@
                     <div class="form-actions">
                         <button type="button" class="btn btn-primary" id="searchBtn">查询</button>
                         <button type="button" class="btn btn-secondary" id="printTriplicateBtn">打印三联单</button>
+                        <button type="button" class="btn btn-secondary" id="viewShortageRecordBtn">查看缺发记录</button>
                     </div>
                 </form>
             </section>
@@ -433,6 +488,98 @@
         </div>
     </div>
 
+    <div id="shortageRecordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">缺发记录</div>
+                <span class="close" id="shortageRecordCloseBtn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="search-section" style="margin-bottom: 20px;">
+                    <form class="search-form" id="shortageRecordSearchForm">
+                        <div class="form-group">
+                            <label style="width: 60px;">单号:</label>
+                            <input type="text" id="searchShortageOrderNo" placeholder="出库单号 / 来源单号 / 关联单号">
+                        </div>
+                        <div class="form-group">
+                            <label style="width: 60px;">商品:</label>
+                            <input type="text" id="searchShortageProduct" placeholder="请输入商品编码或商品名称">
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="searchShortageBtn">查询</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="table-scroll-container">
+                    <table class="table no-last-column-freeze">
+                        <thead>
+                            <tr>
+                                <th>出库单号</th>
+                                <th>来源单号</th>
+                                <th>关联单号</th>
+                                <th>出库类型</th>
+                                <th>出库业务类型</th>
+                                <th>出库状态</th>
+                                <th>商品编码</th>
+                                <th>商品名称</th>
+                                <th>商品规格</th>
+                                <th>商品单位</th>
+                                <th>订单量</th>
+                                <th>计划出库量</th>
+                                <th>已取消量</th>
+                                <th>缺发量</th>
+                                <th>本次发货量</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shortageRecordTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="closeShortageRecordModal">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shortageExcludeConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">剔除确认</h2>
+                <span class="close" id="shortageExcludeConfirmCloseBtn">&times;</span>
+            </div>
+            <div class="confirm-modal">
+                <div class="warning-icon">⚠️</div>
+                <p>剔除后该条记录将从缺发记录中移除，后续无法再次重发！</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="confirmShortageExcludeBtn">确认</button>
+                <button type="button" class="btn btn-secondary" id="cancelShortageExcludeBtn">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shortageShipConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">出库确认</h2>
+                <span class="close" id="shortageShipConfirmCloseBtn">&times;</span>
+            </div>
+            <div class="confirm-modal">
+                <p>是否确认出库？</p>
+            </div>
+            <div class="shortage-ship-reason-row">
+                <label for="shortageShipReason"><span class="required">*</span>出库原因</label>
+                <textarea id="shortageShipReason" maxlength="200" placeholder="请填写出库原因"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="confirmShortageShipBtn">确认</button>
+                <button type="button" class="btn btn-secondary" id="cancelShortageShipBtn">取消</button>
+            </div>
+        </div>
+    </div>
+
     <script src="../js/common.js"></script>
     <script src="../js/pagination.js"></script>
     <script src="../js/form-utils.js"></script>
@@ -491,8 +638,8 @@
                 shipStartTime: '',
                 shipEndTime: '',
                 products: [
-                    { skuCode: 'SKU1001', skuName: '三文鱼切片 500g', unit: '盒', planQty: 100, actualOutboundQty: 100, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 },
-                    { skuCode: 'SKU1002', skuName: '牛排 300g', unit: '盒', planQty: 60, actualOutboundQty: 60, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 }
+                    { skuCode: 'SKU1001', skuName: '三文鱼切片 500g', unit: '盒', planQty: 100, actualOutboundQty: 90, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 },
+                    { skuCode: 'SKU1002', skuName: '牛排 300g', unit: '盒', planQty: 60, actualOutboundQty: 48, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 }
                 ]
             },
             {
@@ -545,7 +692,60 @@
                 shipStartTime: '2026-03-23 13:00:00',
                 shipEndTime: '2026-03-23 13:05:00',
                 products: [
-                    { skuCode: 'SKU2001', skuName: '冻虾仁 1kg', unit: '袋', planQty: 200, actualOutboundQty: 200, allocatedQty: 200, pickedQty: 200, sortedQty: 200, reviewedQty: 200, loadedQty: 200, shippedQty: 200, canceledQty: 20 }
+                    { skuCode: 'SKU2001', skuName: '冻虾仁 1kg', unit: '袋', planQty: 200, actualOutboundQty: 180, allocatedQty: 180, pickedQty: 180, sortedQty: 180, reviewedQty: 180, loadedQty: 180, shippedQty: 180, canceledQty: 0, remark: '来货短少，待补发' }
+                ]
+            },
+            {
+                orderNo: 'OBD202603230003',
+                sourceOrderNo: 'SO202603230018',
+                relatedOrderNo: 'RO202603230018',
+                warehouse: 'W001-南京仓',
+                company: 'Y001-南京货主',
+                targetWarehouse: 'W003-上海仓',
+                targetSite: 'S003-上海徐汇站',
+                province: '上海市',
+                city: '市辖区',
+                district: '徐汇区',
+                detailAddress: '宜山路700号',
+                address: '上海市徐汇区宜山路700号',
+                contact: '李四',
+                phone: '13700137000',
+                waveNo: 'WAVE20260323003',
+                orderType: '销售出库',
+                businessType: '商城订单',
+                status: '过账失败',
+                requiredOutboundTime: '2026-03-23 16:00:00',
+                requiredDeliveryTime: '2026-03-23 21:00:00',
+                allocateAbnormal: '否',
+                pickAbnormal: '否',
+                reviewAbnormal: '否',
+                creator: '赵六',
+                closeTime: '',
+                closer: '',
+                cancelTime: '',
+                canceler: '',
+                remark: '过账失败，待补发',
+                createTime: '2026-03-23 14:10:00',
+                createUser: '赵六',
+                updateTime: '2026-03-23 16:20:00',
+                updateUser: '赵六',
+                triplicatePrintCount: 0,
+                isClosed: '否',
+                waveTime: '2026-03-23 14:20:00',
+                allocateStartTime: '2026-03-23 14:21:00',
+                allocateEndTime: '2026-03-23 14:30:00',
+                pickStartTime: '2026-03-23 14:31:00',
+                pickEndTime: '2026-03-23 15:00:00',
+                sortStartTime: '2026-03-23 15:05:00',
+                sortEndTime: '2026-03-23 15:15:00',
+                reviewStartTime: '2026-03-23 15:20:00',
+                reviewEndTime: '2026-03-23 15:30:00',
+                loadStartTime: '2026-03-23 15:35:00',
+                loadEndTime: '2026-03-23 15:45:00',
+                shipStartTime: '2026-03-23 15:50:00',
+                shipEndTime: '2026-03-23 15:55:00',
+                products: [
+                    { skuCode: 'SKU3001', skuName: '鸡翅中 1kg', unit: '袋', planQty: 80, actualOutboundQty: 50, allocatedQty: 50, pickedQty: 50, sortedQty: 50, reviewedQty: 50, loadedQty: 50, shippedQty: 50, canceledQty: 0, remark: '过账失败，待补发' }
                 ]
             }
         ];
@@ -633,6 +833,13 @@
         let currentAssignOrderId = '';
         let currentAssignRecords = [];
         let currentDetailOrder = null;
+        // 缺发记录只取发货完成、过账失败，且缺发量 = 订单量 - 计划出库量 > 0。剔除确认后写入本地，再次打开仍过滤。
+        const SHORTAGE_VISIBLE_STATUSES = ['发货完成', '过账失败'];
+        const SHORTAGE_EXCLUDED_STORAGE_KEY = 'lf_wms_shortage_excluded_keys';
+        const shortageExcludedKeys = new Set();
+        let pendingShortageExcludeKey = '';
+        let pendingShortageShipKey = '';
+        const shortageShipQtyByKey = {};
         const code128Patterns = [
             '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213', '221312',
             '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132', '221231', '213212',
@@ -859,12 +1066,7 @@
                     closeAllActionMoreMenus();
                     const order = outboundData.find(item => item.orderNo === link.getAttribute('data-order-id'));
                     if (!order) return;
-                    order.status = '发货完成';
-                    order.shipStartTime = order.shipStartTime || new Date().toLocaleString('zh-CN', { hour12: false }).replaceAll('/', '-');
-                    order.shipEndTime = order.shipStartTime;
-                    (order.products || []).forEach(product => {
-                        product.shippedQty = product.actualOutboundQty ?? product.planQty;
-                    });
+                    applyOneClickOutbound(order);
                     renderTable(outboundData);
                     if (typeof showToast === 'function') showToast(`${order.orderNo} 已完成一键出库`, 'success');
                 });
@@ -1012,6 +1214,308 @@
             if (product.actualOutboundQty === value) return;
             product.actualOutboundQty = value;
             if (typeof showToast === 'function') showToast('计划出库量已保存', 'success');
+        }
+
+        function shortageRecordKey(orderNo, skuCode) {
+            return `${orderNo}__${skuCode}`;
+        }
+
+        function buildShortageRecords() {
+            const records = [];
+            outboundData.forEach(order => {
+                if (!SHORTAGE_VISIBLE_STATUSES.includes(order.status)) return;
+                (order.products || []).forEach(product => {
+                    const orderQty = Number(product.planQty || 0);
+                    const planOutboundQty = Number(product.actualOutboundQty ?? product.planQty ?? 0);
+                    const canceledQty = Number(product.canceledQty || 0);
+                    const shortageQty = orderQty - planOutboundQty;
+                    if (!(shortageQty > 0)) return;
+                    const key = shortageRecordKey(order.orderNo, product.skuCode);
+                    if (shortageExcludedKeys.has(key)) return;
+                    records.push({
+                        key,
+                        orderNo: order.orderNo || '',
+                        sourceOrderNo: order.sourceOrderNo || '',
+                        relatedOrderNo: order.relatedOrderNo || '',
+                        orderType: order.orderType || '',
+                        businessType: order.businessType || '',
+                        status: order.status || '',
+                        skuCode: product.skuCode || '',
+                        skuName: product.skuName || '',
+                        spec: getWmsSkuSpec(product.skuCode, product.skuName),
+                        unit: product.unit || '',
+                        orderQty,
+                        planOutboundQty,
+                        canceledQty,
+                        shortageQty,
+                        currentShipQty: shortageShipQtyByKey[key] ?? 0,
+                        remark: product.remark || order.remark || ''
+                    });
+                });
+            });
+            return records;
+        }
+
+        function getFilteredShortageRecords() {
+            const keyword = document.getElementById('searchShortageOrderNo').value.trim().toLowerCase();
+            const productKeyword = document.getElementById('searchShortageProduct').value.trim().toLowerCase();
+            return buildShortageRecords().filter(record => {
+                const docMatched = !keyword || [record.orderNo, record.sourceOrderNo, record.relatedOrderNo]
+                    .some(value => String(value || '').toLowerCase().includes(keyword));
+                const productMatched = !productKeyword ||
+                    String(record.skuCode || '').toLowerCase().includes(productKeyword) ||
+                    String(record.skuName || '').toLowerCase().includes(productKeyword);
+                return docMatched && productMatched;
+            });
+        }
+
+        function commitShortageShipInput(input) {
+            const key = input.dataset.shortageKey;
+            const max = Number(input.max);
+            const raw = String(input.value).trim();
+            const value = Number(raw);
+            if (raw === '' || !Number.isFinite(value) || value < 0 || value > max) {
+                input.value = shortageShipQtyByKey[key] ?? 0;
+                if (typeof showToast === 'function') showToast('本次发货量须在 0 到缺发量之间', 'warning');
+                return false;
+            }
+            shortageShipQtyByKey[key] = value;
+            return true;
+        }
+
+        function formatNow() {
+            const now = new Date();
+            const pad = value => String(value).padStart(2, '0');
+            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        function applyOneClickOutbound(order) {
+            if (!order) return;
+            const now = formatNow();
+            order.status = '发货完成';
+            order.shipStartTime = order.shipStartTime || now;
+            order.shipEndTime = order.shipStartTime;
+            (order.products || []).forEach(product => {
+                product.shippedQty = product.actualOutboundQty ?? product.planQty;
+            });
+        }
+
+        function nextOutboundOrderNo() {
+            const maxNo = outboundData.reduce((max, order) => {
+                const matched = String(order.orderNo || '').match(/^OBD(\d+)$/);
+                return Math.max(max, matched ? Number(matched[1]) : 0);
+            }, 0);
+            return `OBD${maxNo + 1}`;
+        }
+
+        function readShortageShipQty(key) {
+            const input = document.querySelector(`.shortage-ship-input[data-shortage-key="${key}"]`);
+            if (input && !commitShortageShipInput(input)) return null;
+            const shipQty = Number(shortageShipQtyByKey[key] ?? 0);
+            if (!(shipQty > 0)) {
+                if (typeof showToast === 'function') showToast('请先填写本次发货量', 'warning');
+                return null;
+            }
+            const record = buildShortageRecords().find(item => item.key === key);
+            if (!record || shipQty > record.shortageQty) {
+                if (typeof showToast === 'function') showToast('本次发货量不能超过缺发量', 'warning');
+                return null;
+            }
+            return shipQty;
+        }
+
+        function openShortageShipConfirm(key) {
+            if (readShortageShipQty(key) == null) return;
+            pendingShortageShipKey = key;
+            document.getElementById('shortageShipReason').value = '';
+            document.getElementById('shortageShipConfirmModal').style.display = 'block';
+            document.getElementById('shortageShipReason').focus();
+        }
+
+        function closeShortageShipConfirm() {
+            pendingShortageShipKey = '';
+            document.getElementById('shortageShipConfirmModal').style.display = 'none';
+        }
+
+        function confirmShortageShip() {
+            const reason = document.getElementById('shortageShipReason').value.trim();
+            if (!reason) {
+                if (typeof showToast === 'function') showToast('请填写出库原因', 'warning');
+                document.getElementById('shortageShipReason').focus();
+                return;
+            }
+            const key = pendingShortageShipKey;
+            closeShortageShipConfirm();
+            if (!key) return;
+            shortageOneClickOutbound(key, reason);
+        }
+
+        function shortageOneClickOutbound(key, reason) {
+            const shipQty = readShortageShipQty(key);
+            if (shipQty == null) return;
+            const record = buildShortageRecords().find(item => item.key === key);
+            const order = outboundData.find(item => item.orderNo === record?.orderNo);
+            const product = (order?.products || []).find(item => item.skuCode === record?.skuCode);
+            if (!order || !product) return;
+            const now = formatNow();
+            const newOrder = {
+                ...order,
+                orderNo: nextOutboundOrderNo(),
+                status: '初始',
+                waveNo: '',
+                remark: reason,
+                createTime: now,
+                updateTime: now,
+                triplicatePrintCount: 0,
+                isClosed: '否',
+                closeTime: '',
+                closer: '',
+                cancelTime: '',
+                canceler: '',
+                waveTime: '',
+                allocateStartTime: '',
+                allocateEndTime: '',
+                pickStartTime: '',
+                pickEndTime: '',
+                sortStartTime: '',
+                sortEndTime: '',
+                reviewStartTime: '',
+                reviewEndTime: '',
+                loadStartTime: '',
+                loadEndTime: '',
+                shipStartTime: '',
+                shipEndTime: '',
+                products: [{
+                    skuCode: product.skuCode,
+                    skuName: product.skuName,
+                    unit: product.unit,
+                    planQty: shipQty,
+                    actualOutboundQty: shipQty,
+                    allocatedQty: 0,
+                    pickedQty: 0,
+                    sortedQty: 0,
+                    reviewedQty: 0,
+                    loadedQty: 0,
+                    shippedQty: 0,
+                    canceledQty: 0,
+                    remark: reason
+                }]
+            };
+            outboundData.unshift(newOrder);
+            applyOneClickOutbound(newOrder);
+            const planOutboundQty = Number(product.actualOutboundQty ?? product.planQty ?? 0);
+            product.actualOutboundQty = planOutboundQty + shipQty;
+            product.shippedQty = Number(product.shippedQty || 0) + shipQty;
+            delete shortageShipQtyByKey[key];
+            renderTable(outboundData);
+            renderShortageRecordTable(getFilteredShortageRecords());
+            if (typeof showToast === 'function') showToast(`${newOrder.orderNo} 已生成并完成一键出库，本次发货 ${formatPrintQty(shipQty)}`, 'success');
+        }
+
+        function loadShortageExcludedKeys() {
+            try {
+                const raw = localStorage.getItem(SHORTAGE_EXCLUDED_STORAGE_KEY);
+                const keys = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(keys)) return;
+                keys.forEach(key => {
+                    if (key) shortageExcludedKeys.add(String(key));
+                });
+            } catch (e) {}
+        }
+
+        function saveShortageExcludedKeys() {
+            try {
+                localStorage.setItem(SHORTAGE_EXCLUDED_STORAGE_KEY, JSON.stringify([...shortageExcludedKeys]));
+            } catch (e) {}
+        }
+
+        loadShortageExcludedKeys();
+
+        function openShortageExcludeConfirm(key) {
+            pendingShortageExcludeKey = key || '';
+            document.getElementById('shortageExcludeConfirmModal').style.display = 'block';
+        }
+
+        function closeShortageExcludeConfirm() {
+            pendingShortageExcludeKey = '';
+            document.getElementById('shortageExcludeConfirmModal').style.display = 'none';
+        }
+
+        function confirmShortageExclude() {
+            const key = pendingShortageExcludeKey;
+            closeShortageExcludeConfirm();
+            if (!key) return;
+            removeShortageRecord(key);
+        }
+
+        function removeShortageRecord(key) {
+            shortageExcludedKeys.add(key);
+            saveShortageExcludedKeys();
+            delete shortageShipQtyByKey[key];
+            renderShortageRecordTable(getFilteredShortageRecords());
+            if (typeof showToast === 'function') showToast('已从缺发列表中剔除', 'success');
+        }
+
+        function bindShortageRecordEvents() {
+            document.querySelectorAll('.shortage-ship-input').forEach(input => {
+                input.addEventListener('blur', () => commitShortageShipInput(input));
+            });
+            document.querySelectorAll('.shortage-ship-btn').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    openShortageShipConfirm(link.dataset.shortageKey);
+                });
+            });
+            document.querySelectorAll('.shortage-remove-btn').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    openShortageExcludeConfirm(link.dataset.shortageKey);
+                });
+            });
+        }
+
+        function renderShortageRecordTable(records) {
+            const tbody = document.getElementById('shortageRecordTableBody');
+            if (!records.length) {
+                tbody.innerHTML = '<tr><td colspan="17" class="shortage-empty">暂无缺发记录</td></tr>';
+                return;
+            }
+            tbody.innerHTML = records.map(record => `
+                <tr>
+                    <td>${escapeHtml(record.orderNo)}</td>
+                    <td>${escapeHtml(record.sourceOrderNo)}</td>
+                    <td>${escapeHtml(record.relatedOrderNo)}</td>
+                    <td>${escapeHtml(record.orderType)}</td>
+                    <td>${escapeHtml(record.businessType)}</td>
+                    <td><span class="status-badge ${getStatusClass(record.status)}">${escapeHtml(record.status)}</span></td>
+                    <td>${escapeHtml(record.skuCode)}</td>
+                    <td>${escapeHtml(record.skuName)}</td>
+                    <td>${escapeHtml(record.spec)}</td>
+                    <td>${escapeHtml(record.unit)}</td>
+                    <td>${formatPrintQty(record.orderQty)}</td>
+                    <td>${formatPrintQty(record.planOutboundQty)}</td>
+                    <td>${formatPrintQty(record.canceledQty)}</td>
+                    <td class="shortage-qty">${formatPrintQty(record.shortageQty)}</td>
+                    <td><input type="number" class="actual-outbound-input shortage-ship-input" data-shortage-key="${escapeHtml(record.key)}" min="0" max="${record.shortageQty}" step="1" value="${record.currentShipQty}"></td>
+                    <td>${escapeHtml(record.remark)}</td>
+                    <td class="action-links">
+                        <a href="#" class="shortage-ship-btn" data-shortage-key="${escapeHtml(record.key)}">一键出库</a>
+                        <a href="#" class="shortage-remove-btn" data-shortage-key="${escapeHtml(record.key)}">剔除</a>
+                    </td>
+                </tr>
+            `).join('');
+            bindShortageRecordEvents();
+        }
+
+        function openShortageRecordModal() {
+            document.getElementById('searchShortageOrderNo').value = '';
+            document.getElementById('searchShortageProduct').value = '';
+            renderShortageRecordTable(getFilteredShortageRecords());
+            document.getElementById('shortageRecordModal').style.display = 'block';
+        }
+
+        function closeShortageRecordModal() {
+            document.getElementById('shortageRecordModal').style.display = 'none';
         }
 
         function showOrderDetail(orderId) {
@@ -1177,6 +1681,19 @@
             renderTable(outboundData);
             document.getElementById('searchBtn').addEventListener('click', searchOrders);
             document.getElementById('printTriplicateBtn').addEventListener('click', printSelectedTriplicates);
+            document.getElementById('viewShortageRecordBtn').addEventListener('click', openShortageRecordModal);
+            document.getElementById('shortageRecordSearchForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                renderShortageRecordTable(getFilteredShortageRecords());
+            });
+            document.getElementById('closeShortageRecordModal').addEventListener('click', closeShortageRecordModal);
+            document.getElementById('shortageRecordCloseBtn').addEventListener('click', closeShortageRecordModal);
+            document.getElementById('confirmShortageExcludeBtn').addEventListener('click', confirmShortageExclude);
+            document.getElementById('cancelShortageExcludeBtn').addEventListener('click', closeShortageExcludeConfirm);
+            document.getElementById('shortageExcludeConfirmCloseBtn').addEventListener('click', closeShortageExcludeConfirm);
+            document.getElementById('confirmShortageShipBtn').addEventListener('click', confirmShortageShip);
+            document.getElementById('cancelShortageShipBtn').addEventListener('click', closeShortageShipConfirm);
+            document.getElementById('shortageShipConfirmCloseBtn').addEventListener('click', closeShortageShipConfirm);
             document.addEventListener('click', e => {
                 if (!e.target.closest('.obd-action-more') && !e.target.closest('.obd-action-more-menu')) closeAllActionMoreMenus();
             });
@@ -1197,6 +1714,15 @@
                 }
                 if (e.target === assignModal) {
                     assignModal.style.display = 'none';
+                }
+                if (e.target === document.getElementById('shortageRecordModal')) {
+                    closeShortageRecordModal();
+                }
+                if (e.target === document.getElementById('shortageExcludeConfirmModal')) {
+                    closeShortageExcludeConfirm();
+                }
+                if (e.target === document.getElementById('shortageShipConfirmModal')) {
+                    closeShortageShipConfirm();
                 }
             });
         });
