@@ -228,7 +228,7 @@
       asStage: order.asStage || '',
       asFilter: order.asFilter || '',
       asLabel: order.asLabel || '',
-      /* 进货开票演示单：不进入代采订单镜像，避免冲掉真实订单列表 */
+      /* 代采开票演示单：不进入代采订单镜像，避免冲掉真实订单列表 */
       invoiceDemo: !!order.invoiceDemo
     };
   }

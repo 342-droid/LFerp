@@ -31,7 +31,7 @@
     }).join('');
     items += '<li class="menu-item"><a class="menu-link' + (onInvoice ? ' active' : '') +
         '" href="' + wp.page('mdm_settle_purchase_invoice.html') + '">' +
-        '<span>进货开票管理</span></a></li>';
+        '<span>代采开票管理</span></a></li>';
     var host = document.getElementById('sidebar-container');
     if (!host) return;
     /* 平台/供应商视角改由版头组织切换，侧栏不再放门户互跳入口 */

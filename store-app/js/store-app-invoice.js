@@ -1,4 +1,4 @@
-/* 丰银宝进货开票：发票管理、申请、资料、详情 */
+/* 丰银宝代采开票：发票管理、申请、资料、详情 */
 (function () {
   var PI = window.LfPurchaseInvoice;
   if (!PI) return;

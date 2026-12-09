@@ -1,4 +1,4 @@
-/* 财务进货开票：按开票明细列表处理上传、改资料、导出和批量导入 */
+/* 财务代采开票：按开票明细列表处理上传、改资料、导出和批量导入 */
 (function () {
   var PI = window.LfPurchaseInvoice;
   if (!PI) return;
@@ -440,7 +440,7 @@
     var blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = '进货开票申请.xls';
+    a.download = '代采开票申请.xls';
     document.body.appendChild(a);
     a.click();
     a.remove();
