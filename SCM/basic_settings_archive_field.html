@@ -43,15 +43,15 @@
                     </template>
                     <template #actions="{row,elSize}">
                         <el-button :size="elSize" text type="primary" @click="openEdit(row)">编辑</el-button>
-                        <el-button :size="elSize" text type="danger" @click="removeRow(row)">删除</el-button>
+                        <el-button v-if="row.origin !== 'system'" :size="elSize" text type="danger" @click="removeRow(row)">删除</el-button>
                     </template>
                 </vab-schema-table>
             </div>
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261203-metricoff"></script>
+    <script src="../js/archive-schema-store.js?v=20261208-dueblock"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="../js/archive-schema-pages.js?v=20261203-metricauto"></script>
+    <script src="../js/archive-schema-pages.js?v=20261208-sys-nodelete"></script>
 </body>
 </html>

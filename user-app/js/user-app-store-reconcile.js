@@ -15,6 +15,9 @@
   var page = 1;
   var keepScroll = false;
   var replyDraft = {};
+  var rangeStart = '';
+  var rangeEnd = '';
+  var rangeNote = '';
 
   function $(id) {
     return document.getElementById(id);
@@ -63,15 +66,138 @@
     return isNaN(d.getTime()) ? null : d;
   }
 
+  function startOfToday() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function ymd(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function parseYmd(text) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || ''));
+    if (!m) return null;
+    var year = Number(m[1]);
+    var month = Number(m[2]) - 1;
+    var day = Number(m[3]);
+    var d = new Date(year, month, day);
+    if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) return null;
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function addMonths(d, count) {
+    return new Date(d.getFullYear(), d.getMonth() + count, d.getDate());
+  }
+
+  /** 开始日往后满一个月的前一天。9 月 10 日开始，最晚到 10 月 9 日。 */
+  function maxEndFor(start) {
+    var limit = addMonths(start, 1);
+    limit.setDate(limit.getDate() - 1);
+    limit.setHours(0, 0, 0, 0);
+    var today = startOfToday();
+    return limit.getTime() > today.getTime() ? today : limit;
+  }
+
+  function minStartFor(end) {
+    var limit = addMonths(end, -1);
+    limit.setDate(limit.getDate() + 1);
+    limit.setHours(0, 0, 0, 0);
+    return limit;
+  }
+
+  function cnMonthDay(d) {
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  }
+
+  function initRange() {
+    var today = startOfToday();
+    rangeEnd = ymd(today);
+    rangeStart = ymd(minStartFor(today));
+    rangeNote = '';
+  }
+
+  function commitRange(which, startRaw, endRaw) {
+    var today = startOfToday();
+    var start = parseYmd(startRaw);
+    var end = parseYmd(endRaw);
+    var note = '';
+    if (!start || !end) {
+      rangeNote = '请选择开始和结束日期';
+      render();
+      return;
+    }
+    if (start.getTime() > today.getTime()) {
+      start = today;
+      note = '开始日期不能晚于今天';
+    }
+    if (end.getTime() > today.getTime()) {
+      end = today;
+      note = note || '截止日期不能晚于今天';
+    }
+    if (start.getTime() > end.getTime()) {
+      if (which === 'end') start = new Date(end.getTime());
+      else end = new Date(start.getTime());
+    }
+    var limit = maxEndFor(start);
+    if (end.getTime() > limit.getTime()) {
+      end = limit;
+      note = note || ('一次最多选择一个月，结束日期已改为' + cnMonthDay(limit));
+    }
+    rangeStart = ymd(start);
+    rangeEnd = ymd(end);
+    rangeNote = note;
+    render();
+  }
+
+  function previousCutoff(bill) {
+    var prev = '';
+    api.visibleBills().forEach(function (item) {
+      if (!item || item.id === bill.id) return;
+      var cut = String(item.cutoff || '');
+      if (cut && cut < String(bill.cutoff || '') && cut > prev) prev = cut;
+    });
+    return prev;
+  }
+
+  /** 对账单账期和所选日期有交集才展示。最早一张没有上一段时，只看截止日是否落在区间里。 */
+  function billInRange(bill) {
+    var start = parseYmd(rangeStart);
+    var end = parseYmd(rangeEnd);
+    if (!start || !end) return false;
+    var cutoff = parseTime(bill && bill.cutoff);
+    if (!cutoff) return false;
+    var rangeTo = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
+    if (cutoff.getTime() < start.getTime()) return false;
+    var prev = previousCutoff(bill);
+    if (!prev) {
+      var day = new Date(cutoff.getFullYear(), cutoff.getMonth(), cutoff.getDate());
+      return day.getTime() >= start.getTime() && day.getTime() <= end.getTime();
+    }
+    var prevAt = parseTime(prev);
+    return !prevAt || prevAt.getTime() < rangeTo.getTime();
+  }
+
   function lineLabel(group) {
     var key = group.key || '';
     if (key === '全部') return '全部';
+    if (key === '直播佣金' || key === '商城佣金' || key === 'POS收入' || key === '佣金回退' || key === '门店承担') return key;
     if (group.kind === 'commission' || key === '平台佣金') return '销售佣金';
     if (key === '履约超时') return '履约扣款';
     if (key === '商品少发') return '少发扣款';
     if (key === '客诉责任') return '客诉扣款';
-    if (key.indexOf('扣款') >= 0) return key;
-    return key ? key + '扣款' : '扣款';
+    if (key.indexOf('扣款') >= 0 || key.indexOf('收入') >= 0 || key.indexOf('佣金') >= 0) return key;
+    return key || '其他';
+  }
+
+  function subjectRank(key, kind) {
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
+    var index = order.indexOf(key);
+    if (index >= 0) return index;
+    if (kind === 'commission' || kind === 'pos') return 20;
+    return 40;
   }
 
   function penaltyReason(key) {
@@ -92,7 +218,11 @@
   function caseSummary(bill) {
     var cases = api.casesOf(bill.id);
     if (!cases.length) return '<span class="ua-rc-tag is-none">无异议</span>';
+    var wait = cases.filter(function (item) { return item.status === 'await_store'; }).length;
+    var talk = cases.filter(function (item) { return item.status === 'negotiate'; }).length;
     var pending = cases.filter(function (item) { return item.status === 'pending'; }).length;
+    if (wait) return '<span class="ua-rc-tag is-pending">' + wait + ' 笔待确认</span>';
+    if (talk) return '<span class="ua-rc-tag is-pending">' + talk + ' 笔待沟通</span>';
     if (pending) return '<span class="ua-rc-tag is-pending">' + pending + ' 笔待处理</span>';
     return '<span class="ua-rc-tag is-accepted">异议已处理</span>';
   }
@@ -114,6 +244,7 @@
   }
 
   function periodLabel(bill) {
+    if (api && typeof api.periodOf === 'function') return api.periodOf(bill);
     var prev = '';
     api.visibleBills().forEach(function (item) {
       var cut = String((item && item.cutoff) || '');
@@ -237,14 +368,41 @@
     );
   }
 
+  function renderRange() {
+    var start = parseYmd(rangeStart) || startOfToday();
+    var endLimit = maxEndFor(start);
+    var today = ymd(startOfToday());
+    var hint = '一次最多选一个月，可以跨月。从' + cnMonthDay(start) + '开始，最晚到' + cnMonthDay(endLimit) + '。';
+    return (
+      '<section class="ua-rc-range">' +
+        '<div class="ua-rc-range__row">' +
+          '<label class="ua-rc-range__field"><span>开始日期</span>' +
+            '<input type="date" id="rcRangeStart" value="' + esc(rangeStart) + '" max="' + esc(today) + '">' +
+          '</label>' +
+          '<span class="ua-rc-range__sep">至</span>' +
+          '<label class="ua-rc-range__field"><span>结束日期</span>' +
+            '<input type="date" id="rcRangeEnd" value="' + esc(rangeEnd) + '" min="' + esc(rangeStart) + '" max="' + esc(ymd(endLimit)) + '">' +
+          '</label>' +
+        '</div>' +
+        '<p class="ua-rc-range__hint">' + esc(hint) + '</p>' +
+        (rangeNote ? '<p class="ua-rc-range__err">' + esc(rangeNote) + '</p>' : '') +
+        '<button type="button" data-rc-range-query>查询</button>' +
+      '</section>'
+    );
+  }
+
   function renderList() {
-    var bills = api.visibleBills();
+    var bills = api.visibleBills().filter(billInRange);
+    var head = renderRange() + renderMake();
+    if (!api.visibleBills().length) {
+      return head + '<p class="ua-rc-empty">暂无已确认的对账单</p>';
+    }
     if (!bills.length) {
-      return renderMake() + '<p class="ua-rc-empty">暂无已确认的对账单</p>';
+      return head + '<p class="ua-rc-empty">这个时间段没有已确认的对账单</p>';
     }
     return (
-      renderMake() +
-      '<p class="ua-rc-lead">下面是已确认的对账单。有异议的，处理后的结果会显示在对应的单里。</p>' +
+      head +
+      '<p class="ua-rc-lead">以下是所选时间内的已确认对账单，共 ' + bills.length + ' 张。有异议的，处理后的结果会显示在对应的单里。</p>' +
       bills.map(function (bill) {
         var netCls = Number(bill.net) < 0 ? 'is-out' : 'is-in';
         var netSign = Number(bill.net) < 0 ? '-' : '+';
@@ -262,18 +420,30 @@
     );
   }
 
+  function tagBadge(tag) {
+    if (tag === '已结款') return '<em class="ua-wd-st is-posted">已结款</em>';
+    return '<em class="ua-wd-st is-due">待结款</em>';
+  }
+
+  function statementOf(bill) {
+    if (api && typeof api.statementOf === 'function') return api.statementOf(bill);
+    var net = Number(bill && bill.net) || 0;
+    return { rows: [], dueGroups: [], projects: [], dueIncome: 0, dueDeduct: 0, dueNet: net, dueCount: 0, settledIncome: 0, settledDeduct: 0, settledCount: 0, confirmIncome: 0, confirmDeduct: 0, confirmNet: net, confirmCount: 0, disputeCount: 0, disputeAmount: 0, disputeIncome: 0, disputeDeduct: 0, period: '' };
+  }
+
   function renderPaper(bill) {
-    var subjects = bill.subjects || [];
-    var income = 0;
-    var deduct = 0;
-    subjects.forEach(function (row) {
-      if (row.kind === 'penalty') deduct += Number(row.amount) || 0;
-      else income += Number(row.amount) || 0;
-    });
-    income = Math.round(income * 100) / 100;
-    deduct = Math.round(deduct * 100) / 100;
+    var view = statementOf(bill);
     var day = String(bill.confirmedAt || bill.cutoff || '').slice(0, 10);
-    var lines = subjects.map(function (row) {
+    var disputeBox = view.disputeCount
+      ? '<div class="ua-wd-ntc__dispute">' +
+          '<p><span>异议明细</span><b>' + view.disputeCount + ' 笔</b></p>' +
+          '<p><span>异议金额</span><b>' + moneyDoc(view.disputeAmount) + '</b></p>' +
+        '</div>'
+      : '';
+    var aside = '本次确认金额为账期内待结款与已结款合计。确认前冻结，确认后可提现。';
+    if (view.disputeIncome) aside += '收入异议已从确认金额扣除并冻结，结案后解冻。';
+    if (view.disputeDeduct) aside += '扣款异议不调整确认金额。';
+    var lines = (view.projects || view.dueGroups).map(function (row) {
       return (
         '<div class="ua-wd-ntc__line">' +
           '<span class="ua-wd-ntc__name">' + esc(lineLabel(row)) + '</span>' +
@@ -282,16 +452,16 @@
         '</div>'
       );
     }).join('');
-    var rows = subjects.map(function (row) {
+    var rows = view.rows.map(function (row) {
       var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(row)) + '</td>' +
+          '<td>' + tagBadge(row.tag) + '</td>' +
           '<td>' + row.count + '</td>' +
           '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
           '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
           '<td>' + due + '</td>' +
-          '<td><button type="button" class="ua-wd-ntc__more" data-rc-subject="' + esc(row.key) + '">明细</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -304,35 +474,38 @@
             '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
             '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
             '<p><span>账期</span><b>' + esc(periodLabel(bill)) + '</b></p>' +
-          '</div>' +
+            '<p><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
           '<div>' +
             '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'HF8886202608001') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '</div>' +
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次应结金额<span>' + moneyDoc(bill.net) + '</span></div>' +
+        '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(view.confirmNet) + '</span></div>' +
+        disputeBox +
+        '<p class="ua-wd-ntc__aside">' + esc(aside) + '</p>' +
         '<div class="ua-wd-ntc__lines">' +
           lines +
           '<div class="ua-wd-ntc__line is-total">' +
-            '<span class="ua-wd-ntc__name">应结净额</span>' +
+            '<span class="ua-wd-ntc__name">确认净额</span>' +
             '<em class="ua-wd-ntc__note"></em>' +
-            '<b>' + moneyDoc(bill.net) + '</b>' +
+            '<b>' + moneyDoc(view.confirmNet) + '</b>' +
           '</div>' +
         '</div>' +
         '<div class="ua-wd-ntc__entry"><button type="button" data-rc-open>查看明细</button></div>' +
         '<div class="ua-wd-ntc__table-wrap">' +
           '<table class="ua-wd-ntc__table">' +
-            '<thead><tr><th>项目</th><th>笔数</th><th>收入</th><th>扣款</th><th>应结</th><th></th></tr></thead>' +
+            '<thead><tr><th>项目</th><th>状态</th><th>笔数</th><th>收入</th><th>扣款</th><th>确认</th><th></th></tr></thead>' +
             '<tbody>' + rows +
               '<tr class="is-total">' +
-                '<td>总计</td>' +
-                '<td>' + (bill.lineCount || 0) + '</td>' +
-                '<td>' + moneyDoc(income) + '</td>' +
-                '<td>' + (deduct ? moneyDoc(deduct) : '—') + '</td>' +
-                '<td>' + moneyDoc(bill.net) + '</td>' +
+                '<td>本次确认</td>' +
+                '<td></td>' +
+                '<td>' + view.confirmCount + '</td>' +
+                '<td>' + moneyDoc(view.confirmIncome) + '</td>' +
+                '<td>' + (view.confirmDeduct ? moneyDoc(view.confirmDeduct) : '—') + '</td>' +
+                '<td>' + moneyDoc(view.confirmNet) + '</td>' +
                 '<td></td>' +
               '</tr>' +
-            '</tbody>' +
           '</table>' +
         '</div>' +
       '</article>'
@@ -353,12 +526,13 @@
     return thread.map(function (msg) {
       if (msg.role === 'official') {
         var status = api.STATUS_TEXT[msg.status] || msg.status || '';
+        var method = msg.methodLabel ? esc(msg.methodLabel) + ' · ' : '';
         return (
           '<div class="ua-rc-official">' +
             '<div class="ua-rc-official__title">官方处理</div>' +
             '<p>' + esc(msg.text) + '</p>' +
             photos(msg.images) +
-            '<p class="ua-rc-sub">' + esc(status) + ' · ' + esc(msg.reviewer || '官方') + (msg.at ? ' · ' + esc(msg.at) : '') + '</p>' +
+            '<p class="ua-rc-sub">' + method + esc(status) + ' · ' + esc(msg.reviewer || '官方') + (msg.at ? ' · ' + esc(msg.at) : '') + '</p>' +
           '</div>'
         );
       }
@@ -374,11 +548,30 @@
     }).join('');
   }
 
-  function replyForm(item) {
-    if (item.status === 'pending') {
-      var answered = (item.thread || []).some(function (msg) { return msg.role === 'official'; });
-      return '<p class="ua-rc-lead">' + (answered ? '已回复，等待官方再次处理。' : '处理中，完成后会显示在这里。') + '</p>';
+  function handleCard(item) {
+    var handle = item.handle || {};
+    if (!handle.methodLabel && !item.result) return '';
+    var extra = '';
+    var closed = item.status === 'closed';
+    if (handle.credit === 'full' || handle.credit === 'input') {
+      extra = '<p>已补进可提现 ¥' + Number(handle.amount || 0).toFixed(2) + '。</p>';
+    } else if (handle.credit === 'writeoff') {
+      extra = closed
+        ? '<p>这笔 ¥' + Number(handle.amount || 0).toFixed(2) + ' 已从可提现冲掉。</p>'
+        : '<p>确认关闭后，这笔 ¥' + Number(handle.amount || 0).toFixed(2) + ' 不再回到可提现。</p>';
+    } else if (!closed && handle.release && item.kind !== 'penalty') {
+      extra = '<p>确认关闭后，冻结的提现金额会解冻。</p>';
     }
+    return (
+      '<div class="ua-rc-handle">' +
+        (handle.methodLabel ? '<p>处理方式：' + esc(handle.methodLabel) + '</p>' : '') +
+        (item.result ? '<p>处理说明：' + esc(item.result) + '</p>' : '') +
+        extra +
+      '</div>'
+    );
+  }
+
+  function replyFields(item, label, placeholder) {
     var draft = draftOf(item.id);
     var count = draft.images.length;
     var pics = draft.images.map(function (img, index) {
@@ -391,8 +584,8 @@
     }).join('');
     return (
       '<div class="ua-rc-reply">' +
-        '<p class="ua-rc-case__label">继续回复</p>' +
-        '<textarea data-rc-reply-text="' + esc(item.id) + '" maxlength="200" placeholder="对官方处理还有说明，可以在这里回复">' + esc(draft.text) + '</textarea>' +
+        '<p class="ua-rc-case__label">' + esc(label) + '</p>' +
+        '<textarea data-rc-reply-text="' + esc(item.id) + '" maxlength="200" placeholder="' + esc(placeholder) + '">' + esc(draft.text) + '</textarea>' +
         (pics ? '<div class="ua-wd-rc-photos">' + pics + '</div>' : '') +
         (count < 3
           ? '<label class="ua-wd-rc-upload">添加图片<input type="file" data-rc-reply-file="' + esc(item.id) + '" accept="image/*" hidden></label>' +
@@ -404,9 +597,35 @@
     );
   }
 
+  function replyForm(item) {
+    if (item.status === 'pending') {
+      var answered = (item.thread || []).some(function (msg) { return msg.role === 'official'; });
+      return '<p class="ua-rc-lead">' + (answered
+        ? '已回复，等待平台再次处理。冻结继续保留。'
+        : '平台处理中。给出结果后，在这里确认并关闭，冻结的提现才会解开。') + '</p>';
+    }
+    if (item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected') {
+      var done = item.status === 'closed'
+        ? ((item.handle && item.handle.release && item.kind !== 'penalty') ? '已确认并关闭，冻结已解除。' : '已确认并关闭。')
+        : '这笔已按当时的结果处理。';
+      return handleCard(item) + '<p class="ua-rc-lead">' + done + '</p>';
+    }
+    if (item.status === 'await_store') {
+      return handleCard(item) +
+        '<p class="ua-rc-reply__err" data-rc-reply-err="' + esc(item.id) + '" hidden></p>' +
+        '<button type="button" class="ua-rc-close" data-rc-close-case="' + esc(item.id) + '">确认并关闭</button>' +
+        replyFields(item, '对结果还有异议', '可以继续回复。回复后重新交给平台，冻结继续保留');
+    }
+    return handleCard(item) +
+      '<p class="ua-rc-lead">平台希望先沟通。回复后重新进入待处理，冻结继续保留。</p>' +
+      replyFields(item, '回复平台', '把你的说明发给平台');
+  }
+
   function caseTalk(item) {
     var status = api.STATUS_TEXT[item.status] || item.status;
-    var tag = item.status === 'pending' ? 'is-pending' : item.status === 'accepted' ? 'is-accepted' : 'is-rejected';
+    var tag = (item.status === 'closed' || item.status === 'accepted')
+      ? 'is-accepted'
+      : (item.status === 'rejected' ? 'is-rejected' : 'is-pending');
     return (
       '<div style="margin-top:8px"><span class="ua-rc-tag ' + tag + '">' + esc(status) + '</span></div>' +
       threadHtml(item) +
@@ -443,9 +662,8 @@
     });
     order.sort(function (a, b) {
       var ak = map[a].kind === 'commission' ? 0 : 1;
-      var bk = map[b].kind === 'commission' ? 0 : 1;
-      if (ak !== bk) return ak - bk;
-      return a.localeCompare(b, 'zh');
+      var rank = subjectRank(a, map[a].kind) - subjectRank(b, map[b].kind);
+      if (rank) return rank;
     });
     var tabs = order.map(function (key) { return map[key]; });
     if (tabs.length) tabs.unshift({ key: '全部', kind: '' });
@@ -455,11 +673,12 @@
   function renderLineRow(bill, line) {
     var dispute = caseForLine(bill, line);
     var flag = dispute ? '<em class="ua-wd-rc-line__flag">有异议</em>' : '';
+    var badge = tagBadge(api && api.settleTagOf ? api.settleTagOf(line) : '待结款');
     return (
       '<button type="button" class="ua-wd-rc-line" data-rc-line="' + esc(line.id) + '">' +
         '<span class="ua-wd-rc-line__main">' +
           '<span class="ua-wd-rc-line__title">' + esc(line.title) + '</span>' +
-          '<span class="ua-wd-rc-line__meta">' + flag + esc(line.time) + '</span>' +
+          '<span class="ua-wd-rc-line__meta">' + badge + flag + esc(line.time) + '</span>' +
         '</span>' +
         signed(line.kind, line.amount) +
       '</button>'
@@ -505,11 +724,12 @@
       if (row.id === lineId) line = row;
     });
     if (!line) return '<p class="ua-rc-empty">找不到这一笔</p>';
+    var tag = api && api.settleTagOf ? api.settleTagOf(line) : '待结款';
     var rows = [
-      ['金额', signed(line.kind, line.amount)],
-      [line.kind === 'penalty' ? '处罚单' : '订单', esc(line.billNo || line.orderNo)]
+      ['状态', tagBadge(tag)],
+      [line.kind === 'penalty' ? ((line.subject === '佣金回退' || line.subject === '门店承担') ? '售后单' : '处罚单') : (line.kind === 'pos' ? '小票' : '订单'), esc(line.billNo || line.orderNo)]
     ];
-    if (line.kind === 'penalty' && line.orderNo) rows.push(['关联订单', esc(line.orderNo)]);
+    if (line.channel) rows.push(['渠道', esc(line.channel)]);
     if (line.contact) rows.push(['顾客', esc(line.contact)]);
     if (line.kind !== 'penalty' && line.paid) rows.push(['实付', '¥' + money(line.paid)]);
     if (line.reason) rows.push(['说明', esc(line.reason)]);
@@ -527,6 +747,9 @@
           signed(line.kind, line.amount) +
         '</div>' +
         body +
+        '<p class="ua-wd-rc__lead">' + (tag === '已结款'
+          ? '这笔已经结款，计入本次确认金额。'
+          : '生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。') + '</p>' +
         extra +
       '</article>'
     );
@@ -635,6 +858,19 @@
     err.textContent = message;
   }
 
+  function submitClose(id) {
+    var res = api.closeCase(id);
+    if (!res || !res.ok) {
+      showReplyErr(id, (res && res.message) || '关闭失败');
+      return;
+    }
+    keepScroll = true;
+    render();
+    if (window.StoreWithdrawPage && typeof window.StoreWithdrawPage.refreshBalance === 'function') {
+      window.StoreWithdrawPage.refreshBalance();
+    }
+  }
+
   function submitReply(id) {
     syncReplyDrafts();
     var draft = draftOf(id);
@@ -662,6 +898,7 @@
       billId = preset;
       view = 'detail';
     }
+    initRange();
     mountDemo();
     render();
     var back = $('rcBack');
@@ -691,6 +928,13 @@
     var body = $('rcBody');
     if (body) {
       body.addEventListener('click', function (e) {
+        var queryBtn = e.target.closest('[data-rc-range-query]');
+        if (queryBtn) {
+          var startEl = $('rcRangeStart');
+          var endEl = $('rcRangeEnd');
+          commitRange('end', startEl ? startEl.value : rangeStart, endEl ? endEl.value : rangeEnd);
+          return;
+        }
         var makeBtn = e.target.closest('[data-rc-make]');
         if (makeBtn) {
           var from = new URLSearchParams(window.location.search).get('from') || 'store-app';
@@ -738,6 +982,11 @@
           render();
           return;
         }
+        var closeCaseBtn = e.target.closest('[data-rc-close-case]');
+        if (closeCaseBtn) {
+          submitClose(closeCaseBtn.getAttribute('data-rc-close-case'));
+          return;
+        }
         var replyBtn = e.target.closest('[data-rc-reply]');
         if (replyBtn) {
           submitReply(replyBtn.getAttribute('data-rc-reply'));
@@ -762,6 +1011,16 @@
         }
       });
       body.addEventListener('change', function (e) {
+        if (e.target && (e.target.id === 'rcRangeStart' || e.target.id === 'rcRangeEnd')) {
+          var startEl = $('rcRangeStart');
+          var endEl = $('rcRangeEnd');
+          commitRange(
+            e.target.id === 'rcRangeStart' ? 'start' : 'end',
+            startEl ? startEl.value : rangeStart,
+            endEl ? endEl.value : rangeEnd
+          );
+          return;
+        }
         var input = e.target.closest('[data-rc-reply-file]');
         if (!input || !input.files || !input.files[0]) return;
         var id = input.getAttribute('data-rc-reply-file');

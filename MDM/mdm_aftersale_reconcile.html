@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰售后 - 提现对账异议</title>
+    <title>冷丰售后 - 对账异议</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-aftersale.css">
     <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
-    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261207-as">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-copy">
 </head>
 <body>
     <div id="sidebar-container"></div>
     <script src="../js/path-prefix.js"></script>
     <script src="../js/mdm-aftersale-supplier-view.js?v=20261207-as"></script>
-    <script src="../js/aftersale-sidebar.js?v=20261207-as"></script>
+    <script src="../js/aftersale-sidebar.js?v=20261209-handle"></script>
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content">
@@ -29,7 +29,7 @@
                     </div>
 
                     <div data-rc-panel="bills">
-                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的提现对账单。某一笔有异议时，由售后在<strong>异议处理</strong>里采纳或驳回。</div>
+                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。某一笔有异议时，到<strong>异议处理</strong>里选择处理方式。</div>
                         <div class="mdm-rc-stats" id="rcBillStats"></div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
@@ -56,8 +56,9 @@
                                             <th>截止时间</th>
                                             <th>确认时间</th>
                                             <th>笔数</th>
-                                            <th>应结净额</th>
+                                            <th>确认金额</th>
                                             <th>异议</th>
+                                            <th>操作</th>
                                         </tr>
                                     </thead>
                                     <tbody id="rcBillBody"></tbody>
@@ -67,7 +68,7 @@
                     </div>
 
                     <div data-rc-panel="cases" hidden>
-                        <div class="mdm-biz-tip" role="note">门店在丰银宝确认提现对账时提交的<strong>图文异议</strong>在这里处理。说明必填，可以附图。结果回到该门店的对账记录。门店看到结果后还可以继续回复，回复后重新进入待处理。</div>
+                        <div class="mdm-biz-tip" role="note">扣款可以<strong>手动补款、原路退回或维持原扣款</strong>；收入可以<strong>维持原入账、手动补差或冲减</strong>。也可以先和门店沟通。补款、退回、补差会记入可提现，但冻结要等门店<strong>确认并关闭</strong>才解开。门店继续回复后，重新进入待处理。</div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
                                 <div class="form-group">
@@ -82,6 +83,9 @@
                                     <select id="qStatus">
                                         <option value="">全部</option>
                                         <option value="pending">待处理</option>
+                                        <option value="negotiate">待沟通</option>
+                                        <option value="await_store">待门店确认</option>
+                                        <option value="closed">已关闭</option>
                                         <option value="accepted">已采纳</option>
                                         <option value="rejected">已驳回</option>
                                     </select>
@@ -134,7 +138,7 @@
     </div>
 
     <script src="../js/common.js"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261207-as"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261207-as"></script>
-</body>
+    <script src="../js/store-wallet-demo.js?v=20261209-handle"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261209-close"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-copy"></script>
 </html>

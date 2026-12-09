@@ -96,6 +96,17 @@
   font-weight: 500;
 }
 
+.ua-sw-overview__freeze {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.ua-sw-overview__freeze[hidden] {
+  display: none !important;
+}
+
 .ua-sw-overview__sub {
   margin-top: 6px;
   font-size: 12px;

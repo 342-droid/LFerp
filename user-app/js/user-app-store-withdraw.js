@@ -105,6 +105,56 @@
     return parts[0];
   }
 
+  function reconcileHref() {
+    var from = 'store-app';
+    try {
+      from = new URLSearchParams(window.location.search).get('from') || 'store-app';
+    } catch (err) { /* 没有地址参数时回到门店工作台来源 */ }
+    return 'store-reconcile.html?from=' + encodeURIComponent(from) + '&return=withdraw';
+  }
+
+  function holdState() {
+    var confirmApi = window.StoreWithdrawConfirm;
+    if (!confirmApi || typeof confirmApi.holdState !== 'function') return null;
+    return confirmApi.holdState();
+  }
+
+  /** 今天还没提示过的未确认对账单。点提现先走引导，不看可提现是否已被冻成 0。 */
+  function needsFirstPrompt() {
+    var hold = holdState();
+    return !!(hold && hold.lines && hold.lines.length && !hold.confirmed && !hold.prompted);
+  }
+
+  function paintBalance(snap) {
+    snap = snap || api.snapshot();
+    state.balance = Number(snap.withdrawable || 0);
+    var balEl = $('wdBalance');
+    if (balEl) balEl.textContent = moneyPlain(state.balance);
+    var freezeEl = $('wdFreezeHint');
+    var dispute = Number(snap.disputeFrozen || 0);
+    var bill = Number(snap.billFrozen || 0);
+    var total = Math.round((dispute + bill) * 100) / 100;
+    var hold = holdState();
+    var canConfirm = !!(hold && hold.lines && hold.lines.length && !hold.confirmed);
+    if (freezeEl) {
+      var show = total > 0.001;
+      freezeEl.hidden = !show;
+      if (!show) {
+        freezeEl.innerHTML = '';
+      } else {
+        var html = '冻结¥' + moneyPlain(total) + '，账单确认后可提现';
+        if (canConfirm) {
+          html += '<button type="button" class="ua-wd-amount__confirm" id="wdFreezeConfirm">去确认</button>';
+        } else if (dispute > 0.001) {
+          html += '<a href="' + reconcileHref() + '">去对账记录</a>';
+        }
+        freezeEl.innerHTML = html;
+      }
+    }
+    if (state.replaceOnNextDigit) state.amount = wholeYuan(state.balance);
+    syncAmountUi();
+  }
+
   function syncAmountUi() {
     var valueEl = $('wdAmountValue');
     var err = $('wdErr');
@@ -122,7 +172,7 @@
       err.textContent = msg;
     }
     if (submit) {
-      submit.disabled = !(amt > 0 && amt <= state.balance + 0.001 && !msg);
+      submit.disabled = needsFirstPrompt() ? false : !(amt > 0 && amt <= state.balance + 0.001 && !msg);
     }
   }
 
@@ -217,15 +267,29 @@
 
     setupLinks();
 
+    var freezeHint = $('wdFreezeHint');
+    if (freezeHint) {
+      freezeHint.addEventListener('click', function (e) {
+        var btn = e.target.closest('#wdFreezeConfirm');
+        if (!btn) return;
+        e.preventDefault();
+        setKeypad(false);
+        var confirmApi = window.StoreWithdrawConfirm;
+        if (!confirmApi || typeof confirmApi.open !== 'function') return;
+        confirmApi.open({
+          manual: true,
+          stay: true,
+          onPass: function () { setKeypad(false); },
+          onCancel: function () { setKeypad(true); }
+        });
+      });
+    }
+
     var snap = usableSnapshot();
-    state.balance = Number(snap.withdrawable || 0);
-    state.amount = wholeYuan(state.balance);
     state.settle = snap.settleAccount || null;
-    var balEl = $('wdBalance');
-    if (balEl) balEl.textContent = moneyPlain(state.balance);
-    syncSettleUi();
-    syncAmountUi();
     state.replaceOnNextDigit = true;
+    paintBalance(snap);
+    syncSettleUi();
     setKeypad(true);
 
     var amountInput = $('wdAmountValue');
@@ -357,14 +421,15 @@
     if (submit) {
       submit.addEventListener('click', function () {
         var amt = parseAmount(state.amount);
-        if (!(amt > 0)) return;
         snap = api.snapshot();
+        var firstPrompt = needsFirstPrompt();
+        if (!firstPrompt && !(amt > 0)) return;
         if (Number(snap.depositGap || 0) > 0 && !snap.depositGapFillSuppressed) {
           window.alert('保证金存在缺口 ' + api.money(snap.depositGap) + '，请先补齐后再提现。');
           return;
         }
-        if (amt > Number(snap.withdrawable || 0) + 0.001) {
-          window.alert('提现金额不能超过可提现金额');
+        if (!firstPrompt && amt > Number(snap.withdrawable || 0) + 0.001) {
+          window.alert('冻结金额需账单确认后才可提现');
           return;
         }
         if (typeof api.applyWithdraw !== 'function') {
@@ -395,6 +460,7 @@
         var confirmApi = window.StoreWithdrawConfirm;
         if (confirmApi && typeof confirmApi.open === 'function') {
           confirmApi.open({
+            guide: true,
             onPass: continueToPay,
             onCancel: function () {
               setKeypad(true);
@@ -440,6 +506,10 @@
       });
     }
 
+    if (window.StoreWithdrawConfirm && typeof window.StoreWithdrawConfirm.syncHold === 'function') {
+      window.StoreWithdrawConfirm.syncHold();
+    }
+
     var forgot = $('wdPayForgot');
     if (forgot) {
       forgot.addEventListener('click', function () {
@@ -456,6 +526,10 @@
       });
     }
   }
+
+  window.StoreWithdrawPage = {
+    refreshBalance: function () { paintBalance(api.snapshot()); }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bind);

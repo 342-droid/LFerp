@@ -67,69 +67,6 @@
   padding: 0 16px 24px;
 }
 
-.ua-wd-bills {
-  margin: 10px 12px 16px;
-  padding: 14px;
-  background: #fff;
-  border-radius: 10px;
-}
-
-.ua-wd-bills__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 15px;
-  font-weight: 600;
-  color: #222;
-}
-
-.ua-wd-bills__head a {
-  font-size: 13px;
-  font-weight: 500;
-  color: #ff7a00;
-  text-decoration: none;
-}
-
-.ua-wd-bills__note,
-.ua-wd-bills__empty {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #888;
-}
-
-.ua-wd-bills__item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f3f3f3;
-  color: inherit;
-  text-decoration: none;
-}
-
-.ua-wd-bills__item b {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.ua-wd-bills__item em {
-  display: block;
-  margin-top: 2px;
-  font-style: normal;
-  font-size: 11px;
-  color: #999;
-}
-
-.ua-wd-bills__item strong {
-  flex-shrink: 0;
-  font-size: 14px;
-  color: #0a8f4d;
-}
-
 /* 到账账户（汇付对公，不可切换） */
 .ua-wd-bank {
   width: 100%;
@@ -704,7 +641,117 @@
   display: none !important;
 }
 
-/* 提现前对账确认：盖住金额页和键盘，确认完才进入支付密码 */
+/* 提现与对账之间的居中过渡：先提示未确认，确认后再提示返回提现页 */
+.ua-wd-bridge {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+
+.ua-wd-bridge[hidden] {
+  display: none !important;
+}
+
+.ua-wd-bridge__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.ua-wd-bridge__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 300px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 28px 22px 22px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+.ua-wd-bridge__card.is-in {
+  animation: ua-wd-bridge-in 0.22s ease;
+}
+
+@keyframes ua-wd-bridge-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ua-wd-bridge__mark {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fff4ec;
+  color: #ff7019;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 48px;
+}
+
+.ua-wd-bridge__mark.is-done {
+  background: #eefaf3;
+  color: #0a8f4d;
+}
+
+.ua-wd-bridge__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #222;
+  line-height: 1.45;
+}
+
+.ua-wd-bridge__text {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #666;
+}
+
+.ua-wd-bridge__text[hidden] {
+  display: none !important;
+}
+
+.ua-wd-bridge__count {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: #ff7019;
+}
+
+.ua-wd-bridge__bar {
+  height: 3px;
+  margin: 14px auto 0;
+  width: 120px;
+  border-radius: 99px;
+  background: #f3e6dc;
+  overflow: hidden;
+}
+
+.ua-wd-bridge__bar > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ff7019;
+  border-radius: 99px;
+}
+
+.ua-wd-bridge__bar > i.is-run {
+  animation: ua-wd-bridge-bar 3s linear forwards;
+}
+
+@keyframes ua-wd-bridge-bar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* 提现前对账确认：盖住金额页。确认后先回提现页，不立刻进入支付密码 */
 .ua-wd-rc {
   position: absolute;
   inset: 0;
@@ -1247,6 +1294,50 @@
 .ua-wd-ntc__hero span {
   margin-left: 6px;
   font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-ntc__dispute {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.ua-wd-ntc__dispute p {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #f0e6dc;
+  border-radius: 6px;
+  background: #faf7f5;
+  font-size: 12px;
+  color: #888;
+}
+
+.ua-wd-ntc__dispute b {
+  font-size: 15px;
+  font-weight: 600;
+  color: #9a4d2a;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-wd-amount__hint.is-freeze {
+  color: #c2410c;
+}
+
+.ua-wd-amount__hint.is-freeze a,
+.ua-wd-amount__confirm {
+  margin-left: 4px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: #c2410c;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .ua-wd-ntc__lines {

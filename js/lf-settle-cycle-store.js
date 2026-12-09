@@ -44,7 +44,7 @@
     /* 旧字段保留为零售别名，避免历史读取落空 */
     trigger: 'fulfill',
     cycle: '1',
-    generate: '00:01',
+    generate: '09:30',
     autoBill: true,
     payHours: '1',
     master: true,

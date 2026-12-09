@@ -274,7 +274,7 @@
     ];
     var ORDER_TYPES = ['普通售卖', '拉新赠品', '福袋奖品', '积分兑换', '签到奖品', '观看奖励奖品'];
     var ROUND_MODES = [['one', '计1分'], ['ignore', '不计分'], ['round', '四舍五入']];
-    var config = {master:true, exclude:false, excludeTypes:[], min:'0.00', roundMode:'round', retailTrigger:'fulfill', retailCycle:'1', procureTrigger:'aftersale', procureCycle:'7', trigger:'fulfill', cycle:'1', generate:'00:01', autoBill:true, payHours:'1'};
+    var config = {master:true, exclude:false, excludeTypes:[], min:'0.00', roundMode:'round', retailTrigger:'fulfill', retailCycle:'1', procureTrigger:'aftersale', procureCycle:'7', trigger:'fulfill', cycle:'1', generate:'09:30', autoBill:true, payHours:'1'};
     if (window.LFSettleCycleStore) {
         config = Object.assign(config, window.LFSettleCycleStore.loadConfig());
     }
@@ -1359,6 +1359,64 @@
             '</div></div>';
         return card(title, body, actions);
     }
+    function padTime(n) {
+        n = Number(n) || 0;
+        return (n < 10 ? '0' : '') + n;
+    }
+    function parseGenerate(value) {
+        var matched = String(value || '').match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+        if (!matched) return { h: 9, m: 30, s: 0 };
+        return { h: Number(matched[1]), m: Number(matched[2]), s: Number(matched[3] || 0) };
+    }
+    /** 22:00:00–05:59:59 是系统对账时间，不能作为结算单生成时刻。配置只选到分，落库补秒。 */
+    function generateBlocked(part) {
+        var sec = part.h * 3600 + part.m * 60 + (Number(part.s) || 0);
+        return sec >= 22 * 3600 || sec <= 5 * 3600 + 59 * 60 + 59;
+    }
+    function generateHourBlocked(hour) {
+        return hour <= 5 || hour >= 22;
+    }
+    function generatePicker(value) {
+        var part = parseGenerate(value);
+        if (generateBlocked(part)) part = { h: 9, m: 30, s: 0 };
+        function options(max, current, blockHours) {
+            var html = '';
+            var i;
+            for (i = 0; i <= max; i++) {
+                var blocked = blockHours && generateHourBlocked(i);
+                html += '<option value="' + padTime(i) + '"' + (i === current ? ' selected' : '') + (blocked ? ' disabled' : '') + '>' + padTime(i) + '</option>';
+            }
+            return html;
+        }
+        var stored = padTime(part.h) + ':' + padTime(part.m) + ':00';
+        return '<span class="settle-gen-time">' +
+            '<select class="settle-select" data-gen-part="h" aria-label="时">' + options(23, part.h, true) + '</select>' +
+            '<span class="settle-gen-time__colon">:</span>' +
+            '<select class="settle-select" data-gen-part="m" aria-label="分">' + options(59, part.m, false) + '</select>' +
+            '<input type="hidden" data-config="generate" value="' + h(stored) + '">' +
+        '</span>';
+    }
+    function syncGenerateFrom(select) {
+        var wrap = select && select.closest ? select.closest('.settle-gen-time') : null;
+        if (!wrap) return '';
+        var hour = wrap.querySelector('[data-gen-part="h"]');
+        var minute = wrap.querySelector('[data-gen-part="m"]');
+        var hidden = wrap.querySelector('[data-config="generate"]');
+        var part = {
+            h: Number(hour && hour.value),
+            m: Number(minute && minute.value),
+            s: 0
+        };
+        if (generateBlocked(part)) {
+            part = { h: 9, m: 30, s: 0 };
+            if (hour) hour.value = '09';
+            if (minute) minute.value = '30';
+        }
+        var stored = padTime(part.h) + ':' + padTime(part.m) + ':00';
+        if (hidden) hidden.value = stored;
+        config.generate = stored;
+        return stored;
+    }
     function renderConfig() {
         var lockedCards=function(options,selected){return '<div class="settle-config-cards">'+options.map(function(x){return '<label class="settle-config-card is-locked'+(x===selected?' selected':'')+'"><input type="radio" disabled'+(x===selected?' checked':'')+'>'+h(x)+'</label>';}).join('')+'</div>';};
         var body='<div class="settle-card-body"><h3 class="settle-section-title">佣金规则设置</h3><div class="settle-config-grid">' +
@@ -1368,7 +1426,7 @@
             configLine('分佣基准',lockedCards(['按实付金额分佣','按销售金额分佣'],'按实付金额分佣'),'分佣基准为全局默认展示，下期支持切换；实际算分以各分佣策略明细的基准为准（代销按毛利、平台按实付）。') +
             configLine('佣金金额不足1分计',roundModeRadios(),'佣金不足 1 分时固定按四舍五入处理，本期不可变更。') +
             '</div><h3 class="settle-section-title" style="margin-top:28px">出账执行</h3><div class="settle-config-grid">' +
-            configLine('结算单生成时间','<input class="settle-input settle-config-short" type="time" data-config="generate" value="'+h(config.generate)+'">','每日结算单生成时刻（如 09:30）。零售、代采共用。') +
+            configLine('结算单生成时间', generatePicker(config.generate), '22:00:00–05:59:59 系统对账时间，不可选择。零售、代采共用。') +
             configLine('自动生成结款单',switcher('autoBill'),'开启后，财务未在规定时间内审核时系统自动生成付款单；关闭则需财务手动生成。') +
             configLine('结款执行时间','生成结款单后 <input class="settle-input settle-config-short" type="number" min="0" step="1" data-config="payHours" value="'+h(config.payHours)+'"> 小时内执行打款','0 = 生成结款单后立即执行；仅「自动生成结款单」开启时生效。') +
             '</div><div class="settle-actions" style="margin-top:26px">' + button('保存','save-config','','primary') + '</div></div>';
@@ -1844,7 +1902,15 @@
         if(act==='general-log'){openLogs('general');return;}
         if(act==='policy-log'){openLogs('policy',id);return;}
         if(act==='switch'){config[id]=!config[id];render();return;}
-        if(act==='save-config'){readGeneralConfig();openModal('保存通用配置','确认保存佣金规则和出账执行？<br><br><span class="muted">零售、代采的起算节点和结算周期在各自策略页单独保存。</span>',false,button('取消','close','','')+button('确认保存','confirm-save','','primary'));return;}
+        if(act==='save-config'){
+            readGeneralConfig();
+            if(generateBlocked(parseGenerate(config.generate))){
+                if(typeof showToast==='function') showToast('22:00:00–05:59:59 是系统对账时间，不能作为结算单生成时间','error');
+                return;
+            }
+            openModal('保存通用配置','确认保存佣金规则和出账执行？<br><br><span class="muted">零售、代采的起算节点和结算周期在各自策略页单独保存。</span>',false,button('取消','close','','')+button('确认保存','confirm-save','','primary'));
+            return;
+        }
         if(act==='edit-biz-settle'){
             var editLine=id==='procure'?'procure':'retail';
             var editKeys=bizSettleKeys(editLine);
@@ -2091,6 +2157,7 @@
     });
     app.addEventListener('input',function(e){if(e.target.dataset.policy && state.policyDraft && e.target.type!=='checkbox')state.policyDraft[e.target.dataset.policy]=e.target.value;});
     app.addEventListener('change',function(e){
+        if(e.target.dataset.genPart){ syncGenerateFrom(e.target); }
         if(e.target.dataset.config){
             config[e.target.dataset.config]=e.target.type==='checkbox'?e.target.checked:e.target.value;
             if(e.target.type==='radio' && (/Trigger$/.test(e.target.dataset.config||'') || e.target.dataset.config==='trigger')){
