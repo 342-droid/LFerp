@@ -477,12 +477,9 @@
           '<p><span>异议金额</span><b>' + moneyDoc(view.disputeAmount) + '</b></p>' +
         '</div>'
       : '';
-    var note = '出结算单之后的账都在这张单上确认。本次确认金额为账期内待结款与已结款的合计。';
-    if (view.disputeCount) {
-      note += '已提出异议 ' + view.disputeCount + ' 笔，金额 ' + moneyDoc(view.disputeAmount) + '。';
-      if (view.disputeIncome) note += '收入异议 ' + moneyDoc(view.disputeIncome) + ' 已从本次确认金额中扣除。';
-      if (view.disputeDeduct) note += '扣款异议 ' + moneyDoc(view.disputeDeduct) + ' 不改变本次确认金额。';
-    }
+    var note = '本次确认金额为账期内待结款与已结款合计。确认前冻结，确认后可提现。';
+    if (view.disputeIncome) note += '收入异议已从确认金额扣除并冻结，结案后解冻。';
+    if (view.disputeDeduct) note += '扣款异议不调整确认金额。';
     var period = view.period || (api && api.periodOf ? api.periodOf(bill) : ('截至 ' + (bill.cutoff || '')));
     var summary = (view.projects || view.dueGroups).map(function (row) {
       return (
