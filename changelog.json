@@ -1,10 +1,112 @@
 {
-  "latestSha": "9d69a3efa62b3b90256b2550d917b7159d3ec6cf",
-  "total": 821,
+  "latestSha": "0ac47c367d4a109b62d09b97855657c441cc8ee8",
+  "total": 823,
   "days": [
     {
       "date": "2026-12-09",
       "items": [
+        {
+          "sha": "0ac47c3",
+          "type": "feat",
+          "text": "对账记录可查看全部异议，并收拢异议处理状态",
+          "author": "sisi",
+          "time": "18:37",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰售后",
+              "title": "对账异议"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "确认单旁新增异议单页签，可筛选待平台处理、待确认、已关闭；历史对账单按日历查询，超过一个月的日期置灰；各状态补了样例"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "打开对账单可直接处理异议；处理方式增加其他，只留图文说明、不动线上资金；状态改为待处理、待门店确认、已关闭、已驳回"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "对账确认里的待处理笔数包含协商中的异议"
+            }
+          ]
+        },
+        {
+          "sha": "5de5322",
+          "type": "feat",
+          "text": "出库单可查看缺发并补发，门店补缴凭证改到发货完成后显示",
+          "author": "342-droid",
+          "time": "18:13",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "SCM/obd_outbound.html",
+              "module": "冷丰WMS",
+              "title": "出库单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/obd_outbound.html",
+              "text": "新增「查看缺发记录」，只列出已发货完成或过账失败且有缺发的明细；可填本次发货量并写出库原因后生成新出库单，也可确认后剔除"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求详情里的补缴凭证改为确认发货完成、进入门店付款中或已完成后再显示"
+            }
+          ]
+        },
         {
           "sha": "9d69a3e",
           "type": "style",

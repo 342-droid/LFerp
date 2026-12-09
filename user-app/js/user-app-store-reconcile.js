@@ -9,6 +9,10 @@
   var GOODS = ['黄瓜 500g', '冰糖橙 2kg', '西兰花 400g', '番茄 500g', '鸡蛋 30枚', '牛奶 1L'];
   var NAMES = ['陈禾', '马文博', '孙宁', '郑兰', '周琪', '李哲'];
   var view = 'list';
+  var listTab = 'bills';
+  var caseId = '';
+  var caseFilter = '';
+  var billFrom = '';
   var billId = '';
   var tabKey = '全部';
   var lineId = '';
@@ -18,6 +22,8 @@
   var rangeStart = '';
   var rangeEnd = '';
   var rangeNote = '';
+  var calField = '';
+  var calCursor = null;
 
   function $(id) {
     return document.getElementById(id);
@@ -219,11 +225,11 @@
     var cases = api.casesOf(bill.id);
     if (!cases.length) return '<span class="ua-rc-tag is-none">无异议</span>';
     var wait = cases.filter(function (item) { return item.status === 'await_store'; }).length;
+    var platform = cases.filter(function (item) { return item.status === 'pending'; }).length;
     var talk = cases.filter(function (item) { return item.status === 'negotiate'; }).length;
-    var pending = cases.filter(function (item) { return item.status === 'pending'; }).length;
     if (wait) return '<span class="ua-rc-tag is-pending">' + wait + ' 笔待确认</span>';
-    if (talk) return '<span class="ua-rc-tag is-pending">' + talk + ' 笔待沟通</span>';
-    if (pending) return '<span class="ua-rc-tag is-pending">' + pending + ' 笔待处理</span>';
+    if (platform) return '<span class="ua-rc-tag is-pending">' + platform + ' 笔待平台处理</span>';
+    if (talk) return '<span class="ua-rc-tag is-pending">' + talk + ' 笔待处理</span>';
     return '<span class="ua-rc-tag is-accepted">异议已处理</span>';
   }
 
@@ -368,42 +374,72 @@
     );
   }
 
-  function renderRange() {
-    var start = parseYmd(rangeStart) || startOfToday();
-    var endLimit = maxEndFor(start);
-    var today = ymd(startOfToday());
-    var hint = '一次最多选一个月，可以跨月。从' + cnMonthDay(start) + '开始，最晚到' + cnMonthDay(endLimit) + '。';
+  /** 结束日期：开始日当天到其后满一个月的前一天，且不晚于今天。超出的日期置灰。 */
+  function dayAllowed(field, date) {
+    var today = startOfToday();
+    if (date.getTime() > today.getTime()) return false;
+    if (field === 'start') return true;
+    var start = parseYmd(rangeStart);
+    if (!start || date.getTime() < start.getTime()) return false;
+    return date.getTime() <= maxEndFor(start).getTime();
+  }
+
+  function renderCalendar() {
+    if (!calField || !calCursor) return '';
+    var year = calCursor.getFullYear();
+    var month = calCursor.getMonth();
+    var first = new Date(year, month, 1);
+    var lead = (first.getDay() + 6) % 7;
+    var count = new Date(year, month + 1, 0).getDate();
+    var cells = '';
+    var i;
+    for (i = 0; i < lead; i++) cells += '<span class="ua-rc-cal__pad"></span>';
+    for (i = 1; i <= count; i++) {
+      var date = new Date(year, month, i);
+      var key = ymd(date);
+      var allowed = dayAllowed(calField, date);
+      var picked = key === (calField === 'start' ? rangeStart : rangeEnd);
+      cells += '<button type="button" class="ua-rc-cal__day' + (picked ? ' is-on' : '') + '"' +
+        (allowed ? ' data-rc-cal-day="' + key + '"' : ' disabled') + '>' + i + '</button>';
+    }
     return (
-      '<section class="ua-rc-range">' +
-        '<div class="ua-rc-range__row">' +
-          '<label class="ua-rc-range__field"><span>开始日期</span>' +
-            '<input type="date" id="rcRangeStart" value="' + esc(rangeStart) + '" max="' + esc(today) + '">' +
-          '</label>' +
-          '<span class="ua-rc-range__sep">至</span>' +
-          '<label class="ua-rc-range__field"><span>结束日期</span>' +
-            '<input type="date" id="rcRangeEnd" value="' + esc(rangeEnd) + '" min="' + esc(rangeStart) + '" max="' + esc(ymd(endLimit)) + '">' +
-          '</label>' +
+      '<div class="ua-rc-cal">' +
+        '<div class="ua-rc-cal__bar">' +
+          '<button type="button" class="ua-rc-cal__nav" data-rc-cal-nav="-1" aria-label="上个月">‹</button>' +
+          '<b>' + year + '年' + (month + 1) + '月</b>' +
+          '<button type="button" class="ua-rc-cal__nav" data-rc-cal-nav="1" aria-label="下个月">›</button>' +
         '</div>' +
-        '<p class="ua-rc-range__hint">' + esc(hint) + '</p>' +
-        (rangeNote ? '<p class="ua-rc-range__err">' + esc(rangeNote) + '</p>' : '') +
-        '<button type="button" data-rc-range-query>查询</button>' +
-      '</section>'
+        '<div class="ua-rc-cal__week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>' +
+        '<div class="ua-rc-cal__grid">' + cells + '</div>' +
+      '</div>'
     );
   }
 
-  function renderList() {
-    var bills = api.visibleBills().filter(billInRange);
-    var head = renderRange() + renderMake();
-    if (!api.visibleBills().length) {
-      return head + '<p class="ua-rc-empty">暂无已确认的对账单</p>';
-    }
-    if (!bills.length) {
-      return head + '<p class="ua-rc-empty">这个时间段没有已确认的对账单</p>';
-    }
+  function renderRange() {
     return (
-      head +
-      '<p class="ua-rc-lead">以下是所选时间内的已确认对账单，共 ' + bills.length + ' 张。有异议的，处理后的结果会显示在对应的单里。</p>' +
-      bills.map(function (bill) {
+      '<div class="ua-rc-range">' +
+        '<div class="ua-rc-range__row">' +
+          '<label class="ua-rc-range__field"><span>开始日期</span>' +
+            '<button type="button" class="ua-rc-range__date' + (calField === 'start' ? ' is-open' : '') + '" data-rc-cal="start">' + esc(rangeStart) + '</button>' +
+          '</label>' +
+          '<span class="ua-rc-range__sep">至</span>' +
+          '<label class="ua-rc-range__field"><span>结束日期</span>' +
+            '<button type="button" class="ua-rc-range__date' + (calField === 'end' ? ' is-open' : '') + '" data-rc-cal="end">' + esc(rangeEnd) + '</button>' +
+          '</label>' +
+        '</div>' +
+        renderCalendar() +
+        (rangeNote ? '<p class="ua-rc-range__err">' + esc(rangeNote) + '</p>' : '') +
+        '<button type="button" data-rc-range-query>查询</button>' +
+      '</div>'
+    );
+  }
+
+  function renderBills() {
+    var all = api.visibleBills();
+    var bills = all.filter(billInRange);
+    if (!all.length) return '<p class="ua-rc-empty">暂无已确认的对账单</p>';
+    if (!bills.length) return '<p class="ua-rc-empty">这个时间段没有已确认的对账单</p>';
+    return bills.map(function (bill) {
         var netCls = Number(bill.net) < 0 ? 'is-out' : 'is-in';
         var netSign = Number(bill.net) < 0 ? '-' : '+';
         return (
@@ -416,7 +452,105 @@
             caseSummary(bill) +
           '</button>'
         );
+      }).join('');
+  }
+
+  function storeStatusText(status) {
+    if (!status) return '';
+    if (status === 'pending') return '待平台处理';
+    if (status === 'await_store') return '待确认';
+    if (status === 'negotiate') return '待处理';
+    if (status === 'rejected') return '已驳回';
+    if (status === 'closed' || status === 'accepted') return '已关闭';
+    return api && api.statusLabel ? api.statusLabel(status) : status;
+  }
+
+  function storeStatusTag(status) {
+    if (status === 'closed' || status === 'accepted') return 'is-accepted';
+    if (status === 'rejected') return 'is-rejected';
+    return 'is-pending';
+  }
+
+  function storeCases() {
+    if (api.h5Demo && api.h5Demo() === 'empty') return [];
+    return api.listCases ? api.listCases() : [];
+  }
+
+  function caseInFilter(item) {
+    if (!caseFilter) return true;
+    if (caseFilter === 'pending') return item.status === 'pending';
+    if (caseFilter === 'await_store') return item.status === 'await_store';
+    if (caseFilter === 'closed') return item.status === 'closed' || item.status === 'accepted';
+    return item.status === caseFilter;
+  }
+
+  function renderMainTabs() {
+    return (
+      '<div class="ua-rc-tabs" role="tablist">' +
+        '<button type="button" role="tab" data-rc-main="bills"' + (listTab === 'bills' ? ' class="is-on" aria-selected="true"' : ' aria-selected="false"') + '>确认单</button>' +
+        '<button type="button" role="tab" data-rc-main="cases"' + (listTab === 'cases' ? ' class="is-on" aria-selected="true"' : ' aria-selected="false"') + '>异议单</button>' +
+      '</div>'
+    );
+  }
+
+  function renderBillHome() {
+    return renderMake() +
+      '<section class="ua-rc-history">' +
+        '<h2 class="ua-rc-history__title">历史对账单</h2>' +
+        renderRange() +
+        '<div class="ua-rc-history__list">' + renderBills() + '</div>' +
+      '</section>';
+  }
+
+  function renderCaseList() {
+    var filters = [
+      { id: '', label: '全部' },
+      { id: 'pending', label: '待平台处理' },
+      { id: 'await_store', label: '待确认' },
+      { id: 'closed', label: '已关闭' }
+    ];
+    var chips = filters.map(function (row) {
+      return '<button type="button" data-rc-case-filter="' + row.id + '"' + (caseFilter === row.id ? ' class="is-on"' : '') + '>' + row.label + '</button>';
+    }).join('');
+    var rows = storeCases().filter(caseInFilter);
+    var list = rows.length
+      ? rows.map(function (item) {
+        var text = String(item.text || '').replace(/\s+/g, ' ');
+        if (text.length > 36) text = text.slice(0, 36) + '…';
+        return (
+          '<button type="button" class="ua-rc-bill" data-rc-case="' + esc(item.id) + '">' +
+            '<div class="ua-rc-bill__top">' +
+              '<span class="ua-rc-bill__no">' + esc(lineLabel({ key: item.subject, kind: item.kind })) + '</span>' +
+              signed(item.kind, item.amount) +
+            '</div>' +
+            '<div class="ua-rc-bill__meta">' + esc(item.billNo || '') + (item.createdAt ? ' · ' + esc(item.createdAt) : '') +
+              (text ? '<br>' + esc(text) : '') +
+            '</div>' +
+            '<span class="ua-rc-tag ' + storeStatusTag(item.status) + '">' + esc(storeStatusText(item.status)) + '</span>' +
+          '</button>'
+        );
       }).join('')
+      : '<p class="ua-rc-empty">' + (caseFilter ? '这个状态下没有异议单' : '暂无异议单') + '</p>';
+    return '<div class="ua-rc-filters">' + chips + '</div>' + list;
+  }
+
+  function renderList() {
+    return renderMainTabs() + (listTab === 'cases' ? renderCaseList() : renderBillHome());
+  }
+
+  function renderCasePage() {
+    var item = api.getCase ? api.getCase(caseId) : null;
+    if (!item) return '<p class="ua-rc-empty">找不到这张异议</p>';
+    var billLink = item.billId
+      ? '<button type="button" class="ua-rc-case__bill" data-rc-bill="' + esc(item.billId) + '" data-rc-from-case="1">查看对账单 ' + esc(item.billNo || '') + '</button>'
+      : '';
+    return (
+      '<article class="ua-rc-case">' +
+        '<div class="ua-rc-case__title">' + esc(lineLabel({ key: item.subject, kind: item.kind })) + ' ' + signed(item.kind, item.amount) + '</div>' +
+        '<div class="ua-rc-sub">' + esc(item.lineNo || item.orderNo || '') + (item.title ? ' · ' + esc(item.title) : '') + '</div>' +
+        billLink +
+        caseTalk(item) +
+      '</article>'
     );
   }
 
@@ -462,6 +596,7 @@
           '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
           '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
           '<td>' + due + '</td>' +
+          '<td><button type="button" class="ua-wd-ntc__more" data-rc-subject="' + esc(row.key) + '">明细</button></td>' +
         '</tr>'
       );
     }).join('');
@@ -473,14 +608,13 @@
           '<div>' +
             '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
             '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
-            '<p><span>账期</span><b>' + esc(periodLabel(bill)) + '</b></p>' +
             '<p><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
+          '</div>' +
           '<div>' +
             '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'HF8886202608001') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '</div>' +
         '</div>' +
-        '<div class="ua-wd-ntc__hero">本次应结金额<span>' + moneyDoc(bill.net) + '</span></div>' +
         '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(view.confirmNet) + '</span></div>' +
         disputeBox +
         '<p class="ua-wd-ntc__aside">' + esc(aside) + '</p>' +
@@ -506,6 +640,7 @@
                 '<td>' + moneyDoc(view.confirmNet) + '</td>' +
                 '<td></td>' +
               '</tr>' +
+          '</tbody>' +
           '</table>' +
         '</div>' +
       '</article>'
@@ -525,7 +660,7 @@
     }
     return thread.map(function (msg) {
       if (msg.role === 'official') {
-        var status = api.STATUS_TEXT[msg.status] || msg.status || '';
+        var status = storeStatusText(msg.status);
         var method = msg.methodLabel ? esc(msg.methodLabel) + ' · ' : '';
         return (
           '<div class="ua-rc-official">' +
@@ -559,6 +694,9 @@
       extra = closed
         ? '<p>这笔 ¥' + Number(handle.amount || 0).toFixed(2) + ' 已从可提现冲掉。</p>'
         : '<p>确认关闭后，这笔 ¥' + Number(handle.amount || 0).toFixed(2) + ' 不再回到可提现。</p>';
+    } else if (handle.credit === 'note') {
+      extra = '<p>仅图文说明，线上资金未变动。</p>';
+      if (item.kind !== 'penalty') extra += '<p>' + (closed ? '冻结仍保留。' : '确认关闭后，冻结仍保留。') + '</p>';
     } else if (!closed && handle.release && item.kind !== 'penalty') {
       extra = '<p>确认关闭后，冻结的提现金额会解冻。</p>';
     }
@@ -606,7 +744,9 @@
     }
     if (item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected') {
       var done = item.status === 'closed'
-        ? ((item.handle && item.handle.release && item.kind !== 'penalty') ? '已确认并关闭，冻结已解除。' : '已确认并关闭。')
+        ? ((item.handle && item.handle.credit === 'note')
+          ? (item.kind !== 'penalty' ? '已确认并关闭。线上资金未变动，冻结仍保留。' : '已确认并关闭。线上资金未变动。')
+          : ((item.handle && item.handle.release && item.kind !== 'penalty') ? '已确认并关闭，冻结已解除。' : '已确认并关闭。'))
         : '这笔已按当时的结果处理。';
       return handleCard(item) + '<p class="ua-rc-lead">' + done + '</p>';
     }
@@ -617,15 +757,13 @@
         replyFields(item, '对结果还有异议', '可以继续回复。回复后重新交给平台，冻结继续保留');
     }
     return handleCard(item) +
-      '<p class="ua-rc-lead">平台希望先沟通。回复后重新进入待处理，冻结继续保留。</p>' +
+      '<p class="ua-rc-lead">平台希望先沟通。回复后重新进入待平台处理，冻结继续保留。</p>' +
       replyFields(item, '回复平台', '把你的说明发给平台');
   }
 
   function caseTalk(item) {
-    var status = api.STATUS_TEXT[item.status] || item.status;
-    var tag = (item.status === 'closed' || item.status === 'accepted')
-      ? 'is-accepted'
-      : (item.status === 'rejected' ? 'is-rejected' : 'is-pending');
+    var status = storeStatusText(item.status);
+    var tag = storeStatusTag(item.status);
     return (
       '<div style="margin-top:8px"><span class="ua-rc-tag ' + tag + '">' + esc(status) + '</span></div>' +
       threadHtml(item) +
@@ -767,21 +905,28 @@
     var title = $('rcTitle');
     var body = $('rcBody');
     if (title) {
-      title.textContent = view === 'line' ? '详情' : view === 'lines' ? '明细' : view === 'detail' ? '对账单' : '对账记录';
+      title.textContent = view === 'line' ? '详情' : view === 'lines' ? '明细' : view === 'detail' ? '对账单' : view === 'case' ? '异议详情' : '对账记录';
     }
     var scroller = document.querySelector('.ua-rc-scroll');
     var top = keepScroll && scroller ? scroller.scrollTop : 0;
-    if (body) body.innerHTML = view === 'list' ? renderList() : renderDetail();
+    if (body) body.innerHTML = view === 'list' ? renderList() : view === 'case' ? renderCasePage() : renderDetail();
     if (keepScroll && scroller) scroller.scrollTop = top;
     keepScroll = false;
   }
 
-  function openBill(id) {
+  function openBill(id, from) {
     billId = id;
+    billFrom = from || 'list';
     view = 'detail';
     tabKey = '全部';
     lineId = '';
     page = 1;
+    render();
+  }
+
+  function openCase(id) {
+    caseId = id;
+    view = 'case';
     render();
   }
 
@@ -917,8 +1062,22 @@
           return;
         }
         if (view === 'detail') {
+          if (billFrom === 'case' && caseId) {
+            view = 'case';
+            billFrom = '';
+            render();
+            return;
+          }
           view = 'list';
+          listTab = 'bills';
           billId = '';
+          billFrom = '';
+          render();
+          return;
+        }
+        if (view === 'case') {
+          view = 'list';
+          listTab = 'cases';
           render();
           return;
         }
@@ -928,11 +1087,42 @@
     var body = $('rcBody');
     if (body) {
       body.addEventListener('click', function (e) {
+        var calNav = e.target.closest('[data-rc-cal-nav]');
+        if (calNav && calCursor) {
+          calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + (Number(calNav.getAttribute('data-rc-cal-nav')) || 0), 1);
+          keepScroll = true;
+          render();
+          return;
+        }
+        var calDay = e.target.closest('[data-rc-cal-day]');
+        if (calDay) {
+          var picked = calDay.getAttribute('data-rc-cal-day');
+          var field = calField === 'start' ? 'start' : 'end';
+          calField = '';
+          calCursor = null;
+          commitRange(field, field === 'start' ? picked : rangeStart, field === 'end' ? picked : rangeEnd);
+          return;
+        }
+        var calBtn = e.target.closest('[data-rc-cal]');
+        if (calBtn) {
+          var next = calBtn.getAttribute('data-rc-cal');
+          if (calField === next) {
+            calField = '';
+            calCursor = null;
+          } else {
+            calField = next === 'start' ? 'start' : 'end';
+            var base = parseYmd(calField === 'start' ? rangeStart : rangeEnd) || startOfToday();
+            calCursor = new Date(base.getFullYear(), base.getMonth(), 1);
+          }
+          keepScroll = true;
+          render();
+          return;
+        }
         var queryBtn = e.target.closest('[data-rc-range-query]');
         if (queryBtn) {
-          var startEl = $('rcRangeStart');
-          var endEl = $('rcRangeEnd');
-          commitRange('end', startEl ? startEl.value : rangeStart, endEl ? endEl.value : rangeEnd);
+          calField = '';
+          calCursor = null;
+          commitRange('end', rangeStart, rangeEnd);
           return;
         }
         var makeBtn = e.target.closest('[data-rc-make]');
@@ -941,9 +1131,28 @@
           window.location.href = 'store-withdraw.html?from=' + encodeURIComponent(from) + '&reconcile=1';
           return;
         }
+        var mainTab = e.target.closest('[data-rc-main]');
+        if (mainTab) {
+          listTab = mainTab.getAttribute('data-rc-main') === 'cases' ? 'cases' : 'bills';
+          calField = '';
+          calCursor = null;
+          render();
+          return;
+        }
+        var caseFilterBtn = e.target.closest('[data-rc-case-filter]');
+        if (caseFilterBtn) {
+          caseFilter = caseFilterBtn.getAttribute('data-rc-case-filter') || '';
+          render();
+          return;
+        }
+        var caseBtn = e.target.closest('[data-rc-case]');
+        if (caseBtn) {
+          openCase(caseBtn.getAttribute('data-rc-case'));
+          return;
+        }
         var billBtn = e.target.closest('[data-rc-bill]');
         if (billBtn) {
-          openBill(billBtn.getAttribute('data-rc-bill'));
+          openBill(billBtn.getAttribute('data-rc-bill'), billBtn.hasAttribute('data-rc-from-case') ? 'case' : 'list');
           return;
         }
         var openBtn = e.target.closest('[data-rc-open]');
@@ -1011,16 +1220,6 @@
         }
       });
       body.addEventListener('change', function (e) {
-        if (e.target && (e.target.id === 'rcRangeStart' || e.target.id === 'rcRangeEnd')) {
-          var startEl = $('rcRangeStart');
-          var endEl = $('rcRangeEnd');
-          commitRange(
-            e.target.id === 'rcRangeStart' ? 'start' : 'end',
-            startEl ? startEl.value : rangeStart,
-            endEl ? endEl.value : rangeEnd
-          );
-          return;
-        }
         var input = e.target.closest('[data-rc-reply-file]');
         if (!input || !input.files || !input.files[0]) return;
         var id = input.getAttribute('data-rc-reply-file');

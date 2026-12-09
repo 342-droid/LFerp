@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-aftersale.css">
     <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
-    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-copy">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-bill-handle">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -29,7 +29,7 @@
                     </div>
 
                     <div data-rc-panel="bills">
-                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。某一笔有异议时，到<strong>异议处理</strong>里选择处理方式。</div>
+                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。门店提出的异议，可在这张对账单里直接<strong>处理异议</strong>，也可以到<strong>异议处理</strong>里操作。</div>
                         <div class="mdm-rc-stats" id="rcBillStats"></div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
@@ -68,7 +68,7 @@
                     </div>
 
                     <div data-rc-panel="cases" hidden>
-                        <div class="mdm-biz-tip" role="note">扣款可以<strong>手动补款、原路退回或维持原扣款</strong>；收入可以<strong>维持原入账、手动补差或冲减</strong>。也可以先和门店沟通。补款、退回、补差会记入可提现，但冻结要等门店<strong>确认并关闭</strong>才解开。门店继续回复后，重新进入待处理。</div>
+                        <div class="mdm-biz-tip" role="note">扣款可以<strong>手动补款、原路退回或维持原扣款</strong>；收入可以<strong>维持原入账、手动补差或冲减</strong>。也可以先和门店沟通，或选<strong>其他</strong>只留图文说明、不动线上资金。补款、退回、补差会记入可提现，但冻结要等门店<strong>确认并关闭</strong>才解开。门店继续回复后，重新进入待处理。</div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
                                 <div class="form-group">
@@ -83,10 +83,8 @@
                                     <select id="qStatus">
                                         <option value="">全部</option>
                                         <option value="pending">待处理</option>
-                                        <option value="negotiate">待沟通</option>
                                         <option value="await_store">待门店确认</option>
                                         <option value="closed">已关闭</option>
-                                        <option value="accepted">已采纳</option>
                                         <option value="rejected">已驳回</option>
                                     </select>
                                 </div>
@@ -139,6 +137,6 @@
 
     <script src="../js/common.js"></script>
     <script src="../js/store-wallet-demo.js?v=20261209-handle"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261209-close"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-copy"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261209-democases"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-status"></script>
 </html>

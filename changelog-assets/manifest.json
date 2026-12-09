@@ -220,6 +220,60 @@
     "status": "diff",
     "date": "2026-12-02"
   },
+  "0ac47c3|MDM/mdm_aftersale_reconcile.html": {
+    "before": "changelog-assets/0ac47c3/MDM__mdm_aftersale_reconcile.html.before.jpg",
+    "after": "changelog-assets/0ac47c3/MDM__mdm_aftersale_reconcile.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_carrier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_live_room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|user-app/h5/store-reconcile.html": {
+    "before": "changelog-assets/0ac47c3/user-app__h5__store-reconcile.html.before.jpg",
+    "after": "changelog-assets/0ac47c3/user-app__h5__store-reconcile.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "0ac47c3|user-app/h5/store-withdraw.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
   "0edfb61|SCM/warehouse.html": {
     "before": "changelog-assets/0edfb61/SCM__warehouse.html.before.jpg",
     "after": "changelog-assets/0edfb61/SCM__warehouse.html.after.jpg",
@@ -6642,6 +6696,18 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-11-27"
+  },
+  "5de5322|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "5de5322|SCM/obd_outbound.html": {
+    "before": "changelog-assets/5de5322/SCM__obd_outbound.html.before.jpg",
+    "after": "changelog-assets/5de5322/SCM__obd_outbound.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-12-09"
   },
   "5e8d833|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,
