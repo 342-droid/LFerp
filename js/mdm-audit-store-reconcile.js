@@ -37,7 +37,7 @@
   }
 
   function statusHtml(status) {
-    var text = (api && api.STATUS_TEXT[status]) || status || '—';
+    var text = (api && api.statusLabel ? api.statusLabel(status) : status) || '—';
     if (isOpenStatus(status)) return '<span class="status mdm-rc-status-pending">' + text + '</span>';
     if (status === 'accepted' || status === 'closed') return '<span class="status active">' + text + '</span>';
     return '<span class="status inactive">' + text + '</span>';
@@ -48,7 +48,7 @@
     var status = ($('qStatus') && $('qStatus').value) || '';
     var keyword = ($('qKeyword') && $('qKeyword').value || '').trim();
     return list.filter(function (item) {
-      if (status && item.status !== status) return false;
+      if (status && !(api && api.statusMatches ? api.statusMatches(item.status, status) : item.status === status)) return false;
       if (!keyword) return true;
       var talks = (item.thread || []).map(function (msg) { return msg.text || ''; }).join(' ');
       var blob = [item.id, item.storeName, item.billNo, item.subject, item.text, talks].join(' ');
@@ -191,7 +191,7 @@
         return '<img src="' + esc(img.url) + '" alt="' + esc(img.name || '凭证') + '" data-rc-zoom="1">';
       }).join('');
       if (msg.role === 'official') {
-        var status = (api && api.STATUS_TEXT[msg.status]) || '';
+        var status = (api && api.statusLabel ? api.statusLabel(msg.status) : '') || '';
         var method = msg.methodLabel ? esc(msg.methodLabel) + ' · ' : '';
         return (
           '<div class="mdm-rc-talk is-official">' +
@@ -224,26 +224,29 @@
     }).join('');
   }
 
-  function reviewForm(item) {
+  function reviewForm(item, withSubmit) {
     var options = (api && api.methodsFor ? api.methodsFor(item) : []).map(function (row) {
       return '<option value="' + esc(row.id) + '">' + esc(row.label) + '</option>';
     }).join('');
     return (
-      '<label>处理方式</label>' +
-      '<select class="mdm-rc-method" id="rcMethod">' + options + '</select>' +
-      '<p class="mdm-rc-method-hint" id="rcMethodHint"></p>' +
-      '<div id="rcAmountWrap" hidden>' +
-        '<label>补差金额</label>' +
-        '<input class="mdm-rc-method" id="rcAmount" inputmode="decimal" placeholder="补进可提现的金额">' +
-      '</div>' +
-      '<label>处理说明</label>' +
-      '<textarea class="mdm-rc-result" id="rcResult" maxlength="300" placeholder="填写给门店看的处理结果，可附图"></textarea>' +
-      '<div class="mdm-rc-shots" id="rcReviewShots">' + reviewPhotoHtml() + '</div>' +
-      (reviewImages.length < 3
-        ? '<label class="mdm-rc-upload">添加图片<input type="file" id="rcReviewFile" accept="image/*" hidden></label>' +
-          '<p class="mdm-rc-upload__tip">说明必填，图片最多 3 张</p>'
-        : '') +
-      '<p class="mdm-rc-err" id="rcResultErr" hidden>请填写处理说明</p>'
+      '<div class="mdm-rc-review">' +
+        '<label>处理方式</label>' +
+        '<select class="mdm-rc-method" id="rcMethod">' + options + '</select>' +
+        '<p class="mdm-rc-method-hint" id="rcMethodHint"></p>' +
+        '<div id="rcAmountWrap" hidden>' +
+          '<label>补差金额</label>' +
+          '<input class="mdm-rc-method" id="rcAmount" inputmode="decimal" placeholder="补进可提现的金额">' +
+        '</div>' +
+        '<label>处理说明</label>' +
+        '<textarea class="mdm-rc-result" id="rcResult" maxlength="300" placeholder="填写给门店看的处理结果，可附图"></textarea>' +
+        '<div class="mdm-rc-shots" id="rcReviewShots">' + reviewPhotoHtml() + '</div>' +
+        (reviewImages.length < 3
+          ? '<label class="mdm-rc-upload">添加图片<input type="file" id="rcReviewFile" accept="image/*" hidden></label>' +
+            '<p class="mdm-rc-upload__tip">说明必填，图片最多 3 张</p>'
+          : '') +
+        '<p class="mdm-rc-err" id="rcResultErr" hidden>请填写处理说明</p>' +
+        (withSubmit ? '<div class="mdm-rc-form-actions"><button type="button" class="btn btn-primary" id="rcSubmit">提交处理</button></div>' : '') +
+      '</div>'
     );
   }
 
@@ -254,7 +257,10 @@
     if (item.result) lines.push('处理说明：' + item.result);
     if (item.status === 'negotiate') lines.push('已发给门店沟通。门店回复后，再回到这里处理。');
     else if (item.status === 'await_store') {
-      if (handle.credit === 'full' || handle.credit === 'input') {
+      if (handle.credit === 'note') {
+        lines.push('仅图文说明，线上资金未变动。');
+        if (item.kind !== 'penalty') lines.push('确认关闭后冻结仍保留。');
+      } else if (handle.credit === 'full' || handle.credit === 'input') {
         lines.push('已补进可提现 ¥' + Number(handle.amount || 0).toFixed(2) + '。等门店确认关闭后结案。');
       } else if (handle.credit === 'writeoff') {
         lines.push('等门店确认关闭后，这笔 ¥' + Number(handle.amount || 0).toFixed(2) + ' 从可提现冲掉。');
@@ -264,12 +270,24 @@
         lines.push('等门店确认关闭后结案。');
       }
     } else if (item.status === 'closed') {
-      lines.push(handle.release ? '门店已确认并关闭，冻结已解除。' : '门店已确认并关闭。');
+      if (handle.credit === 'note') {
+        lines.push(item.kind !== 'penalty' ? '门店已确认并关闭。线上资金未变动，冻结仍保留。' : '门店已确认并关闭。线上资金未变动。');
+      } else {
+        lines.push(handle.release ? '门店已确认并关闭，冻结已解除。' : '门店已确认并关闭。');
+      }
     }
     if (!lines.length) return '';
     return '<div class="mdm-rc-handled">' + lines.map(function (line) {
       return '<p>' + esc(line) + '</p>';
     }).join('') + '</div>';
+  }
+
+  /** 对账确认单里直接处理门店异议，不离开这张对账单。 */
+  function caseAction(item) {
+    if (!item) return '';
+    if (item.status !== 'pending') return handledNote(item);
+    if (currentId === item.id) return reviewForm(item, true);
+    return '<p class="mdm-rc-after__act"><button type="button" class="btn btn-primary" data-rc-bill-handle="' + esc(item.id) + '">处理异议</button></p>';
   }
 
   function currentMethod() {
@@ -433,6 +451,8 @@
     billTab = '全部';
     billLineId = '';
     billPage = 1;
+    currentId = '';
+    reviewImages = [];
     setWide(true);
     showBill();
   }
@@ -448,6 +468,7 @@
       title.textContent = billView === 'line' ? '明细详情' : (billView === 'lines' ? lineLabel({ key: billTab }) : '对账单');
     }
     box.innerHTML = billView === 'line' ? renderBillLine(bill) : (billView === 'lines' ? renderBillLines(bill) : renderBillPaper(bill));
+    if ($('rcMethod')) syncMethodUi();
     if (foot) {
       foot.innerHTML = billView === 'paper'
         ? '<button type="button" class="btn btn-secondary" data-rc-close>关闭</button>'
@@ -511,9 +532,9 @@
             '<div class="mdm-rc-after__one">' +
               '<div class="mdm-rc-after__head">' + esc(item.subject) + ' · ' + esc(item.title) +
                 ' ' + money(item.amount, item.kind) + ' ' + statusHtml(item.status) +
-                ' <a href="#" data-rc-open="' + esc(item.id) + '">' + (item.status === 'pending' ? '去处理' : '查看异议') + '</a>' +
               '</div>' +
               threadHtml(item) +
+              caseAction(item) +
             '</div>'
           );
         }).join('') + '</section>'
@@ -639,8 +660,9 @@
       return '<div class="mdm-rc-fact"><span>' + row[0] + '</span><b>' + row[1] + '</b></div>';
     }).join('');
     var dispute = caseForLine(bill, line);
+    if (dispute && dispute.status === 'pending') currentId = dispute.id;
     var extra = dispute
-      ? '<section class="mdm-rc-after"><h3>异议与处理结果</h3>' + threadHtml(dispute) + '</section>'
+      ? '<section class="mdm-rc-after"><h3>异议与处理结果</h3>' + threadHtml(dispute) + caseAction(dispute) + '</section>'
       : '';
     return (
       '<article class="mdm-rc-detail">' +
@@ -686,9 +708,16 @@
       window.alert((res && res.message) || '处理失败');
       return;
     }
+    reviewImages = [];
+    var stay = billMode && openBillId;
+    if (stay) {
+      currentId = '';
+      render();
+      showBill();
+      return;
+    }
     closeDrawer();
     render();
-    if (billMode && openBillId) showBill();
   }
 
   function bind() {
@@ -785,6 +814,15 @@
       if (billOpen) {
         e.preventDefault();
         openBill(billOpen.getAttribute('data-rc-bill'));
+        return;
+      }
+      var billHandle = e.target.closest('[data-rc-bill-handle]');
+      if (billHandle) {
+        e.preventDefault();
+        currentId = billHandle.getAttribute('data-rc-bill-handle') || '';
+        reviewImages = [];
+        billMode = true;
+        showBill();
         return;
       }
       var openBtn = e.target.closest('[data-rc-open]');
