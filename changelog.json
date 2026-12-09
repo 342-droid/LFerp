@@ -1,10 +1,39 @@
 {
-  "latestSha": "9d69a3efa62b3b90256b2550d917b7159d3ec6cf",
-  "total": 821,
+  "latestSha": "5de53222a325b9fcac3fffe86f93bd59b970bff5",
+  "total": 822,
   "days": [
     {
       "date": "2026-12-09",
       "items": [
+        {
+          "sha": "5de5322",
+          "type": "feat",
+          "text": "出库单可查看缺发并补发，门店补缴凭证改到发货完成后显示",
+          "author": "342-droid",
+          "time": "18:13",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "SCM/obd_outbound.html",
+              "module": "冷丰WMS",
+              "title": "出库单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/obd_outbound.html",
+              "text": "新增「查看缺发记录」，只列出已发货完成或过账失败且有缺发的明细；可填本次发货量并写出库原因后生成新出库单，也可确认后剔除"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求详情里的补缴凭证改为确认发货完成、进入门店付款中或已完成后再显示"
+            }
+          ]
+        },
         {
           "sha": "9d69a3e",
           "type": "style",

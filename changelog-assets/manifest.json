@@ -6643,6 +6643,18 @@
     "status": "diff",
     "date": "2026-11-27"
   },
+  "5de5322|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
+  "5de5322|SCM/obd_outbound.html": {
+    "before": "changelog-assets/5de5322/SCM__obd_outbound.html.before.jpg",
+    "after": "changelog-assets/5de5322/SCM__obd_outbound.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-12-09"
+  },
   "5e8d833|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,
     "status": "diff",
