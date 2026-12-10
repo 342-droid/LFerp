@@ -156,6 +156,27 @@
         ];
     }
 
+    /* 西湖铺货包商品金额 56000。拉新人力多发 2000，三笔合计 58000，用来展示补缴凭证。 */
+    function overShipDemo() {
+        return [
+            {
+                id: 'FH00023-1', skuCode: 'SKU20001', name: '汉言首批铺货', qty: 1, amount: '24640.00',
+                logisticsNo: 'SF1029102301', createdAt: '2026-10-22 10:16:08', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-22 16:20:11', confirmedBy: '喻巧'
+            },
+            {
+                id: 'FH00023-2', skuCode: 'SKU20002', name: '门店设备辅料包', qty: 1, amount: '17920.00',
+                logisticsNo: 'SF1029102302', createdAt: '2026-10-24 09:08:33', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-24 14:12:40', confirmedBy: '喻巧'
+            },
+            {
+                id: 'FH00023-3', skuCode: 'SKU20003', name: '门店拉新人力', qty: 1, amount: '15440.00',
+                logisticsNo: 'SF1029102303', createdAt: '2026-10-28 11:26:18', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-28 17:05:22', confirmedBy: '喻巧'
+            }
+        ];
+    }
+
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
@@ -201,7 +222,8 @@
                 skus: linesOf(freshLines), amount: '60480.00',
                 creator: '喻巧', createdAt: '2026-10-12 14:06:33', updater: '喻巧', updatedAt: '2026-10-14 16:20:11'
             }),
-            /* 履约中，供门店端一键履约。额度已由发货中的 XQ00026 占满，本单不再重复占用。 */
+            /* 履约中，供门店端一键履约。额度已由发货中的 XQ00026 占满，本单不再重复占用。
+               三笔都已确认收货，发货金额 58000 超出商品金额 56000，需求详情显示补缴凭证。 */
             rowSeed(Object.assign({
                 code: 'XQ00023', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
                 pkg: fresh, plan: freshPlan, status: '门店付款中',
@@ -211,6 +233,7 @@
                 acceptedAt: '2026-10-18 14:02:18',
                 dealLocked: true,
                 signings: signedRows('ONS00001', '西湖中心生鲜店', '杭州鲜达贸易有限公司', '2026-10-20 11:26:33'),
+                shipments: overShipDemo(),
                 guaranteeDeposit: {
                     paid: true,
                     voucherName: '缴纳凭证',
@@ -916,6 +939,11 @@
             if (item.code === 'XQ00023' && item.storeCode === 'ONS00001' && item.status === '已完成' && item.updatedAt === '2026-11-02 10:28:16') {
                 item.status = '门店付款中';
                 item.quotaHeld = false;
+                changed = true;
+            }
+            /* 旧会话里的 XQ00023 没有发货记录，补上超出商品金额的已确认发货，需求详情才能看到补缴凭证。 */
+            if (item.code === 'XQ00023' && (!item.shipments || !item.shipments.length)) {
+                item.shipments = overShipDemo();
                 changed = true;
             }
             /* 付款页演示单补上已确认服务商，每日付款才会生成服务商放款划拨。已明确没有服务商的不补。 */
