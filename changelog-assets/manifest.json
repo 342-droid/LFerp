@@ -313,6 +313,48 @@
     "status": "diff",
     "date": "2026-12-09"
   },
+  "0d78027|SCM/app_ibd_receipt.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_ibd_receipt_list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_obd_dispatch.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_obd_picking.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_obd_recheck.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_obd_sorting.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_obd_sorting_list.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "0d78027|SCM/app_task_board.html": {
+    "before": "changelog-assets/0d78027/SCM__app_task_board.html.before.jpg",
+    "after": "changelog-assets/0d78027/SCM__app_task_board.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
   "0dcadb5|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",

@@ -1,10 +1,93 @@
 {
-  "latestSha": "0dcadb59aaa95f2c1027b2aae98f42ccffca7c7d",
-  "total": 832,
+  "latestSha": "0d780270c0a706863cccba96703f88f613348e4f",
+  "total": 833,
   "days": [
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "0d78027",
+          "type": "feat",
+          "text": "任务看板可按状态查询并进入对应作业",
+          "author": "342-droid",
+          "time": "19:22",
+          "pages": [
+            {
+              "file": "SCM/app_ibd_receipt.html",
+              "module": "冷丰WMS",
+              "title": "查询入库单"
+            },
+            {
+              "file": "SCM/app_ibd_receipt_list.html",
+              "module": "冷丰WMS",
+              "title": "入库单查询"
+            },
+            {
+              "file": "SCM/app_obd_dispatch.html",
+              "module": "冷丰WMS",
+              "title": "装载发货"
+            },
+            {
+              "file": "SCM/app_obd_picking.html",
+              "module": "冷丰WMS",
+              "title": "拣货任务"
+            },
+            {
+              "file": "SCM/app_obd_recheck.html",
+              "module": "冷丰WMS",
+              "title": "复核任务"
+            },
+            {
+              "file": "SCM/app_obd_sorting.html",
+              "module": "冷丰WMS",
+              "title": "分拣任务"
+            },
+            {
+              "file": "SCM/app_obd_sorting_list.html",
+              "module": "冷丰WMS",
+              "title": "分拣任务（列表式）"
+            },
+            {
+              "file": "SCM/app_task_board.html",
+              "module": "冷丰WMS",
+              "title": "任务看板"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/app_task_board.html",
+              "text": "入库单、出库单改为查询页，出库单可进详情并按状态控制计划出库量和一键出库；拣货查询增加任务数量、执行人和待领取/执行中页签，按状态和执行人决定能否进入拣货总览；分拣任务改为弹出选择分拣方式；包裹查询按待复核、复核中、待装载、待发货分页，状态用包裹枚举，并按状态进入复核总览或装载发货"
+            },
+            {
+              "file": "SCM/app_ibd_receipt.html",
+              "text": "从看板以任务式进入收货后，返回回到入库单查询"
+            },
+            {
+              "file": "SCM/app_ibd_receipt_list.html",
+              "text": "从看板以列表式进入录入后，返回回到入库单查询"
+            },
+            {
+              "file": "SCM/app_obd_picking.html",
+              "text": "从看板进入拣货总览并带上任务组信息，返回回到原来的拣货页签"
+            },
+            {
+              "file": "SCM/app_obd_sorting.html",
+              "text": "从看板进入扫描首页时，返回回到任务看板"
+            },
+            {
+              "file": "SCM/app_obd_sorting_list.html",
+              "text": "从看板进入分拣方式页时，返回回到任务看板"
+            },
+            {
+              "file": "SCM/app_obd_recheck.html",
+              "text": "从看板进入复核总览并带上目的站点，返回回到原来的包裹页签"
+            },
+            {
+              "file": "SCM/app_obd_dispatch.html",
+              "text": "从看板进入首页或执行装载时，返回回到原来的包裹页签"
+            }
+          ]
+        },
         {
           "sha": "0dcadb5",
           "type": "fix",
