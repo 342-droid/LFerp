@@ -1169,40 +1169,13 @@
 
     function bindStoreCodeField(refs, options) {
         var existingCode = String((options && options.storeCode) || '').trim();
-        var originalRegion = '';
         function refresh() {
-            var api = window.MdmStoreCode;
-            var region = refs.regionInp ? String(refs.regionInp.value || '').trim() : '';
             if (!refs.codeInp) return;
-            if (!api) {
-                refs.codeInp.value = existingCode;
-                return;
-            }
-            if (existingCode) {
-                var oldCity = api.cityCodeOf(originalRegion);
-                var newCity = api.cityCodeOf(region);
-                if (originalRegion && newCity && oldCity && newCity !== oldCity) {
-                    refs.codeInp.value = api.peekNextCode(region, existingCode);
-                    refs.codeInp.setAttribute('data-reallocated', '1');
-                } else {
-                    refs.codeInp.value = existingCode;
-                    refs.codeInp.removeAttribute('data-reallocated');
-                }
-                return;
-            }
-            /* 新建不预占编码。入驻审核通过后才分配。 */
-            refs.codeInp.value = '';
-            refs.codeInp.removeAttribute('data-reallocated');
+            /* 新建不预占编码。入驻审核通过后按品牌生成，已有编码不随地区改动。 */
+            refs.codeInp.value = existingCode;
         }
         refs.refreshStoreCode = refresh;
-        refs.captureOriginalRegion = function () {
-            originalRegion = refs.regionInp ? String(refs.regionInp.value || '').trim() : '';
-            refresh();
-        };
-        if (refs.regionInp) {
-            refs.regionInp.addEventListener('input', refresh);
-            refs.regionInp.addEventListener('change', refresh);
-        }
+        refs.captureOriginalRegion = refresh;
         refresh();
     }
 
@@ -1395,8 +1368,8 @@
         var codeTip = document.createElement('div');
         codeTip.style.cssText = 'margin-top:6px;font-size:12px;color:#999;line-height:1.5;';
         codeTip.textContent = opts.storeCode
-            ? '8 位编码：3 位城市码（IATA）+ 5 位顺序码；按城市生成，注销后不回收。'
-            : '入驻审核通过后按城市生成，注销后不回收。';
+            ? '编码按品牌首拼和入驻年月生成，如 LF-HY-26120001。签署时合同编号用这个编码：合作合同不加尾号，其余按类型加 -1、-2、-3。'
+            : '入驻审核通过后按品牌生成，如 LF-HY-26120001（汉言，2026 年 12 月序号 0001）。注销后不回收。';
         codeWrap.appendChild(refs.codeInp);
         codeWrap.appendChild(codeTip);
         body.appendChild(formRow('门店编码', false, codeWrap));
@@ -3049,14 +3022,6 @@
                 if (!warehouseSelectionAvailable(refs.warehouseSel, before['配送仓库'])) return false;
                 var region = refs.regionInp ? String(refs.regionInp.value || '').trim() : '';
                 var nextCode = storeId;
-                var api = window.MdmStoreCode;
-                if (refs.codeInp && refs.codeInp.getAttribute('data-reallocated') === '1' && api) {
-                    nextCode = api.allocateNextCode(region, storeId) || storeId;
-                    if (refs.codeInp) refs.codeInp.value = nextCode;
-                    if (nextCode !== storeId && typeof showToast === 'function') {
-                        showToast('跨城搬迁已按新城市重新分配门店编码 ' + nextCode, 'success');
-                    }
-                }
                 if (cells[0] && nextCode) cells[0].textContent = nextCode;
                 if (region) tr.setAttribute('data-region', region);
                 if (refs.addressTa) tr.setAttribute('data-address', String(refs.addressTa.value || '').trim());

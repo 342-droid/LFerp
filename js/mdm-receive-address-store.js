@@ -410,7 +410,7 @@
 
         var stores = [
             {
-                id: 'HGH00002',
+                id: 'LF-LFGT-26080001',
                 name: '中心店01',
                 contactName: '喻巧',
                 phone: '15395629562',

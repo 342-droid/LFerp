@@ -620,7 +620,7 @@
             '<p><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
           '</div>' +
           '<div>' +
-            '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'HF8886202608001') + '</b></p>' +
+            '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'LF-QT-26080001') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '</div>' +
         '</div>' +

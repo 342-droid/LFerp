@@ -7,12 +7,12 @@
   /* 丰银宝本店停用验收（不依赖 C 端是否允许暂停默认店） */
   var PAUSE_DEMO_KEY = 'sa_store_pause_demo_v1';
   /* 与门店档案编码一致 */
-  var STAFF_STORE_ID = 'HGH00002';
+  var STAFF_STORE_ID = 'LF-LFGT-26080001';
   var LEGACY_ID_ALIAS = {
-    ONS303445581201: 'HGH00002',
-    'ONS-CENTER-01': 'HGH00002',
-    'ONS-XIXI-SOUTH': 'BJS00001',
-    'ONS-JIANGCUN': 'TSN00001'
+    ONS303445581201: 'LF-LFGT-26080001',
+    'ONS-CENTER-01': 'LF-LFGT-26080001',
+    'ONS-XIXI-SOUTH': 'LF-HY-26040001',
+    'ONS-JIANGCUN': 'LF-LFTX-26040001'
   };
 
   var STAFF = {
@@ -29,27 +29,27 @@
 
   var STORES = [
     {
-      id: 'HGH00002',
+      id: 'LF-LFGT-26080001',
       name: '中心店01',
       region: '浙江省杭州市西湖区'
     },
     {
-      id: 'BJS00001',
+      id: 'LF-HY-26040001',
       name: '测试通知',
       region: '北京市东城区'
     },
     {
-      id: 'TSN00001',
+      id: 'LF-LFTX-26040001',
       name: '111',
       region: '天津市河东区'
     },
     {
-      id: 'SHA00001',
+      id: 'LF-LFST-26040001',
       name: 'DDD',
       region: '上海市浦东新区'
     },
     {
-      id: 'HGH00001',
+      id: 'LF-LFYX-26040001',
       name: '张三',
       region: '浙江省杭州市余杭区'
     }

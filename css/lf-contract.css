@@ -124,13 +124,38 @@ body[data-ct-page="task"] .table td.ct-party-col {
 }
 
 .ct-scene-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
   gap: 12px;
   margin: 0 0 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #d0d0d0 transparent;
+}
+
+.ct-scene-grid::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ct-scene-grid::-webkit-scrollbar-thumb {
+  background: #d0d0d0;
+  border-radius: 3px;
+}
+
+.ct-scene-grid.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.ct-scene-grid.is-overflow .ct-scene-card {
+  flex-basis: calc((100% - 96px) / 4);
 }
 
 .ct-scene-card {
+  flex: 0 0 calc((100% - 36px) / 4);
   background: #fff;
   border: 1px solid #eee;
   border-radius: 4px;
@@ -723,6 +748,36 @@ body[data-ct-page="task"] .table td.ct-party-col {
   color: #222;
 }
 
+.ct-doc__paper.is-laid,
+.sign-paper.is-laid,
+.sa-ct-paper.is-laid {
+  white-space: normal;
+}
+
+.ct-paper-title,
+.sign-doc__title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+}
+
+.ct-paper-no,
+.sign-doc__no {
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  color: #222;
+}
+
+.ct-paper-body,
+.sign-doc__body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .ct-signline {
   position: relative;
   display: block;
@@ -911,14 +966,12 @@ body[data-ct-page="task"] .table td.ct-party-col {
 }
 
 @media (max-width: 1200px) {
-  .ct-scene-grid,
   .ct-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 768px) {
-  .ct-scene-grid,
   .ct-steps,
   .ct-detail-grid {
     grid-template-columns: 1fr;

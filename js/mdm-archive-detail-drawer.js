@@ -12,7 +12,7 @@
     var HUIFU_MERCHANT_BIND_KEY = 'mdm_huifu_merchant_bind_v2';
     /** 演示：商户账户余额/在途（切换默认时基于「当前默认商户」校验） */
     var HUIFU_MERCHANT_FUNDS_DEMO = {
-        HF8886202608001: { balance: 1280.5, inTransit: 200 },
+        'LF-QT-26080001': { balance: 1280.5, inTransit: 200 },
         HF20260424001: { balance: 0, inTransit: 0 },
         HF20260423002: { balance: 56.8, inTransit: 0 }
     };
@@ -23,8 +23,8 @@
     };
     /** 演示用汇付商户目录（输入商户号后回显：商户信息 + 结算/开户许可信息） */
     var HUIFU_MERCHANT_DEMO_DIR = {
-        HF8886202608001: {
-            merchantNo: 'HF8886202608001',
+        'LF-QT-26080001': {
+            merchantNo: 'LF-QT-26080001',
             merchantName: '冷丰演示商户（总部）',
             shortName: '冷丰演示',
             legalName: '张演示',
@@ -7879,11 +7879,10 @@
             sourceRow: tr,
             metaLines: ['仓库编号：' + r.code + ' · 所属组织：' + r.subjectName],
             wideClass: 'store-drawer--supplier-wide',
-            tabIds: ['base', 'contract', 'stock', 'inout', 'ops'],
-            tabLabels: ['基础信息', '合同信息', '库存概览', '出入库明细', '作业与统计'],
+            tabIds: ['base', 'stock', 'inout', 'ops'],
+            tabLabels: ['基础信息', '库存概览', '出入库明细', '作业与统计'],
             bodies: {
                 base: panelWarehouseBase(r),
-                contract: panelArchiveContracts('warehouse', r.subjectName || r.name),
                 stock: panelWarehouseExtra('库存概览', ['SKU', '商品名称', '可用数量', '锁定数量', '库位']),
                 inout: panelWarehouseExtra('出入库明细', ['单号', '类型', '时间', '操作人', '状态']),
                 ops: panelWarehouseExtra('作业统计', ['日期', '入库单量', '出库单量', '盘点次数'])

@@ -16,7 +16,7 @@
   /* id = 门店档案「门店编码」，与 MDM/mdm_archive_store.html 一一对应 */
   var CATALOG = [
     {
-      id: 'HGH00002',
+      id: 'LF-LFGT-26080001',
       name: '中心店01',
       homeName: '中心店01',
       addr: '杭州市西湖区绿城西溪世纪中心1号楼',
@@ -27,7 +27,7 @@
       fallbackDefault: true
     },
     {
-      id: 'BJS00001',
+      id: 'LF-HY-26040001',
       name: '测试通知',
       homeName: '测试通知',
       addr: '北京市东城区地下车库',
@@ -37,7 +37,7 @@
       avatar: '../assets/shop/review-avatar.svg'
     },
     {
-      id: 'TSN00001',
+      id: 'LF-LFTX-26040001',
       name: '111',
       homeName: '111',
       addr: '天津市河东区长三角珠宝产业园A3栋',
@@ -47,7 +47,7 @@
       avatar: '../assets/shop/live-avatar.svg'
     },
     {
-      id: 'SHA00001',
+      id: 'LF-LFST-26040001',
       name: 'DDD',
       homeName: 'DDD',
       addr: '上海市浦东新区张江路88号',
@@ -57,7 +57,7 @@
       avatar: '../assets/shop/review-avatar.svg'
     },
     {
-      id: 'HGH00001',
+      id: 'LF-LFYX-26040001',
       name: '张三',
       homeName: '张三',
       addr: '杭州市余杭区文一西路969号',
@@ -70,10 +70,15 @@
 
   /* 旧演示 ID → 门店档案编码（兼容历史 localStorage / 链接） */
   var LEGACY_ID_ALIAS = {
-    'ONS-CENTER-01': 'HGH00002',
-    'ONS-XIXI-SOUTH': 'BJS00001',
-    'ONS-JIANGCUN': 'TSN00001',
-    ONS303445581201: 'SHA00001'
+    'ONS-CENTER-01': 'LF-LFGT-26080001',
+    'ONS-XIXI-SOUTH': 'LF-HY-26040001',
+    'ONS-JIANGCUN': 'LF-LFTX-26040001',
+    ONS303445581201: 'LF-LFST-26040001',
+    HGH00002: 'LF-LFGT-26080001',
+    BJS00001: 'LF-HY-26040001',
+    TSN00001: 'LF-LFTX-26040001',
+    SHA00001: 'LF-LFST-26040001',
+    HGH00001: 'LF-LFYX-26040001'
   };
 
   function $(id) {
@@ -241,8 +246,8 @@
     var demo = readDemo();
     var bind = emptyBind();
     var def = getSystemDefaultStore();
-    var south = getCatalogById('BJS00001'); /* 测试通知 */
-    var jiang = getCatalogById('TSN00001'); /* 111 */
+    var south = getCatalogById('LF-HY-26040001'); /* 测试通知 */
+    var jiang = getCatalogById('LF-LFTX-26040001'); /* 111 */
     if (demo.scannedCount === '1') {
       bind.scannedIds = [south.id];
       bind.visitAt[south.id] = Date.now();
@@ -1007,23 +1012,23 @@
         ? global.UaLiveInvite.buildShareUrl({
             ch: 'mp',
             sessionId: 'sess-live-01',
-            storeId: 'HGH00002',
+            storeId: 'LF-LFGT-26080001',
             staffId: 'STAFF-001',
             inviteName: '牛店长',
             invitePhone: '13812348001'
           })
-        : 'live-share.html?ch=mp&sessionId=sess-live-01&storeId=HGH00002&staffId=STAFF-001&inviteName=牛店长&invitePhone=13812348001';
+        : 'live-share.html?ch=mp&sessionId=sess-live-01&storeId=LF-LFGT-26080001&staffId=STAFF-001&inviteName=牛店长&invitePhone=13812348001';
     var liveApp =
       global.UaLiveInvite && typeof global.UaLiveInvite.buildShareUrl === 'function'
         ? global.UaLiveInvite.buildShareUrl({
             ch: 'app',
             sessionId: 'sess-live-01',
-            storeId: 'HGH00002',
+            storeId: 'LF-LFGT-26080001',
             staffId: 'STAFF-001',
             inviteName: '牛店长',
             invitePhone: '13812348001'
           })
-        : 'live-share.html?ch=app&sessionId=sess-live-01&storeId=HGH00002&staffId=STAFF-001&inviteName=牛店长&invitePhone=13812348001';
+        : 'live-share.html?ch=app&sessionId=sess-live-01&storeId=LF-LFGT-26080001&staffId=STAFF-001&inviteName=牛店长&invitePhone=13812348001';
     panel.innerHTML =
       '<div class="ua-rg-demo__title">扫码验收开关</div>' +
       '<label class="ua-rg-demo__row">模拟扫到' +
@@ -1036,9 +1041,9 @@
       '<button type="button" class="ua-rg-demo__apply" id="scanSimulateBtn">模拟扫码并进入</button>';
     document.body.appendChild(panel);
     var sel = $('uaScanDemoStore');
-    if (sel) sel.value = 'store:BJS00001';
+    if (sel) sel.value = 'store:LF-HY-26040001';
     function runScan() {
-      var val = (sel && sel.value) || 'store:BJS00001';
+      var val = (sel && sel.value) || 'store:LF-HY-26040001';
       if (val === 'live-mp') {
         applyScannedStore(parseScanPayload(liveMp));
         return;

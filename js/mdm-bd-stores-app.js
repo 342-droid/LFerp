@@ -1489,6 +1489,7 @@
       partnerType: normalizePartnerDivision(store.partnerDivision) || '加盟店',
       bizLine: store.bizLine || '',
       brandName: store.brandName || '',
+      storeCode: store.storeCode || '',
       trigger: 'audit',
       contact: store.contact || '',
       address: store.detailAddress || store.address || '',
@@ -1500,7 +1501,13 @@
     store.companyAgreementTaskId = task.id;
     store.companyAgreementSignUrl = task.signUrl;
     store.companyAgreementName = task.agreementNames || store.companyAgreementName || agreementTitle(store.partnerDivision);
-    store.companyAgreementNo = task.id;
+    var contractNos = [];
+    if (store.storeCode && typeof api.contractNo === 'function' && typeof api.taskTemplates === 'function') {
+      contractNos = api.taskTemplates(task).map(function (doc) {
+        return api.contractNo(store.storeCode, { name: doc.name });
+      }).filter(Boolean);
+    }
+    store.companyAgreementNo = contractNos.join('、') || task.id;
     return task;
   }
 
@@ -1578,7 +1585,7 @@
     if (!store || store.phase !== 'approved') return '';
     if (store.storeCode) return store.storeCode;
     var api = window.MdmStoreCode;
-    var code = api && typeof api.allocateNextCode === 'function' ? api.allocateNextCode(store.regionCascade || '') : '';
+    var code = api && typeof api.allocateNextCode === 'function' ? api.allocateNextCode(store.brandName || '') : '';
     if (code) store.storeCode = code;
     return store.storeCode || '';
   }

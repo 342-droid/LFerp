@@ -31,34 +31,34 @@
   var SCAN_PAGE = 'scan-store.html';
 
   var LEGACY_ID_ALIAS = {
-    'ONS-CENTER-01': 'HGH00002',
-    'ONS-XIXI-SOUTH': 'BJS00001',
-    'ONS-JIANGCUN': 'TSN00001',
-    ONS303445581201: 'HGH00002'
+    'ONS-CENTER-01': 'LF-LFGT-26080001',
+    'ONS-XIXI-SOUTH': 'LF-HY-26040001',
+    'ONS-JIANGCUN': 'LF-LFTX-26040001',
+    ONS303445581201: 'LF-LFGT-26080001'
   };
 
   var STORE_META = {
-    HGH00002: {
+    'LF-LFGT-26080001': {
       name: '中心店01',
       region: '浙江省杭州市西湖区',
       addr: '杭州市西湖区绿城西溪世纪中心1号楼'
     },
-    BJS00001: {
+    'LF-HY-26040001': {
       name: '测试通知',
       region: '北京市东城区',
       addr: '北京市东城区地下车库'
     },
-    TSN00001: {
+    'LF-LFTX-26040001': {
       name: '111',
       region: '天津市河东区',
       addr: '天津市河东区长三角珠宝产业园A3栋'
     },
-    SHA00001: {
+    'LF-LFST-26040001': {
       name: 'DDD',
       region: '上海市浦东新区',
       addr: '上海市浦东新区张江路88号'
     },
-    HGH00001: {
+    'LF-LFYX-26040001': {
       name: '张三',
       region: '浙江省杭州市余杭区',
       addr: '杭州市余杭区文一西路969号'
@@ -81,7 +81,7 @@
       name: '9.4 门店会员闪购',
       status: 'live',
       liveType: 'TARGETED',
-      storeIds: ['HGH00002'],
+      storeIds: ['LF-LFGT-26080001'],
       cover: '../assets/shop/banner-featured.svg',
       needMemberWatch: true
     },
@@ -99,7 +99,7 @@
       name: '9.3 会员日闪购',
       status: 'ended',
       liveType: 'TARGETED',
-      storeIds: ['HGH00002'],
+      storeIds: ['LF-LFGT-26080001'],
       cover: '../assets/shop/product-dumpling.svg',
       needMemberWatch: false
     },
@@ -126,7 +126,7 @@
       name: '无权观看演示场',
       status: 'live',
       liveType: 'TARGETED',
-      storeIds: ['HGH00002'],
+      storeIds: ['LF-LFGT-26080001'],
       cover: '../assets/shop/live-hero.svg',
       needMemberWatch: true,
       forceDenyAfterMember: true
@@ -350,7 +350,7 @@
       var fromB = global.MdmSystemDefaultStore.readDefault();
       if (fromB && fromB.storeId) return resolveStoreId(fromB.storeId);
     }
-    return 'HGH00002';
+    return 'LF-LFGT-26080001';
   }
 
   function isDefaultStoreAvailable() {
@@ -752,7 +752,7 @@
       return;
     }
     if (demo.memberCase === 'same') {
-      var shareId = resolveStoreId((readSessionPayload() || {}).storeId) || 'HGH00002';
+      var shareId = resolveStoreId((readSessionPayload() || {}).storeId) || 'LF-LFGT-26080001';
       map[mid] = {};
       map[mid][shareId] = {
         firstBoundAt: '2026-01-01 10:00:00',
@@ -768,7 +768,7 @@
     }
     if (demo.memberCase === 'other') {
       map[mid] = {};
-      map[mid].BJS00001 = {
+      map[mid]['LF-HY-26040001'] = {
         firstBoundAt: '2026-02-01 10:00:00',
         way: '拉新',
         inviter: '—',
@@ -777,7 +777,7 @@
         staffId: ''
       };
       writeMembershipMap(map);
-      setPickupStore('BJS00001');
+      setPickupStore('LF-HY-26040001');
     }
   }
 
@@ -1196,7 +1196,7 @@
         );
         seedMembershipDemo();
         if (patch.storeStatus === 'disabled') {
-          var sid = resolveStoreId((readSessionPayload() || {}).storeId) || 'HGH00002';
+          var sid = resolveStoreId((readSessionPayload() || {}).storeId) || 'LF-LFGT-26080001';
           var meta = STORE_META[sid] || { name: sid };
           try {
             var dis = {};

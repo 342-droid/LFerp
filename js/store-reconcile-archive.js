@@ -274,7 +274,7 @@
     bill.net = view.confirmNet;
     bill.lineCount = lines.length;
     bill.period = view.period;
-    bill.merchantNo = bill.merchantNo || 'HF8886202608001';
+    bill.merchantNo = bill.merchantNo || 'LF-QT-26080001';
     bill.storeName = bill.storeName || '悠悠生鲜超市';
     return bill;
   }

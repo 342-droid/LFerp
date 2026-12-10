@@ -1,10 +1,9 @@
 /**
  * 系统默认门店（B 端门店档案写入，C 端自然流量用户读取）
- * localStorage: mdm_system_default_store_v1 / mdm_set_default_store_perm_v1
+ * localStorage: mdm_system_default_store_v1
  */
 (function (global) {
   var STORE_KEY = 'mdm_system_default_store_v1';
-  var PERM_KEY = 'mdm_set_default_store_perm_v1';
   var HOVER_TIP =
     '系统默认门店会作为自然流量用户的默认门店，避免造成分佣资损，请设置冷丰主体下的门店';
 
@@ -27,26 +26,12 @@
     }
   }
 
-  function hasPermission() {
-    var v = localStorage.getItem(PERM_KEY);
-    if (v == null || v === '') return true;
-    return v !== '0';
-  }
-
-  function setPermission(on) {
-    try {
-      localStorage.setItem(PERM_KEY, on ? '1' : '0');
-    } catch (e) {
-      /* ignore */
-    }
-  }
-
   function readDefault() {
     return readJson(STORE_KEY, null);
   }
 
-  /* 演示数据：B 端未设置系统默认门店时，C 端兜底默认店为 HGH00002（中心店01），同样视为系统默认门店 */
-  var DEMO_FALLBACK = { storeId: 'HGH00002', name: '中心店01', homeName: '中心店01' };
+  /* 演示数据：B 端未设置系统默认门店时，C 端兜底默认店为 LF-LFGT-26080001（中心店01），同样视为系统默认门店 */
+  var DEMO_FALLBACK = { storeId: 'LF-LFGT-26080001', name: '中心店01', homeName: '中心店01' };
 
   function readEffectiveDefault() {
     var d = readDefault();
@@ -89,10 +74,7 @@
 
   global.MdmSystemDefaultStore = {
     STORE_KEY: STORE_KEY,
-    PERM_KEY: PERM_KEY,
     HOVER_TIP: HOVER_TIP,
-    hasPermission: hasPermission,
-    setPermission: setPermission,
     readDefault: readDefault,
     readEffectiveDefault: readEffectiveDefault,
     writeDefault: writeDefault,

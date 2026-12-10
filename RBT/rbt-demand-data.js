@@ -1250,7 +1250,8 @@
             api.generateDemandSignTasks({
                 code: item.code,
                 storeName: item.storeName,
-                traderName: item.traderName
+                traderName: item.traderName,
+                storeCode: archiveStoreCode(item)
             });
         }
         if (prev === '待签署' && status !== '待签署' && status !== '已作废' && typeof api.completeDemandSignTasks === 'function') {
@@ -1499,18 +1500,55 @@
         return party;
     }
 
+    /* 合同编号用门店档案编码，不用需求单上的内部店号。 */
+    function archiveStoreCode(item) {
+        var ons = String(item && item.storeCode || '').trim();
+        var stores = window.RbtStoreData && typeof window.RbtStoreData.list === 'function' ? window.RbtStoreData.list() : [];
+        var found = '';
+        (stores || []).some(function (store) {
+            if (!store || !ons) return false;
+            if (store.code === ons || store.archiveCode === ons) {
+                found = store.archiveCode || '';
+                return true;
+            }
+            return false;
+        });
+        if (!found && item && item.storeName) {
+            (stores || []).some(function (store) {
+                if (store && store.name === item.storeName && store.archiveCode) {
+                    found = store.archiveCode;
+                    return true;
+                }
+                return false;
+            });
+        }
+        return found || ons;
+    }
+
+    function demandContractCode(item, key) {
+        var base = archiveStoreCode(item);
+        var api = window.LfContract;
+        if (base && api && typeof api.contractNo === 'function') {
+            return api.contractNo(base, {
+                key: key,
+                name: key === 'purchase' ? '采购合同' : '销售合同'
+            });
+        }
+        var seq = String(item && item.code || '').replace(/\D/g, '') || '00001';
+        return (key === 'purchase' ? 'CG' : 'XS') + seq;
+    }
+
     /* 两份文件：销售合同（需求门店与贸易商）、采购合同（贸易商与冷丰供应链）。 */
     function signContracts(item) {
         if (!item) return [];
         if (item.status === '已作废' && !item.contractsVoided) return [];
         var signed = signedMap(item);
-        var seq = String(item.code || '').replace(/\D/g, '') || '00001';
         var contracts = [];
         contracts.push({
             key: 'sale',
             type: 'sale',
             name: '销售合同',
-            code: 'XS' + seq,
+            code: demandContractCode(item, 'sale'),
             parties: [
                 bindParty({ role: 'store', roleLabel: '需求门店', code: item.storeCode || '', name: item.storeName || '需求门店' }, 'sale', signed),
                 bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'sale', signed)
@@ -1520,7 +1558,7 @@
             key: 'purchase',
             type: 'purchase',
             name: '采购合同',
-            code: 'CG' + seq,
+            code: demandContractCode(item, 'purchase'),
             parties: [
                 bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'purchase', signed),
                 bindParty({ role: 'supply', roleLabel: '冷丰供应链', code: 'supply', name: '冷丰供应链', signMode: 'auto' }, 'purchase', signed)

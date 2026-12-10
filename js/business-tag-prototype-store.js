@@ -38,9 +38,9 @@
     },
     bindings: {
       STORE: {
-        BJS00001: ['store-focus'],
-        TSN00001: ['store-delivery'],
-        SHA00001: ['store-focus', 'store-new']
+        'LF-HY-26040001': ['store-focus'],
+        'LF-LFTX-26040001': ['store-delivery'],
+        'LF-LFST-26040001': ['store-focus', 'store-new']
       },
       RBT_STORE: {
         ONS00001: ['rbt-open-stock'],

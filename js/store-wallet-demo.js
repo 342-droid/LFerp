@@ -24,7 +24,7 @@
 
   var DEFAULT = {
     storeName: '悠悠生鲜超市',
-    merchantNo: 'HF8886202608001',
+    merchantNo: 'LF-QT-26080001',
     balancePayStatus: '已开通',
     ruleSnapshot: { D: 2000, L: 8000, version: '加盟资金规则-v2026.07' },
     depositRequired: 2000,
