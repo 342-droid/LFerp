@@ -4842,10 +4842,11 @@
 
     var tagCard = el('div', 'order-detail-card');
     tagCard.appendChild(el('h3', 'order-detail-card__title', '订单标记'));
-    var payProductLabel = document.body && document.body.getAttribute('data-order-page') === 'retail' ? '支付产品' : '支付渠道';
-    var tagRows = { '渠道': detail.tags.channel };
-    tagRows[payProductLabel] = detail.tags.payChannel;
-    tagRows['BD'] = detail.tags.bd;
+    var tagRows = {
+      '渠道': detail.tags.channel,
+      '支付渠道': detail.tags.payChannel,
+      'BD': detail.tags.bd
+    };
     var appSource = drawer && drawer._sourceRow;
     var appName = appSource && appSource.getAttribute('data-app-name');
     var payRoute = appSource && appSource.getAttribute('data-pay-route');
