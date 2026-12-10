@@ -836,8 +836,8 @@
         rows.forEach(function (row) {
             shipped += Number(String(row && row.amount || '').replace(/[¥,]/g, '')) || 0;
         });
-        var goods = Number(String(item && item.goodsAmount || '').replace(/[¥,]/g, '')) || 0;
-        var over = rows.length && shipped - goods > 0.001;
+        var total = Number(String(item && item.amount || '').replace(/[¥,]/g, '')) || 0;
+        var over = rows.length && shipped - total > 0.001;
         var canConfirm = item && item.status === '发货中';
         var body = rows.length
             ? rows.map(function (row) {
@@ -2069,8 +2069,8 @@
         var rows = item.shipments || [];
         var shipped = 0;
         rows.forEach(function (row) { shipped += Number(String(row.amount || '').replace(/[¥,]/g, '')) || 0; });
-        var goods = Number(String(item.goodsAmount || '').replace(/[¥,]/g, '')) || 0;
-        var over = rows.length && shipped - goods > 0.001;
+        var total = Number(String(item.amount || '').replace(/[¥,]/g, '')) || 0;
+        var over = rows.length && shipped - total > 0.001;
         var voucher = item.supplementVoucher;
         var shipFinished = item.status === '门店付款中' || item.status === '已完成';
         var supplement = over && shipFinished

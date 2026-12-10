@@ -156,7 +156,7 @@
         ];
     }
 
-    /* 西湖铺货包商品金额 56000。拉新人力多发 2000，三笔合计 58000，用来展示补缴凭证。 */
+    /* 西湖铺货包总金额 60480。拉新人力发到 19920，三笔合计 62480，大于总金额才展示补缴凭证。 */
     function overShipDemo() {
         return [
             {
@@ -170,7 +170,7 @@
                 confirmed: true, confirmQty: 1, confirmedAt: '2026-10-24 14:12:40', confirmedBy: '喻巧'
             },
             {
-                id: 'FH00023-3', skuCode: 'SKU20003', name: '门店拉新人力', qty: 1, amount: '15440.00',
+                id: 'FH00023-3', skuCode: 'SKU20003', name: '门店拉新人力', qty: 1, amount: '19920.00',
                 logisticsNo: 'SF1029102303', createdAt: '2026-10-28 11:26:18', creator: '王丽',
                 confirmed: true, confirmQty: 1, confirmedAt: '2026-10-28 17:05:22', confirmedBy: '喻巧'
             }
@@ -223,7 +223,7 @@
                 creator: '喻巧', createdAt: '2026-10-12 14:06:33', updater: '喻巧', updatedAt: '2026-10-14 16:20:11'
             }),
             /* 履约中，供门店端一键履约。额度已由发货中的 XQ00026 占满，本单不再重复占用。
-               三笔都已确认收货，发货金额 58000 超出商品金额 56000，需求详情显示补缴凭证。 */
+               三笔都已确认收货，发货金额 62480 大于总金额 60480，需求详情显示补缴凭证。 */
             rowSeed(Object.assign({
                 code: 'XQ00023', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
                 pkg: fresh, plan: freshPlan, status: '门店付款中',
@@ -941,10 +941,19 @@
                 item.quotaHeld = false;
                 changed = true;
             }
-            /* 旧会话里的 XQ00023 没有发货记录，补上超出商品金额的已确认发货，需求详情才能看到补缴凭证。 */
-            if (item.code === 'XQ00023' && (!item.shipments || !item.shipments.length)) {
-                item.shipments = overShipDemo();
-                changed = true;
+            /* 旧会话里的 XQ00023 补上大于总金额的已确认发货；先前按商品金额多发的 15440 改成 19920。 */
+            if (item.code === 'XQ00023') {
+                if (!item.shipments || !item.shipments.length) {
+                    item.shipments = overShipDemo();
+                    changed = true;
+                } else {
+                    item.shipments.forEach(function (row) {
+                        if (row && row.id === 'FH00023-3' && String(row.amount) === '15440.00') {
+                            row.amount = '19920.00';
+                            changed = true;
+                        }
+                    });
+                }
             }
             /* 付款页演示单补上已确认服务商，每日付款才会生成服务商放款划拨。已明确没有服务商的不补。 */
             if ((item.status === '门店付款中' || item.status === '已完成') && item.hasProvider !== false && !String(item.providerName || '').trim()) {

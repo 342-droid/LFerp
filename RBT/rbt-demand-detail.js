@@ -1010,8 +1010,8 @@
     function supplementSection(item) {
         if (!item || (item.status !== '门店付款中' && item.status !== '已完成')) return '';
         var shipped = shippedCents(item);
-        var goods = plainCents(item.goodsAmount);
-        if (!item.shipments || !item.shipments.length || shipped <= goods) return '';
+        var total = plainCents(item.amount);
+        if (!item.shipments || !item.shipments.length || shipped <= total) return '';
         var voucher = item.supplementVoucher;
         var uploaded = !!(voucher && voucher.name);
         var isImage = uploaded && (String(voucher.type || '').indexOf('image/') === 0 || /^data:image\//.test(String(voucher.data || '')));
@@ -1027,7 +1027,7 @@
             '<div class="rbt-supplement__main">' +
             '<div class="rbt-supplement__head"><span>补缴凭证</span>' +
             '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : '待补缴') + '</em></div>' +
-            '<p class="rbt-supplement__gap">发货金额 ' + esc(money(plainYuan(shipped))) + '，超出商品金额 ' + esc(money(plainYuan(shipped - goods))) + '</p>' +
+            '<p class="rbt-supplement__gap">发货金额 ' + esc(money(plainYuan(shipped))) + '，超出总金额 ' + esc(money(plainYuan(shipped - total))) + '</p>' +
             meta +
             '</div>' +
             '<label class="rbt-supplement__upload">' + (uploaded ? '重新上传' : '上传凭证') +
