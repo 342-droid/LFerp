@@ -509,6 +509,9 @@
   function validateSubmit(isSupplement) {
     var f = collectPayloadFromForm();
     if (!f.storeSubject) return toastLines('请填写门店主体', '', true), false;
+    var availability = subjectAvailability(f.storeSubject);
+    if (availability.state === 'disabled') return toastLines('该主体已停用，不可用于新增门店', '', true), false;
+    if (availability.state === 'inFlight') return toastLines('该主体已提交停用申请，处理完成前不可用于新增门店', '', true), false;
     if (!$('name').value.trim()) return toastLines('请填写门店名称', '', true), false;
     if (window.MdmEntryMaterials) {
       var entryErr = window.MdmEntryMaterials.validate(window.MdmEntryMaterials.h5Root(document));
@@ -683,6 +686,58 @@
     while (holder.firstChild) after.parentNode.insertBefore(holder.firstChild, after.nextSibling);
   }
 
+  function subjectAvailability(name) {
+    var api = window.MdmSubjectAvailability;
+    return api && typeof api.status === 'function' ? api.status(name) : { state: 'available', tag: '' };
+  }
+
+  function refreshSubjectNotice() {
+    var notice = $('storeSubjectNotice');
+    if (!notice) return;
+    var availability = subjectAvailability($('storeSubject').value);
+    notice.textContent = availability.state === 'disabled'
+      ? '该主体已停用，不可用于新增门店。'
+      : availability.state === 'inFlight'
+        ? '该主体已提交停用申请' + availability.tag + '，处理完成前不可用于新增门店。'
+        : '';
+    notice.classList.toggle('shop-h5-hidden', !notice.textContent);
+  }
+
+  function bindSubjectChoices() {
+    var field = $('storeSubject');
+    var choices = $('storeSubjectChoices');
+    var api = window.MdmSubjectAvailability;
+    if (!field || !choices || !api || typeof api.storeSubjects !== 'function') return;
+    function render() {
+      refreshSubjectNotice();
+      var query = field.value.trim();
+      var subjects = api.storeSubjects().filter(function (row) {
+        return !query || row.name.indexOf(query) >= 0;
+      });
+      choices.textContent = '';
+      subjects.forEach(function (row) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'shop-h5-subject-choice';
+        button.textContent = row.name + row.availability.tag;
+        button.disabled = row.availability.state !== 'available';
+        button.addEventListener('click', function () {
+          field.value = row.name;
+          choices.classList.add('shop-h5-hidden');
+          refreshSubjectNotice();
+        });
+        choices.appendChild(button);
+      });
+      choices.classList.toggle('shop-h5-hidden', !subjects.length);
+    }
+    field.addEventListener('focus', render);
+    field.addEventListener('input', render);
+    api.mountDemoPanel(document.body, render);
+    document.addEventListener('click', function (event) {
+      if (!field.parentElement.contains(event.target)) choices.classList.add('shop-h5-hidden');
+    });
+  }
+
   function currentShopEntry() {
     if (!window.MdmEntryMaterials) return null;
     var data = window.MdmEntryMaterials.read(window.MdmEntryMaterials.h5Root(document));
@@ -693,6 +748,7 @@
 
   function init() {
     mountShopEntryMaterials();
+    bindSubjectChoices();
     var params = new URLSearchParams(location.search);
     var storeIdRaw = (params.get('storeId') || '').trim();
     var bdFromUrl =

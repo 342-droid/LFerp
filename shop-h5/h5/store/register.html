@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>门店注册 · Shop H5</title>
   <link rel="stylesheet" href="../../css/shop-h5-app-shell.css">
-  <link rel="stylesheet" href="../../css/shop-h5-store-pages.css?v=20261128-rbf-store">
-  <link rel="stylesheet" href="../../../css/mdm-store-duplicate-review.css?v=20261127-shell">
+  <link rel="stylesheet" href="../../css/shop-h5-store-pages.css?v=20261210-subject-gate">
+  <link rel="stylesheet" href="../../../css/mdm-store-duplicate-review.css?v=20261210-subject-card">
 </head>
 <body class="shop-h5-app-list" data-shop-store-register="1">
   <div class="shop-h5-mobile-container">
@@ -48,6 +48,8 @@
           <div class="shop-h5-field">
             <div class="shop-h5-field-hd"><span class="shop-h5-req">门店主体</span><span class="shop-h5-hint">营业执照主体 / 实际经营主体</span></div>
             <input class="shop-h5-input" id="storeSubject" type="text" placeholder="请输入门店主体" autocomplete="organization">
+            <div class="shop-h5-subject-choices shop-h5-hidden" id="storeSubjectChoices" aria-label="可选门店主体"></div>
+            <p class="shop-h5-subject-notice shop-h5-hidden" id="storeSubjectNotice" role="status"></p>
           </div>
           <div class="shop-h5-field">
             <div class="shop-h5-field-hd"><span class="shop-h5-req">门店名称</span><span class="shop-h5-hint">尽量以小区、道路或原店铺名为准</span></div>
@@ -398,6 +400,8 @@
   <script src="../../../js/mdm-bd-store-audits-data.js?v=20261127-duplicate"></script>
   <script src="../../../js/mdm-store-duplicate-review.js?v=20261127-shell"></script>
   <script src="../../../js/archive-schema-store.js?v=20261208-dueblock"></script>
-  <script src="../../js/shop-h5-register.js?v=20261202-surface"></script>
+  <script src="../../../js/mdm-enable-disable-seed.js?v=20261208-no-sup-wh"></script>
+  <script src="../../../js/mdm-subject-availability.js?v=20261210-subject-card"></script>
+  <script src="../../js/shop-h5-register.js?v=20261210-subject-card"></script>
 </body>
 </html>

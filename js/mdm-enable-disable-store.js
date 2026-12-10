@@ -47,12 +47,13 @@
     return !!((m[e.id] || m[e.name] || {}).disabled) || ['已禁用','已停用','停用','禁用'].indexOf(status) >= 0;
   }
   function register(rows) {
-    var s=load(), dirty=false, computed={};
+    var s=load(), dirty=false, computed={}, seedDisabled={};
     rows.forEach(function(e) {
       var k=key(e), old=s.entities[k];
+      seedDisabled[k]=e.kind==='party' && !!e.disabled;
       var next=Object.assign({},e,old || {}, {name:e.name,subjectName:e.subjectName || (old && old.subjectName) || '',attrs:Object.assign({},e.attrs,old && old.attrs)});
       /* 无在途申请时与 legacy 直写（验收开关 / setStoreDisabled）对齐，避免 PC 列表被工作流旧状态刷回 */
-      if (!pending(s,k)) next.disabled=legacyOff(next);
+      if (!pending(s,k)) next.disabled=(e.kind==='party' && e.disabled) || legacyOff(next);
       else if (!old && legacyOff(e)) next.disabled=true;
       if (!old || old.name!==next.name || old.subjectName!==next.subjectName || !!old.disabled!==!!next.disabled || JSON.stringify(old.attrs||{})!==JSON.stringify(next.attrs||{})) dirty=true;
       computed[k]=next;
@@ -65,7 +66,7 @@
     Object.keys(computed).forEach(function(k) {
       var old=latest.entities[k], next=Object.assign({}, computed[k]);
       if (pending(latest,k) && old) next.disabled=old.disabled;
-      else if (!pending(latest,k)) next.disabled=legacyOff(next);
+      else if (!pending(latest,k)) next.disabled=seedDisabled[k] || legacyOff(next);
       latest.entities[k]=next;
     });
     var rejected=autoReject(latest);

@@ -12,7 +12,12 @@
     ONS303445581201: 'LF-LFGT-26080001',
     'ONS-CENTER-01': 'LF-LFGT-26080001',
     'ONS-XIXI-SOUTH': 'LF-HY-26040001',
-    'ONS-JIANGCUN': 'LF-LFTX-26040001'
+    'ONS-JIANGCUN': 'LF-LFTX-26040001',
+    HGH00002: 'LF-LFGT-26080001',
+    BJS00001: 'LF-HY-26040001',
+    TSN00001: 'LF-LFTX-26040001',
+    SHA00001: 'LF-LFST-26040001',
+    HGH00001: 'LF-LFYX-26040001'
   };
 
   var STAFF = {
@@ -93,7 +98,7 @@
       if (!raw) return { paused: false, storeId: '' };
       var data = JSON.parse(raw);
       return data && typeof data === 'object'
-        ? { paused: !!data.paused, storeId: String(data.storeId || '') }
+        ? { paused: !!data.paused, storeId: resolveStoreId(data.storeId) }
         : { paused: false, storeId: '' };
     } catch (e) {
       return { paused: false, storeId: '' };
@@ -136,7 +141,8 @@
     var store = getStore(info.storeId);
     if (!store) return false;
     var demo = readPauseDemo();
-    if (new URLSearchParams(location.search).get("enableDisableDemo") === "1" && demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
+    /* 验收开关在普通入口也应生效；默认门店只覆盖本页演示状态，不写入档案停用表。 */
+    if (demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
     return isStoreDisabledMeta(store);
   }
 
