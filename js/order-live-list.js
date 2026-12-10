@@ -1672,7 +1672,7 @@
     { key: 'paidWithoutFreight', label: '实付金额（不含运费）' },
     { key: 'scene', label: '订单场景' },
     { key: 'deliveryMode', label: '履约方式' },
-    { key: 'payChannel', label: '支付产品' },
+    { key: 'payChannel', label: '支付渠道' },
     { key: 'appName', label: '应用名称' },
     { key: 'payRoute', label: '通道' },
     { key: 'store', label: '下单门店' },
