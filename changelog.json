@@ -1,7 +1,167 @@
 {
-  "latestSha": "0d780270c0a706863cccba96703f88f613348e4f",
-  "total": 833,
+  "latestSha": "df7f2b36c173f5317581af81a7c501bca6a7a6ea",
+  "total": 835,
   "days": [
+    {
+      "date": "2026-12-11",
+      "items": [
+        {
+          "sha": "df7f2b3",
+          "type": "feat",
+          "text": "支付渠道保持原名，会员详情补上 OpenID新",
+          "author": "sisi",
+          "time": "01:02",
+          "pages": [
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "支付产品改回支付渠道，筛选、列表、导出和详情都用原字段名"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "text": "会员详情在 OpenID 下展示 OpenID新，没登录过育峻贸易的为空"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "育峻贸易收款的收款主体、开户行、银行卡号、微信商户号缺一项不能保存"
+            }
+          ]
+        },
+        {
+          "sha": "93b30b9",
+          "type": "feat",
+          "text": "育峻贸易按微信直连记账，冷丰特选仍走汇付",
+          "author": "sisi",
+          "time": "00:47",
+          "pages": [
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "增加应用名称和通道的筛选、列表与导出；支付渠道改称支付产品；详情展示通道和结算方式"
+            },
+            {
+              "file": null,
+              "text": "清分汇总: 增加应用名称、通道和汇款信息"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易可确认汇款，冷丰特选仍按汇付划拨"
+            },
+            {
+              "file": null,
+              "text": "清分台账: 应用名称后增加通道"
+            },
+            {
+              "file": null,
+              "text": "供应商结算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易按公司银行卡线下汇款"
+            },
+            {
+              "file": null,
+              "text": "承运商结算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易运费汇到承运商对公账户"
+            },
+            {
+              "file": null,
+              "text": "佣金清算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易佣金从公司银行卡线下汇出"
+            },
+            {
+              "file": null,
+              "text": "补偿结款: 增加应用名称筛选"
+            },
+            {
+              "file": null,
+              "text": "只记冷丰特选"
+            },
+            {
+              "file": null,
+              "text": "结算后回退: 增加应用名称筛选"
+            },
+            {
+              "file": null,
+              "text": "已出结算单的线下退款按应用记账"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "text": "会员详情在 OpenID 下增加 OpenID新"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "增加育峻贸易收款，填写收款主体、开户行、银行卡号和微信商户号"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-10",
       "items": [
