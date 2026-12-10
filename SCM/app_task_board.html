@@ -117,6 +117,22 @@
             border-color: #ffe4c4;
         }
 
+        .hero-card--link,
+        .metric-tile--link {
+            cursor: pointer;
+        }
+
+        .hero-card--link:active,
+        .metric-tile--link:active {
+            opacity: 0.86;
+        }
+
+        .hero-arrow {
+            font-size: 18px;
+            color: #c4c8d0;
+            flex-shrink: 0;
+        }
+
         .hero-name {
             font-size: 16px;
             font-weight: 600;
@@ -201,15 +217,415 @@
             font-size: 14px;
             color: #333333;
         }
+
+        .drill-count {
+            font-size: 13px;
+            color: #8a8f99;
+            margin-bottom: 10px;
+        }
+
+        .drill-query {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .drill-type {
+            width: 108px;
+            flex-shrink: 0;
+            height: 36px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            padding: 0 8px;
+            font-size: 14px;
+            color: #333333;
+            background-color: #ffffff;
+        }
+
+        .drill-query--typed .drill-search {
+            flex: 1;
+            width: auto;
+        }
+
+        .drill-search {
+            width: 100%;
+            height: 36px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: #333333;
+            background-color: #ffffff;
+        }
+
+        .drill-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .drill-chip {
+            flex-shrink: 0;
+            border: 1px solid #e8eef5;
+            border-radius: 14px;
+            background-color: #ffffff;
+            color: #666666;
+            font-size: 13px;
+            padding: 4px 10px;
+            cursor: pointer;
+        }
+
+        .drill-chip.active {
+            background-color: #fff8f1;
+            border-color: #ffe4c4;
+            color: #f57c00;
+        }
+
+        .drill-tabs {
+            display: flex;
+            margin: 0 0 10px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .drill-tab {
+            flex: 1;
+            height: 44px;
+            border: none;
+            background-color: #ffffff;
+            color: #666666;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .drill-tab.active {
+            color: #2196f3;
+            font-weight: 500;
+            box-shadow: inset 0 -2px 0 #2196f3;
+        }
+
+        .drill-card {
+            background-color: #ffffff;
+            border: 1px solid #e8eef5;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .drill-card--link {
+            cursor: pointer;
+        }
+
+        .receipt-mode {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .receipt-mode[hidden] {
+            display: none;
+        }
+
+        .receipt-mode-mask {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.45);
+        }
+
+        .receipt-mode-panel {
+            position: relative;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 16px 16px 0 0;
+            padding: 18px 16px 24px;
+        }
+
+        .receipt-mode-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 16px;
+        }
+
+        .receipt-mode-btn,
+        .receipt-mode-cancel {
+            display: block;
+            width: 100%;
+            height: 44px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .receipt-mode-btn {
+            border: 1px solid #d9d9d9;
+            background-color: #ffffff;
+            color: #333333;
+            margin-bottom: 10px;
+        }
+
+        .receipt-mode-cancel {
+            margin-top: 6px;
+            border: none;
+            background-color: #f5f7fa;
+            color: #666666;
+        }
+
+        .drill-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .drill-card-no {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        .drill-status {
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #f57c00;
+            background-color: #fff8f1;
+            border-radius: 10px;
+            padding: 2px 8px;
+        }
+
+        .drill-status--doing,
+        .drill-status--receiving {
+            color: #1e88e5;
+            background-color: #e3f2fd;
+        }
+
+        .drill-status--closed {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+
+        .drill-status--cancelled {
+            color: #757575;
+            background-color: #f1f3f5;
+        }
+
+        .drill-status--ob-initial {
+            color: #1890ff;
+            background-color: #e6f7ff;
+        }
+
+        .drill-status--ob-progress {
+            color: #fa8c16;
+            background-color: #fff7e6;
+        }
+
+        .drill-status--ob-complete {
+            color: #52c41a;
+            background-color: #f6ffed;
+        }
+
+        .drill-status--ob-canceled {
+            color: #f5222d;
+            background-color: #fff1f0;
+        }
+
+        .drill-line {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .drill-label {
+            width: 72px;
+            flex-shrink: 0;
+            color: #8a8f99;
+        }
+
+        .drill-value {
+            color: #333333;
+        }
+
+        .drill-empty {
+            text-align: center;
+            color: #999999;
+            font-size: 14px;
+            padding: 48px 0;
+        }
+
+        .detail-view {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: #f5f7fa;
+        }
+
+        .detail-view[hidden] {
+            display: none;
+        }
+
+        .detail-section-title {
+            margin: 4px 2px 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333333;
+        }
+
+        .sku-card {
+            background-color: #ffffff;
+            border: 1px solid #e8eef5;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .sku-card-head {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .sku-card-image {
+            width: 64px;
+            height: 64px;
+            flex-shrink: 0;
+            border-radius: 6px;
+            background-color: #f3f4f6;
+            color: #b0b4bb;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .sku-card-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sku-card-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333333;
+            line-height: 1.4;
+        }
+
+        .sku-card-meta {
+            margin-top: 2px;
+            font-size: 12px;
+            color: #8a8f99;
+        }
+
+        .sku-qty-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 16px;
+            margin-top: 10px;
+        }
+
+        .sku-qty {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+            font-size: 13px;
+        }
+
+        .sku-qty--edit {
+            grid-column: 1 / -1;
+        }
+
+        .sku-qty-label {
+            color: #8a8f99;
+            flex-shrink: 0;
+        }
+
+        .sku-qty-value {
+            color: #333333;
+            font-weight: 500;
+        }
+
+        .actual-outbound-input {
+            width: 88px;
+            height: 32px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            padding: 0 8px;
+            font-size: 14px;
+            color: #333333;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            padding: 10px 16px 16px;
+            background-color: #ffffff;
+            border-top: 1px solid #e8eef5;
+        }
+
+        .detail-actions button {
+            flex: 1;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .detail-actions .detail-action--primary {
+            border: none;
+            background-color: #2196f3;
+            color: #ffffff;
+        }
+
+        .detail-actions .detail-action--primary:disabled {
+            background-color: #d0d3d8;
+            color: #ffffff;
+            cursor: not-allowed;
+        }
+
+        .detail-actions .detail-action--ghost {
+            border: 1px solid #d9d9d9;
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        .board-toast {
+            position: absolute;
+            left: 50%;
+            bottom: 84px;
+            transform: translateX(-50%);
+            max-width: 280px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.75);
+            color: #ffffff;
+            font-size: 13px;
+            text-align: center;
+            z-index: 30;
+        }
+
+        .board-toast[hidden] {
+            display: none;
+        }
     </style>
 </head>
 <body>
     <div class="mobile-container">
         <div class="header">
             <div class="back-btn" id="backBtn">←</div>
-            <div class="header-title">任务看板</div>
+            <div class="header-title" id="headerTitle">任务看板</div>
         </div>
-        <div class="board-scroll">
+        <div class="board-scroll" id="boardView">
             <section class="board-block">
                 <div class="block-head">
                     <span class="block-mark block-mark--in"></span>
@@ -225,75 +641,945 @@
                 <div id="outboundList"></div>
             </section>
         </div>
+        <div class="board-scroll" id="drillView" hidden>
+            <div class="drill-count" id="drillCount"></div>
+            <div class="drill-query" id="drillQuery">
+                <select class="drill-type" id="drillType" hidden>
+                    <option value="all">全部</option>
+                </select>
+                <input class="drill-search" id="drillSearch" type="text" placeholder="单号">
+            </div>
+            <div class="drill-chips" id="drillChips" hidden></div>
+            <div id="drillList"></div>
+        </div>
+        <div class="detail-view" id="detailView" hidden>
+            <div class="board-scroll" id="detailScroll"></div>
+            <div class="detail-actions">
+                <button type="button" class="detail-action--primary" id="detailOneClickBtn">一键出库</button>
+                <button type="button" class="detail-action--ghost" id="detailCloseOrderBtn">关闭</button>
+            </div>
+        </div>
+        <div class="board-toast" id="boardToast" hidden></div>
+        <div class="receipt-mode" id="sortMode" hidden>
+            <div class="receipt-mode-mask" id="sortModeMask"></div>
+            <div class="receipt-mode-panel" role="dialog" aria-modal="true" aria-labelledby="sortModeTitle">
+                <div class="receipt-mode-title" id="sortModeTitle">选择分拣方式</div>
+                <button type="button" class="receipt-mode-btn" data-mode="task">任务式</button>
+                <button type="button" class="receipt-mode-btn" data-mode="list">列表式</button>
+                <button type="button" class="receipt-mode-cancel" id="sortModeCancel">取消</button>
+            </div>
+        </div>
+        <div class="receipt-mode" id="receiptMode" hidden>
+            <div class="receipt-mode-mask" id="receiptModeMask"></div>
+            <div class="receipt-mode-panel" role="dialog" aria-modal="true" aria-labelledby="receiptModeTitle">
+                <div class="receipt-mode-title" id="receiptModeTitle">选择收货方式</div>
+                <button type="button" class="receipt-mode-btn" data-mode="task">任务式</button>
+                <button type="button" class="receipt-mode-btn" data-mode="list">列表式</button>
+                <button type="button" class="receipt-mode-cancel" id="receiptModeCancel">取消</button>
+            </div>
+        </div>
     </div>
 
     <script src="../js/path-prefix.js"></script>
     <script>
-        // 当前仓任务看板示例数量，仅在本页展示，不跳转其他功能
-        const inboundItems = [
-            { name: '入库单', hint: '未完结的入库单', count: 6, unit: '单' }
-        ];
-
-        const outboundGroups = [
-            {
-                title: '',
-                wide: true,
-                items: [
-                    { name: '出库单', hint: '未完结的出库单', count: 3, unit: '单', tone: 'wait' }
+        // 看板数字由明细条数汇总。点入库单后弹出收货方式；点分拣任务后弹出分拣方式。
+        const drills = {
+            inbound: {
+                title: '入库单查询',
+                unit: '单',
+                placeholder: '单号/车牌号',
+                query: 'receipt',
+                types: ['采购入库', '返配入库', '调拨入库'],
+                keywordFields: ['no', 'sourceNo', 'relatedNo', 'plateNo'],
+                emptyText: '暂无入库单',
+                records: [
+                    { no: 'IB020260228112499', type: '采购入库', tabStatus: '未完成', status: '初始', sourceNo: 'P0202511190001', relatedNo: 'S0202511190001', plateNo: '沪A12345' },
+                    { no: 'IB020260228112401', type: '返配入库', tabStatus: '未完成', status: '收货中', sourceNo: 'R0202511190006', relatedNo: 'S0202511190006', plateNo: '沪B23567' },
+                    { no: 'IB020260228113002', type: '调拨入库', tabStatus: '已完成', status: '已关闭', sourceNo: 'T0202511190009', relatedNo: 'S0202511190009', plateNo: '浙A88888' },
+                    { no: 'IB020260228113145', type: '采购入库', tabStatus: '已完成', status: '已关闭', sourceNo: 'P0202511190033', relatedNo: 'S0202511190033', plateNo: '苏C12366' },
+                    { no: 'IB020260228113288', type: '返配入库', tabStatus: '已取消', status: '已取消', sourceNo: 'R0202511190099', relatedNo: 'S0202511190099', plateNo: '沪D78912' }
                 ]
             },
-            {
-                title: '拣货任务',
-                items: [
-                    { name: '待领取', count: 2, tone: 'wait' },
-                    { name: '执行中', count: 1, tone: 'doing' }
+            outbound: {
+                title: '出库单查询',
+                unit: '单',
+                placeholder: '单号/目的站点',
+                query: 'order',
+                types: ['销售出库', '仓配出库', '调拨出库'],
+                keywordFields: ['no', 'sourceNo', 'relatedNo', 'wave', 'target'],
+                emptyText: '暂无出库单',
+                records: [
+                    {
+                        no: 'OB0202603300001', type: '销售出库', bizType: '直播订单', tabStatus: '未完成', status: '初始',
+                        sourceNo: 'SO202603300001', relatedNo: 'RO202603300001', wave: 'WV19090576', target: '南京1线',
+                        warehouse: 'W001-南京仓', company: 'Y001-南京货主', targetWarehouse: 'W003-上海仓',
+                        province: '江苏省', city: '南京市', district: '栖霞区', detailAddress: '文苑路8号',
+                        contact: '张三', phone: '13800138000',
+                        requiredOutboundTime: '2026-03-30 18:00:00', requiredDeliveryTime: '2026-03-30 22:00:00',
+                        pickAbnormal: '否', sortAbnormal: '否', reviewAbnormal: '否',
+                        creator: '王五', isClosed: '否', closeTime: '', closer: '', cancelTime: '', canceler: '',
+                        waveTime: '2026-03-30 09:20:00',
+                        allocateStartTime: '', allocateEndTime: '', pickStartTime: '', pickEndTime: '',
+                        sortStartTime: '', sortEndTime: '', reviewStartTime: '', reviewEndTime: '',
+                        loadStartTime: '', loadEndTime: '', shipStartTime: '', shipEndTime: '',
+                        remark: '直播大促优先发运',
+                        products: [
+                            { skuCode: 'SKU1001', skuName: '三文鱼切片 500g', spec: '500g/盒', unit: '盒', planQty: 100, actualOutboundQty: 90, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 },
+                            { skuCode: 'SKU1002', skuName: '牛排 300g', spec: '300g/盒', unit: '盒', planQty: 60, actualOutboundQty: 48, allocatedQty: 0, pickedQty: 0, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 }
+                        ]
+                    },
+                    {
+                        no: 'OB0202603300002', type: '仓配出库', bizType: '配送出库', tabStatus: '未完成', status: '开始拣货',
+                        sourceNo: 'SO202603300002', relatedNo: 'RO202603300002', wave: 'WV19090577', target: '冷丰南京水果市场店',
+                        warehouse: 'W001-南京仓', company: 'Y001-南京货主', targetWarehouse: 'W001-南京仓',
+                        province: '江苏省', city: '南京市', district: '玄武区', detailAddress: '珠江路88号',
+                        contact: '李四', phone: '13700137000',
+                        requiredOutboundTime: '2026-03-30 16:00:00', requiredDeliveryTime: '2026-03-30 20:00:00',
+                        pickAbnormal: '否', sortAbnormal: '否', reviewAbnormal: '否',
+                        creator: '赵六', isClosed: '否', closeTime: '', closer: '', cancelTime: '', canceler: '',
+                        waveTime: '2026-03-30 08:10:00',
+                        allocateStartTime: '2026-03-30 08:12:00', allocateEndTime: '2026-03-30 08:25:00',
+                        pickStartTime: '2026-03-30 08:30:00', pickEndTime: '',
+                        sortStartTime: '', sortEndTime: '', reviewStartTime: '', reviewEndTime: '',
+                        loadStartTime: '', loadEndTime: '', shipStartTime: '', shipEndTime: '',
+                        remark: '',
+                        products: [
+                            { skuCode: 'SKU2001', skuName: '冻虾仁 1kg', spec: '1kg/袋', unit: '袋', planQty: 80, actualOutboundQty: 80, allocatedQty: 80, pickedQty: 30, sortedQty: 0, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 }
+                        ]
+                    },
+                    {
+                        no: 'OB0202603300003', type: '调拨出库', bizType: '仓库调拨', tabStatus: '未完成', status: '开始分拣',
+                        sourceNo: 'TR202603300003', relatedNo: 'TR202603300003', wave: 'WV19090578', target: '沪宁线',
+                        warehouse: 'W001-南京仓', company: 'Y002-杭州货主', targetWarehouse: 'W004-杭州仓',
+                        province: '浙江省', city: '杭州市', district: '钱塘区', detailAddress: '学源街18号',
+                        contact: '王小明', phone: '13900139000',
+                        requiredOutboundTime: '2026-03-30 15:00:00', requiredDeliveryTime: '2026-03-30 21:00:00',
+                        pickAbnormal: '否', sortAbnormal: '否', reviewAbnormal: '否',
+                        creator: '钱九', isClosed: '否', closeTime: '', closer: '', cancelTime: '', canceler: '',
+                        waveTime: '2026-03-30 07:40:00',
+                        allocateStartTime: '2026-03-30 07:42:00', allocateEndTime: '2026-03-30 07:55:00',
+                        pickStartTime: '2026-03-30 08:00:00', pickEndTime: '2026-03-30 09:10:00',
+                        sortStartTime: '2026-03-30 09:20:00', sortEndTime: '',
+                        reviewStartTime: '', reviewEndTime: '',
+                        loadStartTime: '', loadEndTime: '', shipStartTime: '', shipEndTime: '',
+                        remark: '跨仓补货',
+                        products: [
+                            { skuCode: 'SKU3001', skuName: '鸡翅中 1kg', spec: '1kg/袋', unit: '袋', planQty: 50, actualOutboundQty: 50, allocatedQty: 50, pickedQty: 50, sortedQty: 20, reviewedQty: 0, loadedQty: 0, shippedQty: 0, canceledQty: 0 }
+                        ]
+                    }
                 ]
             },
-            {
+            pick: {
+                title: '拣货任务查询',
+                unit: '条',
+                placeholder: '任务组号/波次单号',
+                query: 'pick',
+                types: ['销售出库', '仓配出库', '退供出库', '调拨出库'],
+                keywordFields: ['no', 'wave', 'location'],
+                emptyText: '暂无拣货任务',
+                statuses: [
+                    { id: 'wait', name: '待领取', tone: 'wait' },
+                    { id: 'doing', name: '执行中', tone: 'doing' }
+                ],
+                records: [
+                    { no: 'TG190905776F29E0403', type: '退供出库', status: '初始', warehouse: 'W001-南京仓', wave: 'WV19090579DE1E20303', location: 'D04-分拣区', taskQty: 3, executor: '' },
+                    { no: 'TG190905776F29E0400', type: '销售出库', status: '已释放', warehouse: 'W001-南京仓', wave: 'WV19090576DE1E20300', location: 'A01-分拣区', taskQty: 2, executor: '' },
+                    { no: 'TG190905776F29E0401', type: '仓配出库', status: '已指派', warehouse: 'W001-南京仓', wave: 'WV19090577DE1E20301', location: 'B02-分拣区', taskQty: 2, executor: '李四' },
+                    { no: 'TG190905776F29E0402', type: '调拨出库', status: '执行中', warehouse: 'W001-南京仓', wave: 'WV19090578DE1E20302', location: 'C03-分拣区', taskQty: 4, executor: '张三' },
+                    { no: 'TG190905776F29E0404', type: '销售出库', status: '已完成', warehouse: 'W001-南京仓', wave: 'WV19090580DE1E20304', location: 'E05-分拣区', taskQty: 1, executor: '王五' },
+                    { no: 'TG190905776F29E0405', type: '销售出库', status: '已释放', warehouse: 'W002-嘉兴仓', wave: 'WV19090581DE1E20305', location: 'F06-分拣区', taskQty: 5, executor: '' }
+                ]
+            },
+            sort: {
                 title: '分拣任务',
-                items: [
-                    { name: '待领取', count: 2, tone: 'wait' },
-                    { name: '执行中', count: 1, tone: 'doing' }
+                unit: '条',
+                placeholder: '任务号',
+                statuses: [
+                    { id: 'wait', name: '待领取', tone: 'wait' },
+                    { id: 'doing', name: '执行中', tone: 'doing' }
+                ],
+                records: [
+                    { status: 'wait', no: 'ST2026033001', mode: '按商品', wave: 'WV19090576', target: '可口可乐600ml' },
+                    { status: 'wait', no: 'ST2026033002', mode: '按门店', wave: 'WV19090577', target: '冷丰南京新街口店' },
+                    { status: 'doing', no: 'ST2026033003', mode: '按线路', wave: 'WV19090576', target: '南京1线', owner: '李四' }
                 ]
             },
-            {
+            pack: {
                 title: '包裹',
-                items: [
-                    { name: '待复核', count: 4, tone: 'wait' },
-                    { name: '复核中', count: 2, tone: 'doing' },
-                    { name: '待装载', count: 3, tone: 'wait' },
-                    { name: '待发货', count: 5, tone: 'wait' }
+                unit: '件',
+                placeholder: '包裹号',
+                types: ['销售出库', '仓配出库', '调拨出库'],
+                statuses: [
+                    { id: 'recheck', name: '待复核', tone: 'wait' },
+                    { id: 'checking', name: '复核中', tone: 'doing' },
+                    { id: 'load', name: '待装载', tone: 'wait' },
+                    { id: 'ship', name: '待发货', tone: 'wait' }
+                ],
+                records: [
+                    { status: 'recheck', cartonStatus: '初始', no: 'PKG20260330001', type: '销售出库', orderNo: 'OB0202603300001', station: '南京1线' },
+                    { status: 'recheck', cartonStatus: '初始', no: 'PKG20260330002', type: '销售出库', orderNo: 'OB0202603300001', station: '南京1线' },
+                    { status: 'recheck', cartonStatus: '初始', no: 'PKG20260330003', type: '仓配出库', orderNo: 'OB0202603300002', station: '沪宁线' },
+                    { status: 'recheck', cartonStatus: '初始', no: 'PKG20260330004', type: '仓配出库', orderNo: 'OB0202603300002', station: '上海1线' },
+                    { status: 'checking', cartonStatus: '开始复核', no: 'PKG20260330005', type: '销售出库', orderNo: 'OB0202603300001', station: '南京1线', owner: '张三' },
+                    { status: 'checking', cartonStatus: '开始复核', no: 'PKG20260330006', type: '调拨出库', orderNo: 'OB0202603300003', station: '沪宁线', owner: '赵六' },
+                    { status: 'load', cartonStatus: '复核完成', no: 'PKG20260330007', type: '仓配出库', orderNo: 'OB0202603300002', station: '冷丰南京水果市场店' },
+                    { status: 'load', cartonStatus: '复核完成', no: 'PKG20260330008', type: '仓配出库', orderNo: 'OB0202603300002', station: '冷丰南京新街口店' },
+                    { status: 'load', cartonStatus: '复核完成', no: 'PKG20260330009', type: '调拨出库', orderNo: 'OB0202603300003', station: '沪宁线' },
+                    { status: 'ship', cartonStatus: '装载完成', no: 'PKG20260330010', type: '销售出库', orderNo: 'OB0202603300001', station: '南京1线', shipNo: 'FH2026033001' },
+                    { status: 'ship', cartonStatus: '装载完成', no: 'PKG20260330011', type: '销售出库', orderNo: 'OB0202603300001', station: '南京1线', shipNo: 'FH2026033001' },
+                    { status: 'ship', cartonStatus: '装载完成', no: 'PKG20260330012', type: '仓配出库', orderNo: 'OB0202603300002', station: '沪宁线', shipNo: 'FH2026033002' },
+                    { status: 'ship', cartonStatus: '装载完成', no: 'PKG20260330013', type: '调拨出库', orderNo: 'OB0202603300003', station: '上海1线', shipNo: 'FH2026033003' },
+                    { status: 'ship', cartonStatus: '装载完成', no: 'PKG20260330014', type: '调拨出库', orderNo: 'OB0202603300003', station: '上海1线', shipNo: 'FH2026033003' }
                 ]
             }
-        ];
+        };
+
+        const boardView = document.getElementById('boardView');
+        const drillView = document.getElementById('drillView');
+        const headerTitle = document.getElementById('headerTitle');
+        const drillCount = document.getElementById('drillCount');
+        const drillQuery = document.getElementById('drillQuery');
+        const drillType = document.getElementById('drillType');
+        const drillSearch = document.getElementById('drillSearch');
+        const drillChips = document.getElementById('drillChips');
+        const drillList = document.getElementById('drillList');
+        const detailView = document.getElementById('detailView');
+        const detailScroll = document.getElementById('detailScroll');
+        const boardToast = document.getElementById('boardToast');
+        const receiptMode = document.getElementById('receiptMode');
+        const sortMode = document.getElementById('sortMode');
+        let boardScrollTop = 0;
+        let currentDrill = '';
+        let currentStatus = '';
+        let currentDetailNo = '';
+        let pendingReceipt = null;
+
+        let toastTimer = 0;
+        const currentWarehouse = 'W001-南京仓';
+        const currentAccount = '张三';
+
+        function pickPool(status) {
+            if (status === '初始' || status === '已释放') return 'wait';
+            if (status === '已指派' || status === '执行中') return 'doing';
+            return '';
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function openReceiptMode(no, type) {
+            pendingReceipt = { no: no, type: type || '' };
+            receiptMode.hidden = false;
+        }
+
+        function closeReceiptMode() {
+            pendingReceipt = null;
+            receiptMode.hidden = true;
+        }
+
+        function openSortingMode() {
+            sortMode.hidden = false;
+        }
+
+        function closeSortingMode() {
+            sortMode.hidden = true;
+        }
+
+        function openSortingHome(mode) {
+            const page = mode === 'task' ? 'app_obd_sorting.html' : 'app_obd_sorting_list.html';
+            window.location.href = page + '?from=board';
+        }
+
+        function openPickOverview(card) {
+            const params = new URLSearchParams({
+                entry: 'overview',
+                from: 'board',
+                no: card.dataset.no || '',
+                type: card.dataset.type || '',
+                wave: card.dataset.wave || '',
+                location: card.dataset.location || '',
+                taskQty: card.dataset.taskQty || ''
+            });
+            if (currentStatus) params.set('boardStatus', currentStatus);
+            window.location.href = 'app_obd_picking.html?' + params.toString();
+        }
+
+        function openPackOverview(pack) {
+            const params = new URLSearchParams({
+                entry: 'overview',
+                from: 'board',
+                no: pack.no || '',
+                type: pack.type || '',
+                station: pack.station || ''
+            });
+            if (currentStatus) params.set('boardStatus', currentStatus);
+            window.location.href = 'app_obd_recheck.html?' + params.toString();
+        }
+
+        function openPackDispatch(pack, entry) {
+            const params = new URLSearchParams({
+                entry: entry,
+                from: 'board',
+                no: pack.no || '',
+                shipNo: pack.shipNo || ''
+            });
+            if (currentStatus) params.set('boardStatus', currentStatus);
+            window.location.href = 'app_obd_dispatch.html?' + params.toString();
+        }
+
+        function openPackReview(card) {
+            const pack = drills.pack.records.find((item) => item.no === card.dataset.no);
+            if (!pack) return;
+            if (pack.cartonStatus === '开始复核' && pack.owner !== currentAccount) {
+                showBoardToast('当前包裹归属' + (pack.owner || '-') + '，请等待执行');
+                return;
+            }
+            if (pack.cartonStatus === '初始' || pack.cartonStatus === '开始复核') {
+                openPackOverview(pack);
+                return;
+            }
+            if (pack.cartonStatus === '复核完成') {
+                openPackDispatch(pack, 'home');
+                return;
+            }
+            if (pack.cartonStatus === '装载完成') {
+                openPackDispatch(pack, 'execute');
+            }
+        }
+
+        function openPickTask(card) {
+            const task = drills.pick.records.find((item) => item.no === card.dataset.no);
+            if (!task) return;
+            if (task.status === '初始') {
+                showBoardToast('任务组未释放，无法领取');
+                return;
+            }
+            if ((task.status === '已指派' || task.status === '执行中') && task.executor !== currentAccount) {
+                showBoardToast('当前任务组归属' + (task.executor || '-') + '，请等待执行');
+                return;
+            }
+            openPickOverview(card);
+        }
+
+        function openInboundReceipt(mode) {
+            if (!pendingReceipt) return;
+            const params = new URLSearchParams({
+                entry: 'receipt',
+                no: pendingReceipt.no,
+                type: pendingReceipt.type,
+                from: 'board'
+            });
+            const page = mode === 'list' ? 'app_ibd_receipt_list.html' : 'app_ibd_receipt.html';
+            window.location.href = page + '?' + params.toString();
+        }
+
+        function countOf(drillId, status) {
+            const drill = drills[drillId];
+            if (!drill) return 0;
+            if (status) {
+                return drill.records.filter((item) => {
+                    if (drillId === 'pick') return item.warehouse === currentWarehouse && pickPool(item.status) === status;
+                    return item.status === status;
+                }).length;
+            }
+            if (drill.query) return drill.records.filter((item) => item.tabStatus === '未完成').length;
+            return drill.records.length;
+        }
 
         function renderHero(item) {
-            return '<div class="hero-card hero-card--wait">'
+            return '<div class="hero-card hero-card--wait hero-card--link" data-drill="' + item.drill + '">'
                 + '<div><div class="hero-name">' + item.name + '</div><div class="hero-hint">' + item.hint + '</div></div>'
                 + '<div class="hero-figure"><div class="hero-count">' + item.count + '</div><div class="hero-unit">' + item.unit + '</div></div>'
+                + '<span class="hero-arrow">›</span>'
                 + '</div>';
         }
 
         function renderTile(item) {
-            return '<div class="metric-tile metric-tile--' + item.tone + '">'
+            return '<div class="metric-tile metric-tile--' + item.tone + ' metric-tile--link" data-drill="' + item.drill + '" data-status="' + item.status + '">'
                 + '<div class="metric-count">' + item.count + '</div>'
                 + '<div class="metric-label">' + item.name + '</div>'
                 + '</div>';
         }
 
-        document.getElementById('inboundList').innerHTML = inboundItems.map(renderHero).join('');
+        function renderBoard() {
+            const inbound = [{
+                drill: 'inbound',
+                name: '入库单',
+                hint: '未完结的入库单',
+                count: countOf('inbound'),
+                unit: '单'
+            }];
+            const outboundGroups = [
+                {
+                    title: '',
+                    wide: true,
+                    items: [{
+                        drill: 'outbound',
+                        name: '出库单',
+                        hint: '未完结的出库单',
+                        count: countOf('outbound'),
+                        unit: '单'
+                    }]
+                },
+                {
+                    title: '拣货任务',
+                    items: drills.pick.statuses.map((status) => ({
+                        drill: 'pick',
+                        status: status.id,
+                        name: status.name,
+                        tone: status.tone,
+                        count: countOf('pick', status.id)
+                    }))
+                },
+                {
+                    title: '分拣任务',
+                    items: drills.sort.statuses.map((status) => ({
+                        drill: 'sort',
+                        status: status.id,
+                        name: status.name,
+                        tone: status.tone,
+                        count: countOf('sort', status.id)
+                    }))
+                },
+                {
+                    title: '包裹',
+                    items: drills.pack.statuses.map((status) => ({
+                        drill: 'pack',
+                        status: status.id,
+                        name: status.name,
+                        tone: status.tone,
+                        count: countOf('pack', status.id)
+                    }))
+                }
+            ];
+            document.getElementById('inboundList').innerHTML = inbound.map(renderHero).join('');
+            document.getElementById('outboundList').innerHTML = outboundGroups.map((group) => {
+                const body = group.wide
+                    ? group.items.map(renderHero).join('')
+                    : '<div class="metric-grid">' + group.items.map(renderTile).join('') + '</div>';
+                const title = group.title ? '<div class="flow-title">' + group.title + '</div>' : '';
+                return '<div class="flow-group">' + title + body + '</div>';
+            }).join('');
+        }
 
-        document.getElementById('outboundList').innerHTML = outboundGroups.map((group) => {
-            const body = group.wide
-                ? group.items.map(renderHero).join('')
-                : '<div class="metric-grid">' + group.items.map(renderTile).join('') + '</div>';
-            const title = group.title ? '<div class="flow-title">' + group.title + '</div>' : '';
-            return '<div class="flow-group">' + title + body + '</div>';
-        }).join('');
+        function recordLines(drillId, item) {
+            if (drillId === 'inbound') {
+                return [
+                    ['入库类型', item.type],
+                    ['来源单号', item.sourceNo],
+                    ['关联单号', item.relatedNo],
+                    ['车牌号', item.plateNo]
+                ];
+            }
+            if (drillId === 'outbound') {
+                return [
+                    ['出库类型', item.type],
+                    ['来源单号', item.sourceNo],
+                    ['关联单号', item.relatedNo],
+                    ['波次单号', item.wave],
+                    ['目的站点', item.target]
+                ];
+            }
+            if (drillId === 'pick') {
+                return [
+                    ['出库类型', item.type],
+                    ['波次单号', item.wave],
+                    ['目的储位', item.location],
+                    ['任务数量', item.taskQty],
+                    ['执行人', item.executor || '-']
+                ];
+            }
+            if (drillId === 'sort') {
+                const rows = [
+                    ['分拣方式', item.mode],
+                    ['波次', item.wave],
+                    ['门店/线路', item.target]
+                ];
+                if (item.owner) rows.push(['领取人', item.owner]);
+                return rows;
+            }
+            if (isPackQuery()) {
+                return [
+                    ['出库类型', item.type],
+                    ['目的站点', item.station],
+                    ['复核人', item.owner || '-']
+                ];
+            }
+            const rows = [
+                ['出库单号', item.orderNo],
+                ['分站/门店', item.station]
+            ];
+            if (item.owner) rows.push(['复核人', item.owner]);
+            if (item.shipNo) rows.push(['发货单号', item.shipNo]);
+            return rows;
+        }
+
+        function outboundStatusClass(status) {
+            if (status === '初始' || status === '已集波') return 'drill-status--ob-initial';
+            if (String(status).indexOf('开始') === 0) return 'drill-status--ob-progress';
+            if (String(status).indexOf('完成') > -1) return 'drill-status--ob-complete';
+            if (status === '过账失败' || status === '已取消') return 'drill-status--ob-canceled';
+            return 'drill-status--ob-progress';
+        }
+
+        function pickStatusClass(status) {
+            if (status === '初始' || status === '已释放') return 'drill-status--ob-initial';
+            if (status === '已指派' || status === '执行中') return 'drill-status--ob-progress';
+            if (status === '已完成') return 'drill-status--ob-complete';
+            if (status === '已取消') return 'drill-status--ob-canceled';
+            return 'drill-status--ob-progress';
+        }
+
+        function packStatusClass(status) {
+            if (status === '初始') return 'drill-status--ob-initial';
+            if (status === '开始复核' || status === '复核完成') return 'drill-status--ob-progress';
+            if (status === '装载完成' || status === '发货完成') return 'drill-status--ob-complete';
+            if (status === '已取消') return 'drill-status--ob-canceled';
+            return 'drill-status--ob-progress';
+        }
+
+        function packTabIds() {
+            if (currentStatus === 'recheck' || currentStatus === 'checking') return ['recheck', 'checking'];
+            if (currentStatus === 'load' || currentStatus === 'ship') return ['load', 'ship'];
+            return [];
+        }
+
+        function isPackQuery() {
+            return currentDrill === 'pack' && packTabIds().length > 0;
+        }
+
+        function isPackReviewQuery() {
+            return currentDrill === 'pack' && (currentStatus === 'recheck' || currentStatus === 'checking');
+        }
+
+        function statusName(drill, status) {
+            const found = (drill.statuses || []).find((item) => item.id === status);
+            return found ? found.name : '';
+        }
+
+        function recordText(item) {
+            return Object.keys(item).map((key) => item[key]).join(' ').toLowerCase();
+        }
+
+        function fillTypeSelect(drill) {
+            const types = drill.types || [];
+            drillType.innerHTML = '<option value="all">全部</option>' + types.map((type) => {
+                return '<option value="' + escapeHtml(type) + '">' + escapeHtml(type) + '</option>';
+            }).join('');
+            drillType.value = 'all';
+        }
+
+        function queryRows(drill, keyword) {
+            const selectedType = drillType.value;
+            const fields = drill.keywordFields || [];
+            return drill.records.filter((item) => {
+                const typeMatched = selectedType === 'all' || item.type === selectedType;
+                const keywordMatched = !keyword || fields.some((field) => String(item[field] || '').toLowerCase().indexOf(keyword) !== -1);
+                if (drill.query === 'pick') {
+                    return item.warehouse === currentWarehouse && pickPool(item.status) === currentStatus && typeMatched && keywordMatched;
+                }
+                if (isPackQuery()) {
+                    const packKeyword = !keyword || ['no', 'station'].some((field) => String(item[field] || '').toLowerCase().indexOf(keyword) !== -1);
+                    return item.status === currentStatus && typeMatched && packKeyword;
+                }
+                return item.tabStatus === '未完成' && typeMatched && keywordMatched;
+            });
+        }
+
+        function renderDrillList() {
+            const drill = drills[currentDrill];
+            if (!drill) return;
+            const isQuery = !!drill.query || isPackQuery();
+            const isReceipt = drill.query === 'receipt';
+            const statusTitle = statusName(drill, currentStatus);
+            headerTitle.textContent = isPackQuery() ? '包裹查询' : (isQuery || !statusTitle ? drill.title : drill.title + ' · ' + statusTitle);
+            const keyword = drillSearch.value.trim().toLowerCase();
+            const rows = isQuery ? queryRows(drill, keyword) : drill.records.filter((item) => {
+                if (currentStatus && item.status !== currentStatus) return false;
+                if (!keyword) return true;
+                return recordText(item).indexOf(keyword) !== -1;
+            });
+            drillCount.hidden = isQuery;
+            drillCount.textContent = '共 ' + rows.length + ' ' + drill.unit;
+            drillType.hidden = !isQuery;
+            drillQuery.classList.toggle('drill-query--typed', isQuery);
+            if (isPackQuery()) drillSearch.placeholder = '包裹号/目的站点';
+            if (isPackQuery()) {
+                drillChips.hidden = false;
+                drillChips.className = 'drill-tabs';
+                const tabIds = packTabIds();
+                drillChips.innerHTML = drill.statuses.filter((status) => tabIds.indexOf(status.id) !== -1).map((status) => {
+                    const active = status.id === currentStatus ? ' active' : '';
+                    return '<button type="button" class="drill-tab' + active + '" data-status="' + status.id + '">'
+                        + status.name
+                        + '</button>';
+                }).join('');
+            } else if (drill.query === 'pick' && drill.statuses) {
+                drillChips.hidden = false;
+                drillChips.className = 'drill-tabs';
+                drillChips.innerHTML = drill.statuses.map((status) => {
+                    const active = status.id === currentStatus ? ' active' : '';
+                    return '<button type="button" class="drill-tab' + active + '" data-status="' + status.id + '">'
+                        + status.name
+                        + '</button>';
+                }).join('');
+            } else if (isQuery) {
+                drillChips.hidden = true;
+                drillChips.className = 'drill-chips';
+                drillChips.innerHTML = '';
+            } else if (drill.statuses) {
+                drillChips.hidden = false;
+                drillChips.className = 'drill-chips';
+                drillChips.innerHTML = drill.statuses.map((status) => {
+                    const active = status.id === currentStatus ? ' active' : '';
+                    return '<button type="button" class="drill-chip' + active + '" data-status="' + status.id + '">'
+                        + status.name + ' ' + countOf(currentDrill, status.id)
+                        + '</button>';
+                }).join('');
+            } else {
+                drillChips.hidden = true;
+                drillChips.className = 'drill-chips';
+                drillChips.innerHTML = '';
+            }
+            if (!rows.length) {
+                drillList.innerHTML = '<div class="drill-empty">' + (isPackQuery() ? '暂无包裹' : (drill.emptyText || '暂无单据')) + '</div>';
+                return;
+            }
+            const queryStatusClass = {
+                '初始': 'drill-status--initial',
+                '收货中': 'drill-status--receiving',
+                '已关闭': 'drill-status--closed',
+                '已取消': 'drill-status--cancelled',
+                '拣货中': 'drill-status--receiving'
+            };
+            drillList.innerHTML = rows.map((item) => {
+                const doing = item.status === 'doing' || item.status === 'checking';
+                const badge = isPackQuery()
+                    ? (item.cartonStatus || '')
+                    : isQuery
+                        ? item.status
+                        : (statusName(drill, item.status) || item.status || '');
+                const badgeClass = drill.query === 'order'
+                    ? outboundStatusClass(item.status)
+                    : drill.query === 'pick'
+                        ? pickStatusClass(item.status)
+                        : isPackQuery()
+                            ? packStatusClass(item.cartonStatus)
+                            : isQuery
+                                ? (queryStatusClass[item.status] || '')
+                                : (doing ? 'drill-status--doing' : '');
+                const lines = recordLines(currentDrill, item).map((line) => {
+                    return '<div class="drill-line"><span class="drill-label">' + escapeHtml(line[0]) + '</span><span class="drill-value">' + escapeHtml(line[1]) + '</span></div>';
+                }).join('');
+                const clickable = isReceipt || drill.query === 'order' || drill.query === 'pick' || isPackQuery();
+                const cardClass = clickable ? 'drill-card drill-card--link' : 'drill-card';
+                const cardData = clickable
+                    ? ' role="button" tabindex="0" data-no="' + escapeHtml(item.no) + '" data-type="' + escapeHtml(item.type || '') + '"'
+                        + (drill.query === 'pick'
+                            ? ' data-wave="' + escapeHtml(item.wave || '') + '" data-location="' + escapeHtml(item.location || '') + '" data-task-qty="' + escapeHtml(item.taskQty) + '"'
+                            : '')
+                    : '';
+                return '<div class="' + cardClass + '"' + cardData + '>'
+                    + '<div class="drill-card-head"><div class="drill-card-no">' + escapeHtml(item.no) + '</div>'
+                    + '<span class="drill-status ' + badgeClass + '">' + escapeHtml(badge) + '</span></div>'
+                    + lines
+                    + '</div>';
+            }).join('');
+        }
+
+        function writeUrl(mode) {
+            const url = new URL(window.location.href);
+            if (currentDrill) {
+                url.searchParams.set('drill', currentDrill);
+                if (currentStatus) url.searchParams.set('status', currentStatus);
+                else url.searchParams.delete('status');
+            } else {
+                url.searchParams.delete('drill');
+                url.searchParams.delete('status');
+            }
+            if (currentDetailNo) url.searchParams.set('no', currentDetailNo);
+            else url.searchParams.delete('no');
+            const state = {
+                drill: currentDrill,
+                status: currentStatus,
+                no: currentDetailNo,
+                fromBoard: (mode === 'push' && !currentDetailNo) || !!(history.state && history.state.fromBoard),
+                fromDetail: mode === 'push' && !!currentDetailNo
+            };
+            if (mode === 'push') history.pushState(state, '', url);
+            else history.replaceState(state, '', url);
+        }
+
+        function showBoardView() {
+            currentDrill = '';
+            currentStatus = '';
+            currentDetailNo = '';
+            drillView.hidden = true;
+            detailView.hidden = true;
+            boardView.hidden = false;
+            headerTitle.textContent = '任务看板';
+            boardView.scrollTop = boardScrollTop;
+        }
+
+        function showBoardToast(message) {
+            boardToast.textContent = message;
+            boardToast.hidden = false;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                boardToast.hidden = true;
+            }, 1800);
+        }
+
+        function formatNow() {
+            const now = new Date();
+            const pad = (value) => String(value).padStart(2, '0');
+            return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' '
+                + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+        }
+
+        function currentOutboundOrder() {
+            return drills.outbound.records.find((item) => item.no === currentDetailNo) || null;
+        }
+
+        function renderOutboundDetail(order) {
+            const lines = recordLines('outbound', order).map((line) => {
+                return '<div class="drill-line"><span class="drill-label">' + escapeHtml(line[0]) + '</span><span class="drill-value">' + escapeHtml(line[1] || '-') + '</span></div>';
+            }).join('');
+            const head = '<div class="drill-card">'
+                + '<div class="drill-card-head"><div class="drill-card-no">' + escapeHtml(order.no) + '</div>'
+                + '<span class="drill-status ' + outboundStatusClass(order.status) + '">' + escapeHtml(order.status) + '</span></div>'
+                + lines
+                + '</div>';
+            const canEditActualQty = order.status === '初始';
+            const qtyFields = [
+                ['已分配量', 'allocatedQty'],
+                ['已拣货量', 'pickedQty'],
+                ['已分拣量', 'sortedQty'],
+                ['已复核量', 'reviewedQty'],
+                ['已装载量', 'loadedQty'],
+                ['已发货量', 'shippedQty'],
+                ['已取消量', 'canceledQty']
+            ];
+            const cards = (order.products || []).map((product, index) => {
+                if (product.actualOutboundQty == null) product.actualOutboundQty = product.planQty;
+                const planQty = canEditActualQty
+                    ? '<div class="sku-qty sku-qty--edit"><span class="sku-qty-label">计划出库量</span><input type="number" class="actual-outbound-input" data-product-index="' + index + '" min="0" max="' + product.planQty + '" step="1" value="' + product.actualOutboundQty + '"></div>'
+                    : '<div class="sku-qty"><span class="sku-qty-label">计划出库量</span><span class="sku-qty-value">' + escapeHtml(product.actualOutboundQty) + '</span></div>';
+                const qtys = qtyFields.map((field) => {
+                    const value = field[1] === 'canceledQty' ? (product.canceledQty ?? 0) : product[field[1]];
+                    return '<div class="sku-qty"><span class="sku-qty-label">' + field[0] + '</span><span class="sku-qty-value">' + escapeHtml(value) + '</span></div>';
+                }).join('');
+                const orderQty = '<div class="sku-qty"><span class="sku-qty-label">订单量</span><span class="sku-qty-value">' + escapeHtml(product.planQty) + '</span></div>';
+                const meta = [product.skuCode, product.spec || '-', product.unit].filter(Boolean).join(' · ');
+                return '<div class="sku-card">'
+                    + '<div class="sku-card-head">'
+                    + '<div class="sku-card-image">暂无图片</div>'
+                    + '<div class="sku-card-main">'
+                    + '<div class="sku-card-name">' + escapeHtml(product.skuName) + '</div>'
+                    + '<div class="sku-card-meta">' + escapeHtml(meta) + '</div>'
+                    + '</div></div>'
+                    + '<div class="sku-qty-grid">' + orderQty + planQty + qtys + '</div>'
+                    + '</div>';
+            }).join('');
+            detailScroll.innerHTML = head + '<div class="detail-section-title">商品明细</div>' + (cards || '<div class="drill-empty">暂无商品</div>');
+            document.getElementById('detailOneClickBtn').disabled = order.status !== '初始';
+        }
+
+        function saveActualOutboundQty(input) {
+            const order = currentOutboundOrder();
+            if (!order || order.status !== '初始') return;
+            const product = order.products[Number(input.dataset.productIndex)];
+            if (!product) return;
+            const value = Number(input.value);
+            if (input.value === '' || value < 0 || value > Number(input.max)) {
+                input.value = product.actualOutboundQty;
+                showBoardToast('计划出库量须在 0 到订单量之间');
+                return;
+            }
+            if (product.actualOutboundQty === value) return;
+            product.actualOutboundQty = value;
+            showBoardToast('计划出库量已保存');
+        }
+
+        function applyOneClickOutbound(order) {
+            if (!order) return;
+            const now = formatNow();
+            order.status = '发货完成';
+            order.tabStatus = '已完成';
+            order.shipStartTime = order.shipStartTime || now;
+            order.shipEndTime = order.shipStartTime;
+            (order.products || []).forEach((product) => {
+                product.shippedQty = product.actualOutboundQty ?? product.planQty;
+            });
+        }
+
+        function showOutboundDetail(no, mode) {
+            const order = drills.outbound.records.find((item) => item.no === no);
+            if (!order) return;
+            if (!boardView.hidden) boardScrollTop = boardView.scrollTop;
+            currentDrill = 'outbound';
+            currentDetailNo = no;
+            boardView.hidden = true;
+            drillView.hidden = true;
+            detailView.hidden = false;
+            headerTitle.textContent = '出库单详情';
+            renderOutboundDetail(order);
+            detailScroll.scrollTop = 0;
+            writeUrl(mode || 'replace');
+        }
+
+        function showDrillView(drillId, status, mode) {
+            const drill = drills[drillId];
+            if (!drill) return;
+            if (!boardView.hidden) boardScrollTop = boardView.scrollTop;
+            currentDrill = drillId;
+            currentDetailNo = '';
+            currentStatus = drill.statuses ? (status || drill.statuses[0].id) : '';
+            boardView.hidden = true;
+            detailView.hidden = true;
+            drillView.hidden = false;
+            drillSearch.value = '';
+            fillTypeSelect(drill);
+            drillSearch.placeholder = drill.placeholder;
+            drillView.scrollTop = 0;
+            renderDrillList();
+            writeUrl(mode || 'replace');
+        }
+
+        boardView.addEventListener('click', (event) => {
+            const card = event.target.closest('[data-drill]');
+            if (!card) return;
+            if (card.dataset.drill === 'sort') {
+                openSortingMode();
+                return;
+            }
+            showDrillView(card.dataset.drill, card.dataset.status || '', 'push');
+        });
+
+        drillChips.addEventListener('click', (event) => {
+            const chip = event.target.closest('[data-status]');
+            if (!chip || chip.dataset.status === currentStatus) return;
+            currentStatus = chip.dataset.status;
+            if (!chip.classList.contains('drill-tab')) drillSearch.value = '';
+            drillView.scrollTop = 0;
+            renderDrillList();
+            writeUrl('replace');
+        });
+
+        drillList.addEventListener('click', (event) => {
+            const card = event.target.closest('[data-no]');
+            if (!card) return;
+            if (currentDrill === 'inbound') {
+                openReceiptMode(card.dataset.no, card.dataset.type || '');
+                return;
+            }
+            if (currentDrill === 'pick') {
+                openPickTask(card);
+                return;
+            }
+            if (currentDrill === 'pack' && isPackQuery()) {
+                openPackReview(card);
+                return;
+            }
+            if (currentDrill === 'outbound') showOutboundDetail(card.dataset.no, 'push');
+        });
+
+        sortMode.addEventListener('click', (event) => {
+            if (event.target.id === 'sortModeMask' || event.target.id === 'sortModeCancel') {
+                closeSortingMode();
+                return;
+            }
+            const choice = event.target.closest('[data-mode]');
+            if (!choice) return;
+            openSortingHome(choice.dataset.mode);
+        });
+
+        receiptMode.addEventListener('click', (event) => {
+            if (event.target.id === 'receiptModeMask' || event.target.id === 'receiptModeCancel') {
+                closeReceiptMode();
+                return;
+            }
+            const choice = event.target.closest('[data-mode]');
+            if (!choice) return;
+            openInboundReceipt(choice.dataset.mode);
+        });
+
+        detailScroll.addEventListener('focusout', (event) => {
+            if (!event.target.classList.contains('actual-outbound-input')) return;
+            saveActualOutboundQty(event.target);
+        });
+
+        document.getElementById('detailOneClickBtn').addEventListener('click', () => {
+            const order = currentOutboundOrder();
+            if (!order || order.status !== '初始') return;
+            applyOneClickOutbound(order);
+            renderOutboundDetail(order);
+            renderBoard();
+            showBoardToast(order.no + ' 已完成一键出库');
+        });
+
+        document.getElementById('detailCloseOrderBtn').addEventListener('click', () => {
+            showBoardToast('关闭功能待接入');
+        });
+
+        drillSearch.addEventListener('input', renderDrillList);
+        drillType.addEventListener('change', renderDrillList);
 
         document.getElementById('backBtn').addEventListener('click', () => {
+            if (!sortMode.hidden) {
+                closeSortingMode();
+                return;
+            }
+            if (!receiptMode.hidden) {
+                closeReceiptMode();
+                return;
+            }
+            if (currentDetailNo) {
+                if (history.state && history.state.fromDetail) {
+                    history.back();
+                    return;
+                }
+                showDrillView('outbound', '', 'replace');
+                return;
+            }
+            if (currentDrill) {
+                if (history.state && history.state.fromBoard) {
+                    history.back();
+                    return;
+                }
+                showBoardView();
+                writeUrl('replace');
+                return;
+            }
             window.location.href = 'app_list.html';
         });
+
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search);
+            const drillId = params.get('drill') || '';
+            if (!drillId) {
+                showBoardView();
+                return;
+            }
+            if (drillId === 'outbound' && params.get('no')) {
+                showOutboundDetail(params.get('no'), 'replace');
+                return;
+            }
+            showDrillView(drillId, params.get('status') || '', 'replace');
+        });
+
+        renderBoard();
+        const opened = new URLSearchParams(window.location.search);
+        if (opened.get('drill') === 'outbound' && opened.get('no')) {
+            showOutboundDetail(opened.get('no'), 'replace');
+        } else if (opened.get('drill')) {
+            showDrillView(opened.get('drill'), opened.get('status') || '', 'replace');
+        }
     </script>
 </body>
 </html>

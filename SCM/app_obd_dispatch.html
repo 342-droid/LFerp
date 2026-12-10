@@ -1242,7 +1242,21 @@
             setTimeout(() => dispatchScanInput.focus(), 0);
         }
 
+        function backToTaskBoardFromDispatch() {
+            const params = new URLSearchParams({ drill: 'pack' });
+            if (window.boardPackStatus) params.set('status', window.boardPackStatus);
+            window.location.href = 'app_task_board.html?' + params.toString();
+        }
+
+        function dispatchHomeBackAction() {
+            return window.dispatchEntryFromBoard ? 'backToTaskBoardFromDispatch()' : "window.location.href='app_list.html'";
+        }
+
         function backFromDispatchExecutePage() {
+            if (window.dispatchEntryFromBoard && window.dispatchBoardEntry === 'execute') {
+                backToTaskBoardFromDispatch();
+                return;
+            }
             if (enteredExecuteFromOngoingList) {
                 enteredExecuteFromOngoingList = false;
                 setActivePage('ongoingDispatchQueryPage');
@@ -1263,7 +1277,7 @@
         function backFromOngoingDispatchQueryPage() {
             setActivePage('scanPlatePage');
             headerTitle.textContent = '装载发货';
-            backBtn.setAttribute('onclick', "window.location.href='app_list.html'");
+            backBtn.setAttribute('onclick', dispatchHomeBackAction());
         }
 
         function escapeHtml(v) {
@@ -1915,7 +1929,7 @@
             enteredExecuteFromOngoingList = false;
             setActivePage('scanPlatePage');
             headerTitle.textContent = '装载发货';
-            backBtn.setAttribute('onclick', "window.location.href='app_list.html'");
+            backBtn.setAttribute('onclick', dispatchHomeBackAction());
             if (plateInput) plateInput.focus();
         }
 
@@ -2054,6 +2068,29 @@
                 pendingSelected[id] = e.target.checked;
                 syncPendingSelectAll();
             });
+        })();
+
+        window.dispatchEntryFromBoard = false;
+        window.dispatchBoardEntry = 'home';
+        (function openDispatchFromBoard() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('from') !== 'board') return;
+            window.dispatchEntryFromBoard = true;
+            window.boardPackStatus = params.get('boardStatus') || '';
+            window.dispatchBoardEntry = params.get('entry') === 'execute' ? 'execute' : 'home';
+            if (window.dispatchBoardEntry === 'execute') {
+                const shipNo = params.get('shipNo') || '';
+                resetDispatchLines();
+                if (shipNo) dispatchTask.shipmentNo = shipNo;
+                fillDispatchHeader();
+                updateDispatchProgress();
+                setActivePage('dispatchExecutePage');
+                headerTitle.textContent = '执行装载';
+                backBtn.setAttribute('onclick', 'backFromDispatchExecutePage()');
+                return;
+            }
+            headerTitle.textContent = '装载发货';
+            backBtn.setAttribute('onclick', 'backToTaskBoardFromDispatch()');
         })();
     </script>
 </body>

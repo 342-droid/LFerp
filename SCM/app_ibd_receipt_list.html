@@ -1096,6 +1096,12 @@
             backBtn.onclick = () => { window.location.href = "app_list.html"; };
         }
 
+        function bindEntryBack() {
+            backBtn.onclick = window.receiptEntryFromBoard
+                ? function () { window.location.href = "app_task_board.html?drill=inbound"; }
+                : showListPage;
+        }
+
         function parseQty(value) {
             const num = parseFloat(String(value).trim());
             return Number.isFinite(num) ? num : NaN;
@@ -1419,7 +1425,7 @@
             shortageVoucherPage.classList.remove("active");
             entryPage.classList.add("active");
             headerTitle.textContent = "入库单录入";
-            backBtn.onclick = showListPage;
+            bindEntryBack();
         }
 
         function submitShortageVoucher() {
@@ -1491,7 +1497,7 @@
             shortageVoucherPage.classList.remove("active");
             entryPage.classList.add("active");
             headerTitle.textContent = "入库单录入";
-            backBtn.onclick = showListPage;
+            bindEntryBack();
 
             document.getElementById("entryReceiptType").textContent = receipt.type;
             document.getElementById("entryReceiptNo").textContent = "入库单号: " + receipt.no;
@@ -1856,6 +1862,15 @@
 
         showListPage();
         renderList();
+
+        (function openReceiptFromBoard() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("entry") !== "receipt" || params.get("from") !== "board") return;
+            const receipt = records.find((item) => item.no === params.get("no"));
+            if (!receipt) return;
+            window.receiptEntryFromBoard = true;
+            showEntryPage(receipt);
+        })();
     </script>
 </body>
 </html>
