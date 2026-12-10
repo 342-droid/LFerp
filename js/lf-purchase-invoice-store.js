@@ -374,7 +374,6 @@
       if (raw) {
         var data = JSON.parse(raw);
         if (data && data.seedVer === SEED_VER && Array.isArray(data.apps)) {
-          if (unifyProcessingProfiles(data)) save(data);
           return data;
         }
       }
@@ -384,27 +383,6 @@
     var fresh = seed();
     save(fresh);
     return fresh;
-  }
-
-  /* 开票中的申请一律改用门店主体开票资料，不保留提交时另行填写的抬头和税号 */
-  function unifyProcessingProfiles(data) {
-    var changed = false;
-    (data.apps || []).forEach(function (app) {
-      if (overall(app) !== 'processing') return;
-      var next = storeProfile(app.storeId);
-      if (sameProfile(app.profile, next)) return;
-      app.profile = next;
-      app.draft = null;
-      changed = true;
-    });
-    return changed;
-  }
-
-  function sameProfile(a, b) {
-    a = normalizeProfile(a);
-    b = normalizeProfile(b);
-    return a.title === b.title && a.taxNo === b.taxNo && a.address === b.address &&
-      a.phone === b.phone && a.bank === b.bank && a.account === b.account;
   }
 
   function amounts(app) {
@@ -530,20 +508,30 @@
     return amounts(app).total > 0;
   }
 
-  function storeProfile(storeId) {
-    return clone(storeId === 'st-bj' ? PROFILE_BJ : PROFILE_HZ);
+  function storeProfile(storeId, demoCase) {
+    var profile = clone(storeId === 'st-bj' ? PROFILE_BJ : PROFILE_HZ);
+    /* 仅用于原型验收：未在商户进件提交材料时，整套开票资料都没有，不改档案数据。 */
+    if (demoCase === 'missing' || demoCase === 'missing-title' || demoCase === 'missing-tax' || demoCase === 'missing-both') {
+      profile.title = '';
+      profile.taxNo = '';
+      profile.address = '';
+      profile.phone = '';
+      profile.bank = '';
+      profile.account = '';
+    }
+    return profile;
   }
 
-  function submit(sub) {
+  function submit(sub, demoCase) {
     var data = load();
     var app = findApp(data, sub);
     if (!app) return { ok: false, msg: '订单不存在' };
     if (app.submitted) return { ok: false, msg: '该订单已提交开票申请' };
     if (app.block && BLOCK_MSG[app.block]) return { ok: false, msg: BLOCK_MSG[app.block] };
     if (amounts(app).total <= 0) return { ok: false, msg: '开票金额为0，无法申请' };
-    var profile = storeProfile(app.storeId);
+    var profile = storeProfile(app.storeId, demoCase);
     var err = validateProfile(profile);
-    if (err) return { ok: false, msg: '门店主体开票资料不完整' };
+    if (err) return { ok: false, msg: '请先在商户进件中提交材料' };
     app.profile = normalizeProfile(profile);
     app.draft = null;
     app.submitted = true;

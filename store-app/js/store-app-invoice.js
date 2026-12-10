@@ -12,6 +12,16 @@
   if (tab !== 'processing' && tab !== 'done') tab = 'pending';
   var keyword = '';
   var foldMap = {};
+  var PROFILE_CASE_KEY = 'lf_pi_profile_demo_case';
+  var profileCase = readProfileCase();
+
+  function readProfileCase() {
+    try {
+      var saved = localStorage.getItem(PROFILE_CASE_KEY);
+      if (saved === 'missing' || saved === 'missing-title' || saved === 'missing-tax' || saved === 'missing-both') return 'missing';
+    } catch (e) { /* ignore */ }
+    return 'complete';
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -109,7 +119,7 @@
 
   function profileLines(profile) {
     if (!profile) return '';
-    var rows = ['税号 ' + profile.taxNo];
+    var rows = ['税号 ' + (profile.taxNo || '未完善')];
     if (profile.bank) rows.push('开户银行 ' + profile.bank);
     if (profile.account) rows.push('银行账号 ' + profile.account);
     if (profile.address) rows.push('企业地址 ' + profile.address);
@@ -189,12 +199,19 @@
     if (amt.goods > 0) amountRows += '<div class="pi-amt__sub"><span>商品金额</span><b>' + esc(PI.yuan(amt.goods)) + '</b></div>';
     if (amt.freight > 0) amountRows += '<div class="pi-amt__sub"><span>运费金额</span><b>' + esc(PI.yuan(amt.freight)) + '</b></div>';
     var tip = amt.goods > 0 && amt.freight > 0 ? '<p class="pi-tip">商品与运费将分别开具发票。</p>' : '';
-    var profile = PI.storeProfile(app.storeId);
+    var profile = PI.storeProfile(app.storeId, profileCase);
+    var profileMissing = !profile.title && !profile.taxNo;
     var blockTip = blocked ? '<p class="pi-tip">' + esc(PI.blockMessage(app) || '当前订单不可申请开票') + '</p>' : '';
+    var missingRows = ['发票抬头', '税号', '开户银行', '银行账号', '企业地址', '企业电话'].map(function (label) {
+      return esc(label) + ' 未完善';
+    }).join('<br>');
     var profileHtml = blocked
       ? blockTip
-      : '<div class="pi-profile"><div class="pi-profile__title">' + esc(profile.title) + '</div><div class="pi-profile__sub">' +
-        profileLines(profile) + '</div></div>';
+      : profileMissing
+        ? '<div class="pi-profile"><div class="pi-profile__sub">' + missingRows + '</div></div>' +
+          '<p class="pi-tip pi-tip--error">请先在<a href="onboarding.html">商户进件</a>中提交材料，再提交开票申请。</p>'
+        : '<div class="pi-profile"><div class="pi-profile__title">' + esc(profile.title) + '</div><div class="pi-profile__sub">' +
+          profileLines(profile) + '</div></div>';
     shell.innerHTML =
       '<div class="ua-scroll pi-scroll">' + statusBar() + nav('申请开票', backHref()) +
       '<section class="pi-section"><h2 class="pi-section__title">订单信息</h2>' +
@@ -299,12 +316,18 @@
         return;
       }
       if (e.target.id === 'piSubmit') {
+        var current = PI.get(sub);
+        var currentProfile = current && PI.storeProfile(current.storeId, profileCase);
+        if (currentProfile && !currentProfile.title && !currentProfile.taxNo) {
+          toast('请先在商户进件中提交材料');
+          return;
+        }
         openModal(
           '确认提交开票申请？',
           '将使用本店主体开票资料提交申请。',
           '确认提交',
           function () {
-            var res = PI.submit(sub);
+            var res = PI.submit(sub, profileCase);
             if (!res.ok) {
               toast(res.msg);
               return;
@@ -353,7 +376,31 @@
     }
   }
 
+  function mountProfileDemo() {
+    if (page !== 'apply' || document.getElementById('piProfileDemo')) return;
+    var panel = document.createElement('div');
+    panel.id = 'piProfileDemo';
+    panel.className = 'sa-lp-demo';
+    panel.setAttribute('aria-label', '开票资料验收开关');
+    panel.innerHTML =
+      '<div class="sa-lp-demo__title">开票资料验收开关</div>' +
+      '<label class="sa-lp-demo__row">开票资料<select id="piProfileCase" aria-label="开票资料">' +
+      '<option value="complete">资料完整</option>' +
+      '<option value="missing">资料缺失</option>' +
+      '</select></label>' +
+      '<button type="button" class="sa-lp-demo__apply" id="piProfileDemoApply">应用并刷新</button>';
+    panel.querySelector('#piProfileCase').value = profileCase;
+    panel.querySelector('#piProfileDemoApply').addEventListener('click', function () {
+      var next = panel.querySelector('#piProfileCase').value;
+      try { localStorage.setItem(PROFILE_CASE_KEY, next); } catch (e) { /* ignore */ }
+      location.reload();
+    });
+    document.body.appendChild(panel);
+    if (window.LfAppDemoPanels) window.LfAppDemoPanels.refresh();
+  }
+
   render();
+  mountProfileDemo();
   window.addEventListener('storage', function (e) {
     if (!e || e.key === PI.KEY) render();
   });
