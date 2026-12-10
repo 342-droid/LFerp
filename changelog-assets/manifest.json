@@ -12443,6 +12443,45 @@
     "status": "diff",
     "date": "2026-12-07"
   },
+  "eccede7|MDM/mdm_settle_purchase_invoice.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/invoice-apply.html": {
+    "before": "changelog-assets/eccede7/store-app__h5__invoice-apply.html.before.jpg",
+    "after": "changelog-assets/eccede7/store-app__h5__invoice-apply.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/invoice-manage.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/invoice-profile.html": {
+    "before": "changelog-assets/eccede7/store-app__h5__invoice-profile.html.before.jpg",
+    "after": "changelog-assets/eccede7/store-app__h5__invoice-profile.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
   "ed2790f|SCM/omni_inventory.html": {
     "before": "changelog-assets/ed2790f/SCM__omni_inventory.html.before.jpg",
     "after": "changelog-assets/ed2790f/SCM__omni_inventory.html.after.jpg",

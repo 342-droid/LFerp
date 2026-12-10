@@ -1,10 +1,60 @@
 {
-  "latestSha": "6afbd2b127d09ebf53e5eabae154d8c922d8bea4",
-  "total": 826,
+  "latestSha": "eccede71aa22b409233a146405768cc4d7c8bbce",
+  "total": 827,
   "days": [
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "eccede7",
+          "type": "feat",
+          "text": "申请开票可验收未进件时整套资料缺失",
+          "author": "u ｌ",
+          "time": "14:10",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "text": "增加开票资料验收开关，可切换资料完整或整套资料缺失；缺失时各字段显示未完善，并提示去商户进件提交材料"
+            }
+          ]
+        },
         {
           "sha": "6afbd2b",
           "type": "feat",
@@ -6125,6 +6175,11 @@
               "title": "丰银宝 · 工作台"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
@@ -7475,6 +7530,11 @@
               "title": "丰银宝 · 工作台"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
@@ -8312,6 +8372,11 @@
               "title": "丰银宝 · 工作台"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
@@ -8940,6 +9005,11 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
             },
             {
               "file": "store-app/h5/live-promo.html",
