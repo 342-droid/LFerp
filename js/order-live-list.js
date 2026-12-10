@@ -948,6 +948,16 @@
         var rowPay = row.getAttribute('data-pay-channel') || '';
         show = rowPay === payChannel;
       }
+      var appSel = isRetail ? document.getElementById('qAppName') : null;
+      var appNameQ = appSel ? (appSel.value || '').trim() : '';
+      if (show && appNameQ) {
+        show = (row.getAttribute('data-app-name') || '') === appNameQ;
+      }
+      var routeSel = isRetail ? document.getElementById('qPayRoute') : null;
+      var routeQ = routeSel ? (routeSel.value || '').trim() : '';
+      if (show && routeQ) {
+        show = (row.getAttribute('data-pay-route') || '') === routeQ;
+      }
       if (show && isRetail && delivery) {
         var mode = row.getAttribute('data-delivery-mode') || 'pickup';
         show = mode === delivery;
@@ -1639,7 +1649,7 @@
     });
   }
 
-  var RETAIL_EXPORT_FIELDS_KEY = 'lfRetailOrderExportFieldsV11';
+  var RETAIL_EXPORT_FIELDS_KEY = 'lfRetailOrderExportFieldsV13';
   var PROXY_EXPORT_FIELDS_KEY = 'lfProxyOrderExportFieldsV7';
   var RETAIL_CLEARING_EXPORT_FIELDS_KEY = 'lfRetailClearingExportFieldsV4';
   var PROXY_CLEARING_EXPORT_FIELDS_KEY = 'lfProxyClearingExportFieldsV4';
@@ -1662,7 +1672,9 @@
     { key: 'paidWithoutFreight', label: '实付金额（不含运费）' },
     { key: 'scene', label: '订单场景' },
     { key: 'deliveryMode', label: '履约方式' },
-    { key: 'payChannel', label: '支付渠道' },
+    { key: 'payChannel', label: '支付产品' },
+    { key: 'appName', label: '应用名称' },
+    { key: 'payRoute', label: '通道' },
     { key: 'store', label: '下单门店' },
     { key: 'storeId', label: '门店ID' },
     { key: 'orgId', label: '所属组织' },
@@ -2201,11 +2213,13 @@
         scene: 14,
         deliveryMode: 15,
         payChannel: 16,
-        store: 17,
-        storeId: 18,
-        orgId: 19,
-        payNo: 20,
-        orderStatus: 21
+        appName: 17,
+        payRoute: 18,
+        store: 19,
+        storeId: 20,
+        orgId: 21,
+        payNo: 22,
+        orderStatus: 23
       };
     }
     return {
@@ -2292,6 +2306,8 @@
       scene: col.scene != null ? cellTextOf(cells, col.scene) : '',
       deliveryMode: cellTextOf(cells, col.deliveryMode),
       payChannel: cellTextOf(cells, col.payChannel),
+      appName: row.getAttribute('data-app-name') || '—',
+      payRoute: row.getAttribute('data-pay-route') || '—',
       store: cellTextOf(cells, col.store),
       storeId: col.storeId != null ? cellTextOf(cells, col.storeId) : (row.getAttribute('data-store-id') || ''),
       storeCode: resolveStoreCode(row, col.storeId != null ? cellTextOf(cells, col.storeId) : ''),
