@@ -1,10 +1,30 @@
 {
-  "latestSha": "711e86021950557be07e064ed031cb079c5c3d95",
-  "total": 829,
+  "latestSha": "38528f8edcb6b8fb9eaef221ad11e0f721c69951",
+  "total": 830,
   "days": [
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "38528f8",
+          "type": "feat",
+          "text": "门店需求详情的补缴凭证展示发货金额和超出总金额",
+          "author": "342-droid",
+          "time": "15:20",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求详情里的补缴凭证补上发货金额和超出总金额"
+            }
+          ]
+        },
         {
           "sha": "711e860",
           "type": "feat",
