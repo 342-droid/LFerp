@@ -1096,16 +1096,19 @@
     function gateSubjectSelectForAdd(selectEl) {
         if (!selectEl) return;
         var info = partySubjectGateInfo();
+        var shared = window.MdmSubjectAvailability;
         Array.prototype.slice.call(selectEl.options).forEach(function (op) {
             var label = String(op.textContent || '').trim();
             if (!op.value) return;
-            if (info.disabled[label]) {
+            var availability = shared && typeof shared.status === 'function' ? shared.status(label) : null;
+            if ((availability && availability.state === 'disabled') || (!availability && info.disabled[label])) {
                 op.parentNode.removeChild(op);
                 return;
             }
-            if (!info.inFlight[label]) return;
+            var tag = availability ? availability.tag : info.inFlight[label];
+            if (!tag) return;
             op.disabled = true;
-            op.textContent = label + info.inFlight[label];
+            op.textContent = label + tag;
             op.title = '该主体已提交停用申请，停用处理完成前不可新增档案';
         });
     }
@@ -2887,6 +2890,25 @@
                 }, readRbfPayload(refs)));
                 return ENTRY_AUDIT_TIP;
             }, null, '门店');
+            var subjectDemo = window.MdmSubjectAvailability;
+            var demoHost = document.querySelector('.resource-archive-modal-backdrop');
+            if (demoHost && subjectDemo && typeof subjectDemo.mountDemoPanel === 'function') {
+                subjectDemo.mountDemoPanel(demoHost, function () {
+                    var selected = bundle.refs.subjectSel.value;
+                    bundle.refs.subjectSel.textContent = '';
+                    STORE_SUBJECTS.forEach(function (item) {
+                        var option = document.createElement('option');
+                        option.value = item.value;
+                        option.textContent = item.label;
+                        bundle.refs.subjectSel.appendChild(option);
+                    });
+                    gateSubjectSelectForAdd(bundle.refs.subjectSel);
+                    var previous = Array.prototype.find.call(bundle.refs.subjectSel.options, function (option) {
+                        return option.value === selected && !option.disabled;
+                    });
+                    bundle.refs.subjectSel.value = previous ? selected : '';
+                });
+            }
         },
         /* 【857】操作列「更换手机号」：快捷更换本门店店长 */
         openStorePhoneChange: function (tr) {

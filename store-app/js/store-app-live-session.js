@@ -136,7 +136,8 @@
     var store = getStore(info.storeId);
     if (!store) return false;
     var demo = readPauseDemo();
-    if (new URLSearchParams(location.search).get("enableDisableDemo") === "1" && demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
+    /* 验收开关在普通入口也应生效；默认门店只覆盖本页演示状态，不写入档案停用表。 */
+    if (demo.paused && (!demo.storeId || String(demo.storeId) === String(store.id))) return true;
     return isStoreDisabledMeta(store);
   }
 
