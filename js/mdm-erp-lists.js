@@ -905,8 +905,8 @@
     function seedDemoStoreHours() {
         var map = readStoreHoursMap();
         var migrated = window.MdmStoreCode && window.MdmStoreCode.migrateMapKeys(map);
-        if (!map.TSN00001) {
-            map.TSN00001 = { start: '09:00', end: '21:00' };
+        if (!map['LF-LFTX-26040001']) {
+            map['LF-LFTX-26040001'] = { start: '09:00', end: '21:00' };
             migrated = true;
         }
         if (migrated) writeStoreHoursMap(map);
@@ -985,12 +985,12 @@
     function seedStoreDemoBalancePayments() {
         var map = readStoreBalancePayments();
         var migrated = window.MdmStoreCode && window.MdmStoreCode.migrateMapKeys(map);
-        if (!map.TSN00001) {
-            map.TSN00001 = '已开通';
+        if (!map['LF-LFTX-26040001']) {
+            map['LF-LFTX-26040001'] = '已开通';
             migrated = true;
         }
-        if (!map.HGH00002) {
-            map.HGH00002 = '已开通';
+        if (!map['LF-LFGT-26080001']) {
+            map['LF-LFGT-26080001'] = '已开通';
             migrated = true;
         }
         if (migrated) writeStoreBalancePayments(map);
@@ -1481,19 +1481,6 @@
         return store || null;
     }
 
-    function hasSetDefaultStorePermission() {
-        if (window.MdmSystemDefaultStore && typeof window.MdmSystemDefaultStore.hasPermission === 'function') {
-            return window.MdmSystemDefaultStore.hasPermission();
-        }
-        return true;
-    }
-
-    function setSetDefaultStorePermission(on) {
-        if (window.MdmSystemDefaultStore && typeof window.MdmSystemDefaultStore.setPermission === 'function') {
-            window.MdmSystemDefaultStore.setPermission(on);
-        }
-    }
-
     function syncStoreReceiveFromArchiveRow(tr) {
         if (!window.MdmReceiveAddressStore || !tr) return;
         var c = tr.querySelectorAll('td');
@@ -1602,7 +1589,6 @@
     function refreshStoreArchiveActions() {
         var tbody = document.getElementById('tableBody');
         if (!tbody) return;
-        var perm = hasSetDefaultStorePermission();
         var current = readSystemDefaultStore();
         var defaultId = current && current.storeId ? String(current.storeId) : '';
         tbody.querySelectorAll('tr').forEach(function (tr) {
@@ -1620,7 +1606,7 @@
             /* 【857】操作列独立入口：更换手机号 = 店长交接 */
             html += '<a href="#" class="mdm-store-phone-change">更换手机号</a> ';
             if (onboard) html += '<a href="#" class="mdm-onboard-btn">去进件</a> ';
-            if (perm && canRowSetAsDefault(meta) && !isDefault) {
+            if (canRowSetAsDefault(meta) && !isDefault) {
                 html +=
                     '<a href="#" class="mdm-set-default-store" title="' +
                     DEFAULT_STORE_TIP.replace(/"/g, '&quot;') +
@@ -1657,10 +1643,6 @@
     function applySystemDefaultStore(tr, pm) {
         var meta = storeRowMeta(tr);
         if (!meta) return;
-        if (!hasSetDefaultStorePermission()) {
-            if (typeof showToast === 'function') showToast('无「设为系统默认门店」权限', 'error');
-            return;
-        }
         if (!canRowSetAsDefault(meta)) {
             if (typeof showToast === 'function') {
                 showToast('仅进件成功、余额支付已开通、分账服务已开通且门店启用时可设为系统默认门店', 'error');
@@ -1762,16 +1744,6 @@
             return;
         }
         showToast('启停用须提交审核申请，请刷新页面后重试', 'error');
-    }
-
-    function bindSetDefaultStorePermissionToggle() {
-        var el = document.getElementById('qSetDefaultStorePerm');
-        if (!el) return;
-        el.checked = hasSetDefaultStorePermission();
-        el.addEventListener('change', function () {
-            setSetDefaultStorePermission(!!el.checked);
-            refreshStoreArchiveActions();
-        });
     }
 
     function initArchiveStore() {
@@ -1952,7 +1924,6 @@
         refreshAllStoreHoursCells();
         bindStoreHoursListEdit();
         syncAllStoreArchiveRows();
-        bindSetDefaultStorePermissionToggle();
         refreshStoreArchiveActions();
         paintArchiveContractColumn('store');
         window.addEventListener('storage', function (e) {

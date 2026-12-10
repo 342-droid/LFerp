@@ -41,7 +41,10 @@
     if (!tpl) return;
     var body = api.contractBodyOf(tpl);
     if (filled && party) body = api.fillContractParty(body, party);
-    docs.push({ name: tpl.name || tpl.id, body: body, tplId: tpl.id || '' });
+    var no = task && task.storeCode && api.contractNo
+      ? api.contractNo(task.storeCode, { name: tpl.name || '', key: task.scene === 'demand' && tpl.name === '采购合同' ? 'purchase' : (task.scene === 'demand' ? 'sale' : '') })
+      : '';
+    docs.push({ name: tpl.name || tpl.id, body: body, tplId: tpl.id || '', contractNo: no });
   }
 
   function unsignedCount() {
@@ -93,7 +96,13 @@
     var doc = docs[index] || { name: '合同', body: '暂无合同正文' };
     if (titleEl) titleEl.textContent = doc.name || '合同';
     document.title = doc.name || '合同';
-    if (paperEl) paperEl.textContent = doc.body || '暂无合同正文';
+    if (paperEl && api.renderContractPaper) {
+      paperEl.classList.add('is-laid');
+      paperEl.style.whiteSpace = 'normal';
+      paperEl.innerHTML = api.renderContractPaper(doc.body || '', doc.contractNo || '');
+    } else if (paperEl) {
+      paperEl.textContent = doc.body || '暂无合同正文';
+    }
     if (task && doc.tplId) {
       var who = party ? party.name + ' · ' : '';
       var signed = api.isTemplateSigned(task, doc.tplId);
@@ -148,13 +157,10 @@
     }
     party = api.findParty(task.partyId);
     api.taskTemplates(task).forEach(function (tpl) { addDoc(tpl, true); });
-  } else if (tplId) {
+  } else if (tplId && tplId !== 'TPL005' && tplId !== 'TPL006') {
     addDoc(readableTpl(tplId), false);
-    setMeta(tplId === 'TPL005' || tplId === 'TPL006' ? '协议正文，供查阅' : '合同正文，供查阅');
-  } else if (sceneId === 'user') {
-    (api.registerAgreements ? api.registerAgreements() : []).forEach(function (tpl) { addDoc(tpl, false); });
-    setMeta('用户注册协议与隐私政策，供查阅');
-  } else if (sceneId) {
+    setMeta('合同正文，供查阅');
+  } else if (sceneId && sceneId !== 'user') {
     api.templatesOfScene(sceneId).forEach(function (tpl) { addDoc(tpl, false); });
     setMeta('合同正文，供查阅');
   }

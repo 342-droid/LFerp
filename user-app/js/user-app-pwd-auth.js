@@ -459,7 +459,6 @@
     var smsBtn = document.getElementById('uaRegSmsBtn');
     var pwdInput = document.getElementById('uaRegPwdInput');
     var submitBtn = document.getElementById('uaRegSubmitBtn');
-    var agree = document.getElementById('uaRegAgree');
     var loginLink = document.getElementById('uaRegLoginLink');
 
     if (backBtn) {
@@ -481,20 +480,9 @@
     bindSms(smsBtn, phoneInput);
     bindEye(document.getElementById('uaRegPwdEye'), pwdInput);
     bindWechatAgree();
-    root.querySelectorAll('.ua-login-agree__text a').forEach(function (link) {
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        window.open(link.getAttribute('href'), '_blank', 'noopener');
-      });
-    });
 
     if (submitBtn) {
       submitBtn.addEventListener('click', function () {
-        if (!isAgreed(agree)) {
-          showToast('请先阅读并同意相关协议');
-          return;
-        }
         var phone = normalizePhone(phoneInput && phoneInput.value);
         var code = String((codeInput && codeInput.value) || '').replace(/\D/g, '');
         var pwd = (pwdInput && pwdInput.value) || '';
@@ -515,7 +503,7 @@
           return;
         }
         setPassword(phone, pwd);
-        showToast('注册成功，已同意用户协议和隐私政策');
+        showToast('注册成功');
         setTimeout(function () {
           completeLogin(phone, '冷丰用户');
         }, 400);

@@ -1,7 +1,7 @@
 /**
- * 门店编码（LF-IT-SPEC-2026-003）
- * 8 位：第 1-3 位城市码（IATA Metropolitan Code / 自定义）+ 第 4-8 位城市内顺序码。
- * 编码由系统按所选城市自动生成，一经分配不重复使用，注销后不回收。
+ * 门店编码
+ * LF-品牌名首拼-年份后两位月份四位序号，如 LF-HY-26120001（汉言，2026 年 12 月，当月序号 0001）。
+ * 入驻审核通过后按品牌生成，一经分配不重复使用，注销后不回收。合同编号以这个编码为底，再按合同类型加尾号。
  */
 (function (global) {
     var CITY_CODES = {
@@ -34,13 +34,19 @@
     var SEQ_KEY = 'mdm_store_code_seq_v1';
     var CODE_RE = /^([A-Z]{3})(\d{5})$/;
 
-    /** 档案页演示数据：旧门店ID → 新门店编码，便于营业时间/进件等本地缓存迁移 */
+    /** 旧门店 ID、旧城市码 → 现行门店编码。营业时间、进件等本地缓存按这个对照迁移。 */
     var LEGACY_ALIASES = {
-        'ONS-CENTER-01': 'HGH00002',
-        ONS307892038169264128: 'BJS00001',
-        ONS303445581201: 'TSN00001',
-        ONS303445581202: 'SHA00001',
-        ONS303445581203: 'HGH00001'
+        'ONS-CENTER-01': 'LF-LFGT-26080001',
+        ONS307892038169264128: 'LF-HY-26040001',
+        ONS303445581201: 'LF-LFTX-26040001',
+        ONS303445581202: 'LF-LFST-26040001',
+        ONS303445581203: 'LF-LFYX-26040001',
+        HGH00002: 'LF-LFGT-26080001',
+        HGH00001: 'LF-LFYX-26040001',
+        BJS00001: 'LF-HY-26040001',
+        TSN00001: 'LF-LFTX-26040001',
+        SHA00001: 'LF-LFST-26040001',
+        HF8886202608001: 'LF-QT-26080001'
     };
 
     function pad5(n) {
@@ -157,20 +163,70 @@
         return max;
     }
 
-    function peekNextCode(regionText, excludeCode) {
-        var cityCode = cityCodeOf(regionText);
-        if (!cityCode) return '';
-        return formatCode(cityCode, maxSeqForCity(cityCode, excludeCode) + 1);
+    var BRAND_INITIAL = {
+        冷: 'L', 丰: 'F', 锅: 'G', 贴: 'T',
+        莉: 'L', 姐: 'J', 家: 'J', 乌: 'W', 鸡: 'J', 米: 'M', 线: 'X',
+        食: 'S', 堂: 'T', 大: 'D', 钵: 'B', 刘: 'L',
+        汉: 'H', 言: 'Y', 特: 'T', 选: 'X', 优: 'Y',
+        其: 'Q', 他: 'T', 集: 'J', 团: 'T', 内: 'N', 部: 'B'
+    };
+    var NEW_CODE_RE = /^LF-([A-Z]+)-(\d{4})(\d{4})$/;
+
+    function brandInitials(name) {
+        var text = String(name || '').trim();
+        var letters = '';
+        var i;
+        var ch;
+        for (i = 0; i < text.length; i++) {
+            ch = text.charAt(i);
+            if (/[A-Za-z]/.test(ch)) letters += ch.toUpperCase();
+            else if (BRAND_INITIAL[ch]) letters += BRAND_INITIAL[ch];
+        }
+        return letters.slice(0, 8);
     }
 
-    function allocateNextCode(regionText, excludeCode) {
-        var cityCode = cityCodeOf(regionText);
-        if (!cityCode) return '';
-        var next = maxSeqForCity(cityCode, excludeCode) + 1;
+    function yearMonth(when) {
+        var date = when instanceof Date ? when : new Date(when || Date.now());
+        if (isNaN(date.getTime())) date = new Date();
+        return String(date.getFullYear()).slice(-2) + ('0' + (date.getMonth() + 1)).slice(-2);
+    }
+
+    function formatStoreCode(initials, ym, seq) {
+        var mark = String(initials || '').toUpperCase();
+        var month = String(ym || '');
+        if (!/^[A-Z]{1,8}$/.test(mark) || !/^\d{4}$/.test(month)) return '';
+        return 'LF-' + mark + '-' + month + ('0000' + String(Math.max(1, parseInt(seq, 10) || 1))).slice(-4);
+    }
+
+    function maxNewSeq(initials, ym) {
+        var mark = String(initials || '').toUpperCase();
+        var month = String(ym || '');
+        var max = parseInt(readSeqMap()[mark + ':' + month], 10) || 0;
+        collectExistingCodes('').forEach(function (code) {
+            var matched = String(code || '').trim().toUpperCase().match(NEW_CODE_RE);
+            if (!matched || matched[1] !== mark || matched[2] !== month) return;
+            var seq = parseInt(matched[3], 10) || 0;
+            if (seq > max) max = seq;
+        });
+        return max;
+    }
+
+    function peekNextCode(brandName, when) {
+        var initials = brandInitials(brandName);
+        if (!initials) return '';
+        var ym = yearMonth(when);
+        return formatStoreCode(initials, ym, maxNewSeq(initials, ym) + 1);
+    }
+
+    function allocateNextCode(brandName, when) {
+        var initials = brandInitials(brandName);
+        if (!initials) return '';
+        var ym = yearMonth(when);
+        var next = maxNewSeq(initials, ym) + 1;
         var map = readSeqMap();
-        map[cityCode] = next;
+        map[initials + ':' + ym] = next;
         writeSeqMap(map);
-        return formatCode(cityCode, next);
+        return formatStoreCode(initials, ym, next);
     }
 
     function migrateMapKeys(map) {
@@ -194,6 +250,7 @@
         cityCodeOf: cityCodeOf,
         parseCode: parseCode,
         formatCode: formatCode,
+        brandInitials: brandInitials,
         peekNextCode: peekNextCode,
         allocateNextCode: allocateNextCode,
         migrateMapKeys: migrateMapKeys
