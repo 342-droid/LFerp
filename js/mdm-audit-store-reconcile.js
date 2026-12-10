@@ -552,7 +552,7 @@
         '<h2>对账单</h2>' +
         '<div class="mdm-rc-paper__meta">' +
           '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
-          '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'HF8886202608001') + '</b></p>' +
+          '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'LF-QT-26080001') + '</b></p>' +
           '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
           '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '<p><span>账期</span><b>' + esc(period) + '</b></p>' +

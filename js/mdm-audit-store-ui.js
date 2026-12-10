@@ -666,6 +666,7 @@
             partnerType: isStore ? (displayPartnerDivision(row.partnerDivision) || '加盟店') : '',
             bizLine: isStore ? (row.bizLine || '') : '',
             brandName: isStore ? (row.brandName || '') : '',
+            storeCode: isStore ? (row.storeCode || '') : '',
             trigger: 'audit',
             contact: [row.contact, row.phone].filter(Boolean).join(' '),
             phone: row.phone || '',
@@ -692,6 +693,12 @@
         var partyLabel = isSupplierAuditRow(row) ? '供应商' : isTraderAuditRow(row) ? '贸易商' : '门店';
         body.appendChild(el('div', 'supplier-detail-section-title', contractTitle));
         body.appendChild(detailRow('签署协议', live.agreementNames || row.contractName || live.name));
+        if (partyLabel === '门店' && row.storeCode && window.LfContract.contractNo && window.LfContract.taskTemplates) {
+            var contractNos = window.LfContract.taskTemplates(live).map(function (doc) {
+                return window.LfContract.contractNo(row.storeCode, { name: doc.name });
+            }).filter(Boolean);
+            if (contractNos.length) body.appendChild(detailRow('合同编号', contractNos.join('、')));
+        }
         body.appendChild(detailRow('签署状态', progress));
         body.appendChild(detailRow('合同链接', live.signUrl || ''));
         var wrap = el('div', 'audit-contract-actions');
@@ -761,7 +768,7 @@
         if (row.auditStatus !== '审核成功') return row.storeCode || '';
         if (!row.storeCode) {
             var api = window.MdmStoreCode;
-            var code = api && typeof api.allocateNextCode === 'function' ? api.allocateNextCode(row.region || '') : '';
+            var code = api && typeof api.allocateNextCode === 'function' ? api.allocateNextCode(row.brandName || '') : '';
             if (code) row.storeCode = code;
         }
         if (row.storeCode && row.fromCreate && !row.archiveQueued) queueApprovedStore(row);

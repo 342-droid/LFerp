@@ -17,8 +17,7 @@
     { id: 'supplier', name: '供应商合作', partyType: '供应商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
     { id: 'trader', name: '贸易商合作', partyType: '贸易商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
     { id: 'demand', name: 'RBT需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] },
-    { id: 'provider', name: '服务商合作', partyType: '服务商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['服务商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
-    { id: 'warehouse', name: '仓库合作', partyType: '仓库', partyKind: 'corp', partyHint: '企业/个体户', fill: ['仓库名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] }
+    { id: 'provider', name: '服务商合作', partyType: '服务商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['服务商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] }
   ];
 
   var FILL_CODES = {
@@ -280,10 +279,7 @@
         { id: 'P105', type: 'supplier', name: '珠宝集采中心', identNo: '91330100MA2L20205L', contact: '钱多多 177****9271', identStatus: 'done', authStatus: 'done', fadadaId: 'C-ZB-105', authAt: '2026-04-23 12:30' },
         { id: 'P106', type: 'trader', name: '上海冷链融资租赁有限公司', identNo: '91310000MA2L20206L', contact: '李航 138****1002', identStatus: 'done', authStatus: 'done', fadadaId: 'C-LL-106', authAt: '2026-11-07 15:30' },
         { id: 'P107', type: 'provider', name: '冷丰', identNo: '91330000MA2L20207L', contact: '林夏 138****1000', identStatus: 'done', authStatus: 'done', fadadaId: 'C-LF-107', authAt: '2026-01-06 09:10' },
-        { id: 'P108', type: 'provider', name: '宁波海丰商业保理有限公司', identNo: '91330200MA2L20208L', contact: '陈可 138****1003', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HF-108', authAt: '2026-11-06 10:00' },
-        { id: 'P109', type: 'warehouse', name: '沪南一号仓', identNo: '91310115MA2L20209L', contact: '周仓 137****0098', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HN-109', authAt: '2026-04-24 18:40' },
-        { id: 'P110', type: 'warehouse', name: '合作仓-苏州', identNo: '91320500MA2L20210L', contact: '孙杰 133****0000', identStatus: 'done', authStatus: 'done', fadadaId: 'C-SZ-110', authAt: '2026-04-23 11:20' },
-        { id: 'P111', type: 'warehouse', name: '自建仓-杭州', identNo: '91330100MA2L20211L', contact: '王敏 138****2210', identStatus: 'done', authStatus: 'none', fadadaId: '', authAt: '' }
+        { id: 'P108', type: 'provider', name: '宁波海丰商业保理有限公司', identNo: '91330200MA2L20208L', contact: '陈可 138****1003', identStatus: 'done', authStatus: 'done', fadadaId: 'C-HF-108', authAt: '2026-11-06 10:00' }
       ],
       tasks: [
         { id: 'CT20260826001', name: '鲜丰水果文一西路店 · 冷丰品牌合作合同、冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P001', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND', 'DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-08-18 14:02', deadline: '2026-08-25 14:02', finishedAt: '2026-08-18 16:20', fadadaTaskId: 'ST-88001', signUrl: '' },
@@ -294,8 +290,8 @@
         { id: 'CT20261027002', name: '蒋村公交站店 · 冷丰品牌合作合同、冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '加盟店', partyId: 'P012', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-10-12 11:20', deadline: '2026-10-19 11:20', finishedAt: '2026-10-13 16:05', fadadaTaskId: 'ST-88012', signUrl: '' },
         { id: 'CT20261027003', name: '西溪湿地南门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '联营店', partyId: 'P013', status: 'voiding', platformSign: 'signed', signedDocIds: ['DOC-ST-BRAND'], initiator: '李泽峰', createdAt: '2026-10-08 14:10', deadline: '2026-10-15 14:10', finishedAt: '', fadadaTaskId: 'ST-88013', signUrl: '', abolishTaskId: '' },
         { id: 'CT20261027004', name: '华东辅料仓配 · 冷丰平台供应商入驻合作协议、冷丰平台供应商资金清分结算合同', scene: 'supplier', templateId: 'TPL003', partyId: 'P014', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-SUP-IN', 'DOC-SUP-CLEAR'], initiator: '采购-周宁', createdAt: '2026-09-28 10:00', deadline: '2026-10-05 10:00', finishedAt: '2026-10-18 09:40', fadadaTaskId: 'ST-88014', signUrl: '' },
-        { id: 'CT20261128001', name: 'XQ00023 · 采购合同', scene: 'demand', templateId: 'TPL011', agreementNames: '采购合同', partyId: 'P902', partyNames: '杭州鲜达贸易有限公司、冷丰供应链', actorParties: { '贸易商': '杭州鲜达贸易有限公司', '冷丰供应链': '冷丰供应链' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-BUY'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23002', signUrl: '', bizRef: 'rbt-demand:XQ00023:purchase' },
-        { id: 'CT20261128002', name: 'XQ00023 · 销售合同', scene: 'demand', templateId: 'TPL010', agreementNames: '销售合同', partyId: 'P901', partyNames: '西湖中心生鲜店、杭州鲜达贸易有限公司', actorParties: { '门店': '西湖中心生鲜店', '贸易商': '杭州鲜达贸易有限公司' }, demandCode: 'XQ00023', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-SALE'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23001', signUrl: '', bizRef: 'rbt-demand:XQ00023:sale' },
+        { id: 'CT20261128001', name: 'XQ00023 · 采购合同', scene: 'demand', templateId: 'TPL011', agreementNames: '采购合同', partyId: 'P902', partyNames: '杭州鲜达贸易有限公司、冷丰供应链', actorParties: { '贸易商': '杭州鲜达贸易有限公司', '冷丰供应链': '冷丰供应链' }, demandCode: 'XQ00023', storeCode: 'LF-LFGT-26080001', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-BUY'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23002', signUrl: '', bizRef: 'rbt-demand:XQ00023:purchase' },
+        { id: 'CT20261128002', name: 'XQ00023 · 销售合同', scene: 'demand', templateId: 'TPL010', agreementNames: '销售合同', partyId: 'P901', partyNames: '西湖中心生鲜店、杭州鲜达贸易有限公司', actorParties: { '门店': '西湖中心生鲜店', '贸易商': '杭州鲜达贸易有限公司' }, demandCode: 'XQ00023', storeCode: 'LF-LFGT-26080001', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-RBT-SALE'], initiator: '确认签约', createdAt: '2026-10-20 11:20:00', deadline: '2026-10-27 11:20:00', finishedAt: '2026-10-20 11:26:33', fadadaTaskId: 'ST-RBT23001', signUrl: '', bizRef: 'rbt-demand:XQ00023:sale' },
         { id: 'CT20261204001', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-12-01 09:20', deadline: '2026-12-20 09:20', finishedAt: '', fadadaTaskId: 'ST-91201', signUrl: '' },
         { id: 'CT20261204002', name: '冷丰演示门店 · 冷丰加盟门店资金清分结算合同', scene: 'store', templateId: 'TPL001', storePartnerType: '直营店', partyId: 'P101', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-ST-CLEAR'], initiator: '李泽峰', createdAt: '2026-11-18 14:06', deadline: '2026-11-25 14:06', finishedAt: '2026-11-18 17:22', fadadaTaskId: 'ST-91202', signUrl: '' },
         { id: 'CT20261204003', name: '冷丰演示门店 · 冷丰品牌合作合同', scene: 'store', templateId: 'TPL002', storePartnerType: '直营店', partyId: 'P101', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-11-02 11:08', deadline: '2026-11-09 11:08', finishedAt: '', fadadaTaskId: 'ST-91203', signUrl: '' },
@@ -315,23 +311,14 @@
         { id: 'CT20261204033', name: '上海冷链融资租赁有限公司 · 冷丰平台贸易商入驻合作协议', scene: 'trader', templateId: 'TPL009', partyId: 'P106', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-11-01 09:48', deadline: '2026-11-08 09:48', finishedAt: '', fadadaTaskId: 'ST-91233', signUrl: '' },
         { id: 'CT20261204041', name: '冷丰 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P107', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-TRD-IN'], initiator: '李泽峰', createdAt: '2026-11-16 10:00', deadline: '2026-11-23 10:00', finishedAt: '2026-11-16 16:18', fadadaTaskId: 'ST-91241', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
         { id: 'CT20261204042', name: '冷丰 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P107', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-12-02 15:30', deadline: '2026-12-20 15:30', finishedAt: '', fadadaTaskId: 'ST-91242', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
-        { id: 'CT20261204043', name: '宁波海丰商业保理有限公司 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P108', status: 'terminated', platformSign: 'failed', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-10-18 11:26', deadline: '2026-10-25 11:26', finishedAt: '2026-10-19 09:14', fadadaTaskId: 'ST-91243', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] },
-        { id: 'CT20261204051', name: '沪南一号仓 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P109', status: 'sign_completed', platformSign: 'signed', signedDocIds: ['DOC-WH-IN'], initiator: '李泽峰', createdAt: '2026-11-20 09:16', deadline: '2026-11-27 09:16', finishedAt: '2026-11-20 15:40', fadadaTaskId: 'ST-91251', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
-        { id: 'CT20261204052', name: '沪南一号仓 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P109', status: 'sign_progress', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-12-03 10:08', deadline: '2026-12-22 10:08', finishedAt: '', fadadaTaskId: 'ST-91252', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
-        { id: 'CT20261204053', name: '合作仓-苏州 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P110', status: 'cancelled', platformSign: 'pending', signedDocIds: [], initiator: '李明', createdAt: '2026-10-09 14:33', deadline: '2026-10-16 14:33', finishedAt: '2026-10-10 09:20', fadadaTaskId: 'ST-91253', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] },
-        { id: 'CT20261204054', name: '自建仓-杭州 · 冷丰仓储服务合作协议', scene: 'warehouse', templateId: 'TPL009', partyId: 'P111', status: 'voided', platformSign: 'signed', signedDocIds: ['DOC-WH-IN'], initiator: '李泽峰', createdAt: '2026-09-22 11:05', deadline: '2026-09-29 11:05', finishedAt: '2026-10-11 16:48', fadadaTaskId: 'ST-91254', signUrl: '', docs: [{ id: 'DOC-WH-IN', name: '冷丰仓储服务合作协议', bodyId: '' }] }
+        { id: 'CT20261204043', name: '宁波海丰商业保理有限公司 · 冷丰平台服务商合作协议', scene: 'provider', templateId: 'TPL009', partyId: 'P108', status: 'terminated', platformSign: 'failed', signedDocIds: [], initiator: '李泽峰', createdAt: '2026-10-18 11:26', deadline: '2026-10-25 11:26', finishedAt: '2026-10-19 09:14', fadadaTaskId: 'ST-91243', signUrl: '', docs: [{ id: 'DOC-PRV-IN', name: '冷丰平台服务商合作协议', bodyId: '' }] }
       ]
     };
   }
 
-  /** 客户端注册协议不进合同管理，只在注册页供查阅。 */
-  var REGISTER_AGREEMENTS = [
-    { id: 'TPL005', name: '冷丰平台用户注册服务协议' },
-    { id: 'TPL006', name: '冷丰平台隐私政策' }
-  ];
-
+  /** 用户注册、隐私政策不进合同，注册页也不再打开协议。 */
   function registerAgreements() {
-    return REGISTER_AGREEMENTS.map(function (item) { return Object.assign({}, item); });
+    return [];
   }
 
   function isUserContractRecord(row) {
@@ -504,7 +491,34 @@
       data.catalogVersion = CATALOG_VERSION;
       saveStore(data);
     }
-    return stripUserRegisterScene(ensureRbtDemandTemplates(ensureTraderCoopTemplate(ensureSettleSupplementTemplate(data))));
+    return stripRetiredAgreements(stripUserRegisterScene(ensureRbtDemandTemplates(ensureTraderCoopTemplate(ensureSettleSupplementTemplate(data)))));
+  }
+
+  /** 仓储合作协议已取消。清掉仓库场景的模板、主体和签署任务，不影响门店和供应商。 */
+  function isWarehouseContractRecord(row) {
+    if (!row) return false;
+    if (row.scene === 'warehouse' || row.type === 'warehouse') return true;
+    var name = String(row.name || '');
+    if (name.indexOf('冷丰仓储服务合作协议') >= 0) return true;
+    var docs = row.docs || [];
+    return docs.some(function (doc) {
+      return doc && String(doc.name || '').indexOf('冷丰仓储服务合作协议') >= 0;
+    });
+  }
+
+  function stripRetiredAgreements(data) {
+    if (!data) return data;
+    var templates = (data.templates || []).filter(function (row) { return !isWarehouseContractRecord(row); });
+    var parties = (data.parties || []).filter(function (row) { return !isWarehouseContractRecord(row); });
+    var tasks = (data.tasks || []).filter(function (row) { return !isWarehouseContractRecord(row); });
+    var changed = templates.length !== (data.templates || []).length
+      || parties.length !== (data.parties || []).length
+      || tasks.length !== (data.tasks || []).length;
+    data.templates = templates;
+    data.parties = parties;
+    data.tasks = tasks;
+    if (changed) saveStore(data);
+    return data;
   }
 
   /** 用户注册已不走合同管理：清掉历史模板、主体和签署任务，不影响门店、供应商数据。 */
@@ -735,6 +749,80 @@
     return lines.join('\n');
   }
 
+  /* 法大大模板不能配自定义合同编号。签署时按门店编码生成：合作合同等于门店编码，其余按类型加尾号。 */
+  var EXTRA_CONTRACT_KEY = 'lf_contract_no_extra_v1';
+
+  function contractSuffix(spec) {
+    spec = spec || {};
+    var name = String(spec.name || spec.title || '');
+    var key = String(spec.key || '');
+    var storeAndTrader = name.indexOf('门店') >= 0 && name.indexOf('贸易商') >= 0;
+    var traderAndLf = name.indexOf('贸易商') >= 0 && (name.indexOf('冷丰') >= 0 || name.indexOf('供应链') >= 0);
+    if (key === 'sale' || name.indexOf('销售合同') >= 0 || storeAndTrader) return '1';
+    if (name.indexOf('清分') >= 0) return '3';
+    if (key === 'purchase' || name.indexOf('采购合同') >= 0 || traderAndLf) return '2';
+    if (name.indexOf('合作') >= 0) return '';
+    return extraContractSuffix(name);
+  }
+
+  function extraContractSuffix(name) {
+    var label = String(name || '').trim();
+    if (!label) return '';
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem(EXTRA_CONTRACT_KEY) || '{}') || {}; } catch (e) { map = {}; }
+    if (map[label]) return String(map[label]);
+    var used = { '1': 1, '2': 1, '3': 1 };
+    Object.keys(map).forEach(function (key) { used[String(map[key])] = 1; });
+    var n = 4;
+    while (used[String(n)]) n += 1;
+    map[label] = String(n);
+    try { localStorage.setItem(EXTRA_CONTRACT_KEY, JSON.stringify(map)); } catch (e2) {}
+    return String(n);
+  }
+
+  function contractNo(storeCode, spec) {
+    var base = String(storeCode || '').trim();
+    if (!base) return '';
+    var suffix = contractSuffix(spec || {});
+    return suffix ? (base + '-' + suffix) : base;
+  }
+
+  function splitContractPaper(body, no) {
+    var lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
+    var title = '';
+    var titleAt = -1;
+    var numberLine = -1;
+    var embedded = '';
+    var i;
+    for (i = 0; i < lines.length; i++) {
+      if (!title && lines[i].trim()) {
+        title = lines[i].trim();
+        titleAt = i;
+      }
+      if (/^合同编号\s*[：:]/.test(lines[i].trim())) {
+        numberLine = i;
+        embedded = lines[i].trim().replace(/^合同编号\s*[：:]\s*/, '');
+        break;
+      }
+    }
+    var rest = lines.filter(function (line, index) {
+      return index !== titleAt && index !== numberLine;
+    });
+    while (rest.length && !rest[0].trim()) rest.shift();
+    return { title: title || '合同', no: String(no || embedded || '').trim(), rest: rest.join('\n') };
+  }
+
+  function paperShell(parts, innerHtml) {
+    return '<div class="ct-paper-title">' + esc(parts.title || '合同') + '</div>' +
+      (parts.no ? '<div class="ct-paper-no">合同编号：' + esc(parts.no) + '</div>' : '') +
+      '<div class="ct-paper-body">' + innerHtml + '</div>';
+  }
+
+  function renderContractPaper(body, no) {
+    var parts = splitContractPaper(body, no);
+    return paperShell(parts, esc(parts.rest));
+  }
+
   function cnDate(raw) {
     var m = String(raw || '').match(/(\d{4})-(\d{2})-(\d{2})/);
     return m ? (m[1] + '年' + m[2] + '月' + m[3] + '日') : '';
@@ -864,6 +952,11 @@
     return html.join('\n');
   }
 
+  function renderSealedContractPaper(body, no, seal) {
+    var parts = splitContractPaper(body, no);
+    return paperShell(parts, renderSealedContract(parts.rest, seal));
+  }
+
   function ensureContractViewer() {
     var mask = document.getElementById('ctDocMask');
     if (mask && document.getElementById('ctDocSide')) return mask;
@@ -887,7 +980,7 @@
       var copyBtn = e.target.closest('[data-ct-copy]');
       if (!copyBtn) return;
       copyText(copyBtn.getAttribute('data-ct-copy') || '').then(function () {
-        toast('任务编号已复制', 'success');
+        toast('已复制', 'success');
       });
     });
     mask.addEventListener('click', function (e) {
@@ -927,8 +1020,10 @@
         }).join('') : '';
       }
       if (paper) {
-        if (doc.seal) paper.innerHTML = renderSealedContract(doc.body || '', doc.seal);
-        else paper.textContent = doc.body || '这份协议还没有收录正文。';
+        paper.classList.add('is-laid');
+        paper.style.whiteSpace = 'normal';
+        if (doc.seal) paper.innerHTML = renderSealedContractPaper(doc.body || '', doc.contractNo, doc.seal);
+        else paper.innerHTML = renderContractPaper(doc.body || '', doc.contractNo);
         paper.scrollTop = 0;
       }
       paintContractDetail(opts, doc);
@@ -979,13 +1074,17 @@
     if (!task) return;
     var party = findParty(task.partyId);
     var tpls = taskTemplates(task);
+    var demandKey = task.scene === 'demand' ? (demandKindOf(findTpl(task.templateId)) || 'sale') : '';
     var docs = (tpls.length ? tpls : [{ id: task.templateId, name: task.name || '合同' }]).map(function (tpl) {
       var body = fillContractParty(docContractBody(tpl), party);
       var signed = isTemplateSigned(task, tpl.id);
+      var spec = { name: tpl.name || '' };
+      if (demandKey) spec.key = tpls.length === 1 ? demandKey : '';
       return {
         id: tpl.id,
         name: tpl.name || '合同',
         body: body,
+        contractNo: task.storeCode ? contractNo(task.storeCode, spec) : '',
         seal: signed ? sealModel(task, party, tpl, body) : null
       };
     });
@@ -1081,6 +1180,7 @@
       detailLine('主题', task.name || (doc && doc.name) || '—') +
       '<div class="ct-side-line"><span>状态</span><b><i class="ct-side-dot ' + dotCls + '"></i>' + esc(statusMeta.label) + '</b></div>' +
       detailLine('任务编号', taskNo, taskNo ? '<button type="button" class="ct-side-copy" data-ct-copy="' + esc(taskNo) + '">复制</button>' : '') +
+      (doc && doc.contractNo ? detailLine('合同编号', doc.contractNo, '<button type="button" class="ct-side-copy" data-ct-copy="' + esc(doc.contractNo) + '">复制</button>') : '') +
       detailLine('发件人', sender) +
       detailLine('创建者', task.initiator || '—') +
       detailLine('发起时间', task.createdAt || '—') +
@@ -1299,6 +1399,61 @@
   }
 
   /* ---------- 合同模板 ---------- */
+  /* 场景卡片只排一行，多出来的左右滑动，不换行铺开。超出时让下一张露出一截。 */
+  function syncSceneCardOverflow(box) {
+    if (!box) return;
+    box.classList.remove('is-overflow');
+    var overflow = box.scrollWidth > box.clientWidth + 1;
+    box.classList.toggle('is-overflow', overflow);
+  }
+
+  function bindSceneCardScroll(box) {
+    if (!box || box.getAttribute('data-scroll-bound') === '1') return;
+    box.setAttribute('data-scroll-bound', '1');
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startLeft = 0;
+    box.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startLeft = box.scrollLeft;
+    });
+    box.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      if (!moved) return;
+      box.scrollLeft = startLeft - dx;
+      box.classList.add('is-dragging');
+    });
+    function endDrag() {
+      dragging = false;
+      box.classList.remove('is-dragging');
+    }
+    box.addEventListener('pointerup', function () {
+      endDrag();
+      setTimeout(function () { moved = false; }, 0);
+    });
+    box.addEventListener('pointerleave', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    box.addEventListener('click', function (e) {
+      if (!moved) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    }, true);
+    box.addEventListener('wheel', function (e) {
+      if (box.scrollWidth <= box.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      box.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
+    global.addEventListener('resize', function () { syncSceneCardOverflow(box); });
+  }
+
   function renderSceneCards() {
     var box = document.getElementById('ctSceneCards');
     if (!box) return;
@@ -1314,6 +1469,8 @@
         (names ? '<div class="ct-scene-card__list">' + names + '</div>' : '') +
         '</div></div>';
     }).join('');
+    bindSceneCardScroll(box);
+    syncSceneCardOverflow(box);
     box.querySelectorAll('.ct-scene-card[data-scene]').forEach(function (card) {
       card.addEventListener('click', function () {
         var sceneSel = document.getElementById('qTplScene');
@@ -3352,7 +3509,7 @@
     opts = opts || {};
     var scene = opts.scene;
     var partyName = String(opts.name || '').trim();
-    if (!scene || scene === 'user' || !partyName) return null;
+    if (!scene || scene === 'user' || scene === 'warehouse' || !partyName) return null;
     var bizRef = opts.bizRef || '';
     if (bizRef) {
       var existing = state.tasks.filter(function (t) {
@@ -3363,10 +3520,17 @@
           existing.agreementNames = taskDocs(existing).map(function (doc) { return doc.name; }).join('、');
         }
         var keptUrl = fadadaSignUrl(existing);
+        var taskDirty = false;
+        if (scene === 'store' && opts.storeCode && !existing.storeCode) {
+          existing.storeCode = String(opts.storeCode).trim();
+          if (opts.brandName) existing.brandName = opts.brandName;
+          taskDirty = true;
+        }
         if (existing.signUrl !== keptUrl || !existing.actorSignUrls) {
           syncTaskSignUrls(existing);
-          saveStore(state);
+          taskDirty = true;
         }
+        if (taskDirty) saveStore(state);
         return existing;
       }
     }
@@ -3412,6 +3576,8 @@
       fadadaTaskId: 'ST-' + Date.now().toString().slice(-6),
       signUrl: '',
       bizRef: bizRef,
+      storeCode: scene === 'store' ? String(opts.storeCode || '').trim() : '',
+      brandName: opts.brandName || '',
       sms: true,
       notifyType: ['start']
     };
@@ -3623,6 +3789,7 @@
     var code = String(opts.code || '').trim();
     var storeName = String(opts.storeName || '').trim();
     var traderName = String(opts.traderName || '').trim();
+    var storeCode = String(opts.storeCode || '').trim();
     if (!code || !storeName || !traderName) return [];
     ensureRbtDemandTemplates(state);
     var specs = [
@@ -3656,6 +3823,7 @@
         return task && task.bizRef === bizRef && !taskIsClosed(task.status);
       })[0];
       if (existing) {
+        if (storeCode && !existing.storeCode) existing.storeCode = storeCode;
         made.push(existing);
         return;
       }
@@ -3679,6 +3847,7 @@
         partyNames: spec.partyNames,
         actorParties: spec.actorParties,
         demandCode: code,
+        storeCode: storeCode,
         status: 'sign_progress',
         platformSign: 'pending',
         signedDocIds: [],
@@ -3883,7 +4052,12 @@
     registerAgreements: registerAgreements,
     taskTemplates: taskTemplates,
     contractBodyOf: contractBodyOf,
-    fillContractParty: fillContractParty
+    fillContractParty: fillContractParty,
+    contractNo: contractNo,
+    contractSuffix: contractSuffix,
+    splitContractPaper: splitContractPaper,
+    renderContractPaper: renderContractPaper,
+    renderSealedContractPaper: renderSealedContractPaper
   };
 
   function init() {

@@ -196,7 +196,7 @@
         return [
             row({
                 code: 'ONS00001',
-                archiveCode: 'HGH00002',
+                archiveCode: 'LF-LFGT-26080001',
                 name: '西湖中心生鲜店',
                 shortName: '西湖中心店',
                 subjectName: '杭州冷丰餐饮管理有限公司',
@@ -234,7 +234,7 @@
             }),
             row({
                 code: 'ONS00002',
-                archiveCode: 'BJS00001',
+                archiveCode: 'LF-HY-26040001',
                 name: '东城和平里生鲜店',
                 shortName: '和平里店',
                 subjectName: '北京汉言商贸有限公司',
@@ -275,7 +275,7 @@
             }),
             row({
                 code: 'ONS00003',
-                archiveCode: 'TSN00001',
+                archiveCode: 'LF-LFTX-26040001',
                 name: '河东大桥道自提点',
                 shortName: '河东店',
                 subjectName: '天津冷丰特选商贸有限公司',
@@ -312,7 +312,7 @@
             }),
             row({
                 code: 'ONS00004',
-                archiveCode: 'SHA00001',
+                archiveCode: 'LF-LFST-26040001',
                 name: '五角场体验店',
                 shortName: '五角场店',
                 subjectName: '上海冷丰餐饮管理有限公司',
@@ -350,7 +350,7 @@
             }),
             row({
                 code: 'ONS00005',
-                archiveCode: 'HGH00001',
+                archiveCode: 'LF-LFYX-26040001',
                 name: '余杭仓前便利店',
                 shortName: '仓前店',
                 subjectName: '杭州仓前零售有限公司',
@@ -431,7 +431,7 @@
     /* 门店档案列表里的门店。新增准入时从这里选取，其余资料只读带出。 */
     var ARCHIVE = [
         {
-            code: 'HGH00002',
+            code: 'LF-LFGT-26080001',
             name: '西湖中心生鲜店',
             subjectName: '杭州冷丰餐饮管理有限公司',
             partnerType: '直营店',
@@ -459,7 +459,7 @@
             photos: true
         },
         {
-            code: 'BJS00001',
+            code: 'LF-HY-26040001',
             name: '东城和平里生鲜店',
             subjectName: '北京汉言商贸有限公司',
             partnerType: '加盟店',
@@ -487,7 +487,7 @@
             photos: true
         },
         {
-            code: 'TSN00001',
+            code: 'LF-LFTX-26040001',
             name: '河东大桥道自提点',
             subjectName: '天津冷丰特选商贸有限公司',
             partnerType: '联营店',
@@ -515,7 +515,7 @@
             photos: true
         },
         {
-            code: 'SHA00001',
+            code: 'LF-LFST-26040001',
             name: '五角场体验店',
             subjectName: '上海冷丰餐饮管理有限公司',
             partnerType: '加盟店',
@@ -543,7 +543,7 @@
             photos: true
         },
         {
-            code: 'HGH00001',
+            code: 'LF-LFYX-26040001',
             name: '余杭仓前便利店',
             subjectName: '杭州仓前零售有限公司',
             partnerType: '加盟店',

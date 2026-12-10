@@ -156,6 +156,27 @@
         ];
     }
 
+    /* 西湖铺货包总金额 60480。拉新人力发到 19920，三笔合计 62480，大于总金额才展示补缴凭证。 */
+    function overShipDemo() {
+        return [
+            {
+                id: 'FH00023-1', skuCode: 'SKU20001', name: '汉言首批铺货', qty: 1, amount: '24640.00',
+                logisticsNo: 'SF1029102301', createdAt: '2026-10-22 10:16:08', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-22 16:20:11', confirmedBy: '喻巧'
+            },
+            {
+                id: 'FH00023-2', skuCode: 'SKU20002', name: '门店设备辅料包', qty: 1, amount: '17920.00',
+                logisticsNo: 'SF1029102302', createdAt: '2026-10-24 09:08:33', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-24 14:12:40', confirmedBy: '喻巧'
+            },
+            {
+                id: 'FH00023-3', skuCode: 'SKU20003', name: '门店拉新人力', qty: 1, amount: '19920.00',
+                logisticsNo: 'SF1029102303', createdAt: '2026-10-28 11:26:18', creator: '王丽',
+                confirmed: true, confirmQty: 1, confirmedAt: '2026-10-28 17:05:22', confirmedBy: '喻巧'
+            }
+        ];
+    }
+
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
@@ -201,7 +222,8 @@
                 skus: linesOf(freshLines), amount: '60480.00',
                 creator: '喻巧', createdAt: '2026-10-12 14:06:33', updater: '喻巧', updatedAt: '2026-10-14 16:20:11'
             }),
-            /* 履约中，供门店端一键履约。额度已由发货中的 XQ00026 占满，本单不再重复占用。 */
+            /* 履约中，供门店端一键履约。额度已由发货中的 XQ00026 占满，本单不再重复占用。
+               三笔都已确认收货，发货金额 62480 大于总金额 60480，需求详情显示补缴凭证。 */
             rowSeed(Object.assign({
                 code: 'XQ00023', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
                 pkg: fresh, plan: freshPlan, status: '门店付款中',
@@ -211,6 +233,7 @@
                 acceptedAt: '2026-10-18 14:02:18',
                 dealLocked: true,
                 signings: signedRows('ONS00001', '西湖中心生鲜店', '杭州鲜达贸易有限公司', '2026-10-20 11:26:33'),
+                shipments: overShipDemo(),
                 guaranteeDeposit: {
                     paid: true,
                     voucherName: '缴纳凭证',
@@ -918,6 +941,20 @@
                 item.quotaHeld = false;
                 changed = true;
             }
+            /* 旧会话里的 XQ00023 补上大于总金额的已确认发货；先前按商品金额多发的 15440 改成 19920。 */
+            if (item.code === 'XQ00023') {
+                if (!item.shipments || !item.shipments.length) {
+                    item.shipments = overShipDemo();
+                    changed = true;
+                } else {
+                    item.shipments.forEach(function (row) {
+                        if (row && row.id === 'FH00023-3' && String(row.amount) === '15440.00') {
+                            row.amount = '19920.00';
+                            changed = true;
+                        }
+                    });
+                }
+            }
             /* 付款页演示单补上已确认服务商，每日付款才会生成服务商放款划拨。已明确没有服务商的不补。 */
             if ((item.status === '门店付款中' || item.status === '已完成') && item.hasProvider !== false && !String(item.providerName || '').trim()) {
                 item.providerName = '宁波海丰商业保理有限公司';
@@ -1250,7 +1287,8 @@
             api.generateDemandSignTasks({
                 code: item.code,
                 storeName: item.storeName,
-                traderName: item.traderName
+                traderName: item.traderName,
+                storeCode: archiveStoreCode(item)
             });
         }
         if (prev === '待签署' && status !== '待签署' && status !== '已作废' && typeof api.completeDemandSignTasks === 'function') {
@@ -1499,18 +1537,55 @@
         return party;
     }
 
+    /* 合同编号用门店档案编码，不用需求单上的内部店号。 */
+    function archiveStoreCode(item) {
+        var ons = String(item && item.storeCode || '').trim();
+        var stores = window.RbtStoreData && typeof window.RbtStoreData.list === 'function' ? window.RbtStoreData.list() : [];
+        var found = '';
+        (stores || []).some(function (store) {
+            if (!store || !ons) return false;
+            if (store.code === ons || store.archiveCode === ons) {
+                found = store.archiveCode || '';
+                return true;
+            }
+            return false;
+        });
+        if (!found && item && item.storeName) {
+            (stores || []).some(function (store) {
+                if (store && store.name === item.storeName && store.archiveCode) {
+                    found = store.archiveCode;
+                    return true;
+                }
+                return false;
+            });
+        }
+        return found || ons;
+    }
+
+    function demandContractCode(item, key) {
+        var base = archiveStoreCode(item);
+        var api = window.LfContract;
+        if (base && api && typeof api.contractNo === 'function') {
+            return api.contractNo(base, {
+                key: key,
+                name: key === 'purchase' ? '采购合同' : '销售合同'
+            });
+        }
+        var seq = String(item && item.code || '').replace(/\D/g, '') || '00001';
+        return (key === 'purchase' ? 'CG' : 'XS') + seq;
+    }
+
     /* 两份文件：销售合同（需求门店与贸易商）、采购合同（贸易商与冷丰供应链）。 */
     function signContracts(item) {
         if (!item) return [];
         if (item.status === '已作废' && !item.contractsVoided) return [];
         var signed = signedMap(item);
-        var seq = String(item.code || '').replace(/\D/g, '') || '00001';
         var contracts = [];
         contracts.push({
             key: 'sale',
             type: 'sale',
             name: '销售合同',
-            code: 'XS' + seq,
+            code: demandContractCode(item, 'sale'),
             parties: [
                 bindParty({ role: 'store', roleLabel: '需求门店', code: item.storeCode || '', name: item.storeName || '需求门店' }, 'sale', signed),
                 bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'sale', signed)
@@ -1520,7 +1595,7 @@
             key: 'purchase',
             type: 'purchase',
             name: '采购合同',
-            code: 'CG' + seq,
+            code: demandContractCode(item, 'purchase'),
             parties: [
                 bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'purchase', signed),
                 bindParty({ role: 'supply', roleLabel: '冷丰供应链', code: 'supply', name: '冷丰供应链', signMode: 'auto' }, 'purchase', signed)

@@ -57,7 +57,16 @@
     if (titleEl) titleEl.textContent = tpl.name || '签署合同';
     var body = api.contractBodyOf(tpl);
     if (party) body = api.fillContractParty(body, party);
-    if (paperEl) paperEl.textContent = body || '暂无合同正文';
+    var no = task && task.storeCode && api.contractNo
+      ? api.contractNo(task.storeCode, { name: tpl.name || '', key: task.scene === 'demand' && tpl.name === '采购合同' ? 'purchase' : (task.scene === 'demand' ? 'sale' : '') })
+      : '';
+    if (paperEl && api.renderContractPaper) {
+      paperEl.classList.add('is-laid');
+      paperEl.style.whiteSpace = 'normal';
+      paperEl.innerHTML = api.renderContractPaper(body || '', no);
+    } else if (paperEl) {
+      paperEl.textContent = body || '暂无合同正文';
+    }
     var signed = api.isTemplateSigned(task, tpl.id);
     var rest = templates().filter(function (item) {
       return !api.isTemplateSigned(task, item.id);

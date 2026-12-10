@@ -65,11 +65,11 @@
       var info = api && typeof api.identity === 'function' ? api.identity() : null;
       if (info && info.role === 'bd') {
         var map = {
-          HGH00002: 'S-XX',
-          BJS00001: 'S-BJ',
-          TSN00001: 'S-CN',
-          SHA00001: 'S-HP',
-          HGH00001: 'S-CN'
+          'LF-LFGT-26080001': 'S-XX',
+          'LF-HY-26040001': 'S-BJ',
+          'LF-LFTX-26040001': 'S-CN',
+          'LF-LFST-26040001': 'S-HP',
+          'LF-LFYX-26040001': 'S-CN'
         };
         var sid = map[info.storeId] || '';
         if (!sid) {

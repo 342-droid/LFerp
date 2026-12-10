@@ -10,9 +10,9 @@
   function read(key, fallback) { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
   function now() { return new Date().toLocaleString('sv-SE', {timeZone:'Asia/Shanghai'}); }
   function key(e) { return e.kind + ':' + e.id; }
-  /* 未手动设置时，演示数据的系统默认门店为 HGH00002（与用户 APP 兜底默认店一致），不允许停用 */
+  /* 未手动设置时，演示数据的系统默认门店为 LF-LFGT-26080001（与用户 APP 兜底默认店一致），不允许停用 */
   function defaultStoreId() {
-    var def=(g.MdmSystemDefaultStore && g.MdmSystemDefaultStore.readEffectiveDefault)?g.MdmSystemDefaultStore.readEffectiveDefault():(read('mdm_system_default_store_v1',null)||{storeId:'HGH00002'});
+    var def=(g.MdmSystemDefaultStore && g.MdmSystemDefaultStore.readEffectiveDefault)?g.MdmSystemDefaultStore.readEffectiveDefault():(read('mdm_system_default_store_v1',null)||{storeId:'LF-LFGT-26080001'});
     return String((def && def.storeId) || '');
   }
   function load() {

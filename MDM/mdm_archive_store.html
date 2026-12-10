@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>冷丰WMS - 门店档案</title>
     <link rel="stylesheet" href="../css/common.css">
-    <link rel="stylesheet" href="../css/lf-contract.css?v=20261112-contract-push">
+    <link rel="stylesheet" href="../css/lf-contract.css?v=20261210-contract-no">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css?v=20261126-store-duplicate">
     <link rel="stylesheet" href="../css/lf-subject-add-wizard.css?v=20261128-rbf-pair">
@@ -228,15 +228,6 @@
         .mdm-set-default-store { color: #2196F3; }
         .mdm-set-default-store:hover { text-decoration: underline; color: #1976D2; }
         .mdm-store-disable.is-locked { color: #bbb; cursor: not-allowed; }
-        .mdm-perm-check {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-right: 12px;
-            font-size: 13px;
-            color: #555;
-            white-space: nowrap;
-        }
     </style>
     <link rel="stylesheet" href="../css/lf-business-tags.css?v=20260905-product-tag-sync">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
@@ -257,7 +248,7 @@
                     <div class="form-group">
                         <label>门店编码</label>
                         <div class="input-wrapper">
-                            <input type="text" id="qStoreCode" placeholder="如 SHA00023"><span class="clear-btn">×</span>
+                            <input type="text" id="qStoreCode" placeholder="如 LF-HY-26120001"><span class="clear-btn">×</span>
                         </div>
                     </div>
                     <div class="form-group">
@@ -340,10 +331,6 @@
                     </div>
                     <div class="form-group"><label>业务启停:</label><select id="qStoreServiceStatus"><option value="">全部</option><option value="on">启用</option><option value="off">停用</option></select></div>
                     <div class="form-actions">
-                        <label class="mdm-perm-check" title="独立权限点：无权限时列表不展示该按钮">
-                            <input type="checkbox" id="qSetDefaultStorePerm">
-                            设为系统默认门店权限
-                        </label>
                         <button type="button" class="btn btn-secondary" id="btnFilterReset">重置</button>
                         <button type="button" class="btn btn-primary" id="btnFilterQuery">查询</button>
                         <button type="button" class="btn btn-primary" id="mdmArchiveStoreAddBtn">+ 新增门店</button>
@@ -384,8 +371,10 @@
                                 data-withdraw="138****6688"
                                 data-settle-cycle="按确认对账"
                                 data-split="已开通"
+                                data-biz-line="纯私域"
+                                data-brand-name="其他"
                             >
-                                <td>HF8886202608001</td>
+                                <td>LF-QT-26080001</td>
                                 <td>悠悠生鲜</td>
                                 <td><a href="#" class="subject-name-link">悠悠生鲜超市</a></td>
                                 <td>加盟店</td>
@@ -411,8 +400,10 @@
                                 data-withdraw="153****9562"
                                 data-settle-cycle="自然周"
                                 data-split="已开通"
+                                data-biz-line="餐饮"
+                                data-brand-name="冷丰锅贴"
                             >
-                                <td>HGH00002</td>
+                                <td>LF-LFGT-26080001</td>
                                 <td>冷丰</td>
                                 <td><a href="#" class="subject-name-link">中心店01</a></td>
                                 <td>直营店</td>
@@ -438,8 +429,10 @@
                                 data-withdraw="138****2201"
                                 data-settle-cycle="自然周"
                                 data-split="已开通"
+                                data-biz-line="餐饮"
+                                data-brand-name="冷丰锅贴"
                             >
-                                <td>HGH00001</td>
+                                <td>LF-LFGT-26080002</td>
                                 <td>杭州鲜丰水果有限公司</td>
                                 <td><a href="#" class="subject-name-link">鲜丰水果文一西路店</a></td>
                                 <td>加盟店</td>
@@ -464,8 +457,10 @@
                                 data-withdraw="—"
                                 data-settle-cycle="—"
                                 data-split="未开通"
+                                data-biz-line="康美"
+                                data-brand-name="汉言"
                             >
-                                <td>BJS00001</td>
+                                <td>LF-HY-26040001</td>
                                 <td>冷丰演示门店</td>
                                 <td><a href="#" class="subject-name-link">测试通知</a></td>
                                 <td>加盟店</td>
@@ -491,8 +486,10 @@
                                 data-withdraw="138****2211"
                                 data-settle-cycle="自然周"
                                 data-split="开启"
+                                data-biz-line="纯私域"
+                                data-brand-name="冷丰特选"
                             >
-                                <td>TSN00001</td>
+                                <td>LF-LFTX-26040001</td>
                                 <td>冷丰演示门店</td>
                                 <td><a href="#" class="subject-name-link">111</a></td>
                                 <td>联营店</td>
@@ -518,8 +515,10 @@
                                 data-withdraw="186****9001"
                                 data-settle-cycle="自然月"
                                 data-split="关闭"
+                                data-biz-line="餐饮"
+                                data-brand-name="冷丰食堂"
                             >
-                                <td>SHA00001</td>
+                                <td>LF-LFST-26040001</td>
                                 <td>五角场体验店</td>
                                 <td><a href="#" class="subject-name-link">DDD</a></td>
                                 <td>加盟店</td>
@@ -544,8 +543,10 @@
                                 data-withdraw="—"
                                 data-settle-cycle="—"
                                 data-split="关闭"
+                                data-biz-line="集团内部"
+                                data-brand-name="冷丰优选"
                             >
-                                <td>HGH00001</td>
+                                <td>LF-LFYX-26040001</td>
                                 <td>张江快闪店</td>
                                 <td><a href="#" class="subject-name-link">张三</a></td>
                                 <td>加盟店</td>
@@ -578,7 +579,7 @@
     <script src="../js/page-manager.js?v=20261207-no-enable"></script>
     <script src="../js/mdm-onboard-address.js?v=20260826-name-tip-wrap"></script>
     <script src="../js/mdm-store-region-cascader.js?v=20260909-store-code"></script>
-    <script src="../js/mdm-store-code.js?v=20260909-store-code"></script>
+    <script src="../js/mdm-store-code.js?v=20261210-store-code2"></script>
     <script src="../js/mdm-store-site-slot.js?v=20260910-slot"></script>
     <script src="../js/mdm-subject-pagemanager.js?v=20261202-filters"></script>
     <script src="../js/mdm-entry-materials.js?v=20261117-em-grid"></script>
@@ -588,26 +589,26 @@
     <script src="../js/mdm-unified-onboarding-ui.js?v=20261112-contract-push"></script>
     <script src="../js/store-biz-structure.js?v=20261126-config"></script>
     <script src="../js/mdm-subject-availability.js?v=20261210-subject-card"></script>
-    <script src="../js/mdm-resource-archive-forms.js?v=20261210-subject-card"></script>
+    <script src="../js/mdm-resource-archive-forms.js?v=20261210-main-subject-merge"></script>
     <script src="../js/order-config-ui.js"></script>
     <script src="../js/store-account-config.js?v=20261112-deposit-gate"></script>
-    <script src="../js/store-wallet-demo.js?v=20261209-dispute-ledger"></script>
+    <script src="../js/store-wallet-demo.js?v=20261210-store-code2"></script>
     <script src="../js/store-reconcile-archive.js?v=20261209-noreject"></script>
     <script src="../js/store-bind-card-demo.js?v=20260806-bank"></script>
     <script src="../store-app/js/store-app-biz-orders.js?v=20260928-comm-range"></script>
     <script src="../js/mdm-receive-address-store.js?v=20260909-store-code"></script>
     <script src="../js/contract-bodies.js?v=20261026-tpl-detail"></script>
     <script src="../js/mdm-low-margin-gate.js?v=20261119-commerce-tip"></script>
-    <script src="../js/basic-settings-contract.js?v=20261207-clean-enable"></script>
-    <script src="../js/mdm-archive-detail-drawer.js?v=20261209-dispute-ledger"></script>
-    <script src="../js/mdm-system-default-store.js?v=20261207-gate2"></script>
-    <script src="../js/mdm-erp-lists.js?v=20261208-no-sup-wh"></script>
+    <script src="../js/basic-settings-contract.js?v=20261210-drop-agreements"></script>
+    <script src="../js/mdm-archive-detail-drawer.js?v=20261210-store-code2"></script>
+    <script src="../js/mdm-system-default-store.js?v=20261210-no-default-perm"></script>
+    <script src="../js/mdm-erp-lists.js?v=20261210-no-default-perm"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         MdmErpLists.initArchiveStore();
     });
     </script>
-    <script src="../js/business-tag-prototype-store.js?v=20260909-store-code"></script>
+    <script src="../js/business-tag-prototype-store.js?v=20261210-store-code2"></script>
     <script src="../js/business-tag-prototype-ui.js?v=20260905-product-tag-sync"></script>
     <script src="../js/business-tag-prototype-pages.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-oplog-dict.js"></script>
@@ -615,8 +616,8 @@
     <script src="../js/mdm-trader-archive-store.js"></script>
     <script src="../js/mdm-provider-archive-store.js"></script>
     <script src="../RBT/rbt-demand-data.js"></script>
-    <script src="../js/mdm-enable-disable-seed.js?v=20261208-no-sup-wh"></script>
-    <script src="../js/mdm-enable-disable-store.js?v=20261210-subject-gate"></script>
+    <script src="../js/mdm-enable-disable-seed.js?v=20261210-store-code2"></script>
+    <script src="../js/mdm-enable-disable-store.js?v=20261210-main-subject-merge"></script>
     <script src="../js/mdm-enable-disable-ui.js?v=20261207-reset-demo2"></script>
 </body>
 </html>

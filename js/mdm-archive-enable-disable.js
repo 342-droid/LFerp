@@ -38,12 +38,12 @@
       .replace(/"/g, '&quot;');
   }
 
-  /* 系统默认门店不允许停用；未手动设置时演示兜底为 HGH00002（与用户 APP、启停用预检一致） */
+  /* 系统默认门店不允许停用；未手动设置时演示兜底为 LF-LFGT-26080001（与用户 APP、启停用预检一致） */
   function systemDefaultStore() {
     var api = global.MdmSystemDefaultStore;
     if (api && typeof api.readEffectiveDefault === 'function') return api.readEffectiveDefault() || {};
     var saved = readJson('mdm_system_default_store_v1', null);
-    return saved && saved.storeId ? saved : { storeId: 'HGH00002', name: '中心店01' };
+    return saved && saved.storeId ? saved : { storeId: 'LF-LFGT-26080001', name: '中心店01' };
   }
 
   function isSystemDefaultStore(id, name) {

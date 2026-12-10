@@ -2,10 +2,10 @@
 window.MdmEnableDisableRequestSeed = [
   {
     id: 'ED-DEMO-STORE-DISABLE',
-    entityKey: 'store:SHA00001',
+    entityKey: 'store:LF-LFST-26040001',
     kind: 'store',
     name: 'DDD',
-    entityId: 'SHA00001',
+    entityId: 'LF-LFST-26040001',
     mode: 'disable',
     reason: '演示：门店经营调整，停用待档案审核员通过',
     applicant: '运营人员',
@@ -137,7 +137,7 @@ window.MdmEnableDisableRequestSeed = [
 window.MdmEnableDisableSeed = [
   {
     "kind": "store",
-    "id": "HGH00002",
+    "id": "LF-LFGT-26080001",
     "name": "中心店01",
     "subjectName": "冷丰",
     "disabled": false,
@@ -154,7 +154,7 @@ window.MdmEnableDisableSeed = [
   },
   {
     "kind": "store",
-    "id": "HGH00001",
+    "id": "LF-LFGT-26080002",
     "name": "鲜丰水果文一西路店",
     "subjectName": "杭州鲜丰水果有限公司",
     "disabled": false,
@@ -171,7 +171,7 @@ window.MdmEnableDisableSeed = [
   },
   {
     "kind": "store",
-    "id": "BJS00001",
+    "id": "LF-HY-26040001",
     "name": "测试通知",
     "subjectName": "冷丰演示门店",
     "disabled": true,
@@ -187,7 +187,7 @@ window.MdmEnableDisableSeed = [
   },
   {
     "kind": "store",
-    "id": "TSN00001",
+    "id": "LF-LFTX-26040001",
     "name": "111",
     "subjectName": "冷丰演示门店",
     "disabled": false,
@@ -204,7 +204,7 @@ window.MdmEnableDisableSeed = [
   },
   {
     "kind": "store",
-    "id": "SHA00001",
+    "id": "LF-LFST-26040001",
     "name": "DDD",
     "subjectName": "五角场体验店",
     "disabled": false,

@@ -40,13 +40,6 @@
       });
     }
 
-    var agreeBtn = document.getElementById('setUserAgreement');
-    if (agreeBtn) {
-      agreeBtn.addEventListener('click', function () {
-        location.href = '../../SCM/contract_sign.html?scene=user';
-      });
-    }
-
     var downloadBtn = document.getElementById('setDownloadApp');
     if (downloadBtn) {
       downloadBtn.addEventListener('click', function () {

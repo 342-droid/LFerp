@@ -100,7 +100,7 @@
    */
   var DEFAULT_PAID = 2000;
   var SHORT_BALANCE = {
-    HGH00002: 800,
+    'LF-LFGT-26080001': 800,
     中心店01: 800,
     'st-001': 0,
     振宁十足: 0,

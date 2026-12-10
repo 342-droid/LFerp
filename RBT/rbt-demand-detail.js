@@ -568,7 +568,16 @@
                 return '<button type="button" class="ct-doc__tab' + (n === i ? ' is-active' : '') + '" data-rbt-read-tab="' + n + '">' + esc(row.name) + '</button>';
             }).join('') : '';
             var sheet = mask.querySelector('[data-rbt-read-paper]');
-            sheet.innerHTML = paper.seal ? sealPaper(paper.body, paper.seal) : esc(paper.body);
+            var paperApi = window.LfContract;
+            sheet.classList.add('is-laid');
+            sheet.style.whiteSpace = 'normal';
+            if (paper.seal && paperApi && typeof paperApi.renderSealedContractPaper === 'function') {
+                sheet.innerHTML = paperApi.renderSealedContractPaper(paper.body, current.code, paper.seal);
+            } else if (paperApi && typeof paperApi.renderContractPaper === 'function') {
+                sheet.innerHTML = paperApi.renderContractPaper(paper.body, current.code);
+            } else {
+                sheet.innerHTML = paper.seal ? sealPaper(paper.body, paper.seal) : esc(paper.body);
+            }
             sheet.scrollTop = 0;
             mask.querySelector('[data-rbt-read-side]').innerHTML = contractSide(item, current);
         }
@@ -600,6 +609,11 @@
         var mask = document.createElement('div');
         mask.className = 'rbt-demand-contract-mask';
         mask.setAttribute('data-rbt-demand-contract-preview', '1');
+        var paperApi = window.LfContract;
+        var laid = !!(paperApi && typeof paperApi.renderContractPaper === 'function');
+        var paperHtml = laid
+            ? paperApi.renderContractPaper(contractBody(item, contract), contract.code)
+            : esc(contractBody(item, contract));
         mask.innerHTML =
             '<div class="rbt-demand-contract" role="dialog" aria-modal="true" aria-label="合同预览">' +
             '<div class="rbt-demand-contract__head">' +
@@ -607,7 +621,7 @@
             '<div class="rbt-demand-contract__title">' + esc(contract.name) + '</div>' +
             '<div class="rbt-demand-contract__meta">' + esc(contract.code) + ' · ' + esc(resolveSignStatus(item, contract)) + '</div></div>' +
             '<button type="button" class="rbt-demand-contract__close" data-rbt-demand-contract-close aria-label="关闭">&times;</button></div>' +
-            '<pre class="rbt-demand-contract__paper">' + esc(contractBody(item, contract)) + '</pre></div>';
+            '<div class="rbt-demand-contract__paper' + (laid ? ' is-laid' : '') + '">' + paperHtml + '</div></div>';
         document.body.appendChild(mask);
         mask.addEventListener('click', function (event) {
             if (event.target === mask) closePreview();
@@ -1010,8 +1024,8 @@
     function supplementSection(item) {
         if (!item || (item.status !== '门店付款中' && item.status !== '已完成')) return '';
         var shipped = shippedCents(item);
-        var goods = plainCents(item.goodsAmount);
-        if (!item.shipments || !item.shipments.length || shipped <= goods) return '';
+        var total = plainCents(item.amount);
+        if (!item.shipments || !item.shipments.length || shipped <= total) return '';
         var voucher = item.supplementVoucher;
         var uploaded = !!(voucher && voucher.name);
         var isImage = uploaded && (String(voucher.type || '').indexOf('image/') === 0 || /^data:image\//.test(String(voucher.data || '')));
@@ -1027,7 +1041,7 @@
             '<div class="rbt-supplement__main">' +
             '<div class="rbt-supplement__head"><span>补缴凭证</span>' +
             '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : '待补缴') + '</em></div>' +
-            '<p class="rbt-supplement__gap">发货金额 ' + esc(money(plainYuan(shipped))) + '，超出商品金额 ' + esc(money(plainYuan(shipped - goods))) + '</p>' +
+            '<p class="rbt-supplement__gap">发货金额 ' + esc(money(plainYuan(shipped))) + '，超出总金额 ' + esc(money(plainYuan(shipped - total))) + '</p>' +
             meta +
             '</div>' +
             '<label class="rbt-supplement__upload">' + (uploaded ? '重新上传' : '上传凭证') +

@@ -150,6 +150,28 @@
   font-size: 14px;
 }
 
+.sa-ct-paper.is-laid { white-space: normal; }
+
+.ct-paper-title {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 2px 0 8px;
+}
+
+.ct-paper-no {
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.ct-paper-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .sa-ct-foot {
   flex-shrink: 0;
   display: flex;
