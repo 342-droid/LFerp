@@ -4842,11 +4842,21 @@
 
     var tagCard = el('div', 'order-detail-card');
     tagCard.appendChild(el('h3', 'order-detail-card__title', '订单标记'));
-    var tagRows = {
-      '渠道': detail.tags.channel,
-      '支付渠道': detail.tags.payChannel,
-      'BD': detail.tags.bd
-    };
+    var payProductLabel = document.body && document.body.getAttribute('data-order-page') === 'retail' ? '支付产品' : '支付渠道';
+    var tagRows = { '渠道': detail.tags.channel };
+    tagRows[payProductLabel] = detail.tags.payChannel;
+    tagRows['BD'] = detail.tags.bd;
+    var appSource = drawer && drawer._sourceRow;
+    var appName = appSource && appSource.getAttribute('data-app-name');
+    var payRoute = appSource && appSource.getAttribute('data-pay-route');
+    if (appName) tagRows['应用名称'] = appName;
+    if (payRoute) tagRows['通道'] = payRoute;
+    if (payRoute === '微信') {
+      tagRows['微信商户号'] = '1900008899';
+      tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
+    } else if (payRoute === '汇付') {
+      tagRows['结算方式'] = '汇付划拨';
+    }
     if (!(window.LFSupplierOrderView && window.LFSupplierOrderView.isActive())) {
       tagRows['结算状态'] = detail.tags.settleStatus;
       tagRows['分佣状态'] = detail.tags.commissionStatus;
