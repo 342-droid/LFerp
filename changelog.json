@@ -1,10 +1,29 @@
 {
-  "latestSha": "eccede71aa22b409233a146405768cc4d7c8bbce",
-  "total": 827,
+  "latestSha": "d8afbc380cf1c6727c9fc6d9cffa0947f8c97ac5",
+  "total": 828,
   "days": [
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "d8afbc3",
+          "type": "feat",
+          "text": "需求单补上超发记录，详情可看到补缴凭证",
+          "author": "342-droid",
+          "time": "14:34",
+          "pages": [],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "需求单管理: XQ00023 补了三笔已确认发货，发货金额超出商品金额，详情显示待补缴凭证"
+            },
+            {
+              "file": null,
+              "text": "门店端: 同一张需求在发货完成后，详情里也会显示补缴凭证"
+            }
+          ]
+        },
         {
           "sha": "eccede7",
           "type": "feat",
