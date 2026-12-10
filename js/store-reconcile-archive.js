@@ -11,8 +11,7 @@
   var STATUS_TEXT = {
     pending: '待处理',
     await_store: '待门店确认',
-    closed: '已关闭',
-    rejected: '已驳回'
+    closed: '已关闭'
   };
 
   /** 扣款和收入能选的处理方式不同。协商不结案；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
@@ -46,18 +45,18 @@
     return found;
   }
 
-  /** 对外只认四个状态。协商仍记在待处理里，旧的已采纳并进已关闭。 */
+  /** 对外只认三个状态。协商仍记在待处理里，旧的已采纳、已驳回并进已关闭。 */
   function statusLabel(status) {
     if (!status) return '';
     if (status === 'negotiate') return STATUS_TEXT.pending;
-    if (status === 'accepted') return STATUS_TEXT.closed;
+    if (status === 'accepted' || status === 'rejected') return STATUS_TEXT.closed;
     return STATUS_TEXT[status] || status;
   }
 
   function statusMatches(status, filter) {
     if (!filter) return true;
     if (filter === 'pending') return status === 'pending' || status === 'negotiate';
-    if (filter === 'closed') return status === 'closed' || status === 'accepted';
+    if (filter === 'closed') return status === 'closed' || status === 'accepted' || status === 'rejected';
     return status === filter;
   }
 
@@ -281,7 +280,7 @@
   }
 
   /**
-   * 异议单样例覆盖门店能看到的状态：待平台处理、待确认、待处理（协商）、已关闭、已驳回。
+   * 异议单样例覆盖门店能看到的状态：待平台处理、待确认、待处理（协商）、已关闭。
    * 都挂在扣款明细上，不额外冻结可提现。已有同号的不覆盖，避免把门店处理过的结果改回去。
    */
   function demoStatusCases() {
@@ -417,7 +416,7 @@
         billId: 'BILL-SEED-03',
         billNo: 'RC20261203091500',
         subject: '门店承担',
-        status: 'rejected',
+        status: 'closed',
         text: '这笔门店承担和合同约定的比例不一致。',
         images: img('合同比例', '约定 50%'),
         result: '已核对售后单，扣款与退款一致，异议不成立。',
@@ -546,7 +545,7 @@
         role: 'official',
         text: item.result,
         images: copyImages(item.resultImages),
-        status: item.status === 'rejected' ? 'rejected' : 'closed',
+        status: 'closed',
         reviewer: item.reviewer || '',
         at: item.reviewedAt || ''
       });
@@ -651,12 +650,12 @@
           ensureThread(item);
           changed = true;
         }
-        if (item.status === 'accepted') {
+        if (item.status === 'accepted' || item.status === 'rejected') {
           item.status = 'closed';
           changed = true;
         }
         (item.thread || []).forEach(function (msg) {
-          if (msg && msg.status === 'accepted') {
+          if (msg && (msg.status === 'accepted' || msg.status === 'rejected')) {
             msg.status = 'closed';
             changed = true;
           }
@@ -931,7 +930,7 @@
 
   /**
    * 收入异议在门店确认关闭前一直冻着。
-   * 待处理（含已发给门店沟通、还没回复的）、待门店确认都冻。门店关闭后，除「其他」外才解冻。「其他」只做图文说明，冻结继续留着。扣款异议不冻。已关闭、已驳回不冻。
+   * 待处理（含已发给门店沟通、还没回复的）、待门店确认都冻。门店关闭后，除「其他」外才解冻。「其他」只做图文说明，冻结继续留着。扣款异议不冻。已关闭不冻。
    */
   function pendingIncomeDisputeAmount() {
     var data = load();
@@ -984,15 +983,39 @@
     return amount;
   }
 
-  function adjustBalance(direction, amount, detail) {
+  /**
+   * 有资金进出才记账变。扣款补回记收入，冲掉收入记支出。
+   * 直播佣金、商城佣金的冲减归入已有的「佣金回退」，其余冲减记「异议冲减」。
+   */
+  function disputeBizType(found, method, direction) {
+    if (direction === '减少') {
+      var subject = String((found && found.subject) || '');
+      if (subject.indexOf('佣金') >= 0) return '佣金回退';
+      return '异议冲减';
+    }
+    var id = method && method.id;
+    if (id === 'refund_back') return '异议退回';
+    if (id === 'topup') return '异议补差';
+    return '异议补款';
+  }
+
+  function adjustBalance(direction, amount, found, method) {
     var wallet = global.StoreWalletDemo;
-    if (!wallet || typeof wallet.applyManualAdjust !== 'function') {
+    if (!wallet || typeof wallet.applyDisputeFund !== 'function') {
       return { ok: false, message: '钱包模块未加载，没法入账' };
     }
-    return wallet.applyManualAdjust('余额账户', direction, amount, {
-      reason: '其他',
-      reasonDetail: String(detail || '').slice(0, 100),
-      operator: '财务 / caiwu'
+    var remark = [
+      '异议单 ' + ((found && found.id) || ''),
+      '对账单 ' + ((found && found.billNo) || ''),
+      (found && found.subject) || '',
+      (method && method.label) || ''
+    ].filter(Boolean).join(' · ');
+    return wallet.applyDisputeFund(direction, amount, {
+      bizType: disputeBizType(found, method, direction),
+      bizNo: (found && found.id) || '',
+      remark: remark.slice(0, 100),
+      operator: '财务 / caiwu',
+      counterparty: '平台'
     });
   }
 
@@ -1023,7 +1046,7 @@
     if (method.credit === 'full' || method.credit === 'input') {
       var delta = Math.round((creditAmount - alreadyCredited) * 100) / 100;
       if (delta > 0.009) {
-        var pay = adjustBalance('增加', delta, method.label + ' ' + (found.billNo || '') + ' ' + (found.subject || ''));
+        var pay = adjustBalance('增加', delta, found, method);
         if (!pay || !pay.ok) return { ok: false, message: (pay && pay.message) || '入账失败' };
         found.creditedAmount = Math.round((alreadyCredited + delta) * 100) / 100;
       }
@@ -1071,7 +1094,7 @@
     if (found.status !== 'await_store') return { ok: false, message: '平台还没给出可确认的处理结果' };
     var handle = found.handle || {};
     if (handle.credit === 'writeoff' && !handle.writtenOff) {
-      var pay = adjustBalance('减少', handle.amount, '冲减收入 ' + (found.billNo || '') + ' ' + (found.subject || ''));
+      var pay = adjustBalance('减少', handle.amount, found, { id: 'writeoff', label: '冲减这笔收入' });
       if (!pay || !pay.ok) return { ok: false, message: (pay && pay.message) || '冲减失败' };
       handle.writtenOff = true;
       found.handle = handle;

@@ -39,7 +39,7 @@
   function statusHtml(status) {
     var text = (api && api.statusLabel ? api.statusLabel(status) : status) || '—';
     if (isOpenStatus(status)) return '<span class="status mdm-rc-status-pending">' + text + '</span>';
-    if (status === 'accepted' || status === 'closed') return '<span class="status active">' + text + '</span>';
+    if (status === 'accepted' || status === 'closed' || status === 'rejected') return '<span class="status active">' + text + '</span>';
     return '<span class="status inactive">' + text + '</span>';
   }
 
@@ -100,25 +100,33 @@
         '<div><span>未结案异议</span><b>' + pending + '</b></div>';
     }
     var rows = filteredBills();
+    var total = $('rcBillTotal');
+    var empty = $('rcBillEmpty');
+    var wrap = $('rcBillWrap');
+    if (total) total.textContent = '共 ' + rows.length + ' 条';
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="8">暂无已确认的对账单</td></tr>';
+      body.innerHTML = '';
+      if (wrap) wrap.hidden = true;
+      if (empty) empty.hidden = false;
       return;
     }
+    if (wrap) wrap.hidden = false;
+    if (empty) empty.hidden = true;
     body.innerHTML = rows.map(function (bill) {
       var dispute = billDisputeText(bill);
       var disputeCell = dispute === '无异议'
         ? esc(dispute)
-        : '<a href="#" data-rc-goto-cases="' + esc(bill.billNo) + '">' + esc(dispute) + '</a>';
+        : '<a class="aftersale-link" href="#" data-rc-goto-cases="' + esc(bill.billNo) + '">' + esc(dispute) + '</a>';
       return (
         '<tr>' +
           '<td>' + esc(bill.storeName) + '</td>' +
-          '<td><a href="#" data-rc-bill="' + esc(bill.id) + '">' + esc(bill.billNo) + '</a></td>' +
+          '<td><a class="aftersale-link" href="#" data-rc-bill="' + esc(bill.id) + '">' + esc(bill.billNo) + '</a></td>' +
           '<td>' + esc(bill.cutoff) + '</td>' +
           '<td>' + esc(bill.confirmedAt) + '</td>' +
           '<td>' + (bill.lineCount || 0) + '</td>' +
           '<td>' + netText(bill.net) + '</td>' +
           '<td>' + disputeCell + '</td>' +
-          '<td class="action-links"><a href="#" data-rc-bill="' + esc(bill.id) + '">查看对账单</a></td>' +
+          '<td class="aftersale-table__td--action"><a class="aftersale-link" href="#" data-rc-bill="' + esc(bill.id) + '">查看对账单</a></td>' +
         '</tr>'
       );
     }).join('');

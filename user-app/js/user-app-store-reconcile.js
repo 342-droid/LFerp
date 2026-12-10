@@ -1,6 +1,7 @@
 /**
  * 丰银宝 · 已确认提现对账
- * 已确认的对账单沿用提现页的版式，不带结算状态。
+ * 已确认的对账单沿用提现页的版式，但订单商品不再展示结算状态。
+ * 未确认的对账单仍在提现页展示待结款、已结款。
  * 异议和官方处理结果放在对账单下面。官方处理后门店还可以继续回复。
  */
 (function () {
@@ -460,14 +461,12 @@
     if (status === 'pending') return '待平台处理';
     if (status === 'await_store') return '待确认';
     if (status === 'negotiate') return '待处理';
-    if (status === 'rejected') return '已驳回';
-    if (status === 'closed' || status === 'accepted') return '已关闭';
+    if (status === 'closed' || status === 'accepted' || status === 'rejected') return '已关闭';
     return api && api.statusLabel ? api.statusLabel(status) : status;
   }
 
   function storeStatusTag(status) {
-    if (status === 'closed' || status === 'accepted') return 'is-accepted';
-    if (status === 'rejected') return 'is-rejected';
+    if (status === 'closed' || status === 'accepted' || status === 'rejected') return 'is-accepted';
     return 'is-pending';
   }
 
@@ -554,9 +553,20 @@
     );
   }
 
-  function tagBadge(tag) {
-    if (tag === '已结款') return '<em class="ua-wd-st is-posted">已结款</em>';
-    return '<em class="ua-wd-st is-due">待结款</em>';
+  /** 已确认单按项目合并展示，不再按待结款、已结款拆行。 */
+  function confirmedRows(rows) {
+    var map = {};
+    var order = [];
+    (rows || []).forEach(function (row) {
+      var id = row.key + '|' + row.kind;
+      if (!map[id]) {
+        map[id] = { key: row.key, kind: row.kind, count: 0, amount: 0 };
+        order.push(id);
+      }
+      map[id].count += row.count;
+      map[id].amount = Math.round((map[id].amount + (Number(row.amount) || 0)) * 100) / 100;
+    });
+    return order.map(function (id) { return map[id]; });
   }
 
   function statementOf(bill) {
@@ -586,12 +596,11 @@
         '</div>'
       );
     }).join('');
-    var rows = view.rows.map(function (row) {
+    var rows = confirmedRows(view.rows).map(function (row) {
       var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(row)) + '</td>' +
-          '<td>' + tagBadge(row.tag) + '</td>' +
           '<td>' + row.count + '</td>' +
           '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
           '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
@@ -629,11 +638,10 @@
         '<div class="ua-wd-ntc__entry"><button type="button" data-rc-open>查看明细</button></div>' +
         '<div class="ua-wd-ntc__table-wrap">' +
           '<table class="ua-wd-ntc__table">' +
-            '<thead><tr><th>项目</th><th>状态</th><th>笔数</th><th>收入</th><th>扣款</th><th>确认</th><th></th></tr></thead>' +
+            '<thead><tr><th>项目</th><th>笔数</th><th>收入</th><th>扣款</th><th>确认</th><th></th></tr></thead>' +
             '<tbody>' + rows +
               '<tr class="is-total">' +
                 '<td>本次确认</td>' +
-                '<td></td>' +
                 '<td>' + view.confirmCount + '</td>' +
                 '<td>' + moneyDoc(view.confirmIncome) + '</td>' +
                 '<td>' + (view.confirmDeduct ? moneyDoc(view.confirmDeduct) : '—') + '</td>' +
@@ -811,12 +819,11 @@
   function renderLineRow(bill, line) {
     var dispute = caseForLine(bill, line);
     var flag = dispute ? '<em class="ua-wd-rc-line__flag">有异议</em>' : '';
-    var badge = tagBadge(api && api.settleTagOf ? api.settleTagOf(line) : '待结款');
     return (
       '<button type="button" class="ua-wd-rc-line" data-rc-line="' + esc(line.id) + '">' +
         '<span class="ua-wd-rc-line__main">' +
           '<span class="ua-wd-rc-line__title">' + esc(line.title) + '</span>' +
-          '<span class="ua-wd-rc-line__meta">' + badge + flag + esc(line.time) + '</span>' +
+          '<span class="ua-wd-rc-line__meta">' + flag + esc(line.time) + '</span>' +
         '</span>' +
         signed(line.kind, line.amount) +
       '</button>'
@@ -862,9 +869,7 @@
       if (row.id === lineId) line = row;
     });
     if (!line) return '<p class="ua-rc-empty">找不到这一笔</p>';
-    var tag = api && api.settleTagOf ? api.settleTagOf(line) : '待结款';
     var rows = [
-      ['状态', tagBadge(tag)],
       [line.kind === 'penalty' ? ((line.subject === '佣金回退' || line.subject === '门店承担') ? '售后单' : '处罚单') : (line.kind === 'pos' ? '小票' : '订单'), esc(line.billNo || line.orderNo)]
     ];
     if (line.channel) rows.push(['渠道', esc(line.channel)]);
@@ -885,9 +890,7 @@
           signed(line.kind, line.amount) +
         '</div>' +
         body +
-        '<p class="ua-wd-rc__lead">' + (tag === '已结款'
-          ? '这笔已经结款，计入本次确认金额。'
-          : '生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。') + '</p>' +
+        '<p class="ua-wd-rc__lead">计入本次确认金额。</p>' +
         extra +
       '</article>'
     );

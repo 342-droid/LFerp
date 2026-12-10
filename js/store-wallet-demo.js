@@ -601,6 +601,7 @@
             save(parsed);
           }
           if (ensureSettleTags(parsed)) save(parsed);
+          if (migrateDisputeLedgers(parsed)) save(parsed);
           return Object.assign({}, DEFAULT, parsed);
         }
       }
@@ -1373,6 +1374,120 @@
     return applyNonGoodsBalanceExpense(type, amount, meta);
   }
 
+  var disputeLedgerSeq = 0;
+
+  /**
+   * 对账异议里真正有资金进出的处理，记余额账户账变。
+   * 不走手动调账，所以账变方向是收入或支出，不是划拨。
+   * direction: 增加 | 减少
+   * meta.bizType: 异议补款 / 异议退回 / 异议补差 / 佣金回退 / 异议冲减
+   * meta.bizNo: 异议单号
+   * meta.counterparty: 资金来源或去向，默认平台
+   */
+  function applyDisputeFund(direction, amount, meta) {
+    var dir = String(direction || '').trim();
+    var amt = round2(amount);
+    var d = load();
+    meta = meta || {};
+    var bizType = String(meta.bizType || '').trim();
+    if (dir !== '增加' && dir !== '减少') {
+      return { ok: false, message: '请选择资金方向', snapshot: snapshot(d) };
+    }
+    if (!(amt > 0)) {
+      return { ok: false, message: '金额无效', snapshot: snapshot(d) };
+    }
+    if (!bizType) {
+      return { ok: false, message: '缺少账变类型', snapshot: snapshot(d) };
+    }
+    var rawW = round2(Math.max(0, Number(d.withdrawable || 0)));
+    var rawG = round2(Math.max(0, Number(d.goodsQuota || 0)));
+    var rawP = round2(Math.max(0, Number(d.pending || 0)));
+    var rawTotal = round2(rawW + rawG + rawP);
+    if (dir === '减少') {
+      if (amt > rawTotal + 0.001) {
+        return {
+          ok: false,
+          message: '冲减金额不能超过余额账户账面余额（当前¥' + rawTotal.toFixed(2) + '）',
+          snapshot: snapshot(d)
+        };
+      }
+      var left = amt;
+      var takeW = Math.min(rawW, left);
+      d.withdrawable = round2(rawW - takeW);
+      left = round2(left - takeW);
+      if (left > 0) {
+        var takeG = Math.min(rawG, left);
+        d.goodsQuota = round2(rawG - takeG);
+        left = round2(left - takeG);
+      }
+      if (left > 0) d.pending = round2(rawP - left);
+      d.frozenWithdrawable = round2(
+        Math.min(Number(d.frozenWithdrawable || 0), Math.max(0, Number(d.withdrawable || 0)))
+      );
+      d.frozenGoodsQuota = round2(
+        Math.min(Number(d.frozenGoodsQuota || 0), Math.max(0, Number(d.goodsQuota || 0)))
+      );
+      d.frozenPending = round2(
+        Math.min(Number(d.frozenPending || 0), Math.max(0, Number(d.pending || 0)))
+      );
+    } else {
+      d.withdrawable = round2(Number(d.withdrawable || 0) + amt);
+    }
+    if (!Array.isArray(d.ledgers)) d.ledgers = [];
+    var party = String(meta.counterparty || '').trim() || '平台';
+    disputeLedgerSeq += 1;
+    var stamp = Date.now().toString().slice(-10) + disputeLedgerSeq;
+    var ledgerId = 'YYF' + stamp;
+    d.ledgers.unshift({
+      id: ledgerId,
+      time: formatNow(),
+      type: bizType,
+      dir: dir === '增加' ? 'in' : 'out',
+      amount: amt,
+      account: dir === '增加' ? '余额账户' : party,
+      bizNo: meta.bizNo || 'YY-' + stamp,
+      channelNo: 'YY-' + stamp,
+      payMethod: dir === '增加' ? party : '余额账户',
+      operator: String(meta.operator || '').trim() || '财务 / caiwu',
+      remark: String(meta.remark || '').trim().slice(0, 100)
+    });
+    save(d);
+    return { ok: true, snapshot: snapshot(d), amount: amt, id: ledgerId };
+  }
+
+  /** 早期异议入账记成了「其他」划拨，打开钱包时改成对应的收入或支出类型。 */
+  function migrateDisputeLedgers(d) {
+    if (!d || !Array.isArray(d.ledgers)) return false;
+    var changed = false;
+    d.ledgers.forEach(function (row) {
+      if (!row || !row.manualAdjust) return;
+      var type = String(row.type || '');
+      if (type.indexOf('其他(') !== 0 || type.charAt(type.length - 1) !== ')') return;
+      var inner = type.slice(3, -1);
+      var biz = '';
+      if (inner.indexOf('手动补款') === 0) biz = '异议补款';
+      else if (inner.indexOf('资金原路退回') === 0) biz = '异议退回';
+      else if (inner.indexOf('手动补差') === 0) biz = '异议补差';
+      else if (inner.indexOf('冲减收入') === 0) biz = inner.indexOf('佣金') >= 0 ? '佣金回退' : '异议冲减';
+      if (!biz) return;
+      row.type = biz;
+      row.manualAdjust = false;
+      if (!row.remark) row.remark = '异议处理 · ' + inner;
+      if (row.dir === 'out') {
+        row.account = '平台';
+        row.payMethod = '余额账户';
+      } else {
+        row.dir = 'in';
+        row.account = '余额账户';
+        row.payMethod = '平台';
+      }
+      if (!row.operator) row.operator = '财务 / caiwu';
+      changed = true;
+    });
+    return changed;
+  }
+
+
   /**
    * 运营手动调账：金额为平台基本户与所选门店账户之间划拨
    * 增加：平台基本户 → 所选账户入账；减少：所选账户出账 → 平台基本户
@@ -1551,6 +1666,7 @@
     setDisputeFrozen: setDisputeFrozen,
     setBillFrozen: setBillFrozen,
     applyManualAdjust: applyManualAdjust,
+    applyDisputeFund: applyDisputeFund,
     applyRecharge: applyRecharge,
     rechargeDailyRemain: rechargeDailyRemain,
     money: money,
