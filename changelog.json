@@ -1,10 +1,70 @@
 {
-  "latestSha": "d8afbc380cf1c6727c9fc6d9cffa0947f8c97ac5",
-  "total": 828,
+  "latestSha": "711e86021950557be07e064ed031cb079c5c3d95",
+  "total": 829,
   "days": [
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "711e860",
+          "type": "feat",
+          "text": "补缴凭证改为发货金额大于需求单总金额才显示",
+          "author": "342-droid",
+          "time": "15:17",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "补缴凭证改为发货金额大于总金额才显示，超出说明改为超出总金额；XQ00023 发货金额调到大于总金额，详情仍能看到待补缴"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求详情里的补缴凭证同样改为发货金额大于总金额才显示"
+            }
+          ]
+        },
         {
           "sha": "d8afbc3",
           "type": "feat",
