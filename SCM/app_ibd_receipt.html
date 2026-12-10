@@ -2545,6 +2545,9 @@
         }
 
         function getScanContainerBackAction() {
+            if (window.receiptEntryFromBoard) {
+                return "window.location.href='app_task_board.html?drill=inbound'";
+            }
             if (window.currentReceiptType === '采购入库' && window.currentSupplier) {
                 return 'showSupplierSelectPage()';
             }
@@ -4047,6 +4050,14 @@
         });
 
         updateTypeButtonCounts();
+
+        (function openReceiptFromBoard() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('entry') !== 'receipt' || params.get('from') !== 'board') return;
+            window.receiptEntryFromBoard = true;
+            window.currentReceiptType = params.get('type') || '';
+            showScanContainerPage(window.currentReceiptType, params.get('no') || '');
+        })();
     </script>
 </body>
 </html>
