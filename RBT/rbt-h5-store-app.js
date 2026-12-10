@@ -859,9 +859,10 @@
         var voucher = item && item.supplementVoucher;
         var shipFinished = item && (item.status === '门店付款中' || item.status === '已完成');
         var supplement = over && shipFinished
-            ? '<div class="rbt-demand-ship rbt-demand-ship--extra"><strong>补缴凭证</strong><p>' +
-                esc(voucher && voucher.name ? voucher.name : '待补缴') +
-                '</p><label class="rbt-demand-ship__upload">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></div>'
+            ? '<div class="rbt-demand-ship rbt-demand-ship--extra"><strong>补缴凭证</strong>' +
+                '<p>发货金额 ' + esc(yuanText(money(shipped))) + '，超出总金额 ' + esc(yuanText(money(shipped - total))) + '</p>' +
+                '<p>' + esc(voucher && voucher.name ? voucher.name : '待补缴') + '</p>' +
+                '<label class="rbt-demand-ship__upload">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></div>'
             : '';
         return '<section class="rbt-demand-sheet' + (detailFocusShip ? ' is-focus' : '') + '" id="rbtDemandShip"><h3>发货信息</h3>' +
             body + supplement + '</section>';
@@ -2074,9 +2075,10 @@
         var voucher = item.supplementVoucher;
         var shipFinished = item.status === '门店付款中' || item.status === '已完成';
         var supplement = over && shipFinished
-            ? '<section class="rbt-h5-card"><h2>补缴凭证</h2><p>' +
-                (voucher && voucher.name ? esc(voucher.name) : '待补缴') +
-                '</p><label class="rbt-h5-action" style="display:inline-block;">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></section>'
+            ? '<section class="rbt-h5-card"><h2>补缴凭证</h2>' +
+                '<p>发货金额 ' + esc(yuanText(money(shipped))) + '，超出总金额 ' + esc(yuanText(money(shipped - total))) + '</p>' +
+                '<p>' + (voucher && voucher.name ? esc(voucher.name) : '待补缴') + '</p>' +
+                '<label class="rbt-h5-action" style="display:inline-block;">上传凭证<input type="file" accept="image/*,.pdf" data-store-supplement hidden></label></section>'
             : '';
         var list = rows.length
             ? rows.map(function (row) {
