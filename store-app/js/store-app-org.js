@@ -56,6 +56,33 @@
     return !isSupplier(org);
   }
 
+  function storeDisplay(org) {
+    var meta = { id: org.storeId || org.id, name: org.name };
+    var session = global.SaLivePromoSession;
+    if (org.id === 'store-lengfeng' && session && typeof session.identity === 'function') {
+      var identity = session.identity();
+      if (identity) {
+        meta.id = identity.storeId || meta.id;
+        meta.name = identity.storeName || meta.name;
+      }
+    }
+    var disabled = false;
+    if (org.id === 'store-lengfeng' && session && typeof session.isCurrentStoreDisabled === 'function') {
+      disabled = !!session.isCurrentStoreDisabled();
+    } else if (global.MdmArchiveEnableDisable && typeof global.MdmArchiveEnableDisable.isStoreDisabledByMeta === 'function') {
+      disabled = !!global.MdmArchiveEnableDisable.isStoreDisabledByMeta(meta);
+    }
+    return { name: meta.name, disabled: disabled };
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function ensureStoreModeOrRedirect(homeHref) {
     if (isSupplier()) {
       location.replace(homeHref || 'home.html');
@@ -95,20 +122,25 @@
 
     var ul = sheet.querySelector('.fyb-org-sheet__list');
     list().forEach(function (org) {
+      var store = org.role === 'store' ? storeDisplay(org) : null;
+      var displayName = store ? store.name : org.name;
       var li = document.createElement('li');
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'fyb-org-item' + (org.id === cur.id ? ' is-active' : '');
       btn.setAttribute('role', 'option');
       btn.setAttribute('aria-selected', org.id === cur.id ? 'true' : 'false');
+      btn.setAttribute('aria-label', displayName + (store && store.disabled ? '，停用' : ''));
       btn.innerHTML =
         '<span class="fyb-org-item__avatar">' +
-        (org.short || org.name.slice(0, 1)) +
+        escapeHtml(org.short || displayName.slice(0, 1)) +
         '</span>' +
         '<span class="fyb-org-item__main">' +
-        '<strong>' +
-        org.name +
+        '<span class="fyb-org-item__name"><strong>' +
+        escapeHtml(displayName) +
         '</strong>' +
+        (store && store.disabled ? '<span class="sa-store-disabled-tag fyb-org-item__disabled-tag">停用</span>' : '') +
+        '</span>' +
         '<em>' +
         (org.role === 'supplier' ? '供应商' : '门店') +
         '</em>' +
