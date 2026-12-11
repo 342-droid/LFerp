@@ -614,8 +614,21 @@
         return !blank(value) && isFinite(Number(value)) ? Number(value).toFixed(2) : '—';
     }
 
+    /* 冷丰结算系数 = 1 + 门店结算系数 − 贸易商结算系数。只展示，不单独入库。 */
+    function lengfengCoeff(storeRate, traderRate) {
+        if (!validDecimal(storeRate) || !validDecimal(traderRate)) return '';
+        var storePts = Math.round(Number(storeRate) * 100);
+        var traderPts = Math.round(Number(traderRate) * 100);
+        return ((100 + storePts - traderPts) / 100).toFixed(2);
+    }
+
+    function lengfengRate(form) {
+        return lengfengCoeff(form && form.storeRate, form && form.traderRate);
+    }
+
     function ratePairText(pair) {
-        return '门店' + ratePart(pair && pair.store) + ' / 贸易商' + ratePart(pair && pair.trader) + ' / 服务商' + ratePart(pair && pair.provider);
+        var lengfeng = lengfengCoeff(pair && pair.store, pair && pair.trader);
+        return '门店' + ratePart(pair && pair.store) + ' / 贸易商' + ratePart(pair && pair.trader) + ' / 冷丰' + (lengfeng || '—') + ' / 服务商' + ratePart(pair && pair.provider);
     }
 
     function channelRatioText(row) {
@@ -754,7 +767,7 @@
                 { dataIndex: 'enabled', title: '状态', width: 100 },
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 110, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 120, formatter: function (row) { return show(row.repayMethod); } },
-                { dataIndex: 'periodRates', title: '结算系数', minWidth: 360, align: 'left', showOverflowTooltip: true, formatter: rateText },
+                { dataIndex: 'periodRates', title: '结算系数', minWidth: 460, align: 'left', showOverflowTooltip: true, formatter: rateText },
                 { dataIndex: 'settleRatios', title: '渠道结算比例', minWidth: 280, align: 'left', showOverflowTooltip: true, formatter: channelRatioText },
                 { dataIndex: 'amountRange', title: '货款区间', minWidth: 220, formatter: amountText },
                 { dataIndex: 'packages', title: '适用商品包', minWidth: 200, align: 'left', showOverflowTooltip: true, formatter: packageText },
@@ -1498,6 +1511,7 @@
                 calcResult: calcResult,
                 toggleEnabled: toggleEnabled,
                 beforeSubmit: beforeSubmit,
+                lengfengRate: lengfengRate,
                 ratePreview: ratePreview,
                 tipParts: tipParts,
                 addInstallment: addInstallment,
