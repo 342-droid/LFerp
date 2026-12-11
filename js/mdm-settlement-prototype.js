@@ -1830,6 +1830,38 @@
         document.title='冷丰结算 - '+names[state.view];
         app.innerHTML=state.view==='policy'&&state.policyMode?renderPolicyForm():state.detail?renderDetail():({summary:renderSummary,policy:renderPolicy,ledger:renderLedger,supplier:renderSupplier,carrier:renderCarrier,commission:renderCommission,compensation:renderCompensation,clawback:renderClawback}[state.view])();
     }
+    function remitOperateAmount(row) {
+        var pending = Number(row.pending);
+        if (isFinite(pending) && pending > 0) return pending.toFixed(2);
+        return row.remit || '0.00';
+    }
+    function applyRemit(id) {
+        [summaryDay, summaryMonth].forEach(function (list) {
+            var found = list.filter(function (x) { return summaryKey(x) === id; })[0];
+            if (!found || found.remitStatus === '不汇出' || found.remitStatus === '已汇款') return;
+            found.remitStatus = '已汇款';
+            found.settled = found.remit || found.settled;
+            found.pending = '0.00';
+        });
+    }
+    function openRemitConfirm(id) {
+        var found = summarySource().filter(function (x) { return summaryKey(x) === id; })[0];
+        if (!found || found.remitStatus === '不汇出' || found.remitStatus === '已汇款') return;
+        var amount = remitOperateAmount(found);
+        var lines = '';
+        if (found.remitStatus === '部分汇款') {
+            lines += policyField('应汇金额', cash(found.remit || '0.00'));
+            lines += policyField('已结款', cash(found.settled || '0.00'));
+        }
+        lines += policyField('本次汇款', '<b>' + cash(amount) + '</b>');
+        lines += policyField('收款对象', h(found.type || '—') + ' · ' + h(found.payee || '—'));
+        lines += policyField('收款方ID', h(found.id || '—'));
+        lines += policyField('开户名', dash(found.bankName));
+        lines += policyField('开户行', dash(found.bank));
+        lines += policyField('银行卡号', dash(found.card));
+        lines += policyField('应用 / 周期', dash(found.app) + ' · ' + h(found.period || '—') + ' · ' + h(found.remitStatus));
+        openModal('确认汇款', '<div class="settle-policy-form">' + lines + '</div>' + note('确认后记为已汇款，待处理清零。系统不发起付款。'), false, button('取消', 'close') + button('确认汇款', 'confirm-remit-ok', id, 'primary'));
+    }
     function openModal(title,body,wide,footer) {
         overlay.innerHTML='<div class="settle-overlay" data-overlay="1"><div class="settle-dialog'+(wide?' wide':'')+'" role="dialog" aria-modal="true"><div class="settle-dialog-head"><strong>'+h(title)+'</strong>'+button('✕','close')+'</div><div class="settle-dialog-body">'+body+'</div><div class="settle-dialog-foot">'+(footer||button('关闭','close','',''))+'</div></div></div>';
     }
@@ -2073,17 +2105,7 @@
             openModal('保存'+bizName+'结算规则','确认保存'+bizName+'订单的平台结算起算和周期？<br><br><span class="muted">已生成的清分不变。跟随'+bizName+'平台默认的供应商，新清分按这一套。</span>',false,button('取消','close','','')+button('确认保存','confirm-save-biz','','primary'));
             return;
         }
-        if(act==='confirm-remit'){
-            [summaryDay,summaryMonth].forEach(function(list){
-                var found=list.filter(function(x){return summaryKey(x)===id;})[0];
-                if(!found||found.remitStatus==='不汇出'||found.remitStatus==='已汇款')return;
-                found.remitStatus='已汇款';
-                found.settled=found.remit||found.settled;
-                found.pending='0.00';
-            });
-            render();
-            return;
-        }
+        if(act==='confirm-remit'){openRemitConfirm(id);return;}
         if(act==='export-summary'){exportSummary();return;}
         if(act==='manual'){var x=compensations.find(function(r){return r.id===id;});if(!x){openModal('人工结款',note('未找到补偿结款单：'+h(id)));return;}openModal('人工结款','<div class="settle-policy-form">'+policyField('结款金额','<b>'+cash(x.amount)+'</b> <small>（默认清分待结算金额，不支持修改）</small>')+policyField('上传凭证','<input type="file" accept=".jpg,.jpeg,.png" multiple aria-label="上传凭证"><small>支持 JPG/JPEG/PNG，最多 3 张，单张 ≤ 10MB</small>')+policyField('备注','<textarea class="settle-input settle-textarea" id="compensation-manual-remark" maxlength="100" placeholder="选填，≤100 字"></textarea>')+'</div>',false,button('取消','close')+button('确定','confirm-compensation-manual',id,'primary'));return;}
         if(act==='retry'){openModal('重新执行','确认对单据 '+h(id)+' 重新执行？将重新校验供应商进件/账户，通过后即可加入结款单。',false,button('取消','close')+button('确认','confirm-supplier-retry',id,'primary'));return;}
@@ -2119,6 +2141,7 @@
         }
         if(act==='binding-search'){return;}
         if(act==='save-binding'){var row=policies.find(function(x){return x.id===state.bindingPolicy;});if(row)row.stores=state.bindingMode==='全部门店'?'全部门店':String(state.bindingSelected.length);overlay.innerHTML='';render();return;}
+        if(act==='confirm-remit-ok'){applyRemit(id);overlay.innerHTML='';render();return;}
         if(act==='confirm-toggle'){var target=policies.find(function(x){return x.id===id;});if(target)target.status=target.status==='已启用'?'已停用':'已启用';overlay.innerHTML='';render();return;}
         if(act==='confirm-terminate'){var stop=policies.find(function(x){return x.id===id;});if(stop)stop.status='已终止';overlay.innerHTML='';render();return;}
         if(act==='confirm-delete'){var index=policies.findIndex(function(x){return x.id===id;});if(index>=0&&policies[index].status==='草稿')policies.splice(index,1);overlay.innerHTML='';render();return;}

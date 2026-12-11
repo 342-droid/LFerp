@@ -228,7 +228,7 @@
                         group: scene.group,
                         name: scene.name,
                         entry: scene.entry,
-                        fieldCount: tpl.placements.length
+                        fieldCount: (S.placementsFor ? S.placementsFor(scene.id, 'create') : (tpl.placements || [])).length
                     };
                 });
                 return Promise.resolve(paginate(rows, params));

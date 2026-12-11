@@ -200,6 +200,30 @@
 .as-canvas-group.is-on {
   border-color: #ff7019;
 }
+.as-link-tag {
+  flex: none;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #fff4ea;
+  color: #e36313;
+  font-size: 12px;
+  line-height: 22px;
+}
+.as-canvas-group.is-link .as-canvas-group__hd {
+  background: #fffaf6;
+}
+.as-canvas-field.is-locked {
+  cursor: default;
+}
+.as-link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.as-link-list .erp-btn {
+  height: 32px;
+}
 .as-canvas-group.is-over {
   border-color: #ff7019;
   background: #fff7f0;
