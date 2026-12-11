@@ -9033,6 +9033,66 @@
     "status": "diff",
     "date": "2026-12-01"
   },
+  "7e6fe74|store-app/h5/biz-supplier-home.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/contracts.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/home.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/more.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-aftersale-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-aftersale-logistics.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-aftersale.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-settle-bill-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-settle-ledger-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "7e6fe74|store-app/h5/supplier-settle.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
   "7f18e95|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",

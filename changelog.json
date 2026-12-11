@@ -1,10 +1,80 @@
 {
-  "latestSha": "0ee48bbebe2c723d5998c037e699c6d2ca4c1de5",
-  "total": 842,
+  "latestSha": "7e6fe743071a735ccb113b5289f8f8abce0f48e8",
+  "total": 843,
   "days": [
     {
       "date": "2026-12-11",
       "items": [
+        {
+          "sha": "7e6fe74",
+          "type": "other",
+          "text": "丰银宝切换组织列表展示门店停用标签",
+          "author": "u ｌ",
+          "time": "14:37",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "module": "",
+              "title": "数据中心 · 供应商"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-logistics.html",
+              "module": "",
+              "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale.html",
+              "module": "",
+              "title": "售后管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-orders.html",
+              "module": "",
+              "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-bill-detail.html",
+              "module": "",
+              "title": "结款详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "module": "",
+              "title": "清分明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            }
+          ],
+          "global": true
+        },
         {
           "sha": "0ee48bb",
           "type": "other",
