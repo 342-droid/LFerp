@@ -298,13 +298,26 @@
   gap: 2px;
 }
 
+.fyb-org-item__name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+
 .fyb-org-item__main strong {
+  min-width: 0;
   font-size: 15px;
   color: #1a1a1a;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fyb-org-item__disabled-tag {
+  flex-shrink: 0;
+  margin-left: 0;
 }
 
 .fyb-org-item__main em {
