@@ -1,6 +1,6 @@
 {
   "latestSha": "0ee48bbebe2c723d5998c037e699c6d2ca4c1de5",
-  "total": 841,
+  "total": 842,
   "days": [
     {
       "date": "2026-12-11",
@@ -12,6 +12,95 @@
           "author": "u ｌ",
           "time": "15:08",
           "pages": []
+        },
+        {
+          "sha": "45ca55c",
+          "type": "feat",
+          "text": "产品配置展示冷丰结算系数，需求单去掉已驳回",
+          "author": "342-droid",
+          "time": "15:02",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "新增、编辑和测算在服务商结算系数前展示置灰的冷丰结算系数；详情和列表的结算系数带上冷丰"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "状态筛选取消「已驳回」，原先已驳回的需求单改为已作废"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求状态不再使用「已驳回」，旧数据按已作废处理"
+            }
+          ]
         },
         {
           "sha": "44dd1a3",

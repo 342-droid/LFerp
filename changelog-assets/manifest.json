@@ -5621,6 +5621,75 @@
     "status": "diff",
     "date": "2026-12-11"
   },
+  "45ca55c|MDM/mdm_audit_rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_admit_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_contract_sign.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_daily_fulfill.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_demand.html": {
+    "before": "changelog-assets/45ca55c/RBT__rbt_demand.html.before.jpg",
+    "after": "changelog-assets/45ca55c/RBT__rbt_demand.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_installment.html": {
+    "before": "changelog-assets/45ca55c/RBT__rbt_installment.html.before.jpg",
+    "after": "changelog-assets/45ca55c/RBT__rbt_installment.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_product_package.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "45ca55c|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
   "486807c|MDM/mdm_settle_purchase_invoice.html": {
     "before": "changelog-assets/486807c/MDM__mdm_settle_purchase_invoice.html.before.jpg",
     "after": "changelog-assets/486807c/MDM__mdm_settle_purchase_invoice.html.after.jpg",
