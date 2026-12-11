@@ -652,6 +652,66 @@
     "status": "diff",
     "date": "2026-12-04"
   },
+  "188aceb|store-app/h5/biz-supplier-home.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/contracts.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/home.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/more.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-aftersale-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-aftersale-logistics.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-aftersale.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-settle-bill-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-settle-ledger-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "188aceb|store-app/h5/supplier-settle.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
   "1cd3723|MDM/mdm_archive_carrier.html": {
     "regions": 0,
     "status": "diff",
@@ -4328,6 +4388,11 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-04"
+  },
+  "398b123|MDM/mdm_erp_operating_report.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
   },
   "3d8b377|MDM/mdm_archive_carrier.html": {
     "regions": 0,
@@ -9787,6 +9852,13 @@
     "status": "diff",
     "date": "2026-12-07"
   },
+  "894aab8|MDM/mdm_erp_operating_report.html": {
+    "before": "changelog-assets/894aab8/MDM__mdm_erp_operating_report.html.before.jpg",
+    "after": "changelog-assets/894aab8/MDM__mdm_erp_operating_report.html.after.jpg",
+    "regions": 41,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
   "8af80c7|SCM/omni_inventory.html": {
     "before": "changelog-assets/8af80c7/SCM__omni_inventory.html.before.jpg",
     "after": "changelog-assets/8af80c7/SCM__omni_inventory.html.after.jpg",
@@ -11389,6 +11461,78 @@
     "regions": 6,
     "status": "diff",
     "date": "2026-12-09"
+  },
+  "dea3c0d|MDM/mdm_settle_purchase_invoice.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/contracts.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/home.html": {
+    "before": "changelog-assets/dea3c0d/store-app__h5__home.html.before.jpg",
+    "after": "changelog-assets/dea3c0d/store-app__h5__home.html.after.jpg",
+    "regions": 15,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/invoice-apply.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/invoice-manage.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/invoice-profile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/live-promo.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/more.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|user-app/h5/order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|user-app/h5/product-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|user-app/h5/restock.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
   },
   "df7f2b3|MDM/mdm_member_c.html": {
     "regions": 0,
