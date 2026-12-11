@@ -1042,7 +1042,7 @@
         body.appendChild(basicTitle);
         var subjectSceneForTip = { '门店': 'subject.store', '供应商': 'subject.supplier', '仓库': 'subject.warehouse', '贸易商': 'subject.trader', '服务商': 'subject.provider' }[kind];
         if (subjectSceneForTip && window.LfArchiveSchema && typeof window.LfArchiveSchema.syncSurface === 'function') {
-            window.LfArchiveSchema.syncSurface(body, subjectSceneForTip, { mode: 'detail', step: 0 });
+            window.LfArchiveSchema.syncSurface(body, subjectSceneForTip, { mode: 'detail', step: 0, subjectEdit: true });
         } else if (hasMaterials) {
             var caution = subjectDrawerNode('div', 'mdm-biz-tip');
             caution.setAttribute('role', 'note');
