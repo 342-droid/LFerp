@@ -1,10 +1,78 @@
 {
-  "latestSha": "df7f2b36c173f5317581af81a7c501bca6a7a6ea",
-  "total": 835,
+  "latestSha": "32c64ff978d73bcd84a640ad8d55ceedca2db294",
+  "total": 838,
   "days": [
     {
       "date": "2026-12-11",
       "items": [
+        {
+          "sha": "32c64ff",
+          "type": "other",
+          "text": "更新 ERP 经营报告原型并修复空白页",
+          "author": "u ｌ",
+          "time": "10:52",
+          "pages": [
+            {
+              "file": "MDM/mdm_erp_operating_report.html",
+              "module": "",
+              "title": "经营报告 · 冷丰 ERP"
+            }
+          ]
+        },
+        {
+          "sha": "0741fa7",
+          "type": "other",
+          "text": "仓库 App 工作台补齐停用展示与验收开关",
+          "author": "u ｌ",
+          "time": "10:39",
+          "pages": [
+            {
+              "file": "SCM/app_list.html",
+              "module": "冷丰WMS",
+              "title": "移动端工作台"
+            }
+          ]
+        },
+        {
+          "sha": "779b89f",
+          "type": "fix",
+          "text": "合同接入保持原配置，订单详情不再展示商户号",
+          "author": "sisi",
+          "time": "09:13",
+          "pages": [
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "去掉育峻贸易收款，仍只保留原来的一套法大大接入"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "育峻贸易订单详情只保留结算方式，不再展示具体微信商户号"
+            }
+          ]
+        },
         {
           "sha": "df7f2b3",
           "type": "feat",
