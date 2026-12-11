@@ -800,6 +800,17 @@
   color: #fff;
 }
 
+.ua-pd-footer__btn--blocked {
+  margin-left: 4px;
+  background: #f2f2f2;
+  color: #b0b0b0;
+  cursor: not-allowed;
+}
+
+.ua-pd-footer__btn--blocked:disabled {
+  opacity: 1;
+}
+
 .ua-pd-sheet {
   position: absolute;
   inset: 0;

@@ -79,7 +79,30 @@
     );
   }
 
+  function applyPurchaseBlockedFooter() {
+    if (!purchaseBlocked()) return;
+    var cartLink = document.getElementById('productDetailCartLink');
+    if (cartLink) cartLink.remove();
+    var addBtn = document.getElementById('productDetailAddCart');
+    var buyBtn = document.getElementById('productDetailBuyNow');
+    if (addBtn) addBtn.hidden = true;
+    if (buyBtn) buyBtn.hidden = true;
+    if (document.getElementById('productDetailPurchaseBlocked')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'productDetailPurchaseBlocked';
+    btn.className = 'ua-pd-footer__btn ua-pd-footer__btn--blocked';
+    btn.disabled = true;
+    btn.textContent = '暂不可进货';
+    var footer = document.querySelector('.ua-pd-footer');
+    if (footer) footer.appendChild(btn);
+  }
+
   function applyDetailSaleableState() {
+    if (purchaseBlocked()) {
+      applyPurchaseBlockedFooter();
+      return;
+    }
     var unsaleable = !isProductSaleable(state.product);
     var page = document.getElementById('productDetailShell');
     if (page) page.classList.toggle('is-unsaleable', unsaleable);
@@ -135,6 +158,25 @@
     return total;
   }
 
+  function purchaseBlocked() {
+    if (getParams().get('purchaseBlocked') === '1') return true;
+    if (!isStoreAppPort()) return false;
+    try {
+      var pause = JSON.parse(localStorage.getItem('sa_store_pause_demo_v1') || 'null');
+      return !!(pause && pause.paused);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function denyPurchase() {
+    if (!purchaseBlocked()) return false;
+    var msg = '本门店已停用，不可加购、购买和下单';
+    if (saleApi() && saleApi().showToast) saleApi().showToast(msg);
+    else window.alert(msg);
+    return true;
+  }
+
   function isStoreAppPort() {
     if (window.LfAppShell && typeof window.LfAppShell.isStoreApp === 'function') {
       return window.LfAppShell.isStoreApp();
@@ -155,6 +197,7 @@
   function restockHref(extra) {
     var q = [];
     if (isStoreAppPort()) q.push('from=store-app');
+    if (purchaseBlocked()) q.push('purchaseBlocked=1');
     if (extra) q.push(extra.replace(/^\?/, ''));
     return 'restock.html' + (q.length ? '?' + q.join('&') : '');
   }
@@ -165,6 +208,7 @@
     if (p.get('from')) q += '&from=' + encodeURIComponent(p.get('from'));
     if (p.get('tab')) q += '&tab=' + encodeURIComponent(p.get('tab'));
     if (isStoreAppPort()) q += '&port=store-app';
+    if (purchaseBlocked()) q += '&purchaseBlocked=1';
     return 'product-detail.html?' + q;
   }
 
@@ -183,7 +227,8 @@
     var homeLink = document.getElementById('productDetailHomeLink');
     if (homeLink) homeLink.setAttribute('href', backHref);
     var cartLink = document.getElementById('productDetailCartLink');
-    if (cartLink) cartLink.setAttribute('href', restockHref('tab=cart'));
+    if (cartLink && purchaseBlocked()) cartLink.remove();
+    else if (cartLink) cartLink.setAttribute('href', restockHref('tab=cart'));
   }
 
   function renderPage() {
@@ -476,6 +521,7 @@
   }
 
   function addMultipleToCart(goCheckout) {
+    if (denyPurchase()) return;
     var p = state.product;
     var selected = calcSelectedSpecs();
     if (!selected.length) {
@@ -648,6 +694,7 @@
 
     document.getElementById('productDetailSpecConfirm') &&
       document.getElementById('productDetailSpecConfirm').addEventListener('click', function () {
+        if (denyPurchase()) return;
         if (this.disabled) return;
         var intent = state.sheetIntent;
         closeSheet('spec');
@@ -658,6 +705,7 @@
 
     document.getElementById('productDetailAddCart') &&
       document.getElementById('productDetailAddCart').addEventListener('click', function () {
+        if (denyPurchase()) return;
         if (!isProductSaleable(state.product)) {
           if (saleApi() && saleApi().showToast) saleApi().showToast(unsaleableLabel());
           return;
@@ -667,6 +715,7 @@
 
     document.getElementById('productDetailBuyNow') &&
       document.getElementById('productDetailBuyNow').addEventListener('click', function () {
+        if (denyPurchase()) return;
         if (!isProductSaleable(state.product)) {
           if (saleApi() && saleApi().showToast) saleApi().showToast(unsaleableLabel());
           return;

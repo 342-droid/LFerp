@@ -677,25 +677,37 @@
     return rows;
   }
 
+  function escHtml(text) {
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function invoiceFileName(app, itemLine) {
+    if (itemLine && itemLine.fileName) return itemLine.fileName;
+    return ((app && app.subOrderNo) || 'invoice') + '_' + kindLabel(itemLine && itemLine.kind) + '.pdf';
+  }
+
   function invoiceText(app, itemLine) {
-    var profile = (app && app.profile) || {};
     return [
-      '冷丰进货发票（演示文件）',
-      '订单号：' + (app.subOrderNo || ''),
-      '门店：' + (app.storeName || ''),
-      '商品供应商：' + (app.supplierName || ''),
-      '开票项目：' + kindLabel(itemLine.kind),
-      '开票金额：' + formatMoney(itemLine.amount),
-      '发票抬头：' + (profile.title || ''),
-      '税号：' + (profile.taxNo || ''),
-      '开户银行：' + (profile.bank || ''),
-      '银行账号：' + (profile.account || ''),
-      '企业地址：' + (profile.address || ''),
-      '企业电话：' + (profile.phone || ''),
-      '文件名称：' + (itemLine.fileName || ''),
-      '上传时间：' + (itemLine.uploadedAt || ''),
-      '上传人：' + (itemLine.uploader || '')
+      '发票文件占位',
+      '开票项目：' + kindLabel(itemLine && itemLine.kind),
+      '文件名称：' + invoiceFileName(app, itemLine)
     ].join('\n');
+  }
+
+  function invoicePreviewHtml(app, itemLine) {
+    var kind = kindLabel(itemLine && itemLine.kind);
+    var name = invoiceFileName(app, itemLine);
+    return (
+      '<div class="pi-file-ph">' +
+      '<div class="pi-file-ph__paper" aria-hidden="true"><b>发票</b><span>' + escHtml(kind) + '</span></div>' +
+      '<div class="pi-file-ph__name">' + escHtml(name) + '</div>' +
+      '<p class="pi-file-ph__note">此处预览财务上传的' + escHtml(kind) + '发票。当前为占位，不含真实发票文件。</p>' +
+      '</div>'
+    );
   }
 
   function downloadInvoiceFile(app, itemLine) {
@@ -810,6 +822,7 @@
     commitImport: commitImport,
     listLines: listLines,
     invoiceText: invoiceText,
+    invoicePreviewHtml: invoicePreviewHtml,
     downloadInvoiceFile: downloadInvoiceFile,
     asset: asset,
     formatMoney: formatMoney,

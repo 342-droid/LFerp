@@ -34,6 +34,23 @@
     pageParams.get('from') === 'store-app' ||
     (window.LfAppShell && typeof window.LfAppShell.isStoreApp === 'function' && window.LfAppShell.isStoreApp());
   var fromBdApp = pageParams.get('from') === 'bd-app';
+  function storePausedNow() {
+    try {
+      var pause = JSON.parse(localStorage.getItem('sa_store_pause_demo_v1') || 'null');
+      return !!(pause && pause.paused);
+    } catch (e) {
+      return false;
+    }
+  }
+  var purchaseBlocked =
+    pageParams.get('purchaseBlocked') === '1' ||
+    pageParams.get('invoiceOnly') === '1' ||
+    (fromStoreApp && storePausedNow());
+  function denyPurchase() {
+    if (!purchaseBlocked) return false;
+    showSaleToast('本门店已停用，不可加购、购买和下单');
+    return true;
+  }
   if (fromStoreApp && window.LfAppShell && typeof window.LfAppShell.remember === 'function') {
     window.LfAppShell.remember('store-app');
   }
@@ -51,6 +68,7 @@
     } else if (fromStoreApp) {
       q.push('from=store-app');
     }
+    if (purchaseBlocked) q.push('purchaseBlocked=1');
     if (extra) q.push(extra.replace(/^\?/, ''));
     return 'restock.html' + (q.length ? '?' + q.join('&') : '');
   }
@@ -60,7 +78,7 @@
       var sid = scopeApi() && scopeApi().readSelectedStoreId();
       return '&port=bd-app' + (sid ? '&storeId=' + encodeURIComponent(sid) : '');
     }
-    if (fromStoreApp) return '&port=store-app';
+    if (fromStoreApp) return '&port=store-app' + (purchaseBlocked ? '&purchaseBlocked=1' : '');
     return '';
   }
 
@@ -403,6 +421,10 @@
       return;
     }
     if (!requireLoginForMe(label)) return;
+    if (action === 'coupons') {
+      window.location.href = '../../store-app/h5/freight-coupon-wallet.html?tab=usable&from=restock';
+      return;
+    }
     if (action === 'wallet' || action === 'balance' || action === 'topup' || action === 'bill') {
       goStoreWallet();
       return;
@@ -425,6 +447,7 @@
   }
 
   function switchTab(tabId) {
+    if (purchaseBlocked && (tabId === 'category' || tabId === 'cart')) return;
     if (tabId === 'orders') {
       if (fromStoreApp) {
         window.location.href =
@@ -2357,11 +2380,13 @@
       var plus = e.target.closest('.ua-restock-cart-qty__plus');
       if (plus && !plus.disabled) {
         e.preventDefault();
+        if (denyPurchase()) return;
         var state2 = changeCartItemQty(readCartPageState(), plus.getAttribute('data-item-id'), 1);
         saveAndRenderCart(state2);
         return;
       }
       if (e.target.closest('[data-promo-action]')) {
+        if (denyPurchase()) return;
         window.alert('去凑单（演示）');
         return;
       }
@@ -2439,7 +2464,13 @@
     if (loggedIn) {
       if (nameEl) nameEl.textContent = s.nickname || '会员用户';
       if (phoneEl) phoneEl.textContent = s.phoneMasked || s.phone || '';
-      setWalletNum(couponsEl, s.couponCount != null ? s.couponCount : 0, '张');
+      var couponCount = s.couponCount != null ? s.couponCount : 0;
+      if (window.LfFreightCoupon && typeof window.LfFreightCoupon.storeWalletItems === 'function') {
+        couponCount = window.LfFreightCoupon.storeWalletItems().filter(function (item) {
+          return item.status === '可使用';
+        }).length;
+      }
+      setWalletNum(couponsEl, couponCount, '张');
       var walletSnap =
         window.StoreWalletDemo && typeof window.StoreWalletDemo.snapshot === 'function'
           ? window.StoreWalletDemo.snapshot()
@@ -2506,6 +2537,7 @@
   }
 
   function addToCart(btn) {
+    if (denyPurchase()) return;
     var card = btn.closest('.ua-restock-product');
     if (!card) return;
     var id = card.getAttribute('data-id');
@@ -2713,6 +2745,7 @@
   }
 
   function addHomeMultipleToCart() {
+    if (denyPurchase()) return;
     var p = homeMspecState.product;
     var selected = calcHomeSelectedSpecs();
     if (!p || !selected.length) return;
@@ -2816,6 +2849,7 @@
   }
 
   function addSpecToCart(btn) {
+    if (denyPurchase()) return;
     var id = btn.getAttribute('data-id');
     if (!id) return;
     if (!isRestockSaleable({ id: id, title: btn.getAttribute('data-title'), spuId: btn.getAttribute('data-spu-id') })) {
@@ -4726,6 +4760,7 @@
 
     document.getElementById('restockCheckoutBtn') &&
     document.getElementById('restockCheckoutBtn').addEventListener('click', function () {
+      if (denyPurchase()) return;
       if (!isLoggedIn()) {
         goLogin('cart');
         return;
@@ -4813,8 +4848,33 @@
     });
 
   var initialTab = pageParams.get('tab') || (fromStoreApp || fromBdApp ? 'home' : 'cart');
-  if (['home', 'category', 'cart', 'me'].indexOf(initialTab) < 0) {
-    initialTab = fromStoreApp || fromBdApp ? 'home' : 'cart';
+  if (
+    ['home', 'category', 'cart', 'me'].indexOf(initialTab) < 0 ||
+    (purchaseBlocked && (initialTab === 'category' || initialTab === 'cart'))
+  ) {
+    initialTab = fromStoreApp || fromBdApp ? 'home' : 'me';
+  }
+
+  if (purchaseBlocked) {
+    var shell = document.querySelector('.ua-restock-shell');
+    if (shell) shell.classList.add('is-purchase-blocked');
+    ['category', 'cart'].forEach(function (tabId) {
+      var tab = document.querySelector('.ua-restock-tab[data-tab="' + tabId + '"]');
+      if (!tab) return;
+      tab.classList.add('ua-restock-tab--locked');
+      tab.disabled = true;
+      tab.setAttribute('aria-disabled', 'true');
+    });
+    var homePanel = document.getElementById('restockPanelHome');
+    var homeHead = homePanel && homePanel.querySelector('.ua-restock-head');
+    if (homePanel && homeHead && !document.getElementById('restockPurchaseBlockNote')) {
+      var purchaseNote = document.createElement('div');
+      purchaseNote.id = 'restockPurchaseBlockNote';
+      purchaseNote.className = 'ua-restock-invoice-only';
+      purchaseNote.setAttribute('role', 'status');
+      purchaseNote.textContent = '本门店已停用，可查看历史订单，不可加购、购买和下单。';
+      homeHead.insertAdjacentElement('afterend', purchaseNote);
+    }
   }
 
   if (fromStoreApp) {

@@ -166,7 +166,7 @@
       (pausedNow ? ' selected' : '') +
       '>停用</option>' +
       '</select></label>' +
-      '<p class="sa-lp-demo__hint">暂停后顶栏灰态+「停用」标与横幅；禁开直播/进货；履约核销充值提现仍可用。</p>' +
+      '<p class="sa-lp-demo__hint">暂停后顶栏灰态+「停用」标与横幅；禁开直播。进货可查看历史订单，不可加购、购买、下单。</p>' +
       '<button type="button" class="sa-lp-demo__apply" id="saPauseDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var apply = document.getElementById('saPauseDemoApply');

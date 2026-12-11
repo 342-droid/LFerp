@@ -309,10 +309,52 @@
 }
 
 .pi-preview {
-  white-space: pre-wrap;
   font-size: 13px;
   line-height: 1.7;
   color: #303133;
+}
+
+.pi-file-ph {
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+.pi-file-ph__paper {
+  width: 180px;
+  height: 228px;
+  margin: 0 auto 12px;
+  border: 1px solid #f0d3c4;
+  border-radius: 8px;
+  background: linear-gradient(#fff7f2, #fff);
+  box-shadow: 0 8px 20px rgba(255, 112, 25, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ff7019;
+}
+
+.pi-file-ph__paper b {
+  font-size: 28px;
+  letter-spacing: 6px;
+}
+
+.pi-file-ph__paper span {
+  font-size: 14px;
+  color: #8a5a3a;
+}
+
+.pi-file-ph__name {
+  font-size: 14px;
+  color: #303133;
+  word-break: break-all;
+}
+
+.pi-file-ph__note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #909399;
 }
 
 .erp-modal--wide {

@@ -16,12 +16,26 @@
     }, 1600);
   }
 
+  function currentStoreDisabled() {
+    var api = window.SaLivePromoSession;
+    return !!(api && typeof api.isCurrentStoreDisabled === 'function' && api.isCurrentStoreDisabled());
+  }
+
   function goRestock() {
-    window.location.href = '../../user-app/h5/restock.html?from=store-app';
+    var extra = currentStoreDisabled() ? '&purchaseBlocked=1' : '';
+    window.location.href = '../../user-app/h5/restock.html?from=store-app' + extra;
+  }
+
+  function goInvoice() {
+    window.location.href = 'invoice-manage.html';
   }
 
   function goWallet() {
     window.location.href = '../../user-app/h5/store-wallet.html?from=store-app';
+  }
+
+  function goCoupons() {
+    window.location.href = 'freight-coupon-wallet.html?tab=usable';
   }
 
   function goReconcile() {
@@ -91,8 +105,16 @@
             goRestock();
             return;
           }
+          if (action === 'invoice') {
+            goInvoice();
+            return;
+          }
           if (action === 'wallet') {
             goWallet();
+            return;
+          }
+          if (action === 'coupons') {
+            goCoupons();
             return;
           }
           if (action === 'reconcile') {
@@ -310,8 +332,8 @@
       }
     }
     if (ban) ban.remove();
-    /* 暂停：禁直播/进货；履约核销、充值提现保留（扫码/输码/待核销可继续） */
-    var blockActions = ['livePromo', 'restock', 'promoCode'];
+    /* 暂停：禁直播与推广。进货可进入查看，不可加购、购买、下单 */
+    var blockActions = ['livePromo', 'promoCode'];
     document.querySelectorAll('#saStoreWorkspace [data-sa-action]').forEach(function(el) {
       var blocked = disabled && blockActions.indexOf(el.getAttribute('data-sa-action')) >= 0;
       if (blocked) { el.setAttribute('data-service-blocked','1'); el.setAttribute('aria-disabled','true'); }
@@ -326,7 +348,7 @@
       info && info.role === 'bd'
         ? (copy && copy.bdBanner) || '当前切入的门店已停用，请切换到其他启用的门店。'
         : (copy && copy.staffBanner) ||
-          '本门店已停用：不可开直播、不可进货；履约/核销/充值/提现仍可操作。';
+          '本门店已停用：不可开直播；可进入进货查看历史订单，不可加购、购买和下单。';
     ban = document.createElement('div');
     ban.id = 'saStoreDisabledBanner';
     ban.className = 'sa-store-disabled-banner';

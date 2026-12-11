@@ -1596,9 +1596,26 @@
     } catch (e) { /* ignore */ }
   }
 
+  function restockPurchaseBlocked() {
+    var fromRestock = isRestockHostPage() || getParams().get('from') === 'restock.html';
+    if (!fromRestock) return false;
+    if (getParams().get('purchaseBlocked') === '1') return true;
+    try {
+      var pause = JSON.parse(localStorage.getItem('sa_store_pause_demo_v1') || 'null');
+      return !!(pause && pause.paused);
+    } catch (e) {
+      return false;
+    }
+  }
+
   function renderFooter(actions) {
     var footer = document.getElementById('orderDetailFooter');
     if (!footer) return;
+    if (restockPurchaseBlocked() && actions && actions.length) {
+      actions = actions.filter(function (item) {
+        return item.action !== 'cart';
+      });
+    }
 
     if (!actions || !actions.length) {
       footer.innerHTML = '';

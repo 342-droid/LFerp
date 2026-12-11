@@ -69,7 +69,7 @@
   }
 
   function manageBack() {
-    return '../../user-app/h5/restock.html?from=store-app&tab=me';
+    return 'home.html';
   }
 
   function modal() {
@@ -80,7 +80,7 @@
       '<div class="pi-dialog__actions"><button type="button" id="piModalCancel">取消</button><button type="button" id="piModalOk">确认提交</button></div>' +
       '</div></div>' +
       '<div class="pi-modal" id="piSheet"><div class="pi-sheet" role="dialog">' +
-      '<h3 id="piSheetTitle">发票</h3><p id="piSheetText"></p>' +
+      '<h3 id="piSheetTitle">发票</h3><div id="piSheetText"></div>' +
       '<div class="pi-sheet__bar"><button type="button" class="pi-btn pi-btn--ghost" id="piSheetClose">关闭</button>' +
       '<button type="button" class="pi-btn" id="piSheetDown">下载发票</button></div></div></div>' +
       '<div class="pi-toast" id="piToast"></div>'
@@ -344,7 +344,7 @@
         var lineView = appView && (appView.lines || []).filter(function (row) { return row.id === view.getAttribute('data-view'); })[0];
         if (!lineView) return;
         q('#piSheetTitle').textContent = PI.kindLabel(lineView.kind) + '发票';
-        q('#piSheetText').textContent = PI.invoiceText(appView, lineView);
+        q('#piSheetText').innerHTML = PI.invoicePreviewHtml(appView, lineView);
         q('#piSheet').classList.add('is-open');
         q('#piSheetDown').onclick = function () { PI.downloadInvoiceFile(appView, lineView); };
         return;

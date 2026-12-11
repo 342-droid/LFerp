@@ -255,7 +255,7 @@
     if (!row) return;
     previewTarget = row;
     document.getElementById('piPreviewTitle').textContent = PI.kindLabel(row.line.kind) + '发票';
-    document.getElementById('piPreviewBody').textContent = PI.invoiceText(row.app, row.line);
+    document.getElementById('piPreviewBody').innerHTML = PI.invoicePreviewHtml(row.app, row.line);
     open('piPreview');
   }
 
