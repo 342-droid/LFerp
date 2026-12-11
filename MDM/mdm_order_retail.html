@@ -103,6 +103,22 @@
                                     </div>
                                 </div>
                                 <div class="order-filter-field">
+                                    <label class="order-filter-field__label" for="qAppName">应用名称</label>
+                                    <select class="order-filter-field__select" id="qAppName">
+                                        <option value="">全部</option>
+                                        <option value="冷丰特选">冷丰特选</option>
+                                        <option value="育峻贸易">育峻贸易</option>
+                                    </select>
+                                </div>
+                                <div class="order-filter-field">
+                                    <label class="order-filter-field__label" for="qPayRoute">通道</label>
+                                    <select class="order-filter-field__select" id="qPayRoute">
+                                        <option value="">全部</option>
+                                        <option value="汇付">汇付</option>
+                                        <option value="微信">微信</option>
+                                    </select>
+                                </div>
+                                <div class="order-filter-field">
                                     <label class="order-filter-field__label" for="qPayChannel">支付渠道</label>
                                     <select class="order-filter-field__select" id="qPayChannel">
                                         <option value="">全部</option>
@@ -261,6 +277,8 @@
                                         <th data-preference-key="orderScene">订单场景</th>
                                         <th data-preference-key="fulfillmentMethod">履约方式</th>
                                         <th data-preference-key="paymentChannel">支付渠道</th>
+                                        <th data-preference-key="appName">应用名称</th>
+                                        <th data-preference-key="payRoute">通道</th>
                                         <th data-preference-key="orderStore">下单门店</th>
                                         <th data-preference-key="storeId">门店ID</th>
                                         <th data-preference-key="orgId">所属组织</th>
@@ -1368,9 +1386,9 @@
     <script src="../js/order-platform-aftersale.js?v=20260921-share-weights"></script>
     <script src="../js/vendor/xlsx.full.min.js"></script>
     <script src="../js/order-proxy-express.js?v=20261028-order-express-switch"></script>
-    <script src="../js/order-retail-demo-seed.js?v=20261026-buyer-id"></script>
-    <script src="../js/order-live-list.js?v=20261110-proxy-no-batch-express"></script>
-    <script src="../js/order-live-detail.js?v=20261108-no-as-act"></script>
+    <script src="../js/order-retail-demo-seed.js?v=20261211-paychannel"></script>
+    <script src="../js/order-live-list.js?v=20261211-paychannel"></script>
+    <script src="../js/order-live-detail.js?v=20261211-no-mch"></script>
     <script src="../js/lf-table-personal-view.js?v=20260910-expand"></script>
 </body>
 </html>

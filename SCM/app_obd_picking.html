@@ -1340,11 +1340,19 @@
             document.getElementById('overviewVolume').textContent = data.volume;
         }
 
+        function backToTaskBoardFromOverview() {
+            const params = new URLSearchParams({ drill: 'pick' });
+            if (window.boardPickStatus) params.set('status', window.boardPickStatus);
+            window.location.href = 'app_task_board.html?' + params.toString();
+        }
+
         function showOverviewPage() {
             setActivePage('overviewPage');
             headerTitle.textContent = '拣货总览';
             if (window.overviewBackMode === 'list') {
                 backBtn.setAttribute('onclick', 'showListPageFromOverview()');
+            } else if (window.overviewBackMode === 'board') {
+                backBtn.setAttribute('onclick', 'backToTaskBoardFromOverview()');
             } else {
                 backBtn.setAttribute('onclick', 'showScanPage()');
             }
@@ -1810,6 +1818,27 @@
                 submitShortageQty();
             }
         });
+
+        (function openOverviewFromBoard() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('entry') !== 'overview' || params.get('from') !== 'board') return;
+            window.overviewBackMode = 'board';
+            window.boardPickStatus = params.get('boardStatus') || '';
+            window.currentOrderType = params.get('type') || '';
+            window.currentOrderNo = params.get('no') || '';
+            const locationText = params.get('location') || '';
+            const splitAt = locationText.indexOf('-');
+            const targetLocation = splitAt > -1 ? locationText.slice(0, splitAt) : locationText;
+            const targetLocationName = splitAt > -1 ? locationText.slice(splitAt + 1) : '';
+            window.currentTaskSummary = Object.assign({}, window.currentTaskSummary, {
+                taskGroupNo: params.get('no') || window.currentTaskSummary.taskGroupNo,
+                waveNo: params.get('wave') || window.currentTaskSummary.waveNo,
+                targetLocation: targetLocation || window.currentTaskSummary.targetLocation,
+                targetLocationName: targetLocation ? targetLocationName : window.currentTaskSummary.targetLocationName,
+                taskCount: params.get('taskQty') || window.currentTaskSummary.taskCount
+            });
+            showOverviewPage();
+        })();
 
     </script>
 </body>

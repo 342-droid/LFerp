@@ -102,6 +102,24 @@
         return out.slice(0, 28);
     }
 
+    /* 育峻贸易的 OpenID 另记一列，原 OpenID 不改。偶数会员表示已用新小程序登录。不记 UnionID。 */
+    function demoOpenIdNew(id) {
+        var digits = String(id || '').replace(/\D/g, '');
+        var n = digits ? Number(digits.slice(-1)) : 0;
+        if (n % 2 !== 0) return '';
+        var raw = String(id || 'member').replace(/[^A-Za-z0-9]/g, '') || 'member';
+        var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        var out = 'oLfNew' + raw;
+        var i;
+        var seed = 2166136261;
+        for (i = 0; i < raw.length; i++) seed = Math.imul(seed ^ raw.charCodeAt(i), 16777619) >>> 0;
+        while (out.length < 28) {
+            seed = Math.imul(seed, 1664525) + 1013904223 >>> 0;
+            out += alphabet[seed % alphabet.length];
+        }
+        return out.slice(0, 28);
+    }
+
     function enrichMemberRecord(m) {
         function z(v, def) {
             return v == null || v === '' ? def : v;
@@ -116,6 +134,7 @@
             ),
             phone: String(z(m.phone, '—')),
             openId: String(z(m.openId, demoOpenId(m.id))),
+            openIdNew: String(m.openIdNew != null && m.openIdNew !== '' ? m.openIdNew : (demoOpenIdNew(m.id) || '—')),
             wxPayAuthStatus: String(z(m.wxPayAuthStatus, wxPayAuthLabel(m.id))),
             gender: String(z(m.gender, '—')),
             isMember: String(z(m.isMember, '—')),
@@ -502,6 +521,7 @@
             ['会员性别', rec.gender],
             ['手机号码', rec.phone],
             ['OpenID', rec.openId],
+            ['OpenID新', rec.openIdNew || '—'],
             ['微信支付收款授权状态', rec.wxPayAuthStatus],
             ['是否会员', rec.isMember],
             ['会员状态', rec.status],

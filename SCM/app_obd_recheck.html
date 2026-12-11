@@ -788,10 +788,20 @@
             }
             window.currentRecheckSummary.stationNo = code;
             showToast('站点加载成功');
+            showOverviewPage();
+        }
+
+        function backToTaskBoardFromOverview() {
+            const params = new URLSearchParams({ drill: 'pack' });
+            if (window.boardPackStatus) params.set('status', window.boardPackStatus);
+            window.location.href = 'app_task_board.html?' + params.toString();
+        }
+
+        function showOverviewPage() {
             fillOverviewData();
             setActivePage('overviewPage');
             headerTitle.textContent = '复核总览';
-            backBtn.setAttribute('onclick', 'showScanPage()');
+            backBtn.setAttribute('onclick', window.overviewBackMode === 'board' ? 'backToTaskBoardFromOverview()' : 'showScanPage()');
         }
 
         function fillOverviewData() {
@@ -881,10 +891,7 @@
         }
 
         function showOverviewFromRecheck() {
-            setActivePage('overviewPage');
-            headerTitle.textContent = '复核总览';
-            backBtn.setAttribute('onclick', 'showScanPage()');
-            updateOverviewProgress();
+            showOverviewPage();
         }
 
         function updateRecheckHeaderTitle() {
@@ -1035,6 +1042,17 @@
                 else confirmRecheckExecute();
             }
         });
+
+        window.overviewBackMode = 'scan';
+        (function openOverviewFromBoard() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('entry') !== 'overview' || params.get('from') !== 'board') return;
+            window.overviewBackMode = 'board';
+            window.boardPackStatus = params.get('boardStatus') || '';
+            const station = params.get('station') || '';
+            if (station) window.currentRecheckSummary.stationNo = station;
+            showOverviewPage();
+        })();
     </script>
 </body>
 </html>

@@ -4847,6 +4847,16 @@
       '支付渠道': detail.tags.payChannel,
       'BD': detail.tags.bd
     };
+    var appSource = drawer && drawer._sourceRow;
+    var appName = appSource && appSource.getAttribute('data-app-name');
+    var payRoute = appSource && appSource.getAttribute('data-pay-route');
+    if (appName) tagRows['应用名称'] = appName;
+    if (payRoute) tagRows['通道'] = payRoute;
+    if (payRoute === '微信') {
+      tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
+    } else if (payRoute === '汇付') {
+      tagRows['结算方式'] = '汇付划拨';
+    }
     if (!(window.LFSupplierOrderView && window.LFSupplierOrderView.isActive())) {
       tagRows['结算状态'] = detail.tags.settleStatus;
       tagRows['分佣状态'] = detail.tags.commissionStatus;

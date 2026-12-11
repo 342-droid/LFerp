@@ -1196,7 +1196,7 @@
             setActivePage('modePage');
             headerTitle.textContent = '分拣任务';
             backBtn.onclick = function () {
-                window.location.href = 'app_list.html';
+                window.location.href = window.sortingEntryFromBoard ? 'app_task_board.html' : 'app_list.html';
             };
         }
 
@@ -1954,6 +1954,7 @@
             if (event.key === 'Enter') submitShortageQty();
         });
 
+        window.sortingEntryFromBoard = new URLSearchParams(window.location.search).get('from') === 'board';
         showModePage();
     </script>
 </body>

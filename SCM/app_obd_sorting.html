@@ -1060,10 +1060,14 @@
             document.getElementById('overviewProgressFill').style.width = percent.toFixed(2) + '%';
         }
 
+        function leaveSortingHome() {
+            window.location.href = window.sortingEntryFromBoard ? 'app_task_board.html' : 'app_list.html';
+        }
+
         function showScanPage() {
             setActivePage('scanPage');
             headerTitle.textContent = '分拣任务';
-            backBtn.setAttribute('onclick', "window.location.href='app_list.html'");
+            backBtn.onclick = leaveSortingHome;
         }
 
         function startSortingFromOverview() {
@@ -1341,6 +1345,10 @@
                 submitShortageQty();
             }
         });
+
+        window.sortingEntryFromBoard = new URLSearchParams(window.location.search).get('from') === 'board';
+        if (window.sortingEntryFromBoard) backBtn.onclick = leaveSortingHome;
+
     </script>
 </body>
 </html>

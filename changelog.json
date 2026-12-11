@@ -1,10 +1,367 @@
 {
-  "latestSha": "4c9ec36dd433337deaa7921e69ff5e64d431e3eb",
-  "total": 831,
+  "latestSha": "df7f2b36c173f5317581af81a7c501bca6a7a6ea",
+  "total": 835,
   "days": [
+    {
+      "date": "2026-12-11",
+      "items": [
+        {
+          "sha": "df7f2b3",
+          "type": "feat",
+          "text": "支付渠道保持原名，会员详情补上 OpenID新",
+          "author": "sisi",
+          "time": "01:02",
+          "pages": [
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "支付产品改回支付渠道，筛选、列表、导出和详情都用原字段名"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "text": "会员详情在 OpenID 下展示 OpenID新，没登录过育峻贸易的为空"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "育峻贸易收款的收款主体、开户行、银行卡号、微信商户号缺一项不能保存"
+            }
+          ]
+        },
+        {
+          "sha": "93b30b9",
+          "type": "feat",
+          "text": "育峻贸易按微信直连记账，冷丰特选仍走汇付",
+          "author": "sisi",
+          "time": "00:47",
+          "pages": [
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "增加应用名称和通道的筛选、列表与导出；支付渠道改称支付产品；详情展示通道和结算方式"
+            },
+            {
+              "file": null,
+              "text": "清分汇总: 增加应用名称、通道和汇款信息"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易可确认汇款，冷丰特选仍按汇付划拨"
+            },
+            {
+              "file": null,
+              "text": "清分台账: 应用名称后增加通道"
+            },
+            {
+              "file": null,
+              "text": "供应商结算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易按公司银行卡线下汇款"
+            },
+            {
+              "file": null,
+              "text": "承运商结算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易运费汇到承运商对公账户"
+            },
+            {
+              "file": null,
+              "text": "佣金清算: 增加应用名称"
+            },
+            {
+              "file": null,
+              "text": "育峻贸易佣金从公司银行卡线下汇出"
+            },
+            {
+              "file": null,
+              "text": "补偿结款: 增加应用名称筛选"
+            },
+            {
+              "file": null,
+              "text": "只记冷丰特选"
+            },
+            {
+              "file": null,
+              "text": "结算后回退: 增加应用名称筛选"
+            },
+            {
+              "file": null,
+              "text": "已出结算单的线下退款按应用记账"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "text": "会员详情在 OpenID 下增加 OpenID新"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "增加育峻贸易收款，填写收款主体、开户行、银行卡号和微信商户号"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-10",
       "items": [
+        {
+          "sha": "0d78027",
+          "type": "feat",
+          "text": "任务看板可按状态查询并进入对应作业",
+          "author": "342-droid",
+          "time": "19:22",
+          "pages": [
+            {
+              "file": "SCM/app_ibd_receipt.html",
+              "module": "冷丰WMS",
+              "title": "查询入库单"
+            },
+            {
+              "file": "SCM/app_ibd_receipt_list.html",
+              "module": "冷丰WMS",
+              "title": "入库单查询"
+            },
+            {
+              "file": "SCM/app_obd_dispatch.html",
+              "module": "冷丰WMS",
+              "title": "装载发货"
+            },
+            {
+              "file": "SCM/app_obd_picking.html",
+              "module": "冷丰WMS",
+              "title": "拣货任务"
+            },
+            {
+              "file": "SCM/app_obd_recheck.html",
+              "module": "冷丰WMS",
+              "title": "复核任务"
+            },
+            {
+              "file": "SCM/app_obd_sorting.html",
+              "module": "冷丰WMS",
+              "title": "分拣任务"
+            },
+            {
+              "file": "SCM/app_obd_sorting_list.html",
+              "module": "冷丰WMS",
+              "title": "分拣任务（列表式）"
+            },
+            {
+              "file": "SCM/app_task_board.html",
+              "module": "冷丰WMS",
+              "title": "任务看板"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/app_task_board.html",
+              "text": "入库单、出库单改为查询页，出库单可进详情并按状态控制计划出库量和一键出库；拣货查询增加任务数量、执行人和待领取/执行中页签，按状态和执行人决定能否进入拣货总览；分拣任务改为弹出选择分拣方式；包裹查询按待复核、复核中、待装载、待发货分页，状态用包裹枚举，并按状态进入复核总览或装载发货"
+            },
+            {
+              "file": "SCM/app_ibd_receipt.html",
+              "text": "从看板以任务式进入收货后，返回回到入库单查询"
+            },
+            {
+              "file": "SCM/app_ibd_receipt_list.html",
+              "text": "从看板以列表式进入录入后，返回回到入库单查询"
+            },
+            {
+              "file": "SCM/app_obd_picking.html",
+              "text": "从看板进入拣货总览并带上任务组信息，返回回到原来的拣货页签"
+            },
+            {
+              "file": "SCM/app_obd_sorting.html",
+              "text": "从看板进入扫描首页时，返回回到任务看板"
+            },
+            {
+              "file": "SCM/app_obd_sorting_list.html",
+              "text": "从看板进入分拣方式页时，返回回到任务看板"
+            },
+            {
+              "file": "SCM/app_obd_recheck.html",
+              "text": "从看板进入复核总览并带上目的站点，返回回到原来的包裹页签"
+            },
+            {
+              "file": "SCM/app_obd_dispatch.html",
+              "text": "从看板进入首页或执行装载时，返回回到原来的包裹页签"
+            }
+          ]
+        },
+        {
+          "sha": "0dcadb5",
+          "type": "fix",
+          "text": "统一门店主体停用验收与门店停用演示状态",
+          "author": "u ｌ",
+          "time": "18:04",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_enable_disable.html",
+              "module": "冷丰ERP",
+              "title": "停用审核"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_merchants.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 商户模块"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "shop-h5/h5/store/contracts.html",
+              "module": "",
+              "title": "签署合同 · Shop H5"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "shop-h5/h5/store/status.html",
+              "module": "",
+              "title": "门店状态 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/live-promo.html",
+              "module": "",
+              "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/onboarding.html",
+              "module": "",
+              "title": "商户进件 · 丰银宝"
+            }
+          ]
+        },
         {
           "sha": "4c9ec36",
           "type": "feat",
@@ -261,6 +618,11 @@
               "file": "shop-h5/h5/store/contracts.html",
               "module": "",
               "title": "签署合同 · Shop H5"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -1828,6 +2190,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
           "global": true,
@@ -2582,6 +2949,11 @@
               "title": "签署合同 · Shop H5"
             },
             {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
               "title": "BD经营 · BD"
@@ -3164,6 +3536,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -5145,6 +5522,11 @@
               "file": "MDM/mdm_super_admin_accounts.html",
               "module": "冷丰WMS",
               "title": "商户主体建档"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
           "global": true,
@@ -5228,6 +5610,11 @@
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             }
           ],
           "notes": [
@@ -6689,6 +7076,11 @@
               "title": "数据中台"
             },
             {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -8044,6 +8436,11 @@
               "title": "门店配置"
             },
             {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -8884,6 +9281,11 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -10208,6 +10610,11 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
