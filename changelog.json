@@ -1,10 +1,18 @@
 {
-  "latestSha": "44dd1a3dab2f337d6953d602842e5962935a6d75",
-  "total": 840,
+  "latestSha": "0ee48bbebe2c723d5998c037e699c6d2ca4c1de5",
+  "total": 841,
   "days": [
     {
       "date": "2026-12-11",
       "items": [
+        {
+          "sha": "0ee48bb",
+          "type": "other",
+          "text": "补充仓库 App 停用校验流程图与规则",
+          "author": "u ｌ",
+          "time": "15:08",
+          "pages": []
+        },
         {
           "sha": "44dd1a3",
           "type": "feat",
