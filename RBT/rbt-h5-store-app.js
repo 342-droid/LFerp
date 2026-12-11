@@ -47,7 +47,7 @@
     var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
     var ACTIVE_DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
     var CANCELABLE_DEMAND_STATUSES = [];
-    var CLOSED_DEMAND_STATUSES = ['已作废', '已驳回'];
+    var CLOSED_DEMAND_STATUSES = ['已作废'];
     var STATUS_MIGRATE = {
         '已发布': '待接单',
         '待报价': '待接单',
@@ -59,7 +59,8 @@
         '付款中': '门店付款中',
         '待支付': '门店付款中',
         '待付款': '门店付款中',
-        '已取消': '已作废'
+        '已取消': '已作废',
+        '已驳回': '已作废'
     };
 
     var account = null;
@@ -286,7 +287,7 @@
         return dataApi.quotaOf(store);
     }
 
-    /* 未结束的需求达到准入配置的需求次数后，不能再发布。已完成仍占次数。已作废、已驳回不占次数。 */
+    /* 未结束的需求达到准入配置的需求次数后，不能再发布。已完成仍占次数。已作废不占次数。 */
     function blockDemandCount() {
         var dataApi = window.RbtStoreData;
         var store = dataApi && account && typeof dataApi.get === 'function' ? dataApi.get(account.code) : null;
