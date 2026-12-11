@@ -22,6 +22,7 @@
 
         /* 移动端容器 */
         .mobile-container {
+            position: relative;
             width: 393px;
             height: 851px;
             background-color: #ffffff;
@@ -66,6 +67,12 @@
             padding: 16px 20px;
             border-bottom: 1px solid #e0e0e0;
         }
+        .warehouse-selector.disabled { background: #f4f4f4; }
+        .warehouse-selector.disabled .warehouse-input { color: #888; }
+        .warehouse-status { display: none; margin-top: 8px; color: #a65216; font-size: 13px; text-align: center; }
+        .warehouse-selector.disabled .warehouse-status { display: block; }
+        .warehouse-notice { display: none; margin: 0 20px; padding: 10px 12px; border-radius: 8px; background: #fff3e8; color: #8d4a12; font-size: 13px; line-height: 1.5; }
+        .warehouse-notice.show { display: block; }
 
         .warehouse-input {
             width: 100%;
@@ -81,7 +88,7 @@
         /* 仓库选择弹窗 */
         .warehouse-modal {
             display: none;
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
             width: 100%;
@@ -137,6 +144,17 @@
             color: #2196f3;
             font-weight: 600;
         }
+        .warehouse-item.disabled { color: #999; cursor: not-allowed; background: #f7f7f7; }
+        .warehouse-item .state-tag { margin-left: 8px; color: #a65216; font-size: 12px; }
+        .function-item.disabled { opacity: .45; cursor: not-allowed; }
+        .function-item.disabled:hover { background: #f8f9fa; border-color: #e0e0e0; }
+        .warehouse-demo { position: fixed; right: 8px; top: 24px; z-index: 10; width: min(260px, calc((100vw - 393px)/2 - 16px)); padding: 12px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fff; color: #333; font-size: 13px; box-shadow: 0 5px 24px rgba(0,0,0,.12); }
+        .warehouse-demo__title { font-weight: 600; margin-bottom: 8px; }
+        .warehouse-demo label { display: block; margin-top: 8px; }
+        .warehouse-demo select { display: block; width: 100%; min-width: 0; margin-top: 4px; padding: 5px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+        .warehouse-demo p { margin-top: 8px; color: #888; font-size: 12px; line-height: 1.4; }
+        .warehouse-demo button { display: block; width: 100%; margin-top: 10px; padding: 8px; border: 0; border-radius: 8px; background: #ff7518; color: #fff; cursor: pointer; }
+        @media(max-width: 600px) { .warehouse-demo { top: auto; bottom: 8px; right: 8px; width: min(260px, calc(100vw - 16px)); } }
 
         /* 功能网格区域 */
         .function-grid {
@@ -182,7 +200,7 @@
     </style>
 </head>
 <body>
-    <div class="mobile-container">
+    <div class="mobile-container mobile-shell">
         <!-- 顶部用户信息区域 -->
         <div class="user-info">
             <div class="user-avatar">
@@ -193,16 +211,18 @@
 
         <!-- 仓库选择区域 -->
         <div class="warehouse-selector">
-            <input type="text" class="warehouse-input" id="warehouseInput" value="W001-南京仓" readonly>
+            <input type="text" class="warehouse-input" id="warehouseInput" readonly aria-label="选择仓库">
+            <div class="warehouse-status" id="warehouseStatus">当前仓库已停用</div>
         </div>
+        <div class="warehouse-notice" id="warehouseNotice">该仓库已停用，不能进行收货、出库、调拨及库存变更。历史库存与任务记录仍可查询。</div>
 
         <!-- 仓库选择弹窗 -->
         <div class="warehouse-modal" id="warehouseModal">
             <div class="warehouse-modal-content">
                 <div class="warehouse-modal-header">选择仓库</div>
                 <ul class="warehouse-list">
-                    <li class="warehouse-item selected" data-value="W001-南京仓">W001-南京仓</li>
-                    <li class="warehouse-item" data-value="W002-嘉兴仓">W002-嘉兴仓</li>
+                    <li class="warehouse-item selected" data-id="WH001" data-name="主仓库">WH001 · 主仓库</li>
+                    <li class="warehouse-item" data-id="WH005" data-name="备用履约仓">WH005 · 备用履约仓</li>
                 </ul>
             </div>
         </div>
@@ -270,11 +290,58 @@
         </div>
     </div>
 
+    <div class="warehouse-demo" id="warehousePauseDemo" aria-label="仓库停用验收开关">
+        <div class="warehouse-demo__title">仓库停用验收开关</div>
+        <label>验收仓库 <select id="warehouseDemoWarehouse"><option value="WH001">WH001 · 主仓库</option><option value="WH005">WH005 · 备用履约仓</option></select></label>
+        <label>验收场景 <select id="warehouseDemoState"><option value="actual">按实际状态</option><option value="enabled">启用</option><option value="disabled">已停用</option></select></label>
+        <p id="warehouseDemoHint">验收场景仅影响工作台展示，不修改档案状态。</p>
+        <button type="button" id="warehouseDemoApply">应用并刷新</button>
+    </div>
     <script src="../js/path-prefix.js"></script>
+    <script src="../js/mdm-archive-enable-disable.js"></script>
     <script>
         const warehouseInput = document.getElementById('warehouseInput');
         const warehouseModal = document.getElementById('warehouseModal');
         const warehouseItems = document.querySelectorAll('.warehouse-item');
+        const warehouseDemoWarehouse = document.getElementById('warehouseDemoWarehouse');
+        const warehouseDemoState = document.getElementById('warehouseDemoState');
+        const selectedKey = 'lferp_wms_app_selected_warehouse_v1';
+        const demoKey = 'lferp_wms_app_pause_demo_v1';
+        let selectedId = sessionStorage.getItem(selectedKey) || 'WH001';
+        warehouseDemoState.value = sessionStorage.getItem(demoKey) || 'actual';
+        if (!Array.from(warehouseItems).some(item => item.dataset.id === selectedId)) selectedId = 'WH001';
+        warehouseDemoWarehouse.value = selectedId;
+
+        function isDisabled(item) {
+            if (!item) return false;
+            if (item.dataset.id === selectedId && warehouseDemoState.value !== 'actual') return warehouseDemoState.value === 'disabled';
+            return MdmArchiveEnableDisable.isWarehouseDisabledByMeta({id: item.dataset.id, name: item.dataset.name});
+        }
+
+        function renderWarehouse() {
+            warehouseItems.forEach(item => {
+                const disabled = isDisabled(item);
+                item.classList.toggle('selected', item.dataset.id === selectedId);
+                item.classList.toggle('disabled', disabled);
+                item.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+                item.innerHTML = item.dataset.id + ' · ' + item.dataset.name + (disabled ? '<span class="state-tag">已停用</span>' : '');
+            });
+            const current = Array.from(warehouseItems).find(item => item.dataset.id === selectedId);
+            const disabled = isDisabled(current);
+            warehouseInput.value = current.dataset.id + ' · ' + current.dataset.name + (disabled ? '（已停用）' : '');
+            document.querySelector('.warehouse-selector').classList.toggle('disabled', disabled);
+            document.getElementById('warehouseNotice').classList.toggle('show', disabled);
+            document.getElementById('warehouseDemoHint').textContent = warehouseDemoState.value === 'actual'
+                ? '按档案实际状态展示；验收场景不修改档案状态。'
+                : disabled
+                    ? '当前仓显示已停用；作业入口不可用，查询入口保留。'
+                    : '当前仓显示启用；作业入口可用。';
+            document.querySelectorAll('.function-item').forEach(item => {
+                const isQuery = item.textContent.includes('库存查询') || item.textContent.includes('任务看板');
+                item.classList.toggle('disabled', disabled && !isQuery);
+                item.setAttribute('aria-disabled', disabled && !isQuery ? 'true' : 'false');
+            });
+        }
 
         // 点击仓库输入框打开弹窗
         warehouseInput.addEventListener('click', () => {
@@ -291,16 +358,33 @@
         // 点击仓库选项
         warehouseItems.forEach(item => {
             item.addEventListener('click', () => {
-                // 移除所有选中状态
-                warehouseItems.forEach(i => i.classList.remove('selected'));
-                // 添加选中状态
-                item.classList.add('selected');
-                // 更新输入框值
-                warehouseInput.value = item.dataset.value;
+                if (isDisabled(item)) return;
+                selectedId = item.dataset.id;
+                sessionStorage.setItem(selectedKey, selectedId);
+                warehouseDemoWarehouse.value = selectedId;
+                warehouseDemoState.value = 'actual';
+                sessionStorage.setItem(demoKey, 'actual');
+                renderWarehouse();
                 // 关闭弹窗
                 warehouseModal.classList.remove('show');
             });
         });
+        document.getElementById('warehouseDemoApply').addEventListener('click', () => {
+            selectedId = warehouseDemoWarehouse.value;
+            sessionStorage.setItem(selectedKey, selectedId);
+            sessionStorage.setItem(demoKey, warehouseDemoState.value);
+            window.location.reload();
+        });
+        window.addEventListener('storage', e => { if (e.key === MdmArchiveEnableDisable.WAREHOUSE_DISABLED_KEY) renderWarehouse(); });
+        window.addEventListener('lferp-warehouse-disabled-changed', renderWarehouse);
+        document.querySelector('.function-grid').addEventListener('click', e => {
+            const item = e.target.closest('.function-item.disabled');
+            if (!item) return;
+            e.preventDefault();
+            e.stopPropagation();
+            alert('当前仓库已停用，不能进行新的仓储作业。');
+        }, true);
+        renderWarehouse();
     </script>
 </body>
 </html>
