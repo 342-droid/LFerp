@@ -221,7 +221,7 @@
                 splitService: '已开通',
                 rbtLevel: 'A',
                 storeQuota: 50000,
-                /* 已占用 = XQ00026 发货中的折算后商品金额。XQ00013 已驳回、XQ00014 已作废不占用。XQ00023、XQ00024 不再重复占用 */
+                /* 已占用 = XQ00026 发货中的折算后商品金额。XQ00013、XQ00014 已作废不占用。XQ00023、XQ00024 不再重复占用 */
                 occupiedQuota: 56000,
                 /* 已成交 = XQ00023、XQ00024 的折算后商品金额 */
                 lockedQuota: 112000,
@@ -300,7 +300,7 @@
                 splitService: '开启',
                 rbtLevel: 'A',
                 storeQuota: 50000,
-                /* 已占用 = XQ00017 待接单的折算后商品金额。XQ00018 已驳回，不占用 */
+                /* 已占用 = XQ00017 待接单的折算后商品金额。XQ00018 已作废，不占用 */
                 occupiedQuota: 33600,
                 lockedQuota: 0,
                 creator: '刘洋',

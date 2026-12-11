@@ -59,11 +59,11 @@
     }
     /* 各方签完后系统自动划款，进入发货中，同时生成付款单，门店可以手动支付。这一步不生成交易单。确认发货完成后才进入门店付款中，生成交易单，并开始按日自动扣款。 */
     var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
-    var CLOSED_STATUSES = ['已作废', '已驳回'];
+    var CLOSED_STATUSES = ['已作废'];
     /* 门店付款中之前，平台可在需求单列表作废。撤回接单后的待重新确认也可作废。 */
     var VOIDABLE_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署'];
-    /* 进入这些状态时释放需求门店的已占用额度 */
-    var RELEASE_STATUSES = ['已作废', '已驳回', '已完成'];
+    /* 进入这些状态时释放需求门店的已占用额度。已驳回已并入已作废。 */
+    var RELEASE_STATUSES = ['已作废', '已完成'];
     /* 待签署及之后才有关联合同 */
     var CONTRACT_STATUSES = ['待签署', '待付款', '发货中', '门店付款中', '已完成'];
     var STATUS_MIGRATE = {
@@ -78,7 +78,8 @@
         '待支付': '门店付款中',
         '待付款': '门店付款中',
         '待复核': '门店付款中',
-        '已取消': '已作废'
+        '已取消': '已作废',
+        '已驳回': '已作废'
     };
 
     function hasContractStatus(status) {
@@ -212,7 +213,7 @@
         return [
             rowSeed({
                 code: 'XQ00013', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
-                pkg: fresh, plan: freshPlan, status: '已驳回', rejectReason: '门店近期流水不足',
+                pkg: fresh, plan: freshPlan, status: '已作废',
                 skus: linesOf(freshLines), amount: '60480.00',
                 creator: '喻巧', createdAt: '2026-10-08 09:16:20', updater: '王丽', updatedAt: '2026-10-09 11:02:18'
             }),
@@ -316,7 +317,7 @@
             }, lengLian, haiFeng)),
             rowSeed({
                 code: 'XQ00018', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: ops, plan: opsPlan, status: '已驳回', rejectReason: '门店近期流水不足',
+                pkg: ops, plan: opsPlan, status: '已作废',
                 skus: linesOf(opsLines), amount: '36288.00',
                 creator: '周海', createdAt: '2026-10-16 16:18:40', updater: '王丽', updatedAt: '2026-10-17 17:02:11'
             }),
@@ -347,10 +348,10 @@
                 creator: '周海', createdAt: '2026-10-20 11:06:28', updater: '喻巧', updatedAt: '2026-10-28 11:20:06',
                 acceptedAt: '2026-10-22 14:08:11'
             }, xianDa)),
-            /* 接单后被驳回。驳回停在生成付款主单之前，不进贸易商收款。 */
+            /* 接单后作废，停在生成付款主单之前，不进贸易商收款。 */
             rowSeed(Object.assign({
                 code: 'XQ00029', storeCode: 'ONS00005', storeName: '余杭仓前便利店',
-                pkg: fresh, plan: freshPlan, status: '已驳回', rejectReason: '门店近期流水不足',
+                pkg: fresh, plan: freshPlan, status: '已作废',
                 quotaHeld: false,
                 skus: linesOf(freshLines), amount: '80000.00',
                 creator: '陈晨', createdAt: '2026-10-09 15:22:40', updater: '王丽', updatedAt: '2026-10-13 16:05:18',
@@ -1086,10 +1087,10 @@
         return found;
     }
 
-    /* 未释放占用的进行中需求（已作废 / 已驳回 / 已完成除外）。 */
+    /* 未释放占用的进行中需求（已作废 / 已完成除外）。旧的已驳回按已作废处理。 */
     function holdsOccupiedQuota(demand) {
         if (!demand) return false;
-        if (RELEASE_STATUSES.indexOf(demand.status) >= 0) return false;
+        if (RELEASE_STATUSES.indexOf(normalizeStatus(demand.status)) >= 0) return false;
         if (demand.quotaHeld === false) return false;
         return true;
     }
@@ -1154,7 +1155,7 @@
         return demand;
     }
 
-    /* 已作废 / 已驳回 / 已完成：按当时占用的商品金额释放。 */
+    /* 已作废 / 已完成：按当时占用的商品金额释放。 */
     function releaseDemandQuota(demand) {
         if (!demand || !demand.quotaHeld) return demand;
         var amount = demand.quotaAmount != null && demand.quotaAmount !== ''
@@ -1177,7 +1178,7 @@
         return demand;
     }
 
-    /* 已占用按进行中需求单的商品金额重算，与已占用弹窗同一口径。已作废、已驳回、已完成不计入。 */
+    /* 已占用按进行中需求单的商品金额重算，与已占用弹窗同一口径。已作废、已完成不计入。 */
     function occupyGoodsAmount(demand) {
         if (!demand) return 0;
         if (demand.goodsAmount != null && demand.goodsAmount !== '') return moneyNumber(demand.goodsAmount);
