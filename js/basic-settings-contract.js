@@ -244,10 +244,6 @@
         callbackUrl: 'https://erp.lengfeng.example/api/contract/fadada/callback',
         corpName: '浙江冷丰供应链科技有限公司',
         corpIdentNo: '91330000MA2XXXXX1X',
-        payeeName: '冷丰直连主体',
-        payeeBank: '招商银行上海分行',
-        payeeCard: '6225880012345678',
-        wxMchId: '1900008899',
         corpAuthStatus: 'done',
         businessId: 'BIZ-LF-COOP-001',
         sealId: 'SEAL-LF-001',
@@ -1334,10 +1330,6 @@
     setVal('ctCallbackUrl', cfg.callbackUrl);
     setVal('ctCorpName', cfg.corpName);
     setVal('ctCorpIdentNo', cfg.corpIdentNo);
-    setVal('ctPayeeName', cfg.payeeName);
-    setVal('ctPayeeBank', cfg.payeeBank);
-    setVal('ctPayeeCard', cfg.payeeCard);
-    setVal('ctWxMchId', cfg.wxMchId);
     setVal('ctBusinessId', cfg.businessId);
     fillSelect(document.getElementById('ctSealName'), SEALS.map(function (seal) {
       return { value: seal.id, label: seal.name + '（' + seal.id + '）' };
@@ -1388,23 +1380,11 @@
         var seal = SEALS.filter(function (item) { return item.id === sealId; })[0];
         if (!businessId) return toast('请填写自动签场景码', 'error');
         if (!seal) return toast('请选择法大大印章', 'error');
-        var payeeName = String((document.getElementById('ctPayeeName') || {}).value || '').trim();
-        var payeeBank = String((document.getElementById('ctPayeeBank') || {}).value || '').trim();
-        var payeeCard = String((document.getElementById('ctPayeeCard') || {}).value || '').trim();
-        var wxMchId = String((document.getElementById('ctWxMchId') || {}).value || '').trim();
-        if (!payeeName) return toast('请填写收款主体', 'error');
-        if (!payeeBank) return toast('请填写开户行', 'error');
-        if (!payeeCard) return toast('请填写银行卡号', 'error');
-        if (!wxMchId) return toast('请填写微信商户号', 'error');
         state.config.corpName = String(corpName).trim();
         state.config.corpIdentNo = document.getElementById('ctCorpIdentNo').value;
         state.config.businessId = businessId;
         state.config.sealId = seal.id;
         state.config.sealName = seal.name;
-        state.config.payeeName = payeeName;
-        state.config.payeeBank = payeeBank;
-        state.config.payeeCard = payeeCard;
-        state.config.wxMchId = wxMchId;
         saveStore(state);
         toast('接入配置已保存', 'success');
       });

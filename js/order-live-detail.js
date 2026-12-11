@@ -4853,7 +4853,6 @@
     if (appName) tagRows['应用名称'] = appName;
     if (payRoute) tagRows['通道'] = payRoute;
     if (payRoute === '微信') {
-      tagRows['微信商户号'] = '1900008899';
       tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
     } else if (payRoute === '汇付') {
       tagRows['结算方式'] = '汇付划拨';
