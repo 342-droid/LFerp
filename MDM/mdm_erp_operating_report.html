@@ -40,6 +40,7 @@ h1{margin:0;font-size:29px;line-height:1.23;letter-spacing:-.03em;font-weight:76
 .meta-right{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;flex-wrap:wrap}
 .tag{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:550;background:#eff1f5;color:#525d6d}.tag.green{background:var(--green-pale);color:var(--green)}.tag.orange{background:var(--warn-pale);color:var(--warn)}.tag.blue{background:var(--blue-pale);color:var(--blue)}.tag.dot::before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
 .banner{display:flex;align-items:flex-start;gap:9px;border-radius:8px;padding:10px 13px;margin-bottom:15px;font-size:12px;background:#eef2f8;color:#465976;border:1px solid #e2e8f2}.banner.warn{color:var(--warn);background:var(--warn-pale);border-color:#f3e4c4}.banner .icon{margin-top:1px;width:16px;height:16px}
+.fill-example{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px 14px;border:1px solid #ebdaca;border-radius:8px;background:#fff9f4;padding:10px 13px;margin-bottom:15px}.fill-example p{color:var(--mid);font-size:12px;margin-top:2px}.fill-example strong{font-size:13px}.fill-example .toggle{background:#f4ede8;border-color:#eee3db}
 .metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}.metric{padding:13px 14px 12px;min-width:0}.metric:first-child{background:#fffbf8;border-color:#f1ddd1}.metric-name{font-size:12px;color:var(--mid);display:flex;justify-content:space-between;gap:4px;align-items:center}.metric-name .icon{color:#9aa4b2;width:14px;height:14px}.metric-value{font-feature-settings:"tnum";font-variant-numeric:tabular-nums;font-size:clamp(17px,2vw,25px);font-weight:740;white-space:nowrap;line-height:1.2;margin:8px 0 5px;letter-spacing:-.025em}.metric-note{font-size:11px;color:var(--muted);min-height:17px}.negative{color:#aa4230}.pending{color:var(--warn);font-size:inherit}.metric-value.pending{font-size:19px}
 .panel{overflow:hidden}.panel-head{padding:13px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}.panel-head h2{font-size:16px;line-height:1.3}.panel-head p{font-size:12px;color:var(--muted);margin-top:3px}.panel-tabs{display:flex;gap:17px;overflow:auto;align-items:stretch;padding:0 17px;border-bottom:1px solid var(--line)}.panel-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mid);padding:13px 3px 11px;white-space:nowrap;font-size:13px;font-weight:550}.panel-tabs button[aria-pressed=true]{color:var(--accent-strong);border-bottom-color:var(--accent);font-weight:700}
 .table-scroll{overflow:auto}.report-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed;min-width:790px}.report-table.single{min-width:510px}.report-table th,.report-table td{padding:8px 12px;text-align:right;border-bottom:1px solid #edf0f4;vertical-align:middle}.report-table th{background:#f8f9fb;color:#3f4b5d;font-weight:650;padding-block:11px}.report-table th:first-child,.report-table td:first-child{text-align:left;width:23%;padding-left:17px}.report-table.single th:first-child,.report-table.single td:first-child{width:40%}.report-table td:first-child{color:#303e51}.report-table .platform{background:#fafbfe;font-weight:650;color:var(--ink)}.report-table td{font-variant-numeric:tabular-nums;white-space:nowrap}.report-table td .note,.report-table th small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px;white-space:normal}.report-table tr.group td{padding-block:6px;background:#f5f6fa;font-size:11px;color:#52617a;font-weight:700;letter-spacing:.035em}.report-table tr.total td{background:#f7f8fc;font-weight:700}.report-table tr.result td{background:#fff4ed;color:#7a361d;font-weight:750}.report-table .neg{color:#a83a2c}.not-applicable{color:#818b9a}.source-table{min-width:655px;table-layout:auto}.source-table td:first-child,.source-table th:first-child{width:auto}.source-table td,.source-table th{white-space:normal}.source-table .align-left{text-align:left}
@@ -49,13 +50,14 @@ h1{margin:0;font-size:29px;line-height:1.23;letter-spacing:-.03em;font-weight:76
 dialog{padding:0;border:1px solid var(--line);border-radius:13px;width:min(710px,calc(100% - 24px));max-height:calc(100vh - 30px);color:var(--ink);box-shadow:0 16px 65px #20284438;background:#fff}dialog::backdrop{background:#202a3b66}
 .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 20px;border-bottom:1px solid var(--line)}.dialog-head h2{font-size:19px}.dialog-head p{font-size:12px;color:var(--muted);margin-top:3px}.dialog-body{padding:16px 20px}.dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:13px 20px;border-top:1px solid var(--line)}.demo-case{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.demo-case:first-child{padding-top:0}.demo-case:last-child{border:0;padding-bottom:0}.demo-case h3{font-size:14px;margin-bottom:3px}.demo-case p{color:var(--muted);font-size:12px}
 .form-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.form-tabs button{font-size:12px}.form-tabs button[aria-pressed=true]{border-color:#edcbbb;background:var(--accent-pale);color:var(--accent-strong);font-weight:650}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label{font-size:13px;color:var(--mid)}.form-grid input{display:block;width:100%;border:1px solid #dce1ea;border-radius:6px;margin-top:5px;padding:7px 9px;color:var(--ink);background:#fff}.form-grid input[readonly]{background:#f6f7fa}.form-hint{color:var(--muted);font-size:12px;margin-top:12px}.form-error{color:#ae3529;font-size:12px;margin-top:6px}
-dialog[open].preview-dialog{display:flex;flex-direction:column;width:min(1160px,calc(100% - 24px));overflow:hidden}.preview-dialog .dialog-head,.preview-dialog .dialog-foot{flex-shrink:0}.preview-dialog .dialog-body{overflow:auto;overscroll-behavior:contain}.preview-dialog .dialog-foot{background:#fff;flex-wrap:wrap}.preview-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}.preview-tools .form-tabs{margin:0}.preview-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}.preview-summary .metric-value{font-size:clamp(16px,3vw,22px)}.preview-table{border:1px solid var(--line);border-radius:8px;overflow:hidden}.preview-table .fill-row td:first-child{background:#fff8f2}.preview-table .fill-row .note{color:var(--accent-strong)}
+dialog[open].preview-dialog{display:flex;flex-direction:column;width:min(1160px,calc(100% - 24px));overflow:hidden}.preview-dialog .dialog-head,.preview-dialog .dialog-foot{flex-shrink:0}.preview-dialog .dialog-body{overflow:auto;overscroll-behavior:contain;--preview-sticky-height:0px;padding-top:0}.preview-dialog .dialog-foot{background:#fff;flex-wrap:wrap}.preview-sticky{position:sticky;top:0;z-index:6;background:#fff;margin:0 -20px 14px;padding:16px 20px 12px;border-bottom:1px solid var(--line);box-shadow:0 4px 12px #1821300b}.preview-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:12px}.preview-tools .form-tabs{margin:0}.preview-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}.preview-sticky .preview-summary{margin-bottom:0}.preview-summary .metric-value{font-size:clamp(16px,3vw,22px)}.preview-table{border:1px solid var(--line);border-radius:8px;overflow:hidden}.preview-dialog .preview-table,.preview-dialog .preview-table .table-scroll{overflow:visible}.preview-dialog .report-table thead th{position:sticky;top:var(--preview-sticky-height);z-index:4;box-shadow:0 1px 0 var(--line)}.preview-table .fill-row td:first-child{background:#fff8f2}.preview-table .fill-row .note{color:var(--accent-strong)}
 #toast{position:fixed;right:18px;bottom:18px;max-width:calc(100% - 36px);background:#253343;color:#fff;font-size:13px;border-radius:8px;padding:10px 15px;z-index:3;box-shadow:0 5px 24px #1a24373f}#toast:empty{display:none}
 .rules{display:grid;gap:13px}.rules h3{font-size:14px;margin-bottom:4px}.rules p{font-size:13px;color:var(--mid)}
 @media(max-width:1120px){.shell{grid-template-columns:178px minmax(0,1fr)}.top{padding-inline:20px}main{padding-inline:20px}.metric{padding-inline:11px}}
-@media(max-width:850px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.top{height:52px}.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.meta-right{margin-left:0}.metric-value{font-size:22px}}
+@media(max-width:850px){.shell{grid-template-columns:minmax(0,1fr)}.sidebar{height:auto;position:static;flex-direction:row;align-items:center;gap:5px;padding:6px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{height:auto;margin:0 auto 0 0;border:0;font-size:14px}.brand-mark{width:29px;height:29px;font-size:15px}.side-label,.side-bottom{display:none}.side-item{width:auto;white-space:nowrap;padding:7px 9px;font-size:12px}.side-item .icon{display:none}.top{height:52px}.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.meta-right{margin-left:0}.metric-value{font-size:22px}}
 @media(max-width:580px){.top{padding-inline:12px}.demo-label{display:none}main{padding:17px 12px 30px}.page-head{flex-wrap:wrap;margin-bottom:14px}h1{font-size:24px}.intro{font-size:12px}.filter-row{padding:9px 10px;gap:8px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric-value{font-size:20px}.metric:last-child{grid-column:span 2}.panel-head,.panel-tabs{padding-inline:11px}.dialog-body,.dialog-head,.dialog-foot{padding-inline:12px}.demo-case{align-items:flex-start}.form-grid{gap:9px}}
 @media(max-width:580px){.preview-summary{grid-template-columns:1fr;gap:5px}.preview-summary .metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 9px}.preview-summary .metric-name .icon,.preview-summary .metric-note{display:none}.preview-summary .metric-value{margin:0}}
+@media(max-width:580px){.preview-sticky{margin-inline:-12px;padding-inline:12px}}
 @media(max-width:580px){.public-fees{margin-inline:11px}.public-fees summary{flex-wrap:wrap;gap:4px 7px}.public-fees summary small{order:1;width:100%;padding-left:21px}.public-fees dt small{display:block;margin-left:0}}
 </style>
 </head>
@@ -100,12 +102,15 @@ const lineInfo = {
   live:{name:"纯私域",report:"私域直播",daily:"交易完成日"},
   fresh:{name:"餐饮",report:"熟鲜",daily:"支付成功日"},
   beauty:{name:"康美",report:"染发",daily:"支付成功日"},
+  nala:{name:"那拉",report:"那拉",daily:"支付成功日"},
+  other:{name:"其他",report:"其他",daily:"支付成功日"},
   internal:{name:"集团内部",report:"集团内部",daily:"交易完成日"}
 };
 const lineIds=Object.keys(lineInfo);
 const dayOptions=["2026-11-29","2026-11-30","2026-12-01","2026-12-02"];
 const monthOptions=["2026-11","2026-12"];
-const manualFields={traffic:"系统流量费",delivery:"配送费",manualCommission:"手动结算提成",salary:"人员成本底薪",expense:"其他报销费用",subsidy:"新开门店补贴"};
+const manualFields={foodCost:"食亨资产投入分摊",traffic:"系统流量费",delivery:"配送费",manualHost:"手动主播提成",manualPurchase:"手动采购提成",salary:"人员成本底薪",expense:"其他报销费用"};
+const manualFieldScope={foodCost:"fresh"};
 const manualIds=[...lineIds,"public"];
 const manualName=id=>id==="public"?"平台公共费用":lineInfo[id].name;
 const moneyFmt=new Intl.NumberFormat("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -115,7 +120,7 @@ const sum=values=>round(values.reduce((a,b)=>a+b,0));
 const sumKnown=values=>values.includes(null)?null:sum(values);
 const money=n=>n===null?"待补数据":moneyFmt.format(n);
 const rate=(n,d)=>n===null||d===null?null:d?round(n/d*100)+"%":"—";
-const happens=(date,view,period)=>Boolean(date&&(view==="daily"?date===period:date.slice(0,7)===period));
+const happens=(date,view,period)=>Boolean(date&&(view==="monthly"?date.slice(0,7)===period:date===period));
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const fmtStamp=d=>d.replace("T"," ").slice(0,16);
 const data = {version:1,
@@ -134,7 +139,6 @@ const data = {version:1,
     {id:"LF-1130-09",line:"internal",source:"proxy",paid:"2026-11-29",done:"2026-11-30",amount:8270,cost:5590,fee:24.81,store:470},
     {id:"LF-1201-01",line:"live",source:"retail",paid:"2026-11-30",done:"2026-12-01",amount:51620,cost:30482,fee:154.86,store:4880,bd:750,ops:1360},
     {id:"LF-1201-02",line:"fresh",source:"proxy",paid:"2026-12-01",done:"2026-12-01",amount:27826,cost:18108,fee:83.48,store:1742,bd:225},
-    {id:"LF-1201-05",line:"fresh",source:"retail",kind:"freshLive",paid:"2026-12-01",done:"2026-12-01",amount:2650,cost:0,fee:7.95},
     {id:"LF-1201-03",line:"beauty",source:"proxy",paid:"2026-12-01",done:"2026-12-02",amount:21705,cost:13985,fee:65.11,store:1210,bd:350},
     {id:"LF-1201-04",line:"internal",source:"proxy",paid:"2026-12-01",done:"2026-12-01",amount:5090,cost:3370,fee:15.27},
     {id:"LF-1202-01",line:"live",source:"retail",paid:"2026-12-01",done:"2026-12-02",amount:66800,cost:42920,fee:null,store:5420,bd:1050,ops:1580},
@@ -143,12 +147,12 @@ const data = {version:1,
     {id:"LF-1202-04",line:"internal",source:"proxy",paid:"2026-12-02",done:"2026-12-02",amount:3800,cost:2620,fee:11.4}
   ],
   statements:[
-    {id:"SH-1129",date:"2026-11-29",line:"fresh",source:"shiheng",income:1080,cost:259},
-    {id:"SH-1130",date:"2026-11-30",line:"fresh",source:"shiheng",income:1420,cost:340},
+    {id:"SH-1129",date:"2026-11-29",line:"fresh",source:"shiheng",income:1080},
+    {id:"SH-1130",date:"2026-11-30",line:"fresh",source:"shiheng",income:1420},
     {id:"DY-1130",date:"2026-11-30",line:"beauty",source:"douyin",income:960},
-    {id:"SH-1201",date:"2026-12-01",line:"fresh",source:"shiheng",income:1320,cost:317.5},
+    {id:"SH-1201",date:"2026-12-01",line:"fresh",source:"shiheng",income:1320},
     {id:"DY-1201",date:"2026-12-01",line:"beauty",source:"douyin",income:840},
-    {id:"SH-1202",date:"2026-12-02",line:"fresh",source:"shiheng",income:1160,cost:280},
+    {id:"SH-1202",date:"2026-12-02",line:"fresh",source:"shiheng",income:1160},
     {id:"DY-1202",date:"2026-12-02",line:"beauty",source:"douyin",income:742}
   ],
   refunds:[
@@ -156,32 +160,69 @@ const data = {version:1,
     {id:"RF-1131",orderId:"LF-1130-08",date:"2026-11-30",amount:180,purchaseQty:0,storeDelta:10}
   ]
 };
+data.orders.forEach((o,index)=>{o.storeId="DEMO-"+o.line+"-"+(index%3+1);});
 function fees(values={}){
   return Object.fromEntries(Object.keys(manualFields).map(k=>[k,values[k]??0]));
 }
 const presets={
- live:fees({traffic:725.8,delivery:320,manualCommission:480,salary:9333.33,expense:1310}),
- fresh:fees({traffic:280,delivery:660,manualCommission:325,salary:3110,expense:450}),
- beauty:fees({traffic:82,delivery:160,manualCommission:190,salary:1220,expense:370,subsidy:1500}),
+ live:fees({traffic:725.8,delivery:320,manualHost:280,manualPurchase:200,salary:9333.33,expense:1310}),
+ fresh:fees({traffic:280,delivery:660,manualHost:185,manualPurchase:140,salary:3110,expense:450}),
+ beauty:fees({traffic:82,delivery:160,manualHost:110,manualPurchase:80,salary:1220,expense:370}),
+ nala:fees({traffic:65,delivery:90,manualHost:60,manualPurchase:45,salary:850,expense:120}),
+ other:fees({traffic:45,delivery:70,manualHost:40,manualPurchase:35,salary:620,expense:95}),
  internal:fees({delivery:80,salary:630,expense:140}),
  public:fees({traffic:260,salary:1900,expense:455})
 };
 const previous=Object.fromEntries(manualIds.map((id,i)=>[id,fees({traffic:i*30,delivery:i*40,salary:700+i*50,expense:i*32})]));
+const demoFoodCost={"2026-11-29":259,"2026-11-30":340,"2026-12-01":317.5,"2026-12-02":280};
+function presetFor(day,base=presets){return {...base,fresh:{...base.fresh,foodCost:demoFoodCost[day]??0}};}
 function initialRecord(at,inputs){return {published:at,updated:null,inputs,events:[{kind:"发布",at,detail:"任雪婷提交手填费用"}]};}
 const seedRecords={
- "2026-11-29":initialRecord("2026-11-29T18:30",previous),
- "2026-11-30":initialRecord("2026-11-30T18:30",presets),
- "2026-12-02":initialRecord("2026-12-02T18:30",previous)
+ "2026-11-29":initialRecord("2026-11-29T18:30",presetFor("2026-11-29",previous)),
+ "2026-11-30":initialRecord("2026-11-30T18:30",presetFor("2026-11-30")),
+ "2026-12-02":initialRecord("2026-12-02T18:30",presetFor("2026-12-02",previous))
 };
 const key="lf-erp-report-prototype-1";
-function initialData(){return {records:structuredClone(seedRecords),refundApplied:false,feeUpdated:false,statementUpdated:false,monthlyEvents:{}};}
-function readData(){try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&saved.records&&saved.monthlyEvents)return saved;}catch(e){}return initialData();}
+function initialData(){return {records:structuredClone(seedRecords),refundApplied:false,feeUpdated:false,statementUpdated:false,monthlyEvents:{},monthlyRelease:{},platformDailyEvents:{}};}
+function readData(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(key));
+    if(saved?.records&&saved.monthlyEvents){
+      // Migrate old demo values to the confirmed split manual commission fields.
+      for(const record of Object.values(saved.records)){
+        for(const inputs of Object.values(record.inputs||{})){
+          if(Object.hasOwn(inputs,"manualCommission")){delete inputs.manualCommission;inputs.manualHost??=0;inputs.manualPurchase??=0;}
+          delete inputs.subsidy;
+          for(const field of Object.keys(manualFields))inputs[field]??=0;
+        }
+      }
+      // Keep amounts in old browser samples while moving them to the manual fields.
+      for(const [day,value] of Object.entries(demoFoodCost)){
+        const inputs=saved.records[day]?.inputs?.fresh;
+        if(inputs&&!Object.hasOwn(inputs,"foodCost"))inputs.foodCost=value;
+      }
+      saved.monthlyRelease??={};
+      saved.platformDailyEvents??={};
+      return saved;
+    }
+  }catch(e){}
+  return initialData();
+}
 let saved=readData();
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}
-const state={view:"daily",day:"2026-11-30",month:"2026-11",scope:"all",tab:"profit"};
-const demoRefund={id:"RF-1202",orderId:"LF-1130-06",date:"2026-12-02",amount:240,purchaseQty:2,storeDelta:18,bdDelta:3};
+const state={view:"daily",day:"2026-11-30",month:"2026-11",scope:"all",tab:"profit",fillExample:null,monthDemoBefore:false};
+const fillDemoDay="2026-12-01";
+const fillDemoRecord=initialRecord(fillDemoDay+"T18:30",presetFor(fillDemoDay));
+function visibleRecords(){
+  if(!state.fillExample)return saved.records;
+  const records={...saved.records};
+  if(state.fillExample==="before")delete records[fillDemoDay];
+  else records[fillDemoDay]=fillDemoRecord;
+  return records;
+}
+const demoRefund={id:"RF-1202",orderId:"LF-1130-06",date:"2026-12-02",amount:240,purchaseQty:2,storeDelta:18,bdDelta:3,type:"退货退款"};
 function refundRecords(){return saved.refundApplied?[...data.refunds,demoRefund]:data.refunds;}
-function orderDate(o,view){return view==="monthly"||lineInfo[o.line].daily==="交易完成日"?o.done:o.paid;}
+function orderDate(o,view){return view==="monthly"||view==="platformDaily"||lineInfo[o.line].daily==="交易完成日"?o.done:o.paid;}
 function buildLine(id,view,period,records){
   const orders=data.orders.filter(o=>o.line===id&&happens(orderDate(o,view),view,period));
   const adjustments=refundRecords();
@@ -190,7 +231,7 @@ function buildLine(id,view,period,records){
     const refund=sum(matches.map(r=>r.amount));
     const costReversal=sum(matches.map(r=>(o.unitCost||0)*r.purchaseQty));
     return {...o,refund,costReversal,
-      income:round((o.amount-refund)*(o.kind==="freshLive"?.08:1)),
+      income:round(o.amount-refund),
       netCost:round(Math.max(0,o.cost-costReversal)),
       netStore:round((o.store||0)-sum(matches.map(r=>r.storeDelta||0))),
       netBD:round((o.bd||0)-sum(matches.map(r=>r.bdDelta||0))),
@@ -198,88 +239,96 @@ function buildLine(id,view,period,records){
     };
   });
   const bills=data.statements.filter(b=>b.line===id&&happens(b.date,view,period)).map(b=>b.id==="SH-1202"&&saved.statementUpdated?{...b,income:1020}:b);
-  const regular=detail.filter(o=>!o.kind||o.kind==="freshLive");
+  const regular=detail.filter(o=>!o.kind);
   const sourceIncome=sum(regular.map(o=>o.income));
-  const commissionBase=sum(regular.map(o=>o.amount-o.refund));
   const erpCost=sum(regular.map(o=>o.netCost));
   const foodFee=sum(bills.filter(b=>b.source==="shiheng").map(b=>b.income));
-  const foodCost=sum(bills.filter(b=>b.source==="shiheng").map(b=>b.cost));
   const douyin=sum(bills.filter(b=>b.source==="douyin").map(b=>b.income));
+  const commissionBase=round(sourceIncome+foodFee+douyin);
   const reportDays=dayOptions.filter(d=>happens(d,view,period));
-  const activityDays=reportDays.filter(d=>records[d]||data.orders.some(o=>orderDate(o,"daily")===d)||data.statements.some(b=>b.date===d));
+  const activityDays=reportDays.filter(d=>records[d]||data.orders.some(o=>orderDate(o,view==="platformDaily"?view:"daily")===d)||data.statements.some(b=>b.date===d));
   const inputs=Object.fromEntries(Object.keys(manualFields).map(k=>{
+    if(manualFieldScope[k]&&manualFieldScope[k]!==id)return [k,0];
     const vals=activityDays.map(d=>records[d]?.inputs[id]?.[k]??null);
     return [k,sumKnown(vals)];
   }));
   const totals={
-    income:sum([sourceIncome,foodFee,douyin]),sourceIncome,commissionBase,foodFee,foodCost,douyin,erpCost,
-    cost:sum([erpCost,foodCost]),refund:sum(detail.map(o=>o.refund)),
+    income:sum([sourceIncome,foodFee,douyin]),sourceIncome,commissionBase,foodFee,douyin,erpCost,
+    cost:sumKnown([erpCost,inputs.foodCost]),refund:sum(detail.map(o=>o.refund)),
     costReversal:sum(detail.map(o=>o.costReversal)),orders:detail.length,
     store:sum(detail.map(o=>o.netStore)),bd:sum(detail.map(o=>o.netBD)),ops:sum(detail.map(o=>o.ops||0)),
-    fee:sumKnown(detail.map(o=>o.netFee)),
+    fee:sumKnown(detail.filter(o=>o.kind!=="freshLive").map(o=>o.netFee)),
+    storesEnabled:({live:28,fresh:34,beauty:19,nala:8,other:12,internal:6}[id]||0),
+    storesWithOrders:new Set(detail.map(o=>o.storeId).filter(Boolean)).size,
     points:sum(detail.filter(o=>o.kind==="points").map(o=>o.netCost-o.income)),
-    acquisition:sum(detail.filter(o=>o.kind==="acquisition").map(o=>o.netCost)),
+    acquisition:sum(detail.filter(o=>o.kind==="acquisition").map(o=>Math.max(0,o.netCost-o.amount))),
     ...inputs,detail,bills
   };
-  totals.goodsProfit=round(totals.income-totals.cost);
+  totals.goodsProfit=totals.cost===null?null:round(totals.income-totals.cost);
   totals.goodsRate=rate(totals.goodsProfit,totals.income);
   totals.storeRate=rate(totals.store,totals.commissionBase);
-  const opFields=["store","points","fee","traffic","bd","ops","manualCommission","delivery","subsidy"];
+  const opFields=["store","points","fee","traffic","bd","ops","manualHost","manualPurchase","delivery"];
   const opExpense=sumKnown(opFields.map(k=>totals[k]));
-  totals.operating=opExpense===null?null:round(totals.goodsProfit-opExpense);
+  totals.operating=totals.goodsProfit===null||opExpense===null?null:round(totals.goodsProfit-opExpense);
   totals.operatingRate=rate(totals.operating,totals.income);
   const below=sumKnown([totals.acquisition,totals.salary,totals.expense]);
   totals.profit=totals.operating===null||below===null?null:round(totals.operating-below);
   totals.profitRate=rate(totals.profit,totals.income);
+  totals.refundOrders=new Set(detail.filter(o=>o.refund>0).map(o=>o.id)).size;
+  totals.refundRate=totals.orders?rate(totals.refundOrders,totals.orders):"—";
   totals.received=id==="live"?(totals.fee===null?null:round(totals.sourceIncome-totals.store-totals.fee)):undefined;
   return totals;
 }
 function publicCosts(view,period,records){
   const active=dayOptions.filter(d=>happens(d,view,period));
-  const vals=Object.fromEntries(Object.keys(manualFields).map(k=>[k,sumKnown(active.map(d=>records[d]?.inputs.public?.[k]??null))]));
-  const op=sumKnown([vals.traffic,vals.delivery,vals.manualCommission]);
+  const vals=Object.fromEntries(supportedFields("public").map(k=>[k,sumKnown(active.map(d=>records[d]?.inputs.public?.[k]??null))]));
+  const op=sumKnown([vals.traffic,vals.delivery,vals.manualHost,vals.manualPurchase]);
   const below=sumKnown([vals.salary,vals.expense]);
-  return {...vals,subsidy:undefined,operating:op===null?null:-op,profit:op===null||below===null?null:round(-op-below)};
+  return {...vals,operating:op===null?null:-op,profit:op===null||below===null?null:round(-op-below)};
 }
 function buildReport(view,period,records=saved.records){
   const lines=Object.fromEntries(lineIds.map(id=>[id,buildLine(id,view,period,records)]));
+  // Platform daily ERP orders use one completion-date cohort; line dailies retain their own dates.
+  const platformLines=view==="daily"?Object.fromEntries(lineIds.map(id=>[id,buildLine(id,"platformDaily",period,records)])):lines;
   const fees=publicCosts(view,period,records);
   const platform={};
-  for (const field of Object.keys(lines.live)){
-    if(["detail","bills","received","goodsRate","storeRate","operatingRate","profitRate"].includes(field))continue;
-    platform[field]=sumKnown(lineIds.map(id=>lines[id][field]).concat(typeof fees[field]==="number"||fees[field]===null?[fees[field]]:[]));
+  for (const field of Object.keys(platformLines.live)){
+    if(["detail","bills","received","goodsRate","storeRate","operatingRate","profitRate","refundRate"].includes(field))continue;
+    platform[field]=sumKnown(lineIds.map(id=>platformLines[id][field]).concat(typeof fees[field]==="number"||fees[field]===null?[fees[field]]:[]));
   }
   platform.goodsRate=rate(platform.goodsProfit,platform.income);
   platform.storeRate=rate(platform.store,platform.commissionBase);
   platform.operatingRate=rate(platform.operating,platform.income);
   platform.profitRate=rate(platform.profit,platform.income);
-  platform.detail=lineIds.flatMap(id=>lines[id].detail);
-  platform.bills=lineIds.flatMap(id=>lines[id].bills);
+  platform.refundRate=platform.orders?rate(platform.refundOrders,platform.orders):"—";
+  platform.detail=lineIds.flatMap(id=>platformLines[id].detail);
+  platform.bills=lineIds.flatMap(id=>platformLines[id].bills);
   return {lines,fees,platform};
 }
 const sections=[
   {title:"收入与商品毛利",rows:[
     ["orders","ERP 归属订单数","零售、代采按原订单计数","count"],
-    ["sourceIncome","ERP 商品及代销收入","零售／代采扣成功退款，熟鲜代销按 8%"],
+    ["sourceIncome","ERP 商品及代销收入","零售／代采订单实付；成功退款回写原归属期"],
     ["foodFee","食亨收入","账单管理费，按账单归属日"],
     ["douyin","抖音收入","账单调整后收入"],
     ["income","收入合计","","","total"],
     ["erpCost","ERP 商品成本","订单清分供应商采购成本"],
-    ["foodCost","食亨资产投入分摊","数据湖账单"],
+    ["foodCost","食亨资产投入分摊","任雪婷填报 · 餐饮"],
     ["cost","商品成本合计","","","total"],
     ["goodsProfit","商品毛利","收入合计 − 商品成本合计","","total"],
     ["goodsRate","商品毛利率","","rate"]]},
   {title:"运营毛利",rows:[
     ["store","运营成本 · 门店分佣","订单清分"],
-    ["storeRate","门店分佣占比","同批 ERP 订单收入为分母","rate"],
+    ["storeRate","门店分佣占比","报表收入合计（含账单渠道）为分母","rate"],
     ["points","积分兑换成本","供应商成本 − 实付（含分摊运费）"],
     ["fee","系统手续费","汇付实际账单"],
     ["traffic","系统流量费","任雪婷填报"],
     ["ops","直播运营组分佣","订单清分"],
     ["bd","BD 分佣","订单清分"],
-    ["manualCommission","手动结算提成","任雪婷填报"],
+    ["manualHost","手动主播提成","任雪婷填写并审批"],
+    ["manualPurchase","手动采购提成","任雪婷填写并审批"],
     ["delivery","配送费","任雪婷填报"],
-    ["subsidy","康美新开门店补贴","任雪婷填报"],
+
     ["operating","运营毛利","","","total"],
     ["operatingRate","运营毛利率","","rate"]]},
   {title:"营业利润",rows:[
@@ -288,14 +337,18 @@ const sections=[
     ["expense","其他报销费用","任雪婷填报"],
     ["profit","营业利润","","","result"],
     ["profitRate","营业利润率","","rate"]]},
+  {title:"门店覆盖",rows:[["storesEnabled","已启用门店数","期末符合事业线归属的已启用门店数","count"],["storesWithOrders","当期有订单的门店数","按门店编码去重","count"]]},
+  {title:"暂停业务（不进入损益）",rows:[["freshLiveIncome","熟鲜直播销售运营收入（8%）","当前暂无该业务，保留字段并显示「-」"],["freshLiveCost","熟鲜直播销售运营成本","平台承担的运营成本；当前暂无该业务，保留字段并显示「-」"]]},
   {title:"退款与订单净收款",rows:[
-    ["refund","累计成功退款金额","仅覆盖可识别的 ERP 退款金额"],
+    ["refund","退款金额","ERP 退款成功金额；食亨、抖音显示「未单列」"],
+    ["refundOrders","退款订单数","按原订单去重的退款成功订单数","count"],
+    ["refundRate","退款率","退款订单数 ÷ 同归属期 ERP 订单总数","rate"],
     ["costReversal","退款冲减商品成本","采购单价 × 退款采购数量"],
-    ["received","私域平台实际收到的总订单金额","用户实付净额 − 门店分佣 − 汇付手续费"]]}
+    ["received","订单实收金额","私域：用户实付净额 − 门店分佣 − 汇付实际手续费"]]}
 ];
 const tabNames={profit:"损益明细",expense:"费用占比",source:"渠道与退款",history:"发布与更新"};
 const sourceNames={retail:"ERP 零售",proxy:"ERP 代采",shiheng:"食亨",douyin:"抖音"};
-const sourceNotes={retail:"自研零售订单、清分、售后",proxy:"自研代采订单、清分、售后",shiheng:"数据湖 · 管理费与资产摊销",douyin:"数据湖 · 调整后账单收入"};
+const sourceNotes={retail:"自研零售订单、清分、售后",proxy:"自研代采订单、清分、售后",shiheng:"数据湖 · 账单管理费",douyin:"数据湖 · 调整后账单收入"};
 function actionButton(action,label,{symbol,style="",value,disabled=false}={}){
   return '<button type="button" class="btn '+style+'" data-action="'+action+'"'+(value?' data-value="'+value+'"':'')+(disabled?" disabled":"")+'>'+ (symbol?icon(symbol):"")+label+"</button>";
 }
@@ -311,42 +364,43 @@ function formatCell(value,kind){
   return money(value);
 }
 function scopeCols(report,scope=state.scope){
-  if(scope==="all")return [
-    {title:"平台合计",basis:state.view==="daily"?"按各事业线归属汇总":"按交易完成月汇总",values:report.platform,main:true},
-    ...lineIds.map(id=>({title:lineInfo[id].name,basis:state.view==="daily"?lineInfo[id].daily:"交易完成月",values:report.lines[id]}))
-  ];
+  if(scope==="all"){
+    const platform={title:state.view==="daily"?"平台日报":"平台合计",basis:state.view==="daily"?"ERP交易完成日 · 外部账单归属日":"按交易完成月汇总",values:report.platform,main:true};
+    return state.view==="daily"?[platform]:[platform,...lineIds.map(id=>({id,title:lineInfo[id].name,basis:"交易完成月",values:report.lines[id]}))];
+  }
   const id=scope;
-  return [{title:lineInfo[id].name,basis:state.view==="daily"?lineInfo[id].daily:"交易完成月",values:report.lines[id],main:true}];
+  return [{id,title:lineInfo[id].name,basis:state.view==="daily"?lineInfo[id].daily:"交易完成月",values:report.lines[id],main:true}];
 }
-function publicFeesDetail(fees){
+function publicFeeRows(fees,cols,preview){
   const fields=[
-    ["traffic","运营毛利"],["delivery","运营毛利"],["manualCommission","运营毛利"],
-    ["salary","营业利润"],["expense","营业利润"]
+    ["traffic","系统流量费","运营毛利"],["delivery","配送费","运营毛利"],
+    ["manualHost","手动主播提成","运营毛利"],["manualPurchase","手动采购提成","运营毛利"],["salary","人员成本底薪","营业利润"],
+    ["expense","其他报销费用","营业利润"]
   ];
+  const valueCells=value=>cols.map(c=>'<td'+(c.main?' class="platform"':'')+'>'+formatCell(c.main?value:undefined)+'</td>').join("");
   const total=sumKnown(fields.map(([key])=>fees[key]));
-  const amounts=fields.filter(([key])=>fees[key]!==0).map(([key,level])=>
-    '<div><dt>'+manualFields[key]+'<small>在'+level+'扣减</small></dt><dd>'+formatCell(fees[key])+"</dd></div>").join("");
-  return '<details class="public-fees"><summary>'+icon("chevron")+"<strong>平台公共费用</strong>"+
-    '<small>平台统一承担，未分摊给事业线的费用，只计入平台合计。</small><span class="public-total">'+
-    (total===null?money(null):money(total)+" 元")+"</span></summary>"+
-    (amounts?"<dl>"+amounts+"</dl>":"<p>本期平台公共费用为 0 元。</p>")+"</details>";
+  return '<tr class="group"><td colspan="'+(cols.length+1)+'">平台公共费用明细 · 已包含在上方费用项中，不重复扣减</td></tr>'+
+    '<tr class="total" data-metric="publicFeeTotal"><td>平台公共费用合计<small class="note">平台统一承担，未分摊事业线</small></td>'+valueCells(total)+'</tr>'+
+    fields.map(([key,label,level])=>'<tr data-metric="publicFee-'+key+'"'+(preview?' class="fill-row"':'')+'><td>其中：'+label+'<small class="note">已在'+level+'层的「'+label+'」中扣减</small></td>'+valueCells(fees[key])+'</tr>').join("");
 }
 function profitTable(report,scope=state.scope,preview=false){
   const cols=scopeCols(report,scope);
   const nameCols=cols.map(c=>'<th scope="col" class="'+(c.main?"platform":"")+'">'+c.title+'<small>'+c.basis+"</small></th>").join("");
   const body=sections.map(grp=>{
-    const visible=grp.rows.filter(([key])=>key!=="received"||scope==="all"||scope==="live")
-      .filter(([key])=>key!=="subsidy"||scope==="all"||scope==="beauty");
+    const visible=grp.rows.filter(([key])=>key!=="received"||scope==="live")
+      .filter(([key])=>!(["freshLiveIncome","freshLiveCost"].includes(key))||(scope==="fresh"||scope==="all"))
+      .filter(([key])=>!manualFieldScope[key]||scope==="all"||scope===manualFieldScope[key]);
     const rows=visible.map(([key,label,note,kind,cls])=>{
-      const values=cols.map(c=>'<td '+(c.main?'class="platform" ':'')+'>'+formatCell(key==="subsidy"&&c.title!=="康美"&&c.title!=="平台合计"?undefined:c.values[key],kind)+"</td>").join("");
+      const values=cols.map(c=>'<td '+(c.main?'class="platform" ':'')+'>'+(key==="freshLiveIncome"||key==="freshLiveCost"?"-":formatCell(c.id&&manualFieldScope[key]&&c.id!==manualFieldScope[key]?undefined:c.values[key],kind))+"</td>").join("");
       const filled=preview&&Object.hasOwn(manualFields,key);
       const classNames=[cls,filled?"fill-row":""].filter(Boolean).join(" ");
-      const labelNote=filled?"本次填报":scope!=="all"?note:"";
+      const labelNote=filled?(key==="foodCost"?"本次填报 · 餐饮":"本次填报"):(scope!=="all"||key==="foodCost")?note:"";
       return '<tr data-metric="'+key+'"'+(classNames?' class="'+classNames+'"':'')+'><td>'+label+(labelNote?'<small class="note">'+labelNote+"</small>":"")+"</td>"+values+"</tr>";
     }).join("");
-    return '<tr class="group"><td colspan="'+(cols.length+1)+'">'+grp.title+"</td></tr>"+rows;
+    return '<tr class="group"><td colspan="'+(cols.length+1)+'">'+grp.title+"</td></tr>"+rows+
+      (grp.title==="营业利润"&&scope==="all"?publicFeeRows(report.fees,cols,preview):"");
   }).join("");
-  return '<div class="table-scroll"><table class="report-table '+(scope==="all"?"":"single")+'"><thead><tr><th scope="col">指标</th>'+nameCols+"</tr></thead><tbody>"+body+"</tbody></table></div>";
+  return '<div class="table-scroll"><table class="report-table '+(cols.length===1?"single":"")+'"><thead><tr><th scope="col">指标</th>'+nameCols+"</tr></thead><tbody>"+body+"</tbody></table></div>";
 }
 function sourceTable(active){
   const rows=Object.keys(sourceNames).map(id=>{
@@ -355,9 +409,9 @@ function sourceTable(active){
     const bills=active.bills.filter(b=>b.source===id);
     const selected=state.scope==="all"||orders.length>0||bills.length>0;
     if(!selected)return "";
-    const income=isERP?sum(orders.filter(o=>!o.kind||o.kind==="freshLive").map(o=>o.income)):sum(bills.map(b=>b.income));
+    const income=isERP?sum(orders.filter(o=>!o.kind).map(o=>o.income)):sum(bills.map(b=>b.income));
     const refund=isERP?formatCell(sum(orders.map(o=>o.refund))):'<span class="tag">未单列</span>';
-    const logic=isERP?(state.view==="monthly"?"交易完成月":"按事业线订单归属日"):"账单归属日";
+    const logic=isERP?(state.view==="monthly"?"交易完成月":state.scope==="all"?"交易完成日":"按事业线订单归属日"):"账单归属日";
     return '<tr><td>'+sourceNames[id]+'<small class="note">'+sourceNotes[id]+"</small></td><td>"+logic+'</td><td>'+money(income)+'</td><td>'+refund+'</td></tr>';
   }).join("");
   return '<div class="table-scroll"><table class="report-table source-table"><thead><tr><th scope="col">渠道</th><th scope="col">统计归属</th><th scope="col">收入（元）</th><th scope="col">退款金额（元）</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="source-note">食亨与抖音使用账单调整后收入。三类退款明细在数据中台查看。</div>';
@@ -372,8 +426,9 @@ function expenseTable(report){
     ["手续费占比",["fee"],"income"],
     ["流量费占比",["traffic"],"income"],
     ["配送费占比",["delivery"],"income"],
-    ["人员成本占比",["ops","bd","manualCommission","salary"],"income"],
-    ["拉新成本占比",["acquisition"],"income"]
+    ["人员成本占比",["ops","bd","manualHost","manualPurchase","salary"],"income"],
+    ["拉新成本占比",["acquisition"],"income"],
+    ["经营支出占比",["store","points","fee","traffic","ops","bd","manualHost","manualPurchase","delivery","salary","expense"],"income"]
   ];
   const headers=columns.map(c=>'<th scope="col" class="'+(c.main?"platform":"")+'">'+c.title+"</th>").join("");
   const rows=ratios.map(([label,fields,basis])=>{
@@ -382,15 +437,24 @@ function expenseTable(report){
       const value=denominator===undefined||denominator===0?undefined:rate(sumKnown(fields.map(k=>c.values[k])),denominator);
       return '<td class="'+(c.main?"platform":"")+'">'+formatCell(value,"rate")+"</td>";
     }).join("");
-    return '<tr><td>'+label+'<small class="note">'+(basis==="commissionBase"?"同批 ERP 订单收入":"经营报告收入合计")+"</small></td>"+cells+"</tr>";
+    return '<tr><td>'+label+'<small class="note">'+(basis==="commissionBase"?"报表收入合计（含账单渠道）":"经营报告收入合计")+"</small></td>"+cells+"</tr>";
   }).join("");
-  return '<div class="table-scroll"><table class="report-table '+(state.scope==="all"?"":"single")+'"><thead><tr><th scope="col">指标 / 分母</th>'+headers+'</tr></thead><tbody>'+rows+"</tbody></table></div>";
+  return '<div class="table-scroll"><table class="report-table '+(columns.length===1?"single":"")+'"><thead><tr><th scope="col">指标 / 分母</th>'+headers+'</tr></thead><tbody>'+rows+"</tbody></table></div>";
 }
-function renderHistory(asDialog=false){
-  const rec=saved.records[state.day];
-  const events=state.view==="daily"?(rec?.events??[]):(saved.monthlyEvents[state.month]??[]);
+function dailyEvents(rec,day,scope){
+  if(scope==="all")return [...(rec?.events??[]).filter(e=>e.kind==="发布"),...(saved.platformDailyEvents[day]??[])];
+  return (rec?.events??[]).filter(e=>!e.line||e.line===scope);
+}
+function renderHistory(){
+  const rec=visibleRecords()[state.day];
+  const release=state.monthDemoBefore?undefined:saved.monthlyRelease[state.month];
+  const events=state.view==="daily"?dailyEvents(rec,state.day,state.scope):[
+    ...(saved.monthlyEvents[state.month]??[]),
+    ...(release?.triggered?[{kind:"定时触发",at:release.triggered,detail:"到达月报触发时间，系统生成待确认月报。"}]:[]),
+    ...(release?.published?[{kind:"发布",at:release.published,detail:"任雪婷预览、确认并发布月报。"}]:[])
+  ];
   if(!events.length){
-    return '<div class="empty"><strong>'+(state.view==="daily"&&!rec?"尚未发布日报":"暂无更新记录")+"</strong>"+(state.view==="daily"&&!rec?"任雪婷提交费用后发布。":"报表重算并复核后会记录更新时间。")+"</div>";
+    return '<div class="empty"><strong>'+(state.view==="daily"&&!rec?"尚未发布日报":state.view==="monthly"?"尚未触发月报":"暂无更新记录")+"</strong>"+(state.view==="daily"&&!rec?"任雪婷提交费用后发布。":state.view==="monthly"?"到达配置的触发时间后，系统生成待确认月报。":"报表重算并复核后会记录更新时间。")+"</div>";
   }
   return '<div class="timeline">'+[...events].sort((a,b)=>b.at.localeCompare(a.at)).map(e=>"<article>"+icon(e.kind==="发布"?"check":"history")+"<div><strong>"+e.kind+"</strong><p>"+escapeHTML(e.detail)+'</p></div><time datetime="'+e.at+'">'+fmtStamp(e.at)+"</time></article>").join("")+"</div>";
 }
@@ -401,33 +465,43 @@ function activeTitle(){
   if(state.scope==="internal")return "平台"+report+" · 集团内部";
   return (state.scope==="all"?"平台":lineInfo[state.scope].report)+report;
 }
+function fillExampleControls(report){
+  const before=state.fillExample==="before";
+  const foodCost=report.lines.fresh.foodCost;
+  return '<section class="fill-example" aria-label="填写前后对照"><div><strong>填写前后对照 · 仅供查看</strong><p>餐饮 · 食亨资产投入分摊 '+(foodCost===null?"待填报":money(foodCost)+" 元")+'。实际填报请点击右上角「'+(saved.records[state.day]?"查看真实填报":"去实际填报")+'」。</p></div><div class="actions">'+
+    '<div class="toggle" aria-label="演示状态">'+pressedButton("fill-example","before","填写前",before)+pressedButton("fill-example","after","填写后",!before)+'</div>'+
+    actionButton("exit-fill-example","退出对照",{style:"quiet small"})+"</div></section>";
+}
 function render(){
   const daily=state.view==="daily";
   const date=dateLabel();
   const available=modeOptions().includes(date);
   const index=modeOptions().indexOf(date);
-  const record=saved.records[state.day];
+  const records=visibleRecords();
+  const record=records[state.day];
   const months=saved.monthlyEvents[state.month]??[];
-  const report=buildReport(state.view,date);
+  const release=state.monthDemoBefore?undefined:saved.monthlyRelease[state.month];
+  const report=buildReport(state.view,date,records);
   const active=state.scope==="all"?report.platform:report.lines[state.scope];
   document.querySelectorAll(".side-item").forEach(x=>{
     const current=x.dataset.value===state.view;
     x.classList.toggle("active",current);
     x.setAttribute("aria-pressed",current);
   });
-  const status=daily?(record?statusTag("已发布","green"):statusTag("待填报","orange")):statusTag("最新汇总","blue");
-  const seenTime=daily?(record?.updated||record?.published):months.map(e=>e.at).sort().at(-1);
+  const status=daily?(record?statusTag("已发布","green"):statusTag("待填报","orange")):release?.published?statusTag("已发布","green"):release?.triggered?statusTag("待确认发布","orange"):statusTag("待定时触发","blue");
+  const seenTime=daily?dailyEvents(record,state.day,state.scope).map(e=>e.at).sort().at(-1):release?.published?([release.published,...months.map(e=>e.at)].sort().at(-1)):release?.triggered;
   const heading='<div class="page-head"><div><h1>'+activeTitle()+'</h1><p class="intro">查看经营收入、成本、利润与退款</p></div><div class="actions">'+
     actionButton("history","更新记录",{symbol:"history",disabled:!available})+
-    (daily?actionButton("manual",record?"查看填报":"填报并发布",{symbol:"edit",style:record?"":"primary",disabled:!available}):"")+
+    (daily?actionButton("manual",state.fillExample?(saved.records[state.day]?"查看真实填报":"去实际填报"):(record?"查看已发布填报":"填报并发布"),{symbol:"edit",style:state.fillExample?!saved.records[state.day]?"primary":"":record?"":"primary",disabled:!available}):"")+
+    (daily&&!state.fillExample&&record&&!saved.records[fillDemoDay]?actionButton("open-draft","打开待填报日报",{style:"small"}):"")+
+    (!daily&&release?.triggered&&!release.published?actionButton("monthly-preview","预览并发布月报",{symbol:"check",style:"primary",disabled:!available}):"")+
     "</div></div>";
-  const filter='<section class="filters" aria-label="报表筛选"><div class="filter-row"><div class="toggle" aria-label="报表周期">'+
-    pressedButton("view","daily","日报",daily)+pressedButton("view","monthly","月报",!daily)+'</div>'+
+  const filter='<section class="filters" aria-label="报表筛选"><div class="filter-row">'+
     '<label class="filter-label" for="period-input">'+(daily?"报表日期":"报表月份")+'</label><div class="date-control">'+
     '<button class="btn icon-only" aria-label="上一期" data-action="period" data-value="prev"'+(index<=0?" disabled":"")+'>'+icon("left")+'</button>'+
     '<input id="period-input" type="'+(daily?"date":"month")+'" value="'+date+'">'+
     '<button class="btn icon-only" aria-label="下一期" data-action="period" data-value="next"'+(index<0||index===modeOptions().length-1?" disabled":"")+'>'+icon("chevron")+'</button></div>'+
-    (available?'<div class="meta-right">'+status+(seenTime?'<time datetime="'+seenTime+'">更新时间 '+fmtStamp(seenTime)+'</time>':"")+"</div>":"")+
+    (available?'<div class="meta-right">'+status+(seenTime?'<time datetime="'+seenTime+'">'+(!daily&&!release?.published?"触发时间 ":"更新时间 ")+fmtStamp(seenTime)+'</time>':"")+"</div>":"")+
     '</div><div class="filter-row"><span class="filter-label">事业线</span><div class="scopes" aria-label="事业线">'+
     pressedButton("scope","all","平台总览",state.scope==="all")+
     lineIds.map(id=>pressedButton("scope",id,lineInfo[id].name,state.scope===id)).join("")+
@@ -439,64 +513,99 @@ function render(){
   let notice;
   if(daily&&!record){
     notice='<div class="banner warn">'+icon("info")+'<div>待任雪婷提交手填费用。提交后发布本日经营日报。</div></div>';
+  }else if(!daily&&!release?.triggered){
+    notice='<div class="banner">'+icon("info")+'<div>'+(state.monthDemoBefore?"演示触发前快照。":"")+'月报到达配置的触发时间后自动生成待确认稿；任雪婷预览、确认并提交后才发布。11 月报可在「演示场景」模拟触发。</div></div>';
+  }else if(!daily&&!release?.published){
+    notice='<div class="banner warn">'+icon("info")+'<div>月报已定时触发，当前为待确认稿。请任雪婷核对汇总，预览后确认发布。</div></div>';
   }else if(active.fee===null){
     notice='<div class="banner warn">'+icon("info")+'<div>部分汇付账单待补。手续费及受影响的利润显示「待补数据」。</div></div>';
   }else if(!daily&&active.profit===null){
     notice='<div class="banner warn">'+icon("info")+'<div>本月部分日报尚未提交手填费用，相关成本和利润待补。</div></div>';
   }else{
-    const label=daily?(state.scope==="all"?"康美及餐饮按支付成功日，纯私域及集团内部按交易完成日。":lineInfo[state.scope].name+"按"+lineInfo[state.scope].daily+"归属。"):"ERP 订单按交易完成月归属，使用最新日报数据。";
-    notice='<div class="banner">'+icon("info")+'<div>'+label+' 食亨、抖音按账单归属日期。</div></div>';
+    const label=daily?lineInfo[state.scope]?.name+"按"+lineInfo[state.scope]?.daily+"归属。":"ERP 订单按交易完成月归属，使用最新订单及已填报费用重算。";
+    notice=daily&&state.scope==="all"?"":'<div class="banner">'+icon("info")+'<div>'+label+' 食亨、抖音按账单归属日期。</div></div>';
   }
+  const platformBasis=daily&&state.scope==="all"?'<div class="banner">'+icon("info")+'<div><strong>平台日报取数：</strong>ERP 订单统一按交易完成日独立重算；食亨、抖音按账单归属日单列；手填费用按填报归属日计入。各事业线日报请切换上方事业线查看，不能直接相加作为平台日报。</div></div>':"";
   const rateNote=(label,v)=>v===null?"":label+" "+v;
   const summaries='<section class="metric-grid" aria-label="关键指标">'+
-    metric("收入合计",active.income,"元 · 含账单调整后收入","wallet")+
+    metric("收入合计",active.income,daily&&state.scope==="all"?"元 · ERP 完成日＋外部账单日":"元 · 含账单调整后收入","wallet")+
     metric("商品毛利",active.goodsProfit,rateNote("毛利率",active.goodsRate),"chart")+
     metric("运营毛利",active.operating,rateNote("运营毛利率",active.operatingRate),"chart")+
     metric("营业利润",active.profit,rateNote("营业利润率",active.profitRate),"chart")+
-    metric("累计成功退款金额",active.refund,"元 · ERP 零售及代采","refund")+"</section>";
+    metric("退款金额",active.refund,"元 · ERP 成功退款；外部账单未单列","refund")+"</section>";
   const details='<section class="panel"><div class="panel-tabs" aria-label="报表内容">'+
     Object.entries(tabNames).map(([id,name])=>pressedButton("tab",id,name,state.tab===id)).join("")+
     '</div><div class="panel-head"><div><h2>'+({profit:"经营结果",expense:"费用占收入比重",source:"渠道收入与退款",history:"报表记录"}[state.tab])+
     '</h2><p>'+({profit:"金额单位：元",expense:"分佣按同批 ERP 订单计算",source:"平台退款合计覆盖 ERP 零售及代采",history:"历史日报在 ERP 更新，保留最新数值"}[state.tab])+
     "</p></div>"+(state.tab==="profit"?actionButton("rules","查看口径",{symbol:"info",style:"small"}):"")+"</div>"+
-    (state.tab==="profit"&&state.scope==="all"?publicFeesDetail(report.fees):"")+
     (state.tab==="profit"?profitTable(report):state.tab==="expense"?expenseTable(report):state.tab==="source"?sourceTable(active):renderHistory())+"</section>";
-  document.getElementById("app").innerHTML=heading+filter+notice+summaries+details;
+  document.getElementById("app").innerHTML=heading+filter+platformBasis+(state.fillExample?fillExampleControls(report):notice)+summaries+details;
 }
 const dlg=document.getElementById("dialog");
-function showDialog(title,desc,body,foot="",{preview=false}={}){
+let previewStickyObserver=null;
+function showDialog(title,desc,body,foot="",{preview=false,closeAction}={}){
+  previewStickyObserver?.disconnect();
   dlg.classList.toggle("preview-dialog",preview);
   dlg.innerHTML='<div class="dialog-head"><div><h2 id="dialog-title">'+title+'</h2><p>'+desc+'</p></div>'+
-    '<button class="btn icon-only quiet" data-action="'+(preview?'preview-back':'close')+'" aria-label="'+(preview?'关闭预览，返回修改':'关闭')+'">'+icon("close")+'</button></div>'+
+    '<button class="btn icon-only quiet" data-action="'+(closeAction??(preview?'preview-back':'close'))+'" aria-label="'+(preview&&!closeAction?'关闭预览，返回修改':'关闭')+'">'+icon("close")+'</button></div>'+
     '<div class="dialog-body">'+body+"</div>"+(foot?'<div class="dialog-foot">'+foot+"</div>":"");
   if(!dlg.open)dlg.showModal();
+  if(preview){
+    const scroll=dlg.querySelector(".dialog-body");
+    const sticky=scroll.querySelector(".preview-sticky");
+    if(sticky){
+      const update=()=>scroll.style.setProperty("--preview-sticky-height",sticky.getBoundingClientRect().height+"px");
+      update();
+      if(window.ResizeObserver){previewStickyObserver=new ResizeObserver(update);previewStickyObserver.observe(sticky);}
+    }
+  }
 }
 function showRules(){
   showDialog("报表口径",activeTitle()+" · "+dateLabel(),'<div class="rules">'+
-    '<div><h3>日报和月报归属</h3><p>日报按事业线分别取支付成功日或交易完成日，月报按交易完成月从最新订单明细重新汇总。食亨和抖音按账单归属日、归属月纳入。</p></div>'+
-    '<div><h3>商品收入和成本</h3><p>私域取零售实付（含运费），康美与熟鲜取对应代采实付。熟鲜另计直播代销收入的 8% 及食亨账单管理费、资产投入分摊。普通商品收入和成本排除积分商品与新人福利。</p></div>'+
-    '<div><h3>利润</h3><p>商品毛利扣商品成本。运营毛利再扣门店分佣、积分兑换成本、汇付手续费、流量费、提成、配送费及康美新店补贴。营业利润再扣拉新成本、底薪和其他报销。各利润率用利润除以同期收入，分母为零显示「—」。</p></div>'+
-    '<div><h3>退款</h3><p>ERP 退款成功后回写原归属报表，商品成本按采购单价乘退款采购数量冲减。仅退金额或运费时商品成本保持原值。食亨、抖音下一期账单已调整收入，退款金额显示「未单列」。</p></div></div>',actionButton("close","关闭"));
+    '<div><h3>日报和月报归属</h3><p>纯私域日报按交易完成日；餐饮、康美、那拉和其他日报按支付成功日。那拉需门店事业线为「冷丰小栈」且品牌为「那拉牧场」；其他仅要求门店事业线为「其他」。集团内部按交易完成日并纳入平台总览。平台日报的 ERP 订单统一按交易完成日独立重算，不是事业线日报相加；食亨、抖音按账单归属日单列，手填费用按填报归属日计入。月报按交易完成月从最新订单明细重新汇总，外部账单按归属月纳入。</p></div>'+
+    '<div><h3>商品收入和成本</h3><p>私域取零售实付（含运费），康美与熟鲜取对应代采实付。熟鲜食亨账单管理费计收入；8% 到店核销业务当前暂停，收入和运营成本字段保留并显示「-」，不进入损益。食亨资产投入分摊由任雪婷在餐饮事业线填写，计入商品成本。普通商品收入和成本排除积分商品与新人福利。</p></div>'+
+    '<div><h3>利润</h3><p>商品毛利扣商品成本。运营毛利再扣门店分佣、积分兑换成本、汇付实际手续费、系统流量费、门店分佣对应的提成、配送费。营业利润再扣拉新成本（新人福利采购成本减实付）、底薪和其他报销。染发新店补贴已移除。各利润率用利润除以同期收入，分母为零显示「—」。</p></div>'+
+    '<div><h3>退款</h3><p>ERP 退款成功后按原订单回写原归属日报和交易完成月月报；商品成本按采购单价乘实际退货数量冲减。ERP 展示退款金额、按原订单去重的退款订单数和退款率。仅退金额或运费时商品成本保持原值。食亨、抖音下一期账单已调整收入，退款金额显示「未单列」。</p></div></div>',actionButton("close","关闭"));
 }
 function showDemo(){
   const cases=[
-    ["draft","填报费用并发布","打开 12 月 1 日待发布日报，以任雪婷身份填写平台及各事业线费用。","打开待填报日报"],
-    ["simulate-refund","跨月订单退款回写","餐饮订单于 11 月 30 日支付、12 月 1 日完成。模拟退款 240 元、退货采购数量 2、成本冲减 120 元。",saved.refundApplied?"查看更新后的日报":"模拟退款成功"],
+    ["draft","填报费用并发布","打开 12 月 1 日日报，以任雪婷身份填写平台及各事业线费用。",saved.records[fillDemoDay]?"查看已发布填报":"打开待填报日报"],
+    ...(saved.records[fillDemoDay]?[["reset-draft","重新演示填报","只清除 12 月 1 日在此浏览器保存的示例填报，重新从待填报开始。","重新开始填报"]]:[]),
+    ["month-before","月报触发前","查看 11 月报的待触发状态。触发时间由系统配置，示例为 12 月 3 日 10:00。","查看触发前"],
+    ["month-trigger","定时触发月报","模拟到达 11 月报配置的触发时间。系统生成待确认稿，任雪婷预览、确认后提交发布。",saved.monthlyRelease["2026-11"]?.published?"查看已发布月报":saved.monthlyRelease["2026-11"]?.triggered?"查看待确认月报":"模拟到时触发"],
+    ["simulate-refund","跨月订单退款回写","餐饮订单于 11 月 30 日支付、12 月 1 日完成。退款 240 元、成本冲减 120 元，分别回写餐饮原支付日日报、平台原交易完成日日报和 12 月月报。",saved.refundApplied?"查看更新后的日报":"模拟退款成功"],
     ["simulate-statement","下一期账单反映退款","食亨 12 月 2 日账单净收入由 1,160 元变为 1,020 元，退款金额仍为「未单列」。",saved.statementUpdated?"查看调整后账单":"模拟账单更新"],
     ["simulate-fee","汇付实际手续费补齐","12 月 2 日私域有一笔待补手续费。补入账单实际费用 200.40 元后，重算利润。",saved.feeUpdated?"查看补数结果":"模拟补齐账单"]
   ];
-  showDialog("演示场景","示例操作保存在当前浏览器。",cases.map(([id,t,desc,label])=>
+  const comparison='<article class="demo-case"><div><h3>填写前后对照</h3><p>查看同一天的餐饮日报，比较食亨分摊、商品成本和利润。切换对照不影响已填报的数据。</p></div><div class="actions">'+
+    actionButton("fill-example","填写前",{value:"before"})+actionButton("fill-example","填写后",{value:"after"})+"</div></article>";
+  showDialog("演示场景","示例操作保存在当前浏览器。",comparison+cases.map(([id,t,desc,label])=>
     '<article class="demo-case"><div><h3>'+t+"</h3><p>"+desc+"</p></div>"+actionButton(id,label,{style:id==="draft"?"primary":""})+"</article>"
   ).join(""),actionButton("reset-demo","重置示例",{style:"quiet"}));
 }
+function renderMonthlyPreview(){
+  const release=saved.monthlyRelease[state.month];
+  if(!release?.triggered||release.published)return;
+  const report=buildReport("monthly",state.month);
+  const scope=state.scope;
+  const active=scope==="all"?report.platform:report.lines[scope];
+  const choices=[["all","平台总览"],...lineIds.map(id=>[id,lineInfo[id].name])];
+  const controls='<div class="preview-tools">'+statusTag("待确认发布","orange")+'<div class="form-tabs" aria-label="预览事业线">'+
+    choices.map(([id,label])=>'<button type="button" class="btn" data-action="monthly-preview-scope" data-value="'+id+'" aria-pressed="'+(scope===id)+'">'+label+"</button>").join("")+"</div></div>";
+  const overview='<section class="preview-summary" aria-label="预览指标">'+
+    metric("收入合计",active.income,"元","wallet")+metric("运营毛利",active.operating,"元","chart")+metric("营业利润",active.profit,"元","chart")+"</section>";
+  showDialog("月报发布预览",state.month+" · 定时触发后生成 · 确认人 任雪婷",'<div class="preview-sticky">'+controls+overview+'</div>'+
+    '<div class="preview-table">'+profitTable(report,scope)+"</div>",
+    actionButton("close","返回月报")+actionButton("monthly-publish","确认并提交发布",{style:"primary"}),{preview:true,closeAction:"close"});
+}
 let manualDraft=null;
 function openManual(){
-  const published=saved.records[state.day];
+  const published=visibleRecords()[state.day];
   manualDraft={readOnly:Boolean(published),scope:state.scope==="all"?"live":state.scope,
     values:published?structuredClone(published.inputs):Object.fromEntries(manualIds.map(id=>[id,{}])),error:"",step:"edit",previewScope:"all"};
   renderManual();
 }
-function supportedFields(id){return Object.keys(manualFields).filter(k=>k!=="subsidy"||id==="beauty");}
+function supportedFields(id){return Object.keys(manualFields).filter(k=>!manualFieldScope[k]||manualFieldScope[k]===id);}
 function renderManual(){
   const draft=manualDraft;
   draft.step="edit";
@@ -527,7 +636,8 @@ function renderManualPreview(){
     choices.map(([id,label])=>'<button type="button" class="btn" data-action="preview-scope" data-value="'+id+'" aria-pressed="'+(scope===id)+'">'+label+"</button>").join("")+"</div></div>";
   const overview='<section class="preview-summary" aria-label="预览指标">'+
     metric("收入合计",active.income,"元","wallet")+metric("运营毛利",active.operating,"元","chart")+metric("营业利润",active.profit,"元","chart")+"</section>";
-  showDialog("日报预览",state.day+" · 填报人 任雪婷 · 核对本次填报金额及计算结果",controls+overview+(scope==="all"?publicFeesDetail(report.fees):"")+
+  const basis=scope==="all"?'<div class="banner">'+icon("info")+'<div>平台 ERP 订单按交易完成日独立重算；食亨、抖音按账单归属日单列。各事业线日报切换上方事业线分别预览，不能直接相加作为平台日报。</div></div>':"";
+  showDialog("日报预览",state.day+" · 填报人 任雪婷 · 核对本次填报金额及计算结果",'<div class="preview-sticky">'+controls+overview+'</div>'+basis+
     '<div class="preview-table">'+profitTable(report,scope,true)+"</div>",
     actionButton("preview-back","返回修改")+actionButton("publish","确认并发布",{style:"primary"}),{preview:true});
 }
@@ -539,7 +649,7 @@ function validExpenses(){
 }
 function backToManual(){renderManual();dlg.querySelector('[data-action="preview"]').focus();}
 dlg.addEventListener("cancel",e=>{
-  if(manualDraft?.step==="preview"&&dlg.classList.contains("preview-dialog")){
+  if(manualDraft?.step==="preview"&&document.getElementById("dialog-title")?.textContent==="日报预览"){
     e.preventDefault();backToManual();
   }
 });
@@ -547,11 +657,15 @@ function recordMonthly(month,at,detail){
   if(!month)return;
   (saved.monthlyEvents[month]??=[]).push({kind:"重算并复核",at,detail});
 }
-function reviseDay(day,at,detail){
+function reviseDay(day,at,detail,line){
   const rec=saved.records[day];
   if(!rec)return;
   rec.updated=at;
-  rec.events.push({kind:"更新并复核",at,detail});
+  rec.events.push({kind:"更新并复核",at,detail,line});
+}
+function revisePlatformDay(day,at,detail){
+  if(!saved.records[day])return;
+  (saved.platformDailyEvents[day]??=[]).push({kind:"更新并复核",at,detail});
 }
 function announce(msg){
   const toast=document.getElementById("toast");
@@ -559,11 +673,13 @@ function announce(msg){
   window.clearTimeout(announce.timer);
   announce.timer=window.setTimeout(()=>{toast.textContent="";},3600);
 }
-function showPeriod(view,period,scope,tab="profit"){
+function showPeriod(view,period,scope,tab="profit",fillExample=null){
   state.view=view;
   state[view==="daily"?"day":"month"]=period;
   state.scope=scope;
   state.tab=tab;
+  state.fillExample=fillExample;
+  state.monthDemoBefore=false;
   render();
 }
 function demoUpdate(kind){
@@ -571,18 +687,20 @@ function demoUpdate(kind){
     const at="2026-12-02T19:05";
     if(!saved.refundApplied){
       saved.refundApplied=true;
-      reviseDay("2026-11-30",at,"售后退款 240.00 元，采购成本冲减 120.00 元。原日报已更新。");
+      reviseDay("2026-11-30",at,"售后退款 240.00 元，采购成本冲减 120.00 元。原支付日日报已更新。","fresh");
+      revisePlatformDay("2026-12-01",at,"同一订单按交易完成日回写平台日报，退款 240.00 元，采购成本冲减 120.00 元。");
       recordMonthly("2026-12",at,"按原交易完成月更新餐饮订单，退款 240.00 元，采购成本冲减 120.00 元。");
       persist();
     }
     showPeriod("daily","2026-11-30","fresh","history");
-    announce("已更新 11 月 30 日日报与 12 月月报");
+    announce("已更新餐饮原支付日日报、平台原交易完成日日报及 12 月月报");
   }
   if(kind==="statement"){
     const at="2026-12-02T19:10";
     if(!saved.statementUpdated){
       saved.statementUpdated=true;
-      reviseDay("2026-12-02",at,"食亨账单调整后收入 1,020.00 元，退款金额未单列。");
+      reviseDay("2026-12-02",at,"食亨账单调整后收入 1,020.00 元，退款金额未单列。","fresh");
+      revisePlatformDay("2026-12-02",at,"食亨账单归属日调整后收入 1,020.00 元，退款金额未单列。");
       recordMonthly("2026-12",at,"引用 12 月 2 日食亨账单的调整后收入。");
       persist();
     }
@@ -593,7 +711,8 @@ function demoUpdate(kind){
     const at="2026-12-02T19:15";
     if(!saved.feeUpdated){
       saved.feeUpdated=true;
-      reviseDay("2026-12-02",at,"汇付实际手续费 200.40 元已补齐，相关利润已重算。");
+      reviseDay("2026-12-02",at,"汇付实际手续费 200.40 元已补齐，相关利润已重算。","live");
+      revisePlatformDay("2026-12-02",at,"汇付实际手续费 200.40 元已补齐，平台当日利润已重算。");
       recordMonthly("2026-12",at,"使用补齐的汇付实际手续费重算汇总。");
       persist();
     }
@@ -610,6 +729,8 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id!=="period-input"||!e.target.value)return;
+  if(e.target.value!==dateLabel())state.fillExample=null;
+  state.monthDemoBefore=false;
   state[state.view==="daily"?"day":"month"]=e.target.value;
   render();
   document.getElementById("period-input").focus();
@@ -621,11 +742,13 @@ document.addEventListener("click",e=>{
   switch(action){
     case "view":
       if(state.view!==value){
+        state.fillExample=null;
+        state.monthDemoBefore=false;
         if(value==="monthly")state.month=state.day.slice(0,7);
         else if(!state.day.startsWith(state.month))state.day=dayOptions.find(d=>d.startsWith(state.month))??state.day;
         state.view=value;
         render();
-        document.querySelector('.toggle [aria-pressed="true"]')?.focus();
+        document.querySelector('.side-item[aria-pressed="true"]')?.focus();
       }
       break;
     case "scope":
@@ -637,7 +760,11 @@ document.addEventListener("click",e=>{
     case "period":{
       const dates=modeOptions();
       const i=dates.indexOf(dateLabel())+(value==="next"?1:-1);
-      if(dates[i])state[state.view==="daily"?"day":"month"]=dates[i];
+      if(dates[i]){
+        state.fillExample=null;
+        state.monthDemoBefore=false;
+        state[state.view==="daily"?"day":"month"]=dates[i];
+      }
       render();
       document.querySelector('button[data-action="period"][data-value="'+value+'"]:not(:disabled)')?.focus();
       break;
@@ -645,9 +772,24 @@ document.addEventListener("click",e=>{
     case "history":showDialog("报表更新记录",activeTitle()+" · "+dateLabel(),renderHistory(),actionButton("close","关闭"));break;
     case "rules":showRules();break;
     case "demo":showDemo();break;
-    case "manual":openManual();break;
+    case "fill-example":{
+      const scope=state.fillExample&&!dlg.open?state.scope:"fresh";
+      if(dlg.open)dlg.close();
+      showPeriod("daily",fillDemoDay,scope,"profit",value);
+      document.querySelector('.fill-example [aria-pressed="true"]')?.focus();
+      break;
+    }
+    case "exit-fill-example":
+      state.fillExample=null;render();document.querySelector('button[data-action="demo"]').focus();break;
+    case "manual":
+      if(state.fillExample){state.fillExample=null;render();}
+      openManual();
+      break;
+    case "open-draft":showPeriod("daily",fillDemoDay,"fresh");openManual();break;
+    case "monthly-preview":renderMonthlyPreview();break;
+    case "monthly-preview-scope":state.scope=value;renderMonthlyPreview();dlg.querySelector('.form-tabs [aria-pressed="true"]')?.focus();break;
     case "manual-scope":manualDraft.scope=value;renderManual();document.querySelector('.form-tabs [aria-pressed="true"]')?.focus();break;
-    case "presets":manualDraft.values=structuredClone(presets);manualDraft.error="";renderManual();break;
+    case "presets":manualDraft.values=structuredClone(presetFor(state.day));manualDraft.error="";renderManual();break;
     case "preview":{
       if(!validExpenses()){
         manualDraft.error="请检查各事业线和平台公共费用，填写金额或 0，最多两位小数。";
@@ -663,6 +805,24 @@ document.addEventListener("click",e=>{
     case "preview-back":backToManual();break;
     case "close":dlg.close();break;
     case "draft":dlg.close();showPeriod("daily","2026-12-01","all");openManual();break;
+    case "reset-draft":{
+      delete saved.records[fillDemoDay];
+      delete saved.platformDailyEvents[fillDemoDay];
+      if(saved.monthlyEvents["2026-12"]){
+        saved.monthlyEvents["2026-12"]=saved.monthlyEvents["2026-12"].filter(e=>!e.detail.includes(fillDemoDay+" 日报提交"));
+      }
+      persist();dlg.close();showPeriod("daily",fillDemoDay,"fresh");openManual();announce("12 月 1 日示例已重置，可重新填报");
+      break;
+    }
+    case "month-before":dlg.close();showPeriod("monthly","2026-11","all");state.monthDemoBefore=true;render();break;
+    case "month-trigger":{
+      if(!saved.monthlyRelease["2026-11"]?.triggered){
+        saved.monthlyRelease["2026-11"]={triggered:"2026-12-03T10:00",published:null};
+        persist();
+      }
+      dlg.close();showPeriod("monthly","2026-11","all","history");announce(saved.monthlyRelease["2026-11"].published?"查看已发布月报":"月报已定时触发，等待任雪婷确认发布");
+      break;
+    }
     case "simulate-refund":dlg.close();demoUpdate("refund");break;
     case "simulate-statement":dlg.close();demoUpdate("statement");break;
     case "simulate-fee":dlg.close();demoUpdate("fee");break;
@@ -673,6 +833,13 @@ document.addEventListener("click",e=>{
       saved.records[state.day]=initialRecord(at,filledInputs());
       recordMonthly(state.day.slice(0,7),at,"已纳入 "+state.day+" 日报提交的费用。");
       persist();dlg.close();state.tab="profit";render();announce("手填费用已提交，日报已发布");
+      break;
+    }
+    case "monthly-publish":{
+      const release=saved.monthlyRelease[state.month];
+      if(!release?.triggered||release.published)return;
+      release.published="2026-12-03T10:05";
+      persist();dlg.close();state.tab="history";render();announce("任雪婷已确认，月报已发布");
       break;
     }
   }
