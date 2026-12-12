@@ -1,6 +1,6 @@
 {
   "latestSha": "cafc5a6df601fce07356a47115128f886911ef3f",
-  "total": 849,
+  "total": 850,
   "days": [
     {
       "date": "2026-12-12",
@@ -99,6 +99,55 @@
               "text": "列表和导出里支付渠道改到通道后面；订单详情的订单标记先展示应用名称和通道，微信或汇付再带出结算方式"
             }
           ]
+        },
+        {
+          "sha": "cb54e36",
+          "type": "feat",
+          "text": "进货下单开票预约与子订单自动申请",
+          "author": "Codex",
+          "time": "13:55",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            }
+          ]
         }
       ]
     },
@@ -166,6 +215,11 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -1741,6 +1795,11 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
             }
           ],
           "notes": [
@@ -2070,6 +2129,11 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
             }
           ],
           "notes": [
@@ -22191,6 +22255,21 @@
               "title": "丰银宝 · 工作台"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -22804,6 +22883,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -28578,6 +28672,31 @@
               "title": "合同模板配置"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
@@ -29031,6 +29150,31 @@
               "file": "SCM/basic_settings_contract_template_form.html",
               "module": "冷丰WMS",
               "title": "合同模板配置"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -36901,6 +37045,21 @@
               "title": "所有主体"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -38433,6 +38592,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/live-promo.html",
@@ -44523,6 +44697,21 @@
           "time": "18:02",
           "pages": [
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -45132,6 +45321,21 @@
               "title": "零售订单"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -45515,6 +45719,21 @@
           "time": "18:53",
           "pages": [
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -45813,6 +46032,21 @@
               "file": "MDM/mdm_product_proxy_list.html",
               "module": "冷丰WMS",
               "title": "代采商品列表"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -46139,6 +46373,21 @@
               "title": "代采商品列表"
             },
             {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -46249,6 +46498,21 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -52667,6 +52931,21 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",

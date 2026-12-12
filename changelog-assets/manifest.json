@@ -10632,6 +10632,54 @@
     "status": "diff",
     "date": "2026-11-30"
   },
+  "cb54e36|MDM/mdm_settle_purchase_invoice.html": {
+    "before": "changelog-assets/cb54e36/MDM__mdm_settle_purchase_invoice.html.before.jpg",
+    "after": "changelog-assets/cb54e36/MDM__mdm_settle_purchase_invoice.html.after.jpg",
+    "regions": 51,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/invoice-apply.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/invoice-manage.html": {
+    "before": "changelog-assets/cb54e36/store-app__h5__invoice-manage.html.before.jpg",
+    "after": "changelog-assets/cb54e36/store-app__h5__invoice-manage.html.after.jpg",
+    "regions": 14,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/invoice-profile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|store-app/h5/restock-orders.html": {
+    "before": "changelog-assets/cb54e36/store-app__h5__restock-orders.html.before.jpg",
+    "after": "changelog-assets/cb54e36/store-app__h5__restock-orders.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
+  "cb54e36|user-app/h5/checkout.html": {
+    "before": "changelog-assets/cb54e36/user-app__h5__checkout.html.before.jpg",
+    "after": "changelog-assets/cb54e36/user-app__h5__checkout.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-12"
+  },
   "d9add96|MDM/mdm_aftersale_reconcile.html": {
     "regions": 0,
     "status": "diff",
@@ -10717,6 +10765,11 @@
     "date": "2026-12-11"
   },
   "dea3c0d|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-11"
+  },
+  "dea3c0d|user-app/h5/checkout.html": {
     "regions": 0,
     "status": "diff",
     "date": "2026-12-11"
@@ -12174,6 +12227,11 @@
     "date": "2026-12-10"
   },
   "eccede7|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-10"
+  },
+  "eccede7|user-app/h5/checkout.html": {
     "regions": 0,
     "status": "diff",
     "date": "2026-12-10"
