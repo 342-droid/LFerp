@@ -1,10 +1,29 @@
 {
-  "latestSha": "cafc5a6df601fce07356a47115128f886911ef3f",
-  "total": 850,
+  "latestSha": "f38c4e4634d0847cd6d8c61e9665debe31a7a0dc",
+  "total": 851,
   "days": [
     {
       "date": "2026-12-12",
       "items": [
+        {
+          "sha": "f38c4e4",
+          "type": "fix",
+          "text": "未申请开票的进货订单不显示发票抬头",
+          "author": "Codex",
+          "time": "14:21",
+          "pages": [
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            }
+          ]
+        },
         {
           "sha": "cafc5a6",
           "type": "feat",
