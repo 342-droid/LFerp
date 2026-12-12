@@ -128,6 +128,7 @@
   }
 
   function renderManage() {
+    PI.activateReservations();
     var apps = PI.apps(PI.currentStoreId()).filter(function (app) {
       if (keyword && app.subOrderNo.toLowerCase().indexOf(keyword.toLowerCase()) < 0) return false;
       var state = PI.overall(app);
@@ -183,13 +184,14 @@
   }
 
   function renderApply() {
+    PI.activateReservations();
     var app = PI.get(sub);
     if (!app) {
       shell.innerHTML = '<div class="ua-scroll pi-scroll">' + statusBar() + nav('申请开票', 'invoice-manage.html') +
         '<div class="pi-empty">未找到订单</div></div>';
       return;
     }
-    if (app.submitted) {
+    if (app.submitted || app.reserved) {
       location.replace('invoice-detail.html?sub=' + encodeURIComponent(sub) + '&from=' + encodeURIComponent(from));
       return;
     }
@@ -200,7 +202,7 @@
     if (amt.freight > 0) amountRows += '<div class="pi-amt__sub"><span>运费金额</span><b>' + esc(PI.yuan(amt.freight)) + '</b></div>';
     var tip = amt.goods > 0 && amt.freight > 0 ? '<p class="pi-tip">商品与运费将分别开具发票。</p>' : '';
     var profile = PI.storeProfile(app.storeId, profileCase);
-    var profileMissing = !profile.title && !profile.taxNo;
+    var profileMissing = !profile.title || !profile.taxNo;
     var blockTip = blocked ? '<p class="pi-tip">' + esc(PI.blockMessage(app) || '当前订单不可申请开票') + '</p>' : '';
     var missingRows = ['发票抬头', '税号', '开户银行', '银行账号', '企业地址', '企业电话'].map(function (label) {
       return esc(label) + ' 未完善';
@@ -232,7 +234,21 @@
   }
 
   function renderDetail() {
+    PI.activateReservations();
     var app = PI.get(sub);
+    if (app && app.reserved && !app.submitted) {
+      var waitingAmount = PI.amounts(app);
+      shell.innerHTML = '<div class="ua-scroll pi-scroll">' + statusBar() + nav('开票详情', backHref()) +
+        '<section class="pi-hero"><div class="pi-hero__status">开票需求已记录</div><div class="pi-hero__amt"><span>¥</span>' + esc(PI.formatMoney(waitingAmount.total)) + '</div></section>' +
+        '<section class="pi-section"><h2 class="pi-section__title">开票进度</h2>' +
+        '<p class="pi-tip">下单时已选择开票。待该子订单完成且整体售后期结束后，系统自动提交开票申请，无需再次操作。</p>' +
+        '<div class="pi-kv"><span>订单号</span><b>' + esc(app.subOrderNo) + '</b></div>' +
+        '<div class="pi-kv"><span>供应商</span><b>' + esc(app.supplierName) + '</b></div>' +
+        '<div class="pi-kv"><span>选择时间</span><b>' + esc(app.reservedAt || '') + '</b></div></section>' +
+        '<section class="pi-section"><h2 class="pi-section__title">开票资料快照</h2><div class="pi-profile"><div class="pi-profile__title">' +
+        esc((app.profile || {}).title || '') + '</div><div class="pi-profile__sub">' + profileLines(app.profile) + '</div></div></section></div>' + modal();
+      return;
+    }
     if (!app || !app.submitted) {
       shell.innerHTML = '<div class="ua-scroll pi-scroll">' + statusBar() + nav('开票详情', 'invoice-manage.html') +
         '<div class="pi-empty">暂无开票申请</div></div>';
@@ -243,9 +259,13 @@
     var profile = app.profile || {};
     var lines = (app.lines || []).map(function (row) {
       var done = row.status === 'invoiced';
-      var ops = done
-        ? '<div class="pi-inv__ops"><button type="button" class="pi-btn pi-btn--ghost" data-view="' + esc(row.id) + '">查看发票</button>' +
-          '<button type="button" class="pi-btn" data-down="' + esc(row.id) + '">下载发票</button></div>'
+      var files = PI.lineFiles(row);
+      var ops = done && files.length
+        ? files.map(function (file, index) {
+          return '<div class="pi-inv__file"><span>' + esc(file.fileName) + '</span>' +
+            '<div class="pi-inv__ops"><button type="button" class="pi-btn pi-btn--ghost" data-view="' + esc(row.id) + '" data-file="' + index + '">查看发票</button>' +
+            '<button type="button" class="pi-btn" data-down="' + esc(row.id) + '" data-file="' + index + '">下载发票</button></div></div>';
+        }).join('')
         : '<p class="pi-inv__wait">发票正在处理中，请耐心等待。</p>';
       return '<section class="pi-inv"><div class="pi-inv__hd"><span>' + esc(PI.kindLabel(row.kind)) + '发票</span>' +
         '<span class="pi-status-tag' + (done ? ' is-done' : '') + '">' + esc(PI.statusLabel(row.status)) + '</span></div>' +
@@ -338,23 +358,29 @@
         );
         return;
       }
+      function lineFile(node, attr) {
+        var appNow = PI.get(sub);
+        var lineNow = appNow && (appNow.lines || []).filter(function (row) { return row.id === node.getAttribute(attr); })[0];
+        if (!lineNow) return null;
+        var files = PI.lineFiles(lineNow);
+        var index = Number(node.getAttribute('data-file'));
+        return { app: appNow, line: lineNow, file: files[index] || null };
+      }
       var view = e.target.closest('[data-view]');
       if (view) {
-        var appView = PI.get(sub);
-        var lineView = appView && (appView.lines || []).filter(function (row) { return row.id === view.getAttribute('data-view'); })[0];
-        if (!lineView) return;
-        q('#piSheetTitle').textContent = PI.kindLabel(lineView.kind) + '发票';
-        q('#piSheetText').innerHTML = PI.invoicePreviewHtml(appView, lineView);
+        var viewed = lineFile(view, 'data-view');
+        if (!viewed) return;
+        q('#piSheetTitle').textContent = PI.kindLabel(viewed.line.kind) + '发票';
+        q('#piSheetText').innerHTML = PI.invoicePreviewHtml(viewed.app, viewed.line, viewed.file);
         q('#piSheet').classList.add('is-open');
-        q('#piSheetDown').onclick = function () { PI.downloadInvoiceFile(appView, lineView); };
+        q('#piSheetDown').onclick = function () { PI.downloadInvoiceFile(viewed.app, viewed.line, viewed.file); };
         return;
       }
       var down = e.target.closest('[data-down]');
       if (down) {
-        var appDown = PI.get(sub);
-        var lineDown = appDown && (appDown.lines || []).filter(function (row) { return row.id === down.getAttribute('data-down'); })[0];
-        if (!lineDown) return;
-        PI.downloadInvoiceFile(appDown, lineDown);
+        var downloaded = lineFile(down, 'data-down');
+        if (!downloaded) return;
+        PI.downloadInvoiceFile(downloaded.app, downloaded.line, downloaded.file);
         toast('已开始下载');
       }
     };

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>确认订单 · 用户 APP</title>
   <link rel="stylesheet" href="../css/user-app-shell.css">
-  <link rel="stylesheet" href="../css/user-app-checkout.css?v=20260920-scheme-first">
+  <link rel="stylesheet" href="../css/user-app-checkout.css?v=20261212-invoice-flow">
   <link rel="stylesheet" href="../css/user-app-sale-time.css?v=20260920-mix-fee">
 </head>
 <body class="user-app-body">
@@ -201,25 +201,22 @@
         <div class="ua-co-sheet__body ua-co-invoice">
           <div class="ua-co-invoice__type">
             <button type="button" class="ua-co-chip ua-co-chip--active" data-invoice-type="none">不开发票</button>
-            <button type="button" class="ua-co-chip" data-invoice-type="electronic">电子普通发票</button>
+            <button type="button" class="ua-co-chip" data-invoice-type="electronic">需要开票</button>
           </div>
+          <p class="ua-co-invoice__tip" id="checkoutInvoiceTip" hidden>请先在商户进件中提交材料，再提交开票申请。</p>
           <div class="ua-co-invoice__form" id="checkoutInvoiceForm" hidden>
-            <div class="ua-co-invoice__label">抬头类型</div>
-            <div class="ua-co-invoice__header-type">
-              <button type="button" class="ua-co-chip ua-co-chip--active" data-invoice-header="company">公司</button>
-              <button type="button" class="ua-co-chip" data-invoice-header="sole">个体工商户</button>
+            <p class="ua-co-invoice__notice">支付成功后按供应商子订单记录开票需求，订单售后期结束后自动提交申请，无需再次操作。</p>
+            <div class="ua-co-invoice__info">
+              <div class="ua-co-invoice__row"><span>发票抬头</span><b id="checkoutInvoiceTitle">—</b></div>
+              <div class="ua-co-invoice__row"><span>税号</span><b id="checkoutInvoiceTaxNo">—</b></div>
+              <div class="ua-co-invoice__row"><span>开户银行</span><b id="checkoutInvoiceBank">—</b></div>
+              <div class="ua-co-invoice__row"><span>银行账号</span><b id="checkoutInvoiceAccount">—</b></div>
+              <div class="ua-co-invoice__row"><span>企业地址</span><b id="checkoutInvoiceAddress">—</b></div>
+              <div class="ua-co-invoice__row"><span>企业电话</span><b id="checkoutInvoicePhone">—</b></div>
             </div>
             <label class="ua-co-field">
-              <span class="ua-co-field__label">抬头名称</span>
-              <input type="text" class="ua-co-field__input" id="checkoutInvoiceTitle" placeholder="请输入抬头名称" value="悠悠生鲜超市">
-            </label>
-            <label class="ua-co-field">
-              <span class="ua-co-field__label">纳税人识别号</span>
-              <input type="text" class="ua-co-field__input" id="checkoutInvoiceTaxNo" placeholder="请输入纳税人识别号" value="91330109MA2XXXXXX">
-            </label>
-            <label class="ua-co-field">
               <span class="ua-co-field__label">收票人邮箱</span>
-              <input type="email" class="ua-co-field__input" id="checkoutInvoiceEmail" placeholder="请输入邮箱" value="finance@youyou.com">
+              <input type="email" class="ua-co-field__input" id="checkoutInvoiceEmail" placeholder="选填" value="">
             </label>
           </div>
         </div>
@@ -297,7 +294,8 @@
   <script src="../../js/tms-logistics-rate-store.js?v=20260921-extras-per-rule"></script>
   <script src="../js/user-app-orders-store.js?v=20260916-freight"></script>
   <script src="../js/user-app-product-sale-time.js?v=20260819-sale-dialog-ok"></script>
-  <script src="../js/user-app-checkout.js?v=20260923-isolate-data"></script>
+  <script src="../../js/lf-purchase-invoice-store.js?v=20261212-invoice-flow"></script>
+  <script src="../js/user-app-checkout.js?v=20261212-invoice-flow"></script>
   <script src="../../js/pg-prd-float.js?v=20260924-prd-all"></script>
 
 </body>

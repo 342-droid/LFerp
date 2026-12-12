@@ -1,6 +1,6 @@
 /**
  * 门店代采开票原型数据。
- * 门店以进货订单逐笔申请；商品、运费金额各自大于 0 才生成对应明细。
+ * 下单选开票时按子订单记录预约并自动提交；未选择开票的新旧订单在售后期结束后均可补申请。
  * 门店状态只有待开票 / 开票中 / 已开票。开票资料取门店主体材料，提交时写入申请，线上不支持修改。
  * APP 与 PC 共用 localStorage，刷新后仍保留操作结果。
  */
@@ -144,6 +144,10 @@
           paidAt: '2026-11-26 09:02:51',
           completedAt: '2026-11-28 16:40:02',
           block: '',
+          submitted: true,
+          appliedAt: '2026-12-06 09:02:18',
+          profile: clone(PROFILE_HZ),
+          lines: [line('JH20261128021', 'goods', 680, 'processing'), line('JH20261128021', 'freight', 18, 'processing')],
           goodsPaid: 680,
           goodsRefund: 0,
           freightPaid: 18,
@@ -159,6 +163,10 @@
           paidAt: '2026-11-26 09:02:51',
           completedAt: '2026-11-28 18:12:33',
           block: '',
+          submitted: true,
+          appliedAt: '2026-12-06 09:02:18',
+          profile: clone(PROFILE_HZ),
+          lines: [line('JH20261128022', 'goods', 420, 'processing')],
           goodsPaid: 420,
           goodsRefund: 0,
           freightPaid: 0,
@@ -374,6 +382,16 @@
       if (raw) {
         var data = JSON.parse(raw);
         if (data && data.seedVer === SEED_VER && Array.isArray(data.apps)) {
+          /* 旧演示数据补齐下单时已选开票的两个供应商子订单，保留其他操作记录。 */
+          ['JH20261128021', 'JH20261128022'].forEach(function (no) {
+            var row = findApp(data, no);
+            if (!row || row.submitted || row.reserved) return;
+            row.submitted = true;
+            row.appliedAt = '2026-12-06 09:02:18';
+            row.profile = clone(PROFILE_HZ);
+            row.lines = buildLines(row);
+            save(data);
+          });
           return data;
         }
       }
@@ -504,7 +522,7 @@
   }
 
   function canApply(app) {
-    if (!app || app.submitted || app.block) return false;
+    if (!app || app.submitted || app.reserved || app.block) return false;
     return amounts(app).total > 0;
   }
 
@@ -527,6 +545,7 @@
     var app = findApp(data, sub);
     if (!app) return { ok: false, msg: '订单不存在' };
     if (app.submitted) return { ok: false, msg: '该订单已提交开票申请' };
+    if (app.reserved) return { ok: false, msg: '下单时已记录开票需求，无需重复提交' };
     if (app.block && BLOCK_MSG[app.block]) return { ok: false, msg: BLOCK_MSG[app.block] };
     if (amounts(app).total <= 0) return { ok: false, msg: '开票金额为0，无法申请' };
     var profile = storeProfile(app.storeId, demoCase);
@@ -541,9 +560,128 @@
     return { ok: true };
   }
 
+  function reserveFromCheckout(orders, profile, email, selected) {
+    var data = load();
+    var needsInvoice = selected !== false;
+    var snapshot = needsInvoice ? normalizeProfile(profile) : null;
+    if (needsInvoice && validateProfile(snapshot)) return { ok: false, msg: '请先在商户进件中完善开票抬头和税号' };
+    (orders || []).forEach(function (order) {
+      if (!order || !order.orderNo || findApp(data, order.orderNo)) return;
+      var paid = round2(order.payable);
+      if (paid <= 0) return;
+      var freight = Math.min(paid, Math.max(0, round2(order.freight) - round2(order.freightCouponDiscount)));
+      data.apps.push({
+        subOrderNo: order.orderNo,
+        parentOrderNo: order.splitGroupId || order.orderNo,
+        storeId: CURRENT_STORE,
+        storeName: order.store && order.store.name || HZ.storeName,
+        supplierName: order.supplierName || order.warehouse || '进货供应商',
+        orderedAt: order.createdAt || nowText(),
+        paidAt: order.paidAt || nowText(),
+        completedAt: order.completedAt || '',
+        checkoutOrder: true,
+        block: 'period',
+        reserved: needsInvoice,
+        reservedAt: needsInvoice ? (order.paidAt || nowText()) : '',
+        profile: snapshot ? clone(snapshot) : null,
+        email: needsInvoice ? String(email || '').trim() : '',
+        goodsPaid: round2(paid - freight),
+        goodsRefund: 0,
+        freightPaid: freight,
+        freightRefund: 0,
+        items: clone(order.items || []),
+        lines: []
+      });
+    });
+    save(data);
+    return { ok: true };
+  }
+
+  function activateReservations() {
+    if (!global.UaOrdersStore || !global.UaOrdersStore.getByNo) return;
+    var data = load();
+    var changed = false;
+    data.apps.forEach(function (app) {
+      if (!app.checkoutOrder || app.submitted) return;
+      var order = global.UaOrdersStore.getByNo(app.subOrderNo);
+      if (!order) return;
+      if (order.refundState === 'pending') {
+        if (app.block !== 'aftersale') { app.block = 'aftersale'; changed = true; }
+        return;
+      }
+      if (order.status !== 'completed' || !order.completedAt) {
+        if (app.block !== 'period') { app.block = 'period'; changed = true; }
+        return;
+      }
+      var completed = new Date(String(order.completedAt).replace(/-/g, '/')).getTime();
+      if (!isFinite(completed)) return;
+      var guarantee = global.LFAftersaleGuaranteeStore;
+      if (!guarantee) return;
+      var config = guarantee.load();
+      var days = Math.max.apply(Math, (order.items || []).map(function (item) {
+        return guarantee.resolveDays(config, {
+          productKey: item.code || item.spuId || item.goodsId || item.sku || '',
+          productDays: item.aftersaleDays,
+          categoryId: item.categoryId || item.category_l3_id || ''
+        });
+      }).concat([0]));
+      if (Date.now() < completed + days * 86400000) {
+        if (app.block !== 'period') { app.block = 'period'; changed = true; }
+        return;
+      }
+      var nextBlock = amounts(app).total > 0 ? '' : 'zero';
+      if (app.block !== nextBlock) { app.block = nextBlock; changed = true; }
+      if (!app.reserved || nextBlock) return;
+      app.reserved = false;
+      app.submitted = true;
+      app.appliedAt = nowText();
+      app.completedAt = order.completedAt;
+      app.lines = buildLines(app);
+      changed = true;
+    });
+    if (changed) save(data);
+  }
+
+  function normalizeNames(fileName) {
+    var list = Array.isArray(fileName) ? fileName : [fileName];
+    var seen = {};
+    var names = [];
+    list.forEach(function (name) {
+      name = String(name || '').trim();
+      if (!name || seen[name]) return;
+      seen[name] = 1;
+      names.push(name);
+    });
+    return names;
+  }
+
+  function lineFiles(itemLine) {
+    if (!itemLine) return [];
+    if (Array.isArray(itemLine.files) && itemLine.files.length) return itemLine.files;
+    if (itemLine.fileName) {
+      return [{
+        fileName: itemLine.fileName,
+        uploadedAt: itemLine.uploadedAt || '',
+        uploader: itemLine.uploader || ''
+      }];
+    }
+    return [];
+  }
+
+  function applyFiles(line, names, operator) {
+    var stamp = nowText();
+    line.files = names.map(function (name) {
+      return { fileName: name, uploadedAt: stamp, uploader: operator };
+    });
+    line.fileName = names[0];
+    line.uploadedAt = stamp;
+    line.uploader = operator;
+    line.status = 'invoiced';
+  }
+
   function setLineFile(lineId, fileName, mode) {
-    fileName = String(fileName || '').trim();
-    if (!fileName) return { ok: false, msg: '请选择发票文件' };
+    var names = normalizeNames(fileName);
+    if (!names.length) return { ok: false, msg: '请选择发票文件' };
     var data = load();
     var found = findLine(data, lineId);
     if (!found) return { ok: false, msg: '未找到开票明细' };
@@ -552,12 +690,9 @@
     } else if (found.line.status === 'invoiced') {
       return { ok: false, msg: '该明细已开票，请使用重新上传' };
     }
-    found.line.status = 'invoiced';
-    found.line.fileName = fileName;
-    found.line.uploadedAt = nowText();
-    found.line.uploader = data.operator || OPERATOR;
+    applyFiles(found.line, names, data.operator || OPERATOR);
     save(data);
-    return { ok: true, app: clone(found.app) };
+    return { ok: true, app: clone(found.app), count: names.length };
   }
 
   function parseFileName(name) {
@@ -577,12 +712,6 @@
   function previewImport(fileNames) {
     var data = load();
     var parsed = (fileNames || []).map(parseFileName);
-    var buckets = {};
-    parsed.forEach(function (row) {
-      if (!row.ok) return;
-      var key = row.subOrderNo + '|' + row.kind;
-      buckets[key] = (buckets[key] || 0) + 1;
-    });
     return parsed.map(function (row) {
       var view = {
         fileName: row.fileName,
@@ -595,17 +724,6 @@
         reason: row.reason || ''
       };
       if (!row.ok) return view;
-      var key = row.subOrderNo + '|' + row.kind;
-      if (buckets[key] > 1) {
-        var dupApp = findApp(data, row.subOrderNo);
-        var dupLine = dupApp && (dupApp.lines || []).filter(function (itemLine) { return itemLine.kind === row.kind; })[0];
-        if (dupLine) {
-          view.storeName = dupApp.storeName;
-          view.amount = formatMoney(dupLine.amount);
-          view.reason = '同批次多个文件匹配同一明细';
-          return view;
-        }
-      }
       var app = findApp(data, row.subOrderNo);
       if (!app) {
         view.reason = '订单号不存在';
@@ -640,6 +758,7 @@
     var ok = 0;
     var fail = 0;
     var skip = 0;
+    var grouped = {};
     rows.forEach(function (row) {
       if (row.result === 'skip') {
         skip += 1;
@@ -649,18 +768,22 @@
         fail += 1;
         return;
       }
-      var found = findLine(data, row.lineId);
+      if (!grouped[row.lineId]) grouped[row.lineId] = [];
+      grouped[row.lineId].push(row);
+    });
+    Object.keys(grouped).forEach(function (lineId) {
+      var batch = grouped[lineId];
+      var found = findLine(data, lineId);
       if (!found || found.line.status === 'invoiced') {
-        row.result = 'skip';
-        row.reason = '对应明细已开票，请通过重新上传进行替换';
-        skip += 1;
+        batch.forEach(function (row) {
+          row.result = 'skip';
+          row.reason = '对应明细已开票，请通过重新上传进行替换';
+          skip += 1;
+        });
         return;
       }
-      found.line.status = 'invoiced';
-      found.line.fileName = row.fileName;
-      found.line.uploadedAt = nowText();
-      found.line.uploader = data.operator || OPERATOR;
-      ok += 1;
+      applyFiles(found.line, batch.map(function (row) { return row.fileName; }), data.operator || OPERATOR);
+      ok += batch.length;
     });
     save(data);
     return { total: rows.length, ok: ok, fail: fail, skip: skip, rows: rows };
@@ -685,41 +808,58 @@
       .replace(/"/g, '&quot;');
   }
 
-  function invoiceFileName(app, itemLine) {
+  function invoiceFileName(app, itemLine, file) {
+    if (file && file.fileName) return file.fileName;
     if (itemLine && itemLine.fileName) return itemLine.fileName;
     return ((app && app.subOrderNo) || 'invoice') + '_' + kindLabel(itemLine && itemLine.kind) + '.pdf';
   }
 
-  function invoiceText(app, itemLine) {
+  function invoiceText(app, itemLine, file) {
     return [
       '发票文件占位',
       '开票项目：' + kindLabel(itemLine && itemLine.kind),
-      '文件名称：' + invoiceFileName(app, itemLine)
+      '文件名称：' + invoiceFileName(app, itemLine, file)
     ].join('\n');
   }
 
-  function invoicePreviewHtml(app, itemLine) {
-    var kind = kindLabel(itemLine && itemLine.kind);
-    var name = invoiceFileName(app, itemLine);
-    return (
-      '<div class="pi-file-ph">' +
-      '<div class="pi-file-ph__paper" aria-hidden="true"><b>发票</b><span>' + escHtml(kind) + '</span></div>' +
-      '<div class="pi-file-ph__name">' + escHtml(name) + '</div>' +
-      '<p class="pi-file-ph__note">此处预览财务上传的' + escHtml(kind) + '发票。当前为占位，不含真实发票文件。</p>' +
-      '</div>'
-    );
+  function previewFiles(itemLine, file) {
+    if (file) return [file];
+    var files = lineFiles(itemLine);
+    if (files.length) return files;
+    return [{ fileName: '' }];
   }
 
-  function downloadInvoiceFile(app, itemLine) {
-    var blob = new Blob(['\ufeff' + invoiceText(app, itemLine)], { type: 'text/plain;charset=utf-8' });
+  function invoicePreviewHtml(app, itemLine, file) {
+    var kind = kindLabel(itemLine && itemLine.kind);
+    return previewFiles(itemLine, file).map(function (item) {
+      var name = invoiceFileName(app, itemLine, item.fileName ? item : null);
+      return (
+        '<div class="pi-file-ph">' +
+        '<div class="pi-file-ph__paper" aria-hidden="true"><b>发票</b><span>' + escHtml(kind) + '</span></div>' +
+        '<div class="pi-file-ph__name">' + escHtml(name) + '</div>' +
+        '<p class="pi-file-ph__note">此处预览财务上传的' + escHtml(kind) + '发票。当前为占位，不含真实发票文件。</p>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function downloadOne(app, itemLine, file) {
+    var blob = new Blob(['\ufeff' + invoiceText(app, itemLine, file)], { type: 'text/plain;charset=utf-8' });
     var a = global.document.createElement('a');
-    var name = (app.subOrderNo || 'invoice') + '_' + kindLabel(itemLine.kind) + '.txt';
+    var name = invoiceFileName(app, itemLine, file).replace(/\.[^.]+$/, '') + '.txt';
     a.href = URL.createObjectURL(blob);
     a.download = name;
     global.document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function downloadInvoiceFile(app, itemLine, file) {
+    var files = previewFiles(itemLine, file);
+    files.forEach(function (item, index) {
+      setTimeout(function () { downloadOne(app, itemLine, item.fileName ? item : null); }, index * 250);
+    });
   }
 
   function asset(file) {
@@ -816,6 +956,9 @@
     validateProfile: validateProfile,
     storeProfile: storeProfile,
     submit: submit,
+    reserveFromCheckout: reserveFromCheckout,
+    activateReservations: activateReservations,
+    lineFiles: lineFiles,
     upload: function (lineId, fileName) { return setLineFile(lineId, fileName, 'upload'); },
     replace: function (lineId, fileName) { return setLineFile(lineId, fileName, 'replace'); },
     previewImport: previewImport,

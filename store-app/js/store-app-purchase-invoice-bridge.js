@@ -27,6 +27,10 @@
   function buttonFor(app) {
     if (!app) return '';
     var sub = encodeURIComponent(app.subOrderNo);
+    if (app.reserved && !app.submitted) {
+      return '<a class="ua-order-btn ua-order-btn--outline" data-pi-act="go" href="' +
+        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">查看开票进度</a>';
+    }
     if (PI.canApply(app)) {
       return '<a class="ua-order-btn ua-order-btn--primary" data-pi-act="go" href="' +
         pageHref('invoice-apply.html?sub=' + sub + '&from=order') + '">申请开票</a>';
@@ -46,6 +50,10 @@
   function footerButton(app) {
     if (!app) return '';
     var sub = encodeURIComponent(app.subOrderNo);
+    if (app.reserved && !app.submitted) {
+      return '<a class="ua-od-footer__btn ua-od-footer__btn--primary" data-pi-act="go" href="' +
+        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">查看开票进度</a>';
+    }
     if (PI.canApply(app)) {
       return '<a class="ua-od-footer__btn ua-od-footer__btn--primary" data-pi-act="go" href="' +
         pageHref('invoice-apply.html?sub=' + sub + '&from=order') + '">申请开票</a>';
@@ -102,6 +110,13 @@
     var old = footer.querySelector('[data-pi-act]');
     if (old) old.remove();
     var app = PI.get(no);
+    var title = document.getElementById('orderInvoiceTitle');
+    if (title) {
+      var profile = app && (app.submitted || app.reserved) && app.profile
+        ? app.profile
+        : PI.storeProfile(app ? app.storeId : PI.currentStoreId());
+      title.textContent = profile && profile.title || '未完善开票抬头';
+    }
     var html = footerButton(app);
     if (!html) {
       if (!footer.children.length) footer.innerHTML = '';
@@ -111,6 +126,7 @@
   }
 
   function decorate() {
+    PI.activateReservations();
     decorateList();
     decorateDetail();
   }

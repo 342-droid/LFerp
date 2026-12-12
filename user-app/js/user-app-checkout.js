@@ -286,6 +286,57 @@
     return p.get('from') === 'restock.html' || p.get('port') === 'store-app';
   }
 
+  var INVOICE_PROFILE_CASE_KEY = 'lf_pi_profile_demo_case';
+
+  function readInvoiceEmail() {
+    try {
+      return localStorage.getItem(shellDataKey('ua_checkout_invoice_email')) || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function saveInvoiceEmail(value) {
+    try {
+      localStorage.setItem(shellDataKey('ua_checkout_invoice_email'), value || '');
+    } catch (err) { /* ignore */ }
+  }
+
+  function readInvoiceProfileCase() {
+    try {
+      var saved = localStorage.getItem(INVOICE_PROFILE_CASE_KEY);
+      if (saved === 'missing' || saved === 'missing-title' || saved === 'missing-tax' || saved === 'missing-both') return 'missing';
+    } catch (err) { /* ignore */ }
+    return 'complete';
+  }
+
+  function mountInvoiceProfileDemoPanel() {
+    if (!isStoreAppPort() || document.getElementById('uaInvoiceProfileDemo')) return;
+    var current = readInvoiceProfileCase();
+    var panel = document.createElement('div');
+    panel.id = 'uaInvoiceProfileDemo';
+    panel.className = 'ua-rg-demo ua-co-invoice-demo';
+    panel.setAttribute('aria-label', '开票资料验收开关');
+    panel.innerHTML =
+      '<div class="ua-rg-demo__title">开票资料验收开关</div>' +
+      '<label class="ua-rg-demo__row">开票资料' +
+      '<select id="uaInvoiceProfileCase" aria-label="开票资料">' +
+      '<option value="complete"' + (current === 'complete' ? ' selected' : '') + '>资料完整</option>' +
+      '<option value="missing"' + (current === 'missing' ? ' selected' : '') + '>资料缺失</option>' +
+      '</select></label>' +
+      '<button type="button" class="ua-rg-demo__apply" id="uaInvoiceProfileDemoApply">应用并刷新</button>';
+    document.body.appendChild(panel);
+    var apply = document.getElementById('uaInvoiceProfileDemoApply');
+    if (apply) {
+      apply.addEventListener('click', function () {
+        var sel = document.getElementById('uaInvoiceProfileCase');
+        var next = sel && sel.value === 'missing' ? 'missing' : 'complete';
+        try { localStorage.setItem(INVOICE_PROFILE_CASE_KEY, next); } catch (err) { /* ignore */ }
+        window.location.reload();
+      });
+    }
+  }
+
   function mountFreightSchemeDemoPanel() {
     if (!isRestockCheckout() || document.getElementById('uaFreightSchemeDemo')) return;
     var api = window.TmsLogisticsRate || {};
@@ -671,7 +722,7 @@
       pointsEnabled: false,
       pointsAvailable: 1200,
       pointsDeduct: 12,
-      invoice: { type: 'none', headerType: 'company', title: '悠悠生鲜超市', taxNo: '91330109MA2XXXXXX', email: 'finance@youyou.com' },
+      invoice: { type: 'none', title: '', email: readInvoiceEmail() },
       activityDiscount: 5
     };
   }
@@ -1647,12 +1698,19 @@
   function renderInvoiceText() {
     var el = document.getElementById('checkoutInvoiceText');
     if (!el) return;
-    if (state.invoice.type === 'none') {
+    if (invoiceProfileMissing(checkoutInvoiceProfile())) {
+      state.invoice.type = 'none';
+      state.invoice.title = '';
+    }
+    if (state.invoice.type !== 'electronic') {
       el.textContent = '不开发票';
+      el.removeAttribute('title');
       return;
     }
-    var headerLabel = state.invoice.headerType === 'sole' ? '个体工商户' : '公司';
-    el.textContent = '电子普通发票（' + headerLabel + '）';
+    var title = state.invoice.title || '';
+    el.textContent = title || '电子发票';
+    if (title) el.setAttribute('title', title);
+    else el.removeAttribute('title');
   }
 
   function renderAll() {
@@ -2176,44 +2234,92 @@
   }
 
   function syncInvoiceFormFromState() {
+    var profile = checkoutInvoiceProfile();
+    var missing = invoiceProfileMissing(profile);
+    if (missing && state.invoice.type === 'electronic') {
+      state.invoice.type = 'none';
+      state.invoice.title = '';
+    }
     document.querySelectorAll('[data-invoice-type]').forEach(function (btn) {
+      var electronic = btn.getAttribute('data-invoice-type') === 'electronic';
+      btn.disabled = electronic && missing;
       btn.classList.toggle('ua-co-chip--active', btn.getAttribute('data-invoice-type') === state.invoice.type);
-    });
-    document.querySelectorAll('[data-invoice-header]').forEach(function (btn) {
-      btn.classList.toggle('ua-co-chip--active', btn.getAttribute('data-invoice-header') === state.invoice.headerType);
     });
     var form = document.getElementById('checkoutInvoiceForm');
     if (form) form.hidden = state.invoice.type === 'none';
-    var title = document.getElementById('checkoutInvoiceTitle');
-    var taxNo = document.getElementById('checkoutInvoiceTaxNo');
+    setInvoiceText('checkoutInvoiceTitle', profile.title);
+    setInvoiceText('checkoutInvoiceTaxNo', profile.taxNo);
+    setInvoiceText('checkoutInvoiceBank', profile.bank);
+    setInvoiceText('checkoutInvoiceAccount', profile.account);
+    setInvoiceText('checkoutInvoiceAddress', profile.address);
+    setInvoiceText('checkoutInvoicePhone', profile.phone);
+    var tip = document.getElementById('checkoutInvoiceTip');
+    if (tip) tip.hidden = !missing;
     var email = document.getElementById('checkoutInvoiceEmail');
-    if (title) title.value = state.invoice.title || '';
-    if (taxNo) taxNo.value = state.invoice.taxNo || '';
     if (email) email.value = state.invoice.email || '';
+    var confirmBtn = document.getElementById('checkoutInvoiceConfirm');
+    if (confirmBtn) confirmBtn.disabled = missing;
   }
 
+  function checkoutInvoiceProfile() {
+    var empty = { title: '', taxNo: '', bank: '', account: '', address: '', phone: '' };
+    var PI = window.LfPurchaseInvoice;
+    if (!PI || typeof PI.storeProfile !== 'function') return empty;
+    return PI.storeProfile(PI.currentStoreId(), readInvoiceProfileCase()) || empty;
+  }
+
+  function invoiceProfileMissing(profile) {
+    return !profile || !profile.title || !profile.taxNo;
+  }
+
+  function setInvoiceText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value || '未完善';
+  }
+
+  var invoiceSnapshot = null;
+
   function openInvoiceSheet() {
+    invoiceSnapshot = {
+      type: state.invoice.type,
+      title: state.invoice.title || '',
+      email: state.invoice.email || ''
+    };
     syncInvoiceFormFromState();
     openSheet('invoice');
   }
 
+  function restoreInvoiceSnapshot() {
+    if (!invoiceSnapshot) return;
+    state.invoice.type = invoiceSnapshot.type;
+    state.invoice.title = invoiceSnapshot.title;
+    state.invoice.email = invoiceSnapshot.email;
+    invoiceSnapshot = null;
+    if (invoiceProfileMissing(checkoutInvoiceProfile())) {
+      state.invoice.type = 'none';
+      state.invoice.title = '';
+    }
+    syncInvoiceFormFromState();
+    renderInvoiceText();
+  }
+
   function confirmInvoice() {
-    var title = document.getElementById('checkoutInvoiceTitle');
-    var taxNo = document.getElementById('checkoutInvoiceTaxNo');
     var email = document.getElementById('checkoutInvoiceEmail');
     if (state.invoice.type === 'electronic') {
-      if (!title || !title.value.trim()) {
-        window.alert('请填写抬头名称');
+      var profile = checkoutInvoiceProfile();
+      if (invoiceProfileMissing(profile)) return;
+      var value = email ? email.value.trim() : '';
+      if (value && (value.indexOf('@') < 1 || value.indexOf('.', value.indexOf('@')) < 0)) {
+        window.alert('请填写正确的收票人邮箱');
         return;
       }
-      if (!taxNo || !taxNo.value.trim()) {
-        window.alert('请填写纳税人识别号');
-        return;
-      }
-      state.invoice.title = title.value.trim();
-      state.invoice.taxNo = taxNo.value.trim();
-      state.invoice.email = email ? email.value.trim() : '';
+      state.invoice.email = value;
+      saveInvoiceEmail(value);
+      state.invoice.title = profile.title || '';
+    } else {
+      state.invoice.title = '';
     }
+    invoiceSnapshot = null;
     closeSheet('invoice');
     renderSummary();
   }
@@ -2578,6 +2684,11 @@
     /* 先落库/展示（含积分分摊），再解冻划拨余额并扣减积分 */
     lastPaidOrders = persistPaidCheckoutOrders(legs);
     lastPaidOrder = lastPaidOrders[0] || null;
+    if (isStoreAppPort() && window.LfPurchaseInvoice) {
+      window.LfPurchaseInvoice.reserveFromCheckout(
+        lastPaidOrders, checkoutInvoiceProfile(), state.invoice.email, state.invoice.type === 'electronic'
+      );
+    }
     showResult(true, legs);
     settlePayAfterChannelOk(legs);
   }
@@ -2837,6 +2948,14 @@
   }
 
   function validateBeforeSubmit() {
+    if (isStoreAppPort() && state.invoice.type === 'electronic') {
+      var PI = window.LfPurchaseInvoice;
+      var error = PI && PI.validateProfile(checkoutInvoiceProfile());
+      if (error) {
+        window.alert('请先在商户进件中完善开票抬头和税号');
+        return false;
+      }
+    }
     return getPayable() >= 0;
   }
 
@@ -2945,6 +3064,7 @@
         var sheetName = el.getAttribute('data-sheet-close');
         /* 用户取消密码支付：释放已冻结的余额/积分 */
         if (sheetName === 'pay') releasePayFreeze();
+        if (sheetName === 'invoice') restoreInvoiceSnapshot();
         closeSheet(sheetName);
       });
     });
@@ -2981,14 +3101,9 @@
 
     document.querySelectorAll('[data-invoice-type]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (btn.disabled) return;
+        if (btn.getAttribute('data-invoice-type') === 'electronic' && invoiceProfileMissing(checkoutInvoiceProfile())) return;
         state.invoice.type = btn.getAttribute('data-invoice-type');
-        syncInvoiceFormFromState();
-      });
-    });
-
-    document.querySelectorAll('[data-invoice-header]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        state.invoice.headerType = btn.getAttribute('data-invoice-header');
         syncInvoiceFormFromState();
       });
     });
@@ -3079,6 +3194,7 @@
   }
   mountMixPayDemoPanel();
   mountFreightSchemeDemoPanel();
+  mountInvoiceProfileDemoPanel();
   if (isMixFreightDemo()) {
     openFreightSheet();
   }
