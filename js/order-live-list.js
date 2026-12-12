@@ -1649,7 +1649,7 @@
     });
   }
 
-  var RETAIL_EXPORT_FIELDS_KEY = 'lfRetailOrderExportFieldsV13';
+  var RETAIL_EXPORT_FIELDS_KEY = 'lfRetailOrderExportFieldsV14';
   var PROXY_EXPORT_FIELDS_KEY = 'lfProxyOrderExportFieldsV7';
   var RETAIL_CLEARING_EXPORT_FIELDS_KEY = 'lfRetailClearingExportFieldsV4';
   var PROXY_CLEARING_EXPORT_FIELDS_KEY = 'lfProxyClearingExportFieldsV4';
@@ -1672,9 +1672,9 @@
     { key: 'paidWithoutFreight', label: '实付金额（不含运费）' },
     { key: 'scene', label: '订单场景' },
     { key: 'deliveryMode', label: '履约方式' },
-    { key: 'payChannel', label: '支付渠道' },
     { key: 'appName', label: '应用名称' },
     { key: 'payRoute', label: '通道' },
+    { key: 'payChannel', label: '支付渠道' },
     { key: 'store', label: '下单门店' },
     { key: 'storeId', label: '门店ID' },
     { key: 'orgId', label: '所属组织' },
@@ -2212,9 +2212,9 @@
         paid: 13,
         scene: 14,
         deliveryMode: 15,
-        payChannel: 16,
-        appName: 17,
-        payRoute: 18,
+        appName: 16,
+        payRoute: 17,
+        payChannel: 18,
         store: 19,
         storeId: 20,
         orgId: 21,
