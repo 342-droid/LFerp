@@ -110,13 +110,14 @@
     var old = footer.querySelector('[data-pi-act]');
     if (old) old.remove();
     var app = PI.get(no);
-    var title = document.getElementById('orderInvoiceTitle');
-    if (title) {
-      var profile = app && (app.submitted || app.reserved) && app.profile
-        ? app.profile
-        : PI.storeProfile(app ? app.storeId : PI.currentStoreId());
-      title.textContent = profile && profile.title || '未完善开票抬头';
+    var invoiceRow = document.getElementById('orderInvoiceRow');
+    var hasInvoiceRequest = !!(app && (app.submitted || app.reserved));
+    if (invoiceRow) {
+      invoiceRow.hidden = !hasInvoiceRequest;
+      invoiceRow.style.display = hasInvoiceRequest ? '' : 'none';
     }
+    var title = document.getElementById('orderInvoiceTitle');
+    if (title && hasInvoiceRequest) title.textContent = app.profile && app.profile.title || '未完善开票抬头';
     var html = footerButton(app);
     if (!html) {
       if (!footer.children.length) footer.innerHTML = '';
