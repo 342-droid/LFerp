@@ -725,6 +725,7 @@
             var raw = global.localStorage.getItem(KEY);
             if (!raw) {
                 var fresh = decorateSeed(seed());
+                ensureSubjectArchiveLinks(fresh.templates);
                 write(fresh);
                 return fresh;
             }
@@ -807,10 +808,12 @@
                 repairSubjectFilters(tpl);
                 if (JSON.stringify(tpl.filters || []) !== before) repaired = true;
             });
+            if (ensureSubjectArchiveLinks(data.templates)) repaired = true;
             if (repaired) write(data);
             return data;
         } catch (e) {
             var again = decorateSeed(seed());
+            ensureSubjectArchiveLinks(again.templates);
             write(again);
             return again;
         }
@@ -953,7 +956,7 @@
         var scene = sceneOf(sceneId);
         var tpl = templateOf(sceneId);
         if (!scene || !tpl) return [];
-        return (tpl.placements || []).map(function (row) {
+        return placementsFor(sceneId, 'create').map(function (row) {
             var field = fieldOf(row.fieldId);
             if (!field) return null;
             return { field: field, section: row.section, required: fieldIsRequired(field, row.required) };
@@ -1490,6 +1493,147 @@
         return ids;
     }
 
+    function archiveSceneOf(subjectId) {
+        var id = String(subjectId || '');
+        if (id.indexOf('subject.') !== 0) return '';
+        return 'archive.' + id.slice('subject.'.length);
+    }
+
+    function sectionNamesOf(tpl) {
+        var names = [];
+        var seen = {};
+        function add(name) {
+            name = String(name || '').trim();
+            if (!name || seen[name]) return;
+            seen[name] = true;
+            names.push(name);
+        }
+        if (tpl && Array.isArray(tpl.groups) && tpl.groups.length) {
+            tpl.groups.forEach(function (g) { add(g && g.name); });
+            return names;
+        }
+        (tpl && tpl.placements || []).forEach(function (row) { add(row && row.section); });
+        return names;
+    }
+
+    function deriveGroups(tpl) {
+        var groups = [];
+        var seen = {};
+        (tpl && tpl.placements || []).forEach(function (row) {
+            if (!row) return;
+            var name = String(row.section || '').trim() || '未分组';
+            var step = row.step || 0;
+            var key = step + '\t' + name;
+            if (seen[key]) return;
+            seen[key] = true;
+            groups.push({ step: step, name: name });
+        });
+        return groups;
+    }
+
+    /* 主体第 2 步起、和商家档案同名的分组，视为档案新增分组。主体自己的分组标 own，取消关联后不再自动挂上。 */
+    function ensureSubjectArchiveLinks(templates) {
+        var byId = {};
+        (templates || []).forEach(function (tpl) { if (tpl && tpl.id) byId[tpl.id] = tpl; });
+        var changed = false;
+        (templates || []).forEach(function (tpl) {
+            var archiveId = archiveSceneOf(tpl && tpl.id);
+            if (!archiveId || !byId[archiveId]) return;
+            var archiveNames = {};
+            sectionNamesOf(byId[archiveId]).forEach(function (name) { archiveNames[name] = true; });
+            if (!Array.isArray(tpl.groups) || !tpl.groups.length) {
+                tpl.groups = deriveGroups(tpl);
+                changed = true;
+            }
+            tpl.groups.forEach(function (g) {
+                if (!g || g.own || g.link) return;
+                if ((g.step || 0) > 0 && archiveNames[String(g.name || '').trim()]) {
+                    g.link = archiveId;
+                    changed = true;
+                }
+            });
+            /* 关联分组不在主体模板里另存字段。档案里增删改之后，主体按档案模板现读。 */
+            var linkedAt = {};
+            tpl.groups.forEach(function (g) {
+                if (g && g.link && String(g.name || '').trim()) {
+                    linkedAt[(g.step || 0) + '\t' + String(g.name).trim()] = true;
+                }
+            });
+            var kept = (tpl.placements || []).filter(function (row) {
+                if (!row) return false;
+                return !linkedAt[(row.step || 0) + '\t' + String(row.section || '').trim()];
+            });
+            if (kept.length !== (tpl.placements || []).length) {
+                tpl.placements = kept;
+                changed = true;
+            }
+        });
+        return changed;
+    }
+
+    function groupFields(sceneId, name) {
+        var tpl = templateOf(sceneId);
+        var want = String(name || '').trim();
+        if (!tpl || !want) return [];
+        return (tpl.placements || []).filter(function (row) {
+            return row && String(row.section || '').trim() === want;
+        }).map(function (row) {
+            var field = fieldOf(row.fieldId);
+            return field ? { field: field, required: row.required } : null;
+        }).filter(Boolean);
+    }
+
+    /* 主体编辑只留主体自己的分组。新增、进件、审核把关联的档案分组按主体步骤带出，已在主体分组里的字段不重复。 */
+    function placementsFor(sceneId, mode) {
+        var tpl = templateOf(sceneId);
+        if (!tpl) return [];
+        var links = (tpl.groups || []).filter(function (g) { return g && g.link && String(g.name || '').trim(); });
+        if (!links.length) return (tpl.placements || []).slice();
+        var linkedAt = {};
+        links.forEach(function (g) {
+            linkedAt[(g.step || 0) + '\t' + String(g.name).trim()] = g;
+        });
+        var own = (tpl.placements || []).filter(function (row) {
+            if (!row) return false;
+            return !linkedAt[(row.step || 0) + '\t' + String(row.section || '').trim()];
+        });
+        if (mode === 'edit') return own;
+        var byKey = {};
+        own.forEach(function (row) {
+            var key = (row.step || 0) + '\t' + String(row.section || '').trim();
+            if (!byKey[key]) byKey[key] = [];
+            byKey[key].push(row);
+        });
+        var seen = {};
+        var out = [];
+        function pushRow(row) {
+            if (!row || !row.fieldId || seen[row.fieldId]) return;
+            seen[row.fieldId] = true;
+            out.push(row);
+        }
+        (tpl.groups || []).forEach(function (g) {
+            if (!g) return;
+            if (g.link) {
+                var arch = templateOf(g.link);
+                (arch && arch.placements || []).forEach(function (row) {
+                    if (!row || String(row.section || '').trim() !== String(g.name).trim()) return;
+                    pushRow({
+                        fieldId: row.fieldId,
+                        step: g.step || 0,
+                        section: g.name,
+                        required: row.required,
+                        linked: true
+                    });
+                });
+                return;
+            }
+            var key = (g.step || 0) + '\t' + String(g.name || '').trim();
+            (byKey[key] || []).forEach(pushRow);
+        });
+        own.forEach(pushRow);
+        return out;
+    }
+
     function paintStepTitles(modal, tpl) {
         var buttons = modal.querySelectorAll('.subj-wiz__step');
         (tpl.steps || []).forEach(function (step, index) {
@@ -1533,7 +1677,7 @@
         stampWidgets(modal);
         var placed = {};
         var lastSection = {};
-        (tpl.placements || []).forEach(function (placement) {
+        placementsFor(sceneId, 'create').forEach(function (placement) {
             var step = placement.step || 0;
             if (step >= grids.length) step = grids.length - 1;
             if (step < 0) step = 0;
@@ -1557,7 +1701,7 @@
                 node.removeAttribute('data-as-depend-hide');
                 grid.appendChild(node);
                 placed[placement.fieldId] = true;
-            } else if (field.origin !== 'system') {
+            } else if (field.formType !== 'widget') {
                 grid.insertAdjacentHTML('beforeend', rowHtml({
                     field: field,
                     section: placement.section,
@@ -2279,8 +2423,9 @@
         if (!tpl) return;
         opts = opts || {};
         root.setAttribute('data-as-scene', sceneId);
+        var surfaceRows = placementsFor(sceneId, opts.subjectEdit ? 'edit' : 'create');
         var placed = {};
-        (tpl.placements || []).forEach(function (row) { placed[row.fieldId] = row; });
+        surfaceRows.forEach(function (row) { placed[row.fieldId] = row; });
         root.querySelectorAll('[data-as-surface]').forEach(function (node) { node.remove(); });
         root.querySelectorAll('[data-entry-materials]').forEach(function (node) {
             var host = node.closest('[data-as-bind]') || node;
@@ -2312,9 +2457,12 @@
             root.insertBefore(tipBox, root.firstChild);
         }
         var extraHtml = '';
-        (tpl.placements || []).forEach(function (place) {
+        surfaceRows.forEach(function (place) {
             var field = fieldOf(place.fieldId);
-            if (!field || field.origin === 'system') return;
+            if (!field || field.formType === 'widget') return;
+            if (field.origin === 'system') {
+                if (!place.linked || root.querySelector('[data-as-field="' + field.id + '"]')) return;
+            }
             var value = opts.record && opts.record.archiveExtra ? opts.record.archiveExtra[field.id] : '';
             var required = fieldIsRequired(field, place.required);
             var control;
@@ -2514,6 +2662,13 @@
         fieldIsRequired: fieldIsRequired,
         metricOf: metricOf,
         templateOf: templateOf,
+        archiveSceneOf: archiveSceneOf,
+        groupNamesOf: function (sceneId) {
+            var tpl = templateOf(sceneId);
+            return tpl ? sectionNamesOf(tpl) : [];
+        },
+        groupFields: groupFields,
+        placementsFor: placementsFor,
         tipOf: tipOf,
         saveTip: saveTip,
         removeTip: removeTip,

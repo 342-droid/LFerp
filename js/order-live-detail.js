@@ -15,6 +15,19 @@
     return document.body && document.body.getAttribute('data-order-page') === 'proxy';
   }
 
+  function isRetailOrderPage() {
+    return document.body && document.body.getAttribute('data-order-page') === 'retail';
+  }
+
+  /** 个人视图可能调整列顺序，优先按列标记读，再退回单元格 class。 */
+  function readListColumnText(row, key, className) {
+    if (!row) return '';
+    var cell = key ? row.querySelector('[data-lf-view-column-key="' + key + '"]') : null;
+    if (!cell && className) cell = row.querySelector('.' + className);
+    if (!cell) return '';
+    return String(cell.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
   /** C 端 / 门店 APP 的商品图相对路径，改写成 MDM 页可用 */
   function resolveMdmGoodsImg(src) {
     var raw = String(src || '').trim();
@@ -51,12 +64,12 @@
       return { goods: 7, discount: 8, paid: 12, payChannel: 13 };
     }
     if (sceneEl) {
-      // 有履约方式列时：…场景(14) 履约(15) 支付(16) 状态(17)
+      // 有履约方式列时：…场景(14) 履约(15) 应用(16) 通道(17) 支付(18)
       return {
         goods: 8,
         discount: 9,
         paid: 13,
-        payChannel: hasDeliveryCol ? 16 : 15
+        payChannel: hasDeliveryCol ? 18 : 15
       };
     }
     return { goods: 8, discount: 9, paid: 13, payChannel: 14 };
@@ -4842,21 +4855,26 @@
 
     var tagCard = el('div', 'order-detail-card');
     tagCard.appendChild(el('h3', 'order-detail-card__title', '订单标记'));
-    var tagRows = {
-      '渠道': detail.tags.channel,
-      '支付渠道': detail.tags.payChannel,
-      'BD': detail.tags.bd
-    };
-    var appSource = drawer && drawer._sourceRow;
-    var appName = appSource && appSource.getAttribute('data-app-name');
-    var payRoute = appSource && appSource.getAttribute('data-pay-route');
-    if (appName) tagRows['应用名称'] = appName;
-    if (payRoute) tagRows['通道'] = payRoute;
-    if (payRoute === '微信') {
-      tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
-    } else if (payRoute === '汇付') {
-      tagRows['结算方式'] = '汇付划拨';
+    var tagRows = {};
+    if (isRetailOrderPage()) {
+      var appSource = drawer && drawer._sourceRow;
+      var appName = readListColumnText(appSource, 'appname', 'order-app-name')
+        || (appSource && appSource.getAttribute('data-app-name'))
+        || '—';
+      var payRoute = readListColumnText(appSource, 'payroute', 'order-pay-route')
+        || (appSource && appSource.getAttribute('data-pay-route'))
+        || '—';
+      tagRows['应用名称'] = appName;
+      tagRows['通道'] = payRoute;
+      if (payRoute === '微信') {
+        tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
+      } else if (payRoute === '汇付') {
+        tagRows['结算方式'] = '汇付划拨';
+      }
     }
+    tagRows['渠道'] = detail.tags.channel;
+    tagRows['支付渠道'] = detail.tags.payChannel;
+    tagRows['BD'] = detail.tags.bd;
     if (!(window.LFSupplierOrderView && window.LFSupplierOrderView.isActive())) {
       tagRows['结算状态'] = detail.tags.settleStatus;
       tagRows['分佣状态'] = detail.tags.commissionStatus;
@@ -5157,9 +5175,10 @@
       /* 支付渠道与列表一致：微信 / 支付宝 / - */
       var cellIdx = getListCellIndices(row);
       var cells = getListDataCells(row);
-      if (cells[cellIdx.payChannel]) {
+      var payFromList = isRetailOrderPage() ? readListColumnText(row, 'paymentchannel') : '';
+      if (payFromList || cells[cellIdx.payChannel]) {
         detail.tags = detail.tags || {};
-        detail.tags.payChannel = cells[cellIdx.payChannel].textContent.trim() || '-';
+        detail.tags.payChannel = payFromList || cells[cellIdx.payChannel].textContent.trim() || '-';
       }
       var marketingLabel = isProxyOrderPage() ? null : readMarketingFromRow(row);
       if (!isProxyOrderPage()) {

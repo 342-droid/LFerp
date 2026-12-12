@@ -171,9 +171,9 @@
       '<td>¥' + paid + '</td>' +
       '<td><span class="order-scene">' + spec.scene + '</span></td>' +
       '<td><span class="order-tag order-tag--scene order-delivery-mode">' + modeLabel + '</span></td>' +
-      '<td>' + spec.payLabel + '</td>' +
       '<td class="order-app-name">' + (appName || '—') + '</td>' +
       '<td class="order-pay-route">' + (payRoute || '—') + '</td>' +
+      '<td>' + spec.payLabel + '</td>' +
       '<td>' + esc(store.name) + '</td>' +
       '<td>' + esc(store.storeId) + '</td>' +
       '<td>' + esc(store.orgId) + '</td>' +
@@ -231,7 +231,7 @@
         var td = document.createElement('td');
         td.className = 'order-app-name';
         td.textContent = name || '—';
-        if (payCell) row.insertBefore(td, payCell.nextSibling);
+        if (payCell) row.insertBefore(td, payCell);
       }
       if (!row.querySelector('.order-pay-route')) {
         var appCell = row.querySelector('.order-app-name');

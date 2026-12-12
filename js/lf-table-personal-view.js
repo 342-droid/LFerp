@@ -20,7 +20,7 @@
       queryButton: '#asTicketQuery'
     },
     '/MDM/mdm_order_retail.html': {
-      preferenceKey: 'commerce.retail-order.list',
+      preferenceKey: 'commerce.retail-order.list.v2',
       /* 展开区与代采一致：不纳入个人视图，保留「展开 / 收起」 */
       filterItemSelector: '.order-filter-grid:not(.order-filter-grid--extra) > .order-filter-field',
       filterEntryHost: '.order-filter-actions',

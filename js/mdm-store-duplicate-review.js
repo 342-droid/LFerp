@@ -150,6 +150,51 @@
   function appShell() {
     return document.querySelector('.shop-h5-mobile-container, .sa-shell, .bd-mobile-shell') || document.body;
   }
+  /* 验收开关按住标题拖开，避免挡住列表。位置按页面记住。 */
+  function bindDemoDrag(panel) {
+    var handle = panel.querySelector('strong');
+    if (!handle) return;
+    handle.title = '按住拖动';
+    var posKey = 'lf_duplicate_demo_pos:' + global.location.pathname;
+    function place(x, y) {
+      var maxX = Math.max(8, global.innerWidth - panel.offsetWidth - 8);
+      var maxY = Math.max(8, global.innerHeight - panel.offsetHeight - 8);
+      x = Math.min(maxX, Math.max(8, x));
+      y = Math.min(maxY, Math.max(8, y));
+      panel.style.left = x + 'px';
+      panel.style.top = y + 'px';
+      panel.style.bottom = 'auto';
+      panel.style.right = 'auto';
+      return { x: x, y: y };
+    }
+    function readPos() {
+      try { return JSON.parse(global.localStorage.getItem(posKey) || 'null'); } catch (e) { return null; }
+    }
+    var saved = readPos();
+    if (saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y);
+    var drag = null;
+    handle.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0) return;
+      var rect = panel.getBoundingClientRect();
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: rect.left, top: rect.top };
+      panel.classList.add('is-dragging');
+      try { handle.setPointerCapture(ev.pointerId); } catch (e) {}
+      ev.preventDefault();
+    });
+    handle.addEventListener('pointermove', function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      place(drag.left + ev.clientX - drag.x, drag.top + ev.clientY - drag.y);
+    });
+    function endDrag(ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      drag = null;
+      panel.classList.remove('is-dragging');
+      var rect = panel.getBoundingClientRect();
+      try { global.localStorage.setItem(posKey, JSON.stringify({ x: rect.left, y: rect.top })); } catch (e) {}
+    }
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  }
   function mountSwitch() {
     var bdCreate = document.body.getAttribute('data-bd-store-form') === '1' && global.location.hash === '#new';
     var shopRegister = document.body.getAttribute('data-shop-store-register') === '1';
@@ -179,6 +224,7 @@
       else dialog(demoMatches(), function () {});
     };
     document.body.appendChild(panel);
+    bindDemoDrag(panel);
   }
   global.MdmStoreDuplicateReview = { find: find, banner: banner, dialog: dialog,
     demoMode: demoMode, demoMatches: demoMatches, reviewMatches: reviewMatches,

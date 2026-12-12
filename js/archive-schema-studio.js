@@ -41,7 +41,13 @@
                 var key = step + '\t' + name;
                 if (seen[key]) return;
                 seen[key] = true;
-                groups.push({ id: nextId('g'), step: step, name: name });
+                groups.push({
+                    id: nextId('g'),
+                    step: step,
+                    name: name,
+                    link: row.link || '',
+                    own: row.link ? false : row.own !== false
+                });
             });
         }
         (saved.placements || []).forEach(function (row) {
@@ -50,11 +56,11 @@
             var key = step + '\t' + name;
             if (seen[key]) return;
             seen[key] = true;
-            groups.push({ id: nextId('g'), step: step, name: name });
+            groups.push({ id: nextId('g'), step: step, name: name, link: '', own: true });
         });
         if (!groups.length) {
             (scene.sections || ['基础信息']).forEach(function (name) {
-                groups.push({ id: nextId('g'), step: 0, name: name });
+                groups.push({ id: nextId('g'), step: 0, name: name, link: '', own: true });
             });
         }
         function groupId(step, name) {
@@ -62,7 +68,7 @@
             for (i = 0; i < groups.length; i++) {
                 if (groups[i].step === step && groups[i].name === name) return groups[i].id;
             }
-            var g = { id: nextId('g'), step: step, name: name || '未分组' };
+            var g = { id: nextId('g'), step: step, name: name || '未分组', link: '', own: true };
             groups.push(g);
             return g.id;
         }
@@ -72,7 +78,11 @@
                 groupId: groupId(row.step || 0, String(row.section || '').trim() || '未分组'),
                 required: row.required
             };
-        }).filter(function (row) { return S.fieldOf(row.fieldId); });
+        }).filter(function (row) {
+            var host = null;
+            groups.forEach(function (g) { if (g.id === row.groupId) host = g; });
+            return host && !host.link && S.fieldOf(row.fieldId);
+        });
         return {
             steps: steps,
             groups: groups,
@@ -110,6 +120,12 @@
     function usedFieldIds() {
         var used = {};
         state.placements.forEach(function (row) { used[row.fieldId] = true; });
+        state.groups.forEach(function (g) {
+            if (!g.link) return;
+            S.groupFields(g.link, g.name).forEach(function (item) {
+                if (item.field) used[item.field.id] = true;
+            });
+        });
         return used;
     }
     function unusedFields() {
@@ -143,9 +159,11 @@
         var list = groupsOfStep(ui.step);
         if (ui.selected && ui.selected.type === 'group') {
             var g = groupOf(ui.selected.id);
-            if (g && g.step === ui.step) return g;
+            if (g && g.step === ui.step && !g.link) return g;
         }
-        return list[list.length - 1] || null;
+        var i;
+        for (i = list.length - 1; i >= 0; i--) if (!list[i].link) return list[i];
+        return null;
     }
 
     function select(type, id) {
@@ -155,14 +173,14 @@
 
     function addGroup() {
         var n = groupsOfStep(ui.step).length + 1;
-        var g = { id: nextId('g'), step: ui.step, name: '新分组' + n };
+        var g = { id: nextId('g'), step: ui.step, name: '新分组' + n, link: '', own: true };
         state.groups.push(g);
         select('group', g.id);
     }
     function addStep() {
         if (state.steps.length >= 12) { toast('最多 12 步', 'error'); return; }
         state.steps.push({ title: '新步骤' });
-        var g = { id: nextId('g'), step: state.steps.length - 1, name: '基础信息' };
+        var g = { id: nextId('g'), step: state.steps.length - 1, name: '基础信息', link: '', own: true };
         state.groups.push(g);
         ui.step = state.steps.length - 1;
         select('group', g.id);
@@ -197,6 +215,18 @@
         var g = groupOf(id);
         if (!g) return;
         var siblings = groupsOfStep(g.step);
+        if (g.link) {
+            state.groups = state.groups.filter(function (row) { return row.id !== id; });
+            if (!groupsOfStep(g.step).length) {
+                var fresh = { id: nextId('g'), step: g.step, name: '新分组1', link: '', own: true };
+                state.groups.push(fresh);
+                select('group', fresh.id);
+            } else {
+                select('group', groupsOfStep(g.step)[0].id);
+            }
+            toast('已取消关联');
+            return;
+        }
         if (siblings.length <= 1) { toast('每一步至少保留一个分组', 'error'); return; }
         var neighbor = siblings[0].id === id ? siblings[1] : siblings[0];
         state.placements.forEach(function (row) {
@@ -204,6 +234,19 @@
         });
         state.groups = state.groups.filter(function (row) { return row.id !== id; });
         select('group', neighbor.id);
+    }
+    function addLinkedGroup(name) {
+        var archiveId = S.archiveSceneOf(scene.id);
+        if (!archiveId) return;
+        name = String(name || '').trim();
+        if (!name) return;
+        if (state.groups.some(function (g) { return g.link && g.name === name; })) {
+            toast('这一组已经关联', 'error');
+            return;
+        }
+        var g = { id: nextId('g'), step: ui.step, name: name, link: archiveId, own: false };
+        state.groups.push(g);
+        select('group', g.id);
     }
     function dependParentIds(field) {
         var ids = [];
@@ -265,7 +308,7 @@
         if (!field || usedFieldIds()[fieldId]) return false;
         if ((field.scopes || []).indexOf(scene.group) < 0) return false;
         var g = groupOf(groupId);
-        if (!g) return false;
+        if (!g || g.link) return false;
         var row = { fieldId: fieldId, groupId: g.id, required: field.origin === 'system' ? null : false };
         if (beforeId) {
             var i;
@@ -290,6 +333,7 @@
         if (usedFieldIds()[fieldId]) { toast('已经挂上了', 'error'); return; }
         var g = groupOf(groupId) || currentGroup();
         if (!g) { toast('请先新建分组', 'error'); return; }
+        if (g.link) { toast('这一组来自商家档案，字段请到对应档案模板里改', 'error'); return; }
         if (!insertPlacement(fieldId, g.id, beforeId)) return;
         var ancestors = {};
         inboundIds(field).forEach(function mark(id) {
@@ -308,6 +352,8 @@
         if (extras.length) toast('已同时带上联动字段：' + extras.join('、'));
     }
     function moveField(fieldId, groupId, beforeId) {
+        var target = groupOf(groupId);
+        if (target && target.link) { toast('这一组来自商家档案，不能把字段拖进来', 'error'); return; }
         var row;
         state.placements = state.placements.filter(function (item) {
             if (item.fieldId === fieldId) { row = item; return false; }
@@ -363,7 +409,8 @@
     function sourceGaps() {
         var ids = {};
         var gaps = [];
-        state.placements.forEach(function (row) { ids[row.fieldId] = true; });
+        var mounted = usedFieldIds();
+        Object.keys(mounted).forEach(function (id) { ids[id] = true; });
         state.placements.forEach(function (row) {
             var field = S.fieldOf(row.fieldId);
             if (!field || field.kind !== 'derived' || !field.rule) return;
@@ -440,7 +487,7 @@
                 html += '<li class="as-struct__item' + (ui.step === index && (!ui.selected || ui.selected.type === 'step') ? ' is-on' : '') + '" data-sel="step:' + index + '"><span class="as-struct__idx">' + (index + 1) + '</span>步骤 ' + (index + 1) + ' ' + esc(step.title) + '</li>';
                 groupsOfStep(index).forEach(function (g) {
                     var on = ui.selected && ui.selected.type === 'group' && ui.selected.id === g.id;
-                    html += '<li class="as-struct__item is-child' + (on ? ' is-on' : '') + '" data-sel="group:' + esc(g.id) + '">' + esc(g.name) + '</li>';
+                    html += '<li class="as-struct__item is-child' + (on ? ' is-on' : '') + '" data-sel="group:' + esc(g.id) + '">' + esc(g.name) + (g.link ? ' · 档案' : '') + '</li>';
                 });
             });
         } else {
@@ -478,23 +525,38 @@
         });
         groupsOfStep(ui.step).forEach(function (g) {
             var on = ui.selected && ui.selected.type === 'group' && ui.selected.id === g.id;
-            var rows = fieldsOfGroup(g.id).map(function (row) {
-                var field = S.fieldOf(row.fieldId);
-                if (!field) return '';
-                var star = S.fieldIsRequired(field, row.required) ? '<i>*</i>' : '';
-                var fon = ui.selected && ui.selected.type === 'field' && ui.selected.id === row.fieldId;
-                var mark = fieldMark(field);
-                return '<div class="as-canvas-field' + (fon ? ' is-on' : '') + '" draggable="true" data-drag="place:' + esc(row.fieldId) + '" data-drop="before-field:' + esc(row.fieldId) + '" data-sel="field:' + esc(row.fieldId) + '">' +
-                    '<span class="as-handle">::</span><span class="as-canvas-field__label">' + star + esc(field.label) + '</span>' +
-                    '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) +
-                    (mark ? '<em>' + esc(mark) + '</em>' : '') + '</span></div>';
-            }).join('');
-            body += '<section class="as-canvas-group' + (on ? ' is-on' : '') + '" draggable="true" data-drag="group:' + esc(g.id) + '" data-drop="group:' + esc(g.id) + '" data-sel="group:' + esc(g.id) + '">' +
+            var rows = '';
+            if (g.link) {
+                rows = S.groupFields(g.link, g.name).map(function (item) {
+                    var field = item.field;
+                    var star = S.fieldIsRequired(field, item.required) ? '<i>*</i>' : '';
+                    var mark = fieldMark(field);
+                    return '<div class="as-canvas-field is-locked">' +
+                        '<span class="as-canvas-field__label">' + star + esc(field.label) + '</span>' +
+                        '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) +
+                        (mark ? '<em>' + esc(mark) + '</em>' : '') + '</span></div>';
+                }).join('');
+            } else {
+                rows = fieldsOfGroup(g.id).map(function (row) {
+                    var field = S.fieldOf(row.fieldId);
+                    if (!field) return '';
+                    var star = S.fieldIsRequired(field, row.required) ? '<i>*</i>' : '';
+                    var fon = ui.selected && ui.selected.type === 'field' && ui.selected.id === row.fieldId;
+                    var mark = fieldMark(field);
+                    return '<div class="as-canvas-field' + (fon ? ' is-on' : '') + '" draggable="true" data-drag="place:' + esc(row.fieldId) + '" data-drop="before-field:' + esc(row.fieldId) + '" data-sel="field:' + esc(row.fieldId) + '">' +
+                        '<span class="as-handle">::</span><span class="as-canvas-field__label">' + star + esc(field.label) + '</span>' +
+                        '<span class="as-canvas-field__ctl">' + esc(field.origin === 'system' ? '原控件' : (S.formLabel[field.formType] || '输入')) +
+                        (mark ? '<em>' + esc(mark) + '</em>' : '') + '</span></div>';
+                }).join('');
+            }
+            var arch = g.link ? S.sceneOf(g.link) : null;
+            body += '<section class="as-canvas-group' + (on ? ' is-on' : '') + (g.link ? ' is-link' : '') + '" draggable="true" data-drag="group:' + esc(g.id) + '" data-drop="group:' + esc(g.id) + '" data-sel="group:' + esc(g.id) + '">' +
                 '<div class="as-canvas-group__hd"><span class="as-handle">::</span>' +
-                '<input class="erp-input" draggable="false" data-group-title="' + esc(g.id) + '" value="' + esc(g.name) + '" placeholder="分组标题">' +
-                '<button type="button" class="erp-btn" draggable="false" data-group-del="' + esc(g.id) + '">删除分组</button></div>' +
+                (g.link ? '<span class="as-link-tag">档案</span>' : '') +
+                '<input class="erp-input" draggable="false" data-group-title="' + esc(g.id) + '" value="' + esc(g.name) + '" placeholder="分组标题"' + (g.link ? ' readonly' : '') + '>' +
+                '<button type="button" class="erp-btn" draggable="false" data-group-del="' + esc(g.id) + '">' + (g.link ? '取消关联' : '删除分组') + '</button></div>' +
                 '<div class="as-canvas-group__body" data-drop="group:' + esc(g.id) + '">' +
-                (rows || '<div class="as-canvas-group__empty">把左侧字段拖到这个分组</div>') +
+                (rows || '<div class="as-canvas-group__empty">' + (g.link ? ('「' + esc(arch ? arch.name : '商家档案') + '」这一组还没有字段') : '把左侧字段拖到这个分组') + '</div>') +
                 '</div></section>';
         });
         box.innerHTML = '<div class="as-canvas-steps">' + steps + '</div><div class="as-canvas-paper">' +
@@ -532,8 +594,26 @@
             }
         } else if (ui.tab === 'form' && sel && sel.type === 'group') {
             var g = groupOf(sel.id);
-            html = g ? '<div class="pts-rule-field"><div class="pts-rule-field__label">分组标题</div><div class="pts-rule-field__control"><input class="erp-input" id="asSetGroupName" value="' + esc(g.name) + '"></div></div>' +
-                '<p class="as-settings-empty">分组标题会出现在新增页这一步里。可直接在中间画布改名，或把字段拖进这一组。同一步骤里拖动分组卡片可调整顺序。</p>' : '';
+            if (g && g.link) {
+                var archScene = S.sceneOf(g.link);
+                html = '<div class="pts-rule-field"><div class="pts-rule-field__label">分组</div><div class="pts-rule-field__control">' + esc(g.name) +
+                    '<p class="as-settings-empty">来自' + esc(archScene ? archScene.name : '商家档案') + '的新增分组。档案模板里增加、删除或调整这一组的字段后，主体模板和主体新增会一起变，不用再保存主体模板。主体编辑页不显示。和主体里已经有的字段不会在新增页重复出现。</p></div></div>' +
+                    '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetUnlink">取消关联</button></div></div>';
+            } else {
+                html = g ? '<div class="pts-rule-field"><div class="pts-rule-field__label">分组标题</div><div class="pts-rule-field__control"><input class="erp-input" id="asSetGroupName" value="' + esc(g.name) + '"></div></div>' +
+                    '<p class="as-settings-empty">分组标题会出现在新增页这一步里。可直接在中间画布改名，或把字段拖进这一组。同一步骤里拖动分组卡片可调整顺序。</p>' : '';
+            }
+        } else if (ui.tab === 'form' && sel && sel.type === 'link-pick') {
+            var archiveId = S.archiveSceneOf(scene.id);
+            var archiveScene = archiveId ? S.sceneOf(archiveId) : null;
+            var taken = {};
+            state.groups.forEach(function (row) { if (row.link) taken[row.name] = true; });
+            var picks = (archiveId ? S.groupNamesOf(archiveId) : []).map(function (name) {
+                var used = !!taken[name];
+                return '<button type="button" class="erp-btn" data-link-name="' + esc(name) + '"' + (used ? ' disabled' : '') + '>' + esc(name) + (used ? '（已关联）' : '') + '</button>';
+            }).join('');
+            html = '<p class="as-settings-empty">把' + esc(archiveScene ? archiveScene.name : '商家档案') + '的新增分组挂到当前步骤。挂上后主体新增会带出，主体编辑不显示。</p>' +
+                '<div class="as-link-list">' + (picks || '<p class="as-settings-empty">档案模板里还没有分组</p>') + '</div>';
         } else if (ui.tab === 'form' && sel && sel.type === 'tip') {
             var notice = noticeOf(sel.id);
             var stepOpts = state.steps.map(function (step, index) {
@@ -670,6 +750,11 @@
         });
         document.getElementById('asAddGroup').addEventListener('click', addGroup);
         document.getElementById('asAddStep').addEventListener('click', addStep);
+        var linkBtn = document.getElementById('asLinkGroup');
+        if (linkBtn) linkBtn.addEventListener('click', function () {
+            if (!S.archiveSceneOf(scene.id)) return;
+            select('link-pick', S.archiveSceneOf(scene.id));
+        });
         var root = document.getElementById('asStudio');
         var dragToken = '';
         root.addEventListener('click', function (event) {
@@ -699,7 +784,7 @@
         root.addEventListener('input', function (event) {
             if (event.target.hasAttribute('data-group-title')) {
                 var g = groupOf(event.target.getAttribute('data-group-title'));
-                if (g) g.name = event.target.value.trim() || '未命名分组';
+                if (g && !g.link) g.name = event.target.value.trim() || '未命名分组';
             }
         });
         root.addEventListener('dragstart', function (event) {
@@ -755,9 +840,10 @@
         document.getElementById('asSettings').addEventListener('change', function (event) {
             if (event.target.id === 'asSetStep' && ui.selected && ui.selected.type === 'field') {
                 var step = Number(event.target.value);
-                var g = groupsOfStep(step)[0];
+                var g = null;
+                groupsOfStep(step).forEach(function (item) { if (!g && !item.link) g = item; });
                 if (!g) {
-                    g = { id: nextId('g'), step: step, name: '基础信息' };
+                    g = { id: nextId('g'), step: step, name: '基础信息', link: '', own: true };
                     state.groups.push(g);
                 }
                 state.placements.forEach(function (row) {
@@ -783,7 +869,8 @@
         document.getElementById('asSettings').addEventListener('input', function (event) {
             if (event.target.id === 'asSetGroupName' && ui.selected && ui.selected.type === 'group') {
                 var g = groupOf(ui.selected.id);
-                if (g) g.name = event.target.value.trim() || '未命名分组';
+                if (!g || g.link) return;
+                g.name = event.target.value.trim() || '未命名分组';
                 paintStruct();
                 var canvas = document.querySelector('[data-group-title="' + g.id + '"]');
                 if (canvas && canvas !== event.target) canvas.value = g.name;
@@ -819,6 +906,12 @@
             if (event.target.id === 'asSetStepRemove' && ui.selected && ui.selected.type === 'step') {
                 removeStep(Number(ui.selected.id));
             }
+            if (event.target.id === 'asSetUnlink' && ui.selected && ui.selected.type === 'group') {
+                removeGroup(ui.selected.id);
+                return;
+            }
+            var linkName = event.target.getAttribute && event.target.getAttribute('data-link-name');
+            if (linkName) addLinkedGroup(linkName);
             if (event.target.id === 'asSetFilterRemove' && ui.selected && ui.selected.type === 'filter') {
                 state.filters = state.filters.filter(function (row) { return row.id !== ui.selected.id; });
                 ui.selected = null;
@@ -830,18 +923,19 @@
             var groups = state.groups.map(function (g) {
                 var name = g.name || '未命名分组';
                 var key = g.step + '\t' + name;
-                if (usedNames[key]) {
+                if (!g.link && usedNames[key]) {
                     var n = 2;
                     while (usedNames[g.step + '\t' + name + ' ' + n]) n += 1;
                     name = name + ' ' + n;
                 }
                 usedNames[g.step + '\t' + name] = true;
-                return { step: g.step, name: name, id: g.id };
+                return { step: g.step, name: name, id: g.id, link: g.link || '', own: !g.link };
             });
             var nameOf = {};
             groups.forEach(function (g) { nameOf[g.id] = g.name; });
             var placements = [];
             state.groups.forEach(function (g) {
+                if (g.link) return;
                 fieldsOfGroup(g.id).forEach(function (row) {
                     placements.push({
                         fieldId: row.fieldId,
@@ -859,7 +953,7 @@
             S.saveTemplate({
                 id: scene.id,
                 steps: state.steps.map(function (step) { return { title: step.title || '未命名步骤' }; }),
-                groups: groups.map(function (g) { return { step: g.step, name: g.name }; }),
+                groups: groups.map(function (g) { return { step: g.step, name: g.name, link: g.link || '', own: !g.link }; }),
                 placements: placements,
                 notices: state.notices,
                 metrics: [],
@@ -878,10 +972,18 @@
         var surfaceNote = document.getElementById('asSurfaceNote');
         if (surfaceNote) {
             var names = S.surfacesOf(scene.id);
-            surfaceNote.textContent = names.length
-                ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值，详情和编辑按当前配置显示。')
-                : '';
+            if (S.archiveSceneOf(scene.id)) {
+                surfaceNote.textContent = names.length
+                    ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值。关联的档案分组在主体新增、进件和审核里带出；档案里增删改字段会同步，主体编辑页不显示。')
+                    : '关联的档案分组在主体新增里带出；档案里增删改字段会同步，主体编辑页不显示。';
+            } else {
+                surfaceNote.textContent = names.length
+                    ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值，详情和编辑按当前配置显示。')
+                    : '';
+            }
         }
+        var linkBtn = document.getElementById('asLinkGroup');
+        if (linkBtn) linkBtn.hidden = !S.archiveSceneOf(scene.id);
         var listName = document.getElementById('asListPageName');
         if (listName) listName.textContent = S.listPageLabel(scene.id);
         bind();

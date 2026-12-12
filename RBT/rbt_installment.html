@@ -143,6 +143,10 @@
                                 <el-input :model-value="form.traderRate" placeholder="请输入" @input="onDecimal(form, 'traderRate', $event)"></el-input>
                             </div>
                             <div class="rbt-period-rate-row__pair">
+                                <span class="rbt-range__label">冷丰结算系数</span>
+                                <el-input :model-value="lengfengRate(form)" placeholder="自动计算" disabled></el-input>
+                            </div>
+                            <div class="rbt-period-rate-row__pair">
                                 <span class="rbt-range__label">服务商结算系数</span>
                                 <el-input :model-value="form.providerRate" placeholder="请输入" @input="onDecimal(form, 'providerRate', $event)"></el-input>
                             </div>
@@ -205,6 +209,10 @@
                         <div class="rbt-calc__row">
                             <span class="rbt-calc__label">贸易商结算系数</span>
                             <el-input :model-value="calcForm.traderRate" placeholder="请输入" @input="onCalcField('traderRate', $event)"></el-input>
+                        </div>
+                        <div class="rbt-calc__row">
+                            <span class="rbt-calc__label">冷丰结算系数</span>
+                            <el-input :model-value="lengfengRate(calcForm)" placeholder="自动计算" disabled></el-input>
                         </div>
                         <div class="rbt-calc__row">
                             <span class="rbt-calc__label">服务商结算系数</span>

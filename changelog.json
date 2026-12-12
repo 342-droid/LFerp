@@ -1,10 +1,561 @@
 {
-  "latestSha": "32c64ff978d73bcd84a640ad8d55ceedca2db294",
-  "total": 838,
+  "latestSha": "dea3c0dae8fea801096ad27385dc8ec319ef8f43",
+  "total": 847,
   "days": [
     {
       "date": "2026-12-11",
       "items": [
+        {
+          "sha": "dea3c0d",
+          "type": "feat",
+          "text": "停用门店仍可查看历史进货并办理发票",
+          "author": "u ｌ",
+          "time": "17:21",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/live-promo.html",
+              "module": "",
+              "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/product-detail.html",
+              "module": "",
+              "title": "商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "store-app/h5/home.html",
+              "text": "停用后仍可进入进货和发票管理；说明改为不可开直播，可查看历史订单，不可加购、购买和下单"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "text": "停用后分类和购物车置灰，商品加号隐藏，我的里可进入发票管理"
+            },
+            {
+              "file": "user-app/h5/product-detail.html",
+              "text": "停用后去掉购物车入口，购买按钮合并为置灰的「暂不可进货」"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "text": "停用后已完成订单不再显示加入购物车"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "text": "查看发票改为预览财务上传文件的占位，保留开票项目和文件名"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "text": "查看发票同样改为上传文件占位预览"
+            }
+          ]
+        },
+        {
+          "sha": "894aab8",
+          "type": "feat",
+          "text": "经营日报按支付成功日取数，次日生成后走审批发出",
+          "author": "u ｌ",
+          "time": "16:55",
+          "pages": [
+            {
+              "file": "MDM/mdm_erp_operating_report.html",
+              "module": "",
+              "title": "经营报告 · 冷丰 ERP"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_erp_operating_report.html",
+              "text": "日报和月报改为按支付成功日归属，退款和已核销回写原支付期；当日日报次日 9 点生成，财务填写后提交审批，通过后才发出"
+            }
+          ]
+        },
+        {
+          "sha": "7e6fe74",
+          "type": "other",
+          "text": "丰银宝切换组织列表展示门店停用标签",
+          "author": "u ｌ",
+          "time": "14:37",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "module": "",
+              "title": "数据中心 · 供应商"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-logistics.html",
+              "module": "",
+              "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale.html",
+              "module": "",
+              "title": "售后管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-orders.html",
+              "module": "",
+              "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-bill-detail.html",
+              "module": "",
+              "title": "结款详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "module": "",
+              "title": "清分明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            }
+          ],
+          "global": true
+        },
+        {
+          "sha": "0ee48bb",
+          "type": "other",
+          "text": "补充仓库 App 停用校验流程图与规则",
+          "author": "u ｌ",
+          "time": "15:08",
+          "pages": []
+        },
+        {
+          "sha": "45ca55c",
+          "type": "feat",
+          "text": "产品配置展示冷丰结算系数，需求单去掉已驳回",
+          "author": "342-droid",
+          "time": "15:02",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "新增、编辑和测算在服务商结算系数前展示置灰的冷丰结算系数；详情和列表的结算系数带上冷丰"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "状态筛选取消「已驳回」，原先已驳回的需求单改为已作废"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需求状态不再使用「已驳回」，旧数据按已作废处理"
+            }
+          ]
+        },
+        {
+          "sha": "44dd1a3",
+          "type": "feat",
+          "text": "主体模板可关联商家档案分组，档案改字段后主体一起变",
+          "author": "sisi",
+          "time": "14:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "MDM/mdm_super_admin_accounts.html",
+              "module": "冷丰WMS",
+              "title": "商户主体建档"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "五个主体可关联对应档案的新增分组；关联分组只读，档案里增删改字段后主体模板一起变，不用再保存主体模板；可取消关联"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "text": "主体模板的字段数按新增时带出的字段计算，包含已关联的档案分组"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "新增会带出关联的档案分组；编辑主体不显示这些分组"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "当前入驻字段跟随已关联的档案分组，档案改字段后一起变"
+            },
+            {
+              "file": null,
+              "text": "添加 / 编辑门店: 进件表单带出关联的档案分组，并随档案字段增删改一起变"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "text": "注册页带出关联的档案分组，并随档案字段增删改一起变"
+            },
+            {
+              "file": null,
+              "text": "使用手册补充怎么关联档案分组，以及档案改字段后主体怎么同步"
+            }
+          ]
+        },
+        {
+          "sha": "ff7b514",
+          "type": "feat",
+          "text": "清分汇总汇款前先核对金额、对象和账户",
+          "author": "sisi",
+          "time": "14:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "清分汇总点汇款先弹出确认汇款，展示本次汇款、收款对象、收款方、开户名、开户行和银行卡号；部分汇款同时展示应汇金额和已结款；确认后记为已汇款，待处理清零，系统不发起付款"
+            }
+          ]
+        },
+        {
+          "sha": "188aceb",
+          "type": "other",
+          "text": "丰银宝切换组织列表展示门店停用标签",
+          "author": "u ｌ",
+          "time": "14:37",
+          "pages": [
+            {
+              "file": "store-app/h5/biz-supplier-home.html",
+              "module": "",
+              "title": "数据中心 · 供应商"
+            },
+            {
+              "file": "store-app/h5/contracts.html",
+              "module": "",
+              "title": "合同签署 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "store-app/h5/more.html",
+              "module": "",
+              "title": "更多 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale-logistics.html",
+              "module": "",
+              "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-aftersale.html",
+              "module": "",
+              "title": "售后管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-orders.html",
+              "module": "",
+              "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-bill-detail.html",
+              "module": "",
+              "title": "结款详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle-ledger-detail.html",
+              "module": "",
+              "title": "清分明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/supplier-settle.html",
+              "module": "",
+              "title": "结款中心 · 丰银宝"
+            }
+          ],
+          "global": true
+        },
+        {
+          "sha": "398b123",
+          "type": "other",
+          "text": "按月汇总样表补齐经营报告字段",
+          "author": "u ｌ",
+          "time": "12:09",
+          "pages": [
+            {
+              "file": "MDM/mdm_erp_operating_report.html",
+              "module": "",
+              "title": "经营报告 · 冷丰 ERP"
+            }
+          ]
+        },
         {
           "sha": "32c64ff",
           "type": "other",
