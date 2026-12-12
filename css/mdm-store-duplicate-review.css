@@ -21,7 +21,8 @@
 .lf-duplicate-actions button:last-child { border-color: #ff7518; background: #ff7518; color: #fff; }
 .lf-duplicate-demo { position: fixed; left: calc(50% + 210px); bottom: 24px; z-index: 11000; width: min(260px, calc(50vw - 225px)); padding: 14px; border-radius: 12px; background: #fff; box-shadow: 0 5px 24px rgba(0,0,0,.18); color: #333; font-size: 13px; }
 @media (max-width: 760px) { .lf-duplicate-demo { display: none; } }
-.lf-duplicate-demo strong { display: block; margin-bottom: 10px; font-size: 15px; }
+.lf-duplicate-demo strong { display: block; margin-bottom: 10px; font-size: 15px; cursor: grab; user-select: none; touch-action: none; }
+.lf-duplicate-demo.is-dragging strong { cursor: grabbing; }
 .lf-duplicate-demo label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lf-duplicate-demo select { max-width: 150px; padding: 5px; }
 .lf-duplicate-demo p { margin: 8px 0 10px; color: #888; font-size: 12px; line-height: 1.4; }
