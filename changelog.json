@@ -1,7 +1,107 @@
 {
-  "latestSha": "dea3c0dae8fea801096ad27385dc8ec319ef8f43",
-  "total": 847,
+  "latestSha": "cafc5a6df601fce07356a47115128f886911ef3f",
+  "total": 849,
   "days": [
+    {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "sha": "cafc5a6",
+          "type": "feat",
+          "text": "门店档案的验收开关可以拖开",
+          "author": "sisi",
+          "time": "14:08",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_merchants.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 商户模块"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_bd_stores.html",
+              "module": "",
+              "title": "冷丰 MDM · BD 门店模块"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/onboarding.html",
+              "module": "",
+              "title": "商户进件 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "疑似重复门店验收开关按住标题可拖到旁边，松开后记住位置"
+            }
+          ]
+        },
+        {
+          "sha": "2f205cb",
+          "type": "feat",
+          "text": "零售订单把支付渠道放到通道后面，详情同步应用和通道",
+          "author": "sisi",
+          "time": "14:08",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "SCM/purchase_order.html",
+              "module": "冷丰采购",
+              "title": "采购单"
+            },
+            {
+              "file": "SCM/purchase_store_order_sheet.html",
+              "module": "冷丰采购",
+              "title": "门店订货单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "列表和导出里支付渠道改到通道后面；订单详情的订单标记先展示应用名称和通道，微信或汇付再带出结算方式"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-11",
       "items": [
