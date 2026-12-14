@@ -26,7 +26,7 @@
             <div class="content-tabs"><button type="button" class="active">字段库</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                字段库同时收录<strong>系统原字段</strong>和自定义字段。系统字段不能删除，显示名在这里改；出现在哪一步、是否必填，到建档模板里调。同一字段被多个入口共用时，改显示名会一起变。原生字段给经办人填写；衍生字段按规则生成，不用填写。
+                字段库同时收录<strong>系统原字段</strong>和自定义字段。适用入口含主体、档案、人员，以及<strong>入驻审核</strong>。入驻审核按门店、供应商、贸易商、服务商分别配，挂到对应建档模板后，审核详情和编辑才显示。系统字段不能删除，显示名在这里改。同一字段被多个入口共用时，改显示名会一起变。
             </div>
             <div id="asFieldApp" class="as-list-host" v-cloak>
                 <vab-schema-table
@@ -50,8 +50,8 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261211-archivesync2"></script>
+    <script src="../js/archive-schema-store.js?v=20261215-audit-role2"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="../js/archive-schema-pages.js?v=20261208-sys-nodelete"></script>
+    <script src="../js/archive-schema-pages.js?v=20261215-audit-role"></script>
 </body>
 </html>

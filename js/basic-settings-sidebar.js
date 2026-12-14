@@ -44,6 +44,11 @@
         text: '文件中心'
     };
 
+    const payRouteItem = {
+        href: 'basic_settings_pay_route.html',
+        text: '支付路由配置'
+    };
+
     const archiveSchemaItems = [
         {
             href: 'basic_settings_archive_field.html',
@@ -128,6 +133,7 @@
         renderTopLevelItem(topLevelItems[3]) +
         renderCollapsibleGroup('建档配置', null, archiveSchemaItems, isArchiveSchemaSection) +
         renderTopLevelItem(topLevelItems[4]) +
+        renderTopLevelItem(payRouteItem) +
         renderCollapsibleGroup('合同管理', null, contractItems, isContractSection) +
         renderTopLevelItem(topLevelItems[5]) +
         '</ul>' +

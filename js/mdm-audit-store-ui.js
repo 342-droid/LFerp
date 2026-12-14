@@ -1561,10 +1561,10 @@
     }
 
     function auditSceneId(row) {
-        if (isSupplierAuditRow(row)) return 'subject.supplier';
-        if (isTraderAuditRow(row)) return 'subject.trader';
-        if (row && row.subjectType === '服务商') return 'subject.provider';
-        return 'subject.store';
+        if (isSupplierAuditRow(row)) return 'audit.supplier';
+        if (row && row.subjectType === '服务商') return 'audit.provider';
+        if (isTraderAuditRow(row)) return 'audit.trader';
+        return 'audit.store';
     }
 
     function applyArchiveSurface(body, row, mode) {

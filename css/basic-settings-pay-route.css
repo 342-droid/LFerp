@@ -1,0 +1,109 @@
+.pr-tabs {
+  display: flex;
+  gap: 0;
+  margin: 12px 0 0;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.pr-tabs button {
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pr-tabs button.is-active {
+  color: #ff7019;
+  border-bottom-color: #ff7019;
+  font-weight: 600;
+}
+
+.pr-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0;
+}
+
+.pr-st {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.pr-st.is-on {
+  color: #0a8f4d;
+  background: #e8f7ef;
+}
+
+.pr-st.is-off {
+  color: #888;
+  background: #f3f4f6;
+}
+
+.pr-id {
+  font-variant-numeric: tabular-nums;
+  color: #333;
+}
+
+.pr-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 4200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.pr-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 20px 20px 16px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.pr-dialog h3 {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+.pr-dialog .form-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.pr-dialog .form-group label {
+  flex: 0 0 96px;
+  margin: 0;
+  text-align: right;
+}
+
+.pr-dialog .form-group input,
+.pr-dialog .form-group select {
+  flex: 1;
+  height: 32px;
+  min-width: 0;
+}
+
+.pr-dialog .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pr-note {
+  margin: 0 0 12px;
+  color: #666;
+  font-size: 13px;
+  line-height: 1.5;
+}
