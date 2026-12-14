@@ -323,6 +323,17 @@
         .rbt-create-table td.is-money,
         .rbt-create-table th.is-money { text-align: right; }
         .rbt-create-table td.is-empty { text-align: center; color: #909399; padding: 28px 12px; }
+        .rbt-tail-adjustment { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .rbt-tail-adjustment__tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border: 1px solid #f5dab1;
+            border-radius: 3px;
+            background: #fdf6ec;
+            color: #e6a23c;
+            font-size: 12px;
+            line-height: 18px;
+        }
         .rbt-create-qty { width: 96px; }
         .rbt-create-remove {
             border: 0;
@@ -470,12 +481,13 @@
                                         <th>商品数量</th>
                                         <th class="is-money">标准售卖单价</th>
                                         <th class="is-money">售卖单价</th>
+                                        <th class="is-money">尾差调整</th>
                                         <th class="is-money">售卖金额</th>
                                         <th>操作</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-if="!createView.skus.length"><td class="is-empty" colspan="8">{{ createView.skuEmpty }}</td></tr>
+                                    <tr v-if="!createView.skus.length"><td class="is-empty" colspan="9">{{ createView.skuEmpty }}</td></tr>
                                     <tr v-for="line in createView.skus" :key="line.code">
                                         <td>{{ line.code }}</td>
                                         <td>{{ line.name }}</td>
@@ -489,6 +501,10 @@
                                             <span v-else>{{ line.stdText }}</span>
                                         </td>
                                         <td class="is-money">{{ line.priceText }}</td>
+                                        <td class="is-money" :title="line.hasAdjustment ? '因明细单价四舍五入产生差异，本行已进行尾差调整，以保证明细合计与需求单总金额一致。' : ''">
+                                            <span v-if="line.hasAdjustment" class="rbt-tail-adjustment"><span>{{ line.adjustmentText }}</span><span class="rbt-tail-adjustment__tag">尾差调整</span></span>
+                                            <span v-else>—</span>
+                                        </td>
                                         <td class="is-money">{{ line.amount }}</td>
                                         <td>
                                             <button v-if="line.canDelete" type="button" class="rbt-create-remove" @click="onCreateRemove(line.code)">删除</button>
@@ -547,11 +563,11 @@
     <script src="rbt-settle-ratio.js?v=20261201-ratio-edit-history2"></script>
     <script src="rbt-product-package.js?v=20261207-line-flags"></script>
     <script src="rbt-installment.js?v=20261202-open-stock-ceiling"></script>
-    <script src="rbt-demand-data.js?v=20261203-packamt"></script>
+    <script src="rbt-demand-data.js?v=20261214-tail-adjustment-2"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261207-demand-same"></script>
+    <script src="rbt-demand-detail.js?v=20261214-tail-adjustment-3"></script>
     <script src="rbt-trade-detail.js"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
-    <script src="rbt-demand-list.js?v=20261207-std-sale-price"></script>
+    <script src="rbt-demand-list.js?v=20261214-tail-adjustment"></script>
 </body>
 </html>
