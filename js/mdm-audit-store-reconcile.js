@@ -1,12 +1,18 @@
 /**
- * 售后 · 对账异议
- * 对账确认看全部门店已确认的对账单，点开后是对账单和明细。
- * 异议按扣款或收入选择处理方式。补款当场入账，冻结要等门店确认关闭才解开。
+ * 财务 · 对账单确认
+ * 对账确认看全部门店已确认的对账单。异议由财务按平台角色处理。
+ * 门店确认前可以变更处理方式，原操作和变更操作都留下；跟进只补充说明，不再打款。
+ * 手动补款在当前页走钱包调账打款，金额不能大于本次扣款；佣金调账还不能超过 100。
  */
 (function () {
   var api = window.StoreReconcileArchive;
   var currentId = '';
+  var formMode = '';
   var reviewImages = [];
+  var adjustImages = [];
+  var adjustVideo = null;
+  var IMAGE_MAX = 2 * 1024 * 1024;
+  var VIDEO_MAX = 20 * 1024 * 1024;
   var BILL_PAGE = 20;
   var billMode = false;
   var openBillId = '';
@@ -153,7 +159,11 @@
       return;
     }
     body.innerHTML = rows.map(function (item) {
-      var action = item.status === 'pending' ? '处理' : '查看';
+      var action = item.status === 'pending' || item.status === 'negotiate'
+        ? '处理'
+        : (item.status === 'await_store'
+          ? '<a href="#" data-rc-open="' + esc(item.id) + '" data-rc-mode="change">变更</a> <a href="#" data-rc-open="' + esc(item.id) + '" data-rc-mode="follow">跟进</a>'
+          : '查看');
       return (
         '<tr>' +
           '<td>' + esc(item.id) + '</td>' +
@@ -164,22 +174,41 @@
           '<td>' + latestStoreImageCount(item) + ' 张</td>' +
           '<td>' + esc(item.createdAt) + '</td>' +
           '<td>' + statusHtml(item.status) + '</td>' +
-          '<td class="action-links"><a href="#" data-rc-open="' + esc(item.id) + '">' + action + '</a></td>' +
+          '<td class="action-links">' + (item.status === 'await_store' ? action : '<a href="#" data-rc-open="' + esc(item.id) + '">' + action + '</a>') + '</td>' +
         '</tr>'
       );
     }).join('');
   }
 
-  function openViewer(url) {
+  function openViewer(url, kind) {
     var viewer = $('rcViewer');
     var img = $('rcViewerImg');
-    if (!viewer || !img) return;
-    img.src = url;
+    var video = $('rcViewerVideo');
+    if (!viewer) return;
+    if (kind === 'video' && video) {
+      if (img) img.hidden = true;
+      video.hidden = false;
+      video.src = url;
+      video.play && video.play().catch(function () {});
+    } else if (img) {
+      if (video) {
+        video.pause && video.pause();
+        video.hidden = true;
+        video.removeAttribute('src');
+      }
+      img.hidden = false;
+      img.src = url;
+    }
     viewer.hidden = false;
   }
 
   function closeViewer() {
     var viewer = $('rcViewer');
+    var video = $('rcViewerVideo');
+    if (video) {
+      video.pause && video.pause();
+      video.removeAttribute('src');
+    }
     if (viewer) viewer.hidden = true;
   }
 
@@ -196,14 +225,18 @@
     if (!thread.length) return '';
     return thread.map(function (msg) {
       var pics = (msg.images || []).map(function (img) {
+        if (img.kind === 'video') {
+          return '<video src="' + esc(img.url) + '" controls></video>';
+        }
         return '<img src="' + esc(img.url) + '" alt="' + esc(img.name || '凭证') + '" data-rc-zoom="1">';
       }).join('');
       if (msg.role === 'official') {
         var status = (api && api.statusLabel ? api.statusLabel(msg.status) : '') || '';
         var method = msg.methodLabel ? esc(msg.methodLabel) + ' · ' : '';
+        var who = msg.op === 'change' ? '变更操作' : (msg.op === 'origin' ? '原操作' : (msg.op === 'follow' ? '跟进' : '官方处理'));
         return (
           '<div class="mdm-rc-talk is-official">' +
-            '<div class="mdm-rc-talk__who">官方处理 · ' + method + esc(status) + '</div>' +
+            '<div class="mdm-rc-talk__who">' + who + ' · ' + method + esc(status) + '</div>' +
             '<div class="mdm-rc-text">' + esc(msg.text) + '</div>' +
             (pics ? '<div class="mdm-rc-photos">' + pics + '</div>' : '') +
             '<p class="mdm-rc-talk__meta">' + esc(msg.reviewer || '官方') + (msg.at ? ' · ' + esc(msg.at) : '') + '</p>' +
@@ -232,15 +265,131 @@
     }).join('');
   }
 
-  function reviewForm(item, withSubmit) {
+  function fileExt(name) {
+    var matched = String(name || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+    return matched ? matched[1] : '';
+  }
+
+  function isAllowedImage(file) {
+    var ext = fileExt(file && file.name);
+    return /image\/(jpeg|png|gif|webp)/i.test((file && file.type) || '') || /^(jpe?g|png|gif|webp)$/.test(ext);
+  }
+
+  function isAllowedVideo(file) {
+    var ext = fileExt(file && file.name);
+    return /video\/(mp4|quicktime|x-m4v)/i.test((file && file.type) || '') || /^(mp4|mov|m4v)$/.test(ext);
+  }
+
+  function revokeMedia(item) {
+    if (item && item.url && String(item.url).indexOf('blob:') === 0) {
+      try { URL.revokeObjectURL(item.url); } catch (err) { /* ignore */ }
+    }
+  }
+
+  function clearAdjustMedia() {
+    adjustImages.forEach(revokeMedia);
+    revokeMedia(adjustVideo);
+    adjustImages = [];
+    adjustVideo = null;
+  }
+
+  function adjustMediaSnapshot() {
+    var list = adjustImages.slice();
+    if (adjustVideo) list.push(adjustVideo);
+    return list;
+  }
+
+  function adjustMediaHtml() {
+    var html = adjustImages.map(function (img, index) {
+      return (
+        '<div class="store-adjust-upload__item" title="点击放大查看">' +
+          '<img src="' + esc(img.url) + '" alt="' + esc(img.name || '图片') + '" data-rc-zoom="1">' +
+          '<button type="button" class="store-adjust-upload__remove" data-rc-rm-adjust="' + index + '" aria-label="删除图片">×</button>' +
+        '</div>'
+      );
+    }).join('');
+    if (adjustVideo) {
+      html += (
+        '<div class="store-adjust-upload__item is-video" title="点击播放">' +
+          '<video src="' + esc(adjustVideo.url) + '" muted data-rc-zoom-video="1"></video>' +
+          '<span class="store-adjust-upload__badge">视频</span>' +
+          '<button type="button" class="store-adjust-upload__remove" data-rc-rm-adjust-video="1" aria-label="删除视频">×</button>' +
+        '</div>'
+      );
+    }
+    html += '<button type="button" class="store-adjust-upload__add" id="rcAdjustAdd"><span>+</span><em>上传</em></button>';
+    return html;
+  }
+
+  function renderAdjustMedia() {
+    var list = $('rcAdjustList');
+    var count = $('rcAdjustCount');
+    if (list) list.innerHTML = adjustMediaHtml();
+    if (count) count.textContent = '图片 ' + adjustImages.length + '/9 · 视频 ' + (adjustVideo ? 1 : 0) + '/1';
+  }
+
+  function radioHtml(name, value, label, checked) {
+    return (
+      '<label class="store-adjust__radio">' +
+        '<input type="radio" name="' + esc(name) + '" value="' + esc(value) + '"' + (checked ? ' checked' : '') + '>' +
+        esc(label) +
+      '</label>'
+    );
+  }
+
+  function adjustFormHtml(item) {
+    var profile = api && api.adjustProfile ? api.adjustProfile(item) : null;
+    if (!profile) return '';
+    var dirs = (profile.directions || []).map(function (dir, index) {
+      return radioHtml('rc-adjust-dir', dir, dir, index === 0);
+    }).join('');
+    var dir = (profile.directions || [])[0] || '增加';
+    var reasons = ((profile.reasons || {})[dir] || []).map(function (reason, index) {
+      return radioHtml('rc-adjust-reason', reason, reason, index === 0);
+    }).join('');
+    var capText = '本次扣款 ¥' + Number(profile.line || 0).toFixed(2) + '，调账金额不能大于这笔扣款';
+    if (profile.commission) capText += '；佣金调账还不能超过 ¥100';
+    return (
+      '<div id="rcAdjust" class="mdm-rc-adjust" hidden>' +
+        '<p class="mdm-rc-method-hint">在当前页按钱包调账打款。增加由平台基本户划入门店账户。</p>' +
+        '<div class="mdm-rc-adjust__row"><div class="mdm-rc-adjust__label"><span class="store-adjust__required">*</span>账户</div>' +
+          '<div class="store-adjust__radios">' + radioHtml('rc-adjust-acct', profile.account, profile.account, true) + '</div></div>' +
+        '<div class="mdm-rc-adjust__row"><div class="mdm-rc-adjust__label"><span class="store-adjust__required">*</span>调账方向</div>' +
+          '<div class="store-adjust__radios">' + dirs + '</div></div>' +
+        '<div class="mdm-rc-adjust__row"><div class="mdm-rc-adjust__label"><span class="store-adjust__required">*</span>调账原因</div>' +
+          '<div class="store-adjust__radios">' + reasons + '</div></div>' +
+        '<div class="mdm-rc-adjust__row"><div class="mdm-rc-adjust__label"><span class="store-adjust__required">*</span>调账金额</div>' +
+          '<div class="mdm-rc-adjust__field">' +
+            '<div class="store-adjust__amount"><span class="store-adjust__amount-prefix">¥</span>' +
+              '<input class="erp-input" id="rcAdjustAmt" type="number" min="0.01" step="0.01" max="' + esc(String(profile.cap)) + '" placeholder="请输入调账金额">' +
+            '</div>' +
+            '<p class="mdm-rc-upload__tip" id="rcAdjustCap">' + esc(capText) + '</p>' +
+          '</div></div>' +
+        '<div class="mdm-rc-adjust__row"><div class="mdm-rc-adjust__label">图片/视频</div>' +
+          '<div class="store-adjust-upload__list" id="rcAdjustList">' + adjustMediaHtml() + '</div></div>' +
+        '<div class="store-adjust-upload__count" id="rcAdjustCount">图片 ' + adjustImages.length + '/9 · 视频 ' + (adjustVideo ? 1 : 0) + '/1</div>' +
+        '<div class="store-adjust-upload__tip">图片支持 jpg、png、gif、webp，单张不超过 2MB；视频支持 mp4、mov，不超过 20MB</div>' +
+        '<input id="rcAdjustFile" class="store-adjust-upload__file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,.jpg,.jpeg,.png,.gif,.webp,.mp4,.mov" multiple hidden>' +
+      '</div>'
+    );
+  }
+
+  function checkedValue(name) {
+    var node = document.querySelector('input[name="' + name + '"]:checked');
+    return node ? node.value : '';
+  }
+
+  function reviewForm(item, withSubmit, lead) {
     var options = (api && api.methodsFor ? api.methodsFor(item) : []).map(function (row) {
       return '<option value="' + esc(row.id) + '">' + esc(row.label) + '</option>';
     }).join('');
     return (
       '<div class="mdm-rc-review">' +
+        (lead ? '<p class="mdm-rc-method-hint">' + esc(lead) + '</p>' : '') +
         '<label>处理方式</label>' +
         '<select class="mdm-rc-method" id="rcMethod">' + options + '</select>' +
         '<p class="mdm-rc-method-hint" id="rcMethodHint"></p>' +
+        adjustFormHtml(item) +
         '<div id="rcAmountWrap" hidden>' +
           '<label>补差金额</label>' +
           '<input class="mdm-rc-method" id="rcAmount" inputmode="decimal" placeholder="补进可提现的金额">' +
@@ -249,11 +398,11 @@
         '<textarea class="mdm-rc-result" id="rcResult" maxlength="300" placeholder="填写给门店看的处理结果，可附图"></textarea>' +
         '<div class="mdm-rc-shots" id="rcReviewShots">' + reviewPhotoHtml() + '</div>' +
         (reviewImages.length < 3
-          ? '<label class="mdm-rc-upload">添加图片<input type="file" id="rcReviewFile" accept="image/*" hidden></label>' +
-            '<p class="mdm-rc-upload__tip">说明必填，图片最多 3 张</p>'
+          ? '<label class="mdm-rc-upload mdm-rc-upload--note">添加图片<input type="file" id="rcReviewFile" accept="image/*" hidden></label>' +
+            '<p class="mdm-rc-upload__tip mdm-rc-upload__tip--note">说明必填，图片最多 3 张</p>'
           : '') +
         '<p class="mdm-rc-err" id="rcResultErr" hidden>请填写处理说明</p>' +
-        (withSubmit ? '<div class="mdm-rc-form-actions"><button type="button" class="btn btn-primary" id="rcSubmit">提交处理</button></div>' : '') +
+        (withSubmit ? '<div class="mdm-rc-form-actions"><button type="button" class="btn btn-primary" id="rcSubmit">' + (formMode === 'change' ? '提交变更' : '提交处理') + '</button></div>' : '') +
       '</div>'
     );
   }
@@ -268,6 +417,10 @@
       if (handle.credit === 'note') {
         lines.push('仅图文说明，线上资金未变动。');
         if (item.kind !== 'penalty') lines.push('确认关闭后冻结仍保留。');
+      } else if (handle.credit === 'adjust') {
+        lines.push('已按钱包调账打款 ¥' + Number(handle.amount || 0).toFixed(2) +
+          (handle.reason ? '（' + handle.account + ' · ' + handle.direction + ' · ' + handle.reason + '）' : '') +
+          '。等门店确认关闭后结案。');
       } else if (handle.credit === 'full' || handle.credit === 'input') {
         lines.push('已补进可提现 ¥' + Number(handle.amount || 0).toFixed(2) + '。等门店确认关闭后结案。');
       } else if (handle.credit === 'writeoff') {
@@ -290,13 +443,32 @@
     }).join('') + '</div>';
   }
 
-  /** 对账确认单里直接处理门店异议，不离开这张对账单。 */
-  function caseAction(item) {
-    if (!item) return '';
-    if (item.status !== 'pending') return handledNote(item);
-    if (currentId === item.id) return reviewForm(item, true);
-    return '<p class="mdm-rc-after__act"><button type="button" class="btn btn-primary" data-rc-bill-handle="' + esc(item.id) + '">处理异议</button></p>';
+  function canHandle(item) {
+    return !!item && (item.status === 'pending' || item.status === 'negotiate');
   }
+
+  function canFollow(item) {
+    return !!item && item.status === 'await_store';
+  }
+
+  function followUpForm(withSubmit) {
+    return (
+      '<div class="mdm-rc-review">' +
+        '<p class="mdm-rc-method-hint">结果已给出。这里补充跟进说明，不再打款，也不改处理方式。</p>' +
+        '<label>跟进说明</label>' +
+        '<textarea class="mdm-rc-result" id="rcResult" maxlength="300" placeholder="补充给门店看的跟进说明，可附图"></textarea>' +
+        '<div class="mdm-rc-shots" id="rcReviewShots">' + reviewPhotoHtml() + '</div>' +
+        (reviewImages.length < 3
+          ? '<label class="mdm-rc-upload mdm-rc-upload--note">添加图片<input type="file" id="rcReviewFile" accept="image/*" hidden></label>' +
+            '<p class="mdm-rc-upload__tip mdm-rc-upload__tip--note">说明必填，图片最多 3 张</p>'
+          : '') +
+        '<p class="mdm-rc-err" id="rcResultErr" hidden>请填写跟进说明</p>' +
+        (withSubmit ? '<div class="mdm-rc-form-actions"><button type="button" class="btn btn-primary" id="rcSubmit">提交跟进</button></div>' : '') +
+      '</div>'
+    );
+  }
+
+  var CHANGE_LEAD = '门店确认前可以变更处理方式。提交后原操作保留，再记一条变更，门店两边都能看到。';
 
   function currentMethod() {
     var item = api && api.getCase(currentId);
@@ -314,22 +486,42 @@
     var method = currentMethod();
     var hint = $('rcMethodHint');
     var wrap = $('rcAmountWrap');
-    if (hint) hint.textContent = method ? method.hint : '';
+    var adjust = $('rcAdjust');
+    if (hint) {
+      var item = api && api.getCase(currentId);
+      var profile = api && api.adjustProfile ? api.adjustProfile(item) : null;
+      if (method && method.id === 'compensate' && profile && !profile.commission) {
+        hint.textContent = '扣款不成立。在当前页按钱包调账打款，金额不能大于本次扣款。门店确认关闭后结案。';
+      } else {
+        hint.textContent = method ? method.hint : '';
+      }
+    }
     if (wrap) wrap.hidden = !method || method.credit !== 'input';
+    if (adjust) adjust.hidden = !method || method.id !== 'compensate';
+    if (!billMode) setWide(!!(method && method.id === 'compensate'));
   }
 
-  function openCase(id) {
+  function openCase(id, mode) {
     var item = api && api.getCase(id);
     if (!item) return;
     currentId = id;
+    formMode = canFollow(item) ? (mode || '') : '';
     reviewImages = [];
+    clearAdjustMedia();
     billMode = false;
     setWide(false);
     var box = $('rcDrawerBody');
     var foot = $('rcDrawerFoot');
     var title = $('rcDrawerTitle');
-    if (title) title.textContent = item.status === 'pending' ? '处理异议' : '异议详情';
+    if (title) {
+      title.textContent = canHandle(item)
+        ? '处理异议'
+        : (formMode === 'change' ? '变更处理方式' : (formMode === 'follow' ? '跟进异议' : '异议详情'));
+    }
     if (box) {
+      var form = canHandle(item)
+        ? reviewForm(item)
+        : (formMode === 'change' ? reviewForm(item, false, CHANGE_LEAD) : (formMode === 'follow' ? followUpForm(false) : ''));
       box.innerHTML =
         '<dl class="mdm-rc-meta">' +
           '<dt>异议单号</dt><dd>' + esc(item.id) + '</dd>' +
@@ -342,22 +534,35 @@
           '<dt>状态</dt><dd>' + statusHtml(item.status) + '</dd>' +
         '</dl>' +
         threadHtml(item) +
-        (item.status === 'pending' ? reviewForm(item) : handledNote(item));
+        handledNote(item) +
+        form;
     }
     if (foot) {
-      foot.innerHTML = item.status === 'pending'
-        ? '<button type="button" class="btn btn-primary" id="rcSubmit">提交处理</button>'
-        : '<button type="button" class="btn btn-secondary" data-rc-close>关闭</button>';
+      if (canHandle(item)) {
+        foot.innerHTML = '<button type="button" class="btn btn-primary" id="rcSubmit">提交处理</button>';
+      } else if (formMode === 'change') {
+        foot.innerHTML = '<button type="button" class="btn btn-primary" id="rcSubmit">提交变更</button>';
+      } else if (formMode === 'follow') {
+        foot.innerHTML = '<button type="button" class="btn btn-primary" id="rcSubmit">提交跟进</button>';
+      } else if (canFollow(item)) {
+        foot.innerHTML =
+          '<button type="button" class="btn btn-primary" data-rc-mode-set="change">变更处理方式</button>' +
+          '<button type="button" class="btn btn-secondary" data-rc-mode-set="follow">跟进</button>' +
+          '<button type="button" class="btn btn-secondary" data-rc-close>关闭</button>';
+      } else {
+        foot.innerHTML = '<button type="button" class="btn btn-secondary" data-rc-close>关闭</button>';
+      }
     }
     var drawer = $('rcDrawer');
     if (drawer) drawer.hidden = false;
-    if (item.status === 'pending') syncMethodUi();
+    if (canHandle(item) || formMode === 'change') syncMethodUi();
   }
 
   function closeDrawer() {
     var drawer = $('rcDrawer');
     if (drawer) drawer.hidden = true;
     currentId = '';
+    formMode = '';
   }
 
   function readReviewImage(file, done) {
@@ -410,7 +615,6 @@
     var key = (group && group.key) || '';
     if (key === '全部') return '全部';
     if (key === '直播佣金' || key === '商城佣金' || key === 'POS收入' || key === '佣金回退' || key === '门店承担') return key;
-    if (group.kind === 'commission' || key === '平台佣金') return '销售佣金';
     if (key === '履约超时') return '履约扣款';
     if (key === '商品少发') return '少发扣款';
     if (key === '客诉责任') return '客诉扣款';
@@ -419,7 +623,7 @@
   }
 
   function subjectRank(key, kind) {
-    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', 'RBF还款'];
     var index = order.indexOf(key);
     if (index >= 0) return index;
     if (kind === 'commission' || kind === 'pos') return 20;
@@ -532,21 +736,6 @@
         '</tr>'
       );
     }).join('');
-    var cases = api && api.casesOf ? api.casesOf(bill.id) : [];
-    var talks = cases.length
-      ? '<section class="mdm-rc-after"><h3>异议与处理结果</h3>' +
-        cases.map(function (item) {
-          return (
-            '<div class="mdm-rc-after__one">' +
-              '<div class="mdm-rc-after__head">' + esc(item.subject) + ' · ' + esc(item.title) +
-                ' ' + money(item.amount, item.kind) + ' ' + statusHtml(item.status) +
-              '</div>' +
-              threadHtml(item) +
-              caseAction(item) +
-            '</div>'
-          );
-        }).join('') + '</section>'
-      : '';
     return (
       '<article class="mdm-rc-paper">' +
         '<h2>对账单</h2>' +
@@ -576,7 +765,7 @@
             '</tr>' +
           '</tbody>' +
         '</table>' +
-      '</article>' + talks
+      '</article>'
     );
   }
 
@@ -667,16 +856,11 @@
     var body = rows.map(function (row) {
       return '<div class="mdm-rc-fact"><span>' + row[0] + '</span><b>' + row[1] + '</b></div>';
     }).join('');
-    var dispute = caseForLine(bill, line);
-    if (dispute && dispute.status === 'pending') currentId = dispute.id;
-    var extra = dispute
-      ? '<section class="mdm-rc-after"><h3>异议与处理结果</h3>' + threadHtml(dispute) + caseAction(dispute) + '</section>'
-      : '';
     return (
       '<article class="mdm-rc-detail">' +
         '<div class="mdm-rc-detail__top"><b>' + esc(line.title) + '</b>' + signedHtml(line.kind, line.amount) + '</div>' +
         body +
-      '</article>' + extra
+      '</article>'
     );
   }
 
@@ -687,7 +871,38 @@
     err.textContent = message;
   }
 
+  function submitFollow() {
+    var field = $('rcResult');
+    var text = field ? String(field.value || '').trim() : '';
+    if (!text) {
+      showFormErr('请填写跟进说明');
+      if (field) field.focus();
+      return;
+    }
+    var res = api.followUpCase(currentId, { text: text, images: reviewImages });
+    if (!res || !res.ok) {
+      window.alert((res && res.message) || '跟进失败');
+      return;
+    }
+    reviewImages = [];
+    formMode = '';
+    var stay = billMode && openBillId;
+    if (stay) {
+      currentId = '';
+      render();
+      showBill();
+      return;
+    }
+    closeDrawer();
+    render();
+  }
+
   function submitReview() {
+    var openItem = api && api.getCase(currentId);
+    if (formMode === 'follow') {
+      submitFollow();
+      return;
+    }
     var field = $('rcResult');
     var method = currentMethod();
     var amount = $('rcAmount') ? $('rcAmount').value : '';
@@ -701,22 +916,66 @@
       if ($('rcAmount')) $('rcAmount').focus();
       return;
     }
+    var item = api && api.getCase(currentId);
+    var profile = api && api.adjustProfile ? api.adjustProfile(item) : null;
+    var direction = '';
+    var reason = '';
+    var media = [];
+    if (method.id === 'compensate') {
+      direction = checkedValue('rc-adjust-dir');
+      reason = checkedValue('rc-adjust-reason');
+      amount = $('rcAdjustAmt') ? $('rcAdjustAmt').value : '';
+      var paid = Math.round(Number(amount) * 100) / 100;
+      var lineCap = profile ? Number(profile.line) : Math.abs(Number(item && item.amount) || 0);
+      if (!(paid > 0)) {
+        showFormErr('请填写调账金额');
+        if ($('rcAdjustAmt')) $('rcAdjustAmt').focus();
+        return;
+      }
+      if (paid > lineCap + 0.001) {
+        showFormErr('调账金额不能大于本次扣款金额');
+        if ($('rcAdjustAmt')) $('rcAdjustAmt').focus();
+        return;
+      }
+      if (profile && profile.commission && paid > 100.001) {
+        showFormErr('佣金调账金额不能超过 100');
+        if ($('rcAdjustAmt')) $('rcAdjustAmt').focus();
+        return;
+      }
+      if (profile && profile.directions.indexOf(direction) < 0) {
+        showFormErr('调账方向与项目不符');
+        return;
+      }
+      var reasons = profile && profile.reasons[direction] ? profile.reasons[direction] : [];
+      if (reasons.indexOf(reason) < 0) {
+        showFormErr('调账原因与项目不符');
+        return;
+      }
+      media = adjustMediaSnapshot();
+      amount = paid;
+    }
     if (!text) {
       showFormErr('请填写处理说明');
       if (field) field.focus();
       return;
     }
-    var res = api.reviewCase(currentId, {
+    var payload = {
       method: method.id,
       amount: amount,
+      direction: direction,
+      reason: reason,
       result: text,
-      images: reviewImages
-    });
+      images: reviewImages,
+      media: media
+    };
+    var res = formMode === 'change' ? api.changeCase(currentId, payload) : api.reviewCase(currentId, payload);
     if (!res || !res.ok) {
       window.alert((res && res.message) || '处理失败');
       return;
     }
     reviewImages = [];
+    clearAdjustMedia();
+    formMode = '';
     var stay = billMode && openBillId;
     if (stay) {
       currentId = '';
@@ -828,15 +1087,25 @@
       if (billHandle) {
         e.preventDefault();
         currentId = billHandle.getAttribute('data-rc-bill-handle') || '';
+        formMode = billHandle.getAttribute('data-rc-mode') || '';
         reviewImages = [];
+        clearAdjustMedia();
         billMode = true;
         showBill();
+        return;
+      }
+      var modeSet = e.target.closest('[data-rc-mode-set]');
+      if (modeSet) {
+        e.preventDefault();
+        formMode = modeSet.getAttribute('data-rc-mode-set') || '';
+        if (billMode && openBillId) showBill();
+        else openCase(currentId, formMode);
         return;
       }
       var openBtn = e.target.closest('[data-rc-open]');
       if (openBtn) {
         e.preventDefault();
-        openCase(openBtn.getAttribute('data-rc-open'));
+        openCase(openBtn.getAttribute('data-rc-open'), openBtn.getAttribute('data-rc-mode') || '');
         return;
       }
       if (e.target.closest('[data-rc-close]') || e.target.id === 'rcMask') {
@@ -849,14 +1118,37 @@
         reviewImages.splice(Number(removeBtn.getAttribute('data-rc-rm-review')), 1);
         var shots = $('rcReviewShots');
         if (shots) shots.innerHTML = reviewPhotoHtml();
-        var upload = document.querySelector('.mdm-rc-upload');
-        var tip = document.querySelector('.mdm-rc-upload__tip');
+        var upload = document.querySelector('.mdm-rc-upload--note');
+        var tip = document.querySelector('.mdm-rc-upload__tip--note');
         if (upload) upload.hidden = reviewImages.length >= 3;
         if (tip) tip.hidden = reviewImages.length >= 3;
         return;
       }
+      var rmAdjust = e.target.closest('[data-rc-rm-adjust]');
+      if (rmAdjust) {
+        var removed = adjustImages.splice(Number(rmAdjust.getAttribute('data-rc-rm-adjust')), 1)[0];
+        revokeMedia(removed);
+        renderAdjustMedia();
+        return;
+      }
+      if (e.target.closest('[data-rc-rm-adjust-video]')) {
+        revokeMedia(adjustVideo);
+        adjustVideo = null;
+        renderAdjustMedia();
+        return;
+      }
+      if (e.target.closest('#rcAdjustAdd')) {
+        var picker = $('rcAdjustFile');
+        if (picker) picker.click();
+        return;
+      }
+      var zoomVideo = e.target.closest('[data-rc-zoom-video]');
+      if (zoomVideo && zoomVideo.getAttribute('src')) {
+        openViewer(zoomVideo.getAttribute('src'), 'video');
+        return;
+      }
       var zoom = e.target.closest('[data-rc-zoom]');
-      if (zoom && zoom.getAttribute('src')) openViewer(zoom.getAttribute('src'));
+      if (zoom && zoom.getAttribute('src')) openViewer(zoom.getAttribute('src'), 'image');
       if (e.target.id === 'rcViewer' || e.target.id === 'rcViewerClose') closeViewer();
     });
     document.addEventListener('change', function (e) {
@@ -864,6 +1156,48 @@
         syncMethodUi();
         var errBox = $('rcResultErr');
         if (errBox) errBox.hidden = true;
+        return;
+      }
+      if (e.target && e.target.id === 'rcAdjustFile') {
+        Array.prototype.forEach.call(e.target.files || [], function (file) {
+          if (isAllowedImage(file)) {
+            if (adjustImages.length >= 9) {
+              showFormErr('图片最多 9 张');
+              return;
+            }
+            if (file.size > IMAGE_MAX) {
+              showFormErr('单张图片不能超过 2MB');
+              return;
+            }
+            adjustImages.push({
+              kind: 'image',
+              name: file.name,
+              size: file.size,
+              url: URL.createObjectURL(file)
+            });
+            return;
+          }
+          if (isAllowedVideo(file)) {
+            if (adjustVideo) {
+              showFormErr('视频只能上传 1 个');
+              return;
+            }
+            if (file.size > VIDEO_MAX) {
+              showFormErr('视频不能超过 20MB');
+              return;
+            }
+            adjustVideo = {
+              kind: 'video',
+              name: file.name,
+              size: file.size,
+              url: URL.createObjectURL(file)
+            };
+            return;
+          }
+          showFormErr('仅支持 jpg/png/gif/webp 图片或 mp4/mov 视频');
+        });
+        e.target.value = '';
+        renderAdjustMedia();
         return;
       }
       if (!e.target || e.target.id !== 'rcReviewFile' || !e.target.files || !e.target.files[0]) return;
@@ -882,9 +1216,9 @@
         reviewImages.push(image);
         var shots = $('rcReviewShots');
         if (shots) shots.innerHTML = reviewPhotoHtml();
-        if (reviewImages.length >= 3) {
-          var upload = document.querySelector('.mdm-rc-upload');
-          var tip = document.querySelector('.mdm-rc-upload__tip');
+          if (reviewImages.length >= 3) {
+          var upload = document.querySelector('.mdm-rc-upload--note');
+          var tip = document.querySelector('.mdm-rc-upload__tip--note');
           if (upload) upload.hidden = true;
           if (tip) tip.hidden = true;
         }

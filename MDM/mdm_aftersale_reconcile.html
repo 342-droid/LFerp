@@ -3,25 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰售后 - 对账异议</title>
+    <title>冷丰结算 - 对账单确认</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-aftersale.css?v=20261209-rc-bill">
     <link rel="stylesheet" href="../css/lf-aftersale-feedback.css">
-    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261209-rc-bill">
+    <link rel="stylesheet" href="../css/mdm-audit-store-reconcile.css?v=20261215-project-right">
 </head>
 <body>
     <div id="sidebar-container"></div>
     <script src="../js/path-prefix.js"></script>
-    <script src="../js/mdm-aftersale-supplier-view.js?v=20261207-as"></script>
-    <script src="../js/aftersale-sidebar.js?v=20261209-handle"></script>
+    <script src="../js/settle-sidebar.js?v=20261215-finance-menu"></script>
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content">
+            <div class="content-header"><div class="content-title">财务 / 对账单确认</div></div>
             <div class="aftersale-page">
-                <div class="aftersale-page-tabs" id="aftersalePageTabs"></div>
                 <div class="aftersale-page-body">
                     <div class="aftersale-fb-inner-tabs" role="tablist">
                         <button type="button" class="is-active" data-rc-tab="bills">对账确认</button>
@@ -29,7 +28,7 @@
                     </div>
 
                     <div data-rc-panel="bills">
-                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。门店提出的异议，可在这张对账单里直接<strong>处理异议</strong>，也可以到<strong>异议处理</strong>里操作。</div>
+                        <div class="mdm-biz-tip" role="note">这里是全部门店已经确认的对账单。点<strong>查看对账单</strong>可看对账单和明细。异议从列表的<strong>异议</strong>进入<strong>异议处理</strong>查看和处理。</div>
                         <section class="erp-page__card aftersale-filter-card">
                             <form class="aftersale-filter-form" onsubmit="return false;">
                                 <div class="aftersale-filter-grid">
@@ -75,7 +74,7 @@
                     </div>
 
                     <div data-rc-panel="cases" hidden>
-                        <div class="mdm-biz-tip" role="note">扣款可以<strong>手动补款、原路退回或维持原扣款</strong>；收入可以<strong>维持原入账、手动补差或冲减</strong>。也可以先和门店沟通，或选<strong>其他</strong>只留图文说明、不动线上资金。补款、退回、补差会记入可提现，但冻结要等门店<strong>确认并关闭</strong>才解开。门店继续回复后，重新进入待处理。</div>
+                        <div class="mdm-biz-tip" role="note">待处理的异议由<strong>财务</strong>按平台角色处理。门店确认前可以<strong>变更处理方式</strong>，原操作和变更操作都会留下，门店也能看到。<strong>跟进</strong>只补充说明，不再打款。处理方式按<strong>项目</strong>给出：扣款项目可选手动补款、原路退回或维持原扣款；收入项目可选维持原入账、手动补差或冲减。选手动补款时，在当前页按钱包调账打款，金额不能大于本次扣款，佣金调账还不能超过 100，并可上传图片和视频。冻结要等门店<strong>确认并关闭</strong>才解开。</div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
                                 <div class="form-group">
@@ -139,10 +138,11 @@
     </div>
     <div class="mdm-rc-viewer" id="rcViewer" hidden>
         <img id="rcViewerImg" alt="异议凭证">
+        <video id="rcViewerVideo" controls hidden></video>
     </div>
 
-    <script src="../js/common.js"></script>
+    <script src="../js/common.js?v=20261215-finance-rc"></script>
     <script src="../js/store-wallet-demo.js?v=20261214-freeze-protect2"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261214-freeze-protect2"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261209-rc-bill"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261215-drop-dup-subjects"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261215-drop-dup-subjects"></script>
 </html>

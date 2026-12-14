@@ -5873,6 +5873,9 @@
         btnClose.setAttribute('aria-label', '关闭');
         btnClose.innerHTML = '&times;';
         function shut() {
+            document.querySelectorAll('[data-store-bill-sheet]').forEach(function (node) {
+                if (typeof node._closeBill === 'function') node._closeBill();
+            });
             document.removeEventListener('keydown', onDocKey);
             backdrop.remove();
             drawer.remove();
@@ -5988,7 +5991,294 @@
         return false;
     }
 
-    /** 门店档案 · 本店已确认的提现对账单。异议仍由售后处理。 */
+    /**
+     * 门店详情里点对账单号，在当前页弹出这张对账单。
+     * 只看账单和明细，不在这里处理异议。
+     */
+    function openStoreBillSheet(billId) {
+        var api = window.StoreReconcileArchive;
+        var bill = api && api.getBill ? api.getBill(billId) : null;
+        if (!bill) return;
+        document.querySelectorAll('[data-store-bill-sheet]').forEach(function (node) {
+            if (typeof node._closeBill === 'function') node._closeBill();
+        });
+        var viewName = 'paper';
+        var billTab = '全部';
+        var billPage = 1;
+        var billLineId = '';
+        var pageSize = 20;
+
+        function esc(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+        function moneyDoc(n) {
+            var num = Math.round(Number(n || 0) * 100) / 100;
+            var neg = num < 0;
+            var parts = Math.abs(num).toFixed(2).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return (neg ? '-' : '') + '¥ ' + parts[0] + '.' + parts[1];
+        }
+        function lineLabel(group) {
+            var key = (group && group.key) || '';
+            if (key === '全部') return '全部';
+            if (key === '直播佣金' || key === '商城佣金' || key === 'POS收入' || key === '佣金回退' || key === '门店承担') return key;
+            if (key === '履约超时') return '履约扣款';
+            if (key === '商品少发') return '少发扣款';
+            if (key === '客诉责任') return '客诉扣款';
+            if (key.indexOf('扣款') >= 0 || key.indexOf('收入') >= 0 || key.indexOf('佣金') >= 0) return key;
+            return key || '其他';
+        }
+        function subjectRank(key, kind) {
+            var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', 'RBF还款'];
+            var index = order.indexOf(key);
+            if (index >= 0) return index;
+            if (kind === 'commission' || kind === 'pos') return 20;
+            return 40;
+        }
+        function tagBadge(tag) {
+            var text = tag || '待结款';
+            var ok = text === '已结款' || text === '已入账' || text === '已出账' || text === '已打款';
+            return '<em class="mdm-rc-st ' + (ok ? 'is-ok' : 'is-due') + '">' + esc(text) + '</em>';
+        }
+        function signedHtml(kind, amount) {
+            var neg = kind === 'penalty' || Number(amount) < 0;
+            var sign = neg ? '-' : '+';
+            return '<b class="mdm-rc-amt ' + (neg ? 'is-out' : 'is-in') + '">' + sign + '¥' + Math.abs(Number(amount) || 0).toFixed(2) + '</b>';
+        }
+        function linesOf() {
+            return api.linesOf ? api.linesOf(bill) : (bill.lines || []);
+        }
+        function caseForLine(line) {
+            var cases = api.casesOf ? api.casesOf(bill.id) || [] : [];
+            var found = null;
+            cases.forEach(function (item) {
+                if (found) return;
+                if (line.caseId && line.caseId === item.id) found = item;
+                else if (line.billNo && (line.billNo === item.lineNo || line.billNo === item.orderNo)) found = item;
+                else if (line.orderNo && line.orderNo === item.orderNo && (!line.subject || line.subject === item.subject)) found = item;
+            });
+            return found;
+        }
+        function paperHtml() {
+            var view = api.statementOf ? api.statementOf(bill) : { rows: [], projects: [], confirmNet: bill.net || 0, confirmIncome: 0, confirmDeduct: 0, confirmCount: 0, disputeCount: 0, disputeAmount: 0, disputeIncome: 0, disputeDeduct: 0, period: '' };
+            var day = String(bill.confirmedAt || bill.cutoff || '').slice(0, 10);
+            var period = view.period || (api.periodOf ? api.periodOf(bill) : ('截至 ' + (bill.cutoff || '')));
+            var disputeBox = view.disputeCount
+                ? '<div class="mdm-rc-paper__dispute">' +
+                    '<p><span>异议明细</span><b>' + view.disputeCount + ' 笔</b></p>' +
+                    '<p><span>异议金额</span><b>' + moneyDoc(view.disputeAmount) + '</b></p>' +
+                  '</div>'
+                : '';
+            var note = '本次确认金额为账期内待结款与已结款合计。确认前冻结，确认后可提现。';
+            if (view.disputeIncome) note += '收入异议已从确认金额扣除并冻结，结案后解冻。';
+            if (view.disputeDeduct) note += '扣款异议不调整确认金额。';
+            var summary = (view.projects || []).map(function (row) {
+                return '<div class="mdm-rc-paper__line"><span>' + esc(lineLabel(row)) + '</span><b>' +
+                    moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount) + '</b></div>';
+            }).join('');
+            var rows = (view.rows || []).map(function (row) {
+                var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
+                return '<tr><td>' + esc(lineLabel(row)) + '</td><td>' + tagBadge(row.tag) + '</td><td>' + row.count + '</td>' +
+                    '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
+                    '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
+                    '<td>' + due + '</td>' +
+                    '<td><a href="#" data-store-bill-subject="' + esc(row.key) + '">明细</a></td></tr>';
+            }).join('');
+            return '<article class="mdm-rc-paper"><h2>对账单</h2><div class="mdm-rc-paper__meta">' +
+                '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
+                '<p><span>门店编码</span><b>' + esc(bill.merchantNo || '—') + '</b></p>' +
+                '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
+                '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
+                '<p><span>账期</span><b>' + esc(period) + '</b></p>' +
+                '<p><span>确认时间</span><b>' + esc(bill.confirmedAt) + '</b></p>' +
+                '</div><div class="mdm-rc-paper__hero">本次确认金额<span>' + moneyDoc(view.confirmNet) + '</span></div>' +
+                disputeBox +
+                '<p class="mdm-rc-paper__note">' + esc(note) + '</p>' +
+                '<div class="mdm-rc-paper__lines">' + summary +
+                '<div class="mdm-rc-paper__line is-total"><span>确认净额</span><b>' + moneyDoc(view.confirmNet) + '</b></div></div>' +
+                '<p class="mdm-rc-paper__entry"><a href="#" data-store-bill-all>查看明细</a></p>' +
+                '<table class="mdm-rc-paper__table"><thead><tr><th>项目</th><th>状态</th><th>笔数</th><th>收入</th><th>扣款</th><th>确认</th><th></th></tr></thead><tbody>' +
+                rows +
+                '<tr class="is-total"><td>本次确认</td><td></td><td>' + view.confirmCount + '</td><td>' + moneyDoc(view.confirmIncome) + '</td><td>' +
+                (view.confirmDeduct ? moneyDoc(view.confirmDeduct) : '—') + '</td><td>' + moneyDoc(view.confirmNet) + '</td><td></td></tr>' +
+                '</tbody></table></article>';
+        }
+        function linesHtml() {
+            var all = linesOf();
+            var map = {};
+            var order = [];
+            all.forEach(function (line) {
+                var key = line.subject || (line.kind === 'commission' ? '平台佣金' : '扣款');
+                if (!map[key]) {
+                    map[key] = { key: key, kind: line.kind };
+                    order.push(key);
+                }
+            });
+            order.sort(function (a, b) {
+                var rank = subjectRank(a, map[a].kind) - subjectRank(b, map[b].kind);
+                if (rank) return rank;
+                return a.localeCompare(b, 'zh');
+            });
+            if (!billTab || (billTab !== '全部' && order.indexOf(billTab) < 0)) billTab = '全部';
+            var tabs = [{ key: '全部', kind: '' }].concat(order.map(function (key) { return map[key]; }));
+            var lines = all.filter(function (line) {
+                var key = line.subject || (line.kind === 'commission' ? '平台佣金' : '扣款');
+                return billTab === '全部' || key === billTab;
+            });
+            var pages = Math.max(1, Math.ceil(lines.length / pageSize));
+            if (billPage > pages) billPage = pages;
+            if (billPage < 1) billPage = 1;
+            var slice = lines.slice((billPage - 1) * pageSize, billPage * pageSize);
+            var tabHtml = tabs.map(function (tab) {
+                return '<button type="button" class="mdm-rc-tab' + (tab.key === billTab ? ' is-active' : '') + '" data-store-bill-tab="' + esc(tab.key) + '">' + esc(lineLabel(tab)) + '</button>';
+            }).join('');
+            var rows = slice.map(function (line) {
+                var dispute = caseForLine(line);
+                var tag = api.settleTagOf ? api.settleTagOf(line) : (line.settleTag || '待结款');
+                return '<button type="button" class="mdm-rc-line" data-store-bill-line="' + esc(line.id) + '"><span><b>' + esc(line.title) + '</b>' +
+                    (dispute ? '<em>有异议</em>' : '') + tagBadge(tag) + '<small>' + esc(line.time) + '</small></span>' +
+                    signedHtml(line.kind, line.amount) + '</button>';
+            }).join('');
+            var pager = pages > 1
+                ? '<div class="mdm-rc-pager"><button type="button" data-store-bill-page="-1"' + (billPage <= 1 ? ' disabled' : '') + '>上一页</button><span>' +
+                    billPage + ' / ' + pages + '</span><button type="button" data-store-bill-page="1"' + (billPage >= pages ? ' disabled' : '') + '>下一页</button></div>'
+                : '';
+            return '<div class="mdm-rc-tabs">' + tabHtml + '</div><p class="mdm-rc-lead">共 ' + lines.length + ' 笔，点一条查看详情。</p><div class="mdm-rc-list">' +
+                (rows || '<p class="mdm-rc-lead">这一项没有明细</p>') + '</div>' + pager;
+        }
+        function lineHtml() {
+            var line = null;
+            linesOf().forEach(function (row) {
+                if (row.id === billLineId) line = row;
+            });
+            if (!line) return '<p class="mdm-rc-lead">找不到这一笔</p>';
+            var tag = api.settleTagOf ? api.settleTagOf(line) : (line.settleTag || '待结款');
+            var facts = [
+                ['项目', esc(lineLabel({ key: line.subject, kind: line.kind }))],
+                ['状态', tagBadge(tag)],
+                ['金额', signedHtml(line.kind, line.amount)],
+                [line.kind === 'penalty' ? ((line.subject === '佣金回退' || line.subject === '门店承担') ? '售后单' : '处罚单') : (line.kind === 'pos' ? '小票' : '订单'), esc(line.billNo || line.orderNo || '—')]
+            ];
+            if (line.channel) facts.push(['渠道', esc(line.channel)]);
+            if (line.kind === 'penalty' && line.orderNo) facts.push(['关联订单', esc(line.orderNo)]);
+            if (line.contact) facts.push(['顾客', esc(line.contact)]);
+            if (line.kind !== 'penalty' && line.paid) facts.push(['实付', '¥' + Number(line.paid).toFixed(2)]);
+            if (line.reason) facts.push(['说明', esc(line.reason)]);
+            facts.push(['时间', esc(line.time)]);
+            var dispute = caseForLine(line);
+            var disputeNote = dispute
+                ? '<p class="mdm-rc-paper__note">这笔已提出异议（' + esc(api.statusLabel ? api.statusLabel(dispute.status) : '') + '）。异议由财务在对账单确认中处理。</p>'
+                : '';
+            return '<article class="mdm-rc-detail"><div class="mdm-rc-detail__top"><b>' + esc(line.title) + '</b>' + signedHtml(line.kind, line.amount) + '</div>' +
+                facts.map(function (row) {
+                    return '<div class="mdm-rc-fact"><span>' + row[0] + '</span><b>' + row[1] + '</b></div>';
+                }).join('') + disputeNote + '</article>';
+        }
+
+        var backdrop = el('div', 'store-bill-sheet');
+        backdrop.setAttribute('data-store-bill-sheet', '1');
+        var mask = el('div', 'store-bill-sheet__mask');
+        var panel = el('aside', 'store-bill-sheet__panel');
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+        var head = el('div', 'store-bill-sheet__head');
+        var title = el('div', '', '对账单');
+        var closeBtn = el('button', 'store-bill-sheet__x', '×');
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', '关闭');
+        head.appendChild(title);
+        head.appendChild(closeBtn);
+        var body = el('div', 'store-bill-sheet__body');
+        var foot = el('div', 'store-bill-sheet__foot');
+        panel.appendChild(head);
+        panel.appendChild(body);
+        panel.appendChild(foot);
+        backdrop.appendChild(mask);
+        backdrop.appendChild(panel);
+
+        function paint() {
+            title.textContent = viewName === 'line' ? '明细详情' : (viewName === 'lines' ? lineLabel({ key: billTab }) : '对账单');
+            body.innerHTML = viewName === 'line' ? lineHtml() : (viewName === 'lines' ? linesHtml() : paperHtml());
+            body.scrollTop = 0;
+            empty(foot);
+            if (viewName === 'paper') {
+                var close = el('button', 'btn btn-secondary', '关闭');
+                close.type = 'button';
+                close.addEventListener('click', shut);
+                foot.appendChild(close);
+            } else {
+                var back = el('button', 'btn btn-secondary', viewName === 'line' ? '返回明细' : '返回对账单');
+                back.type = 'button';
+                back.addEventListener('click', function () {
+                    if (viewName === 'line') viewName = 'lines';
+                    else viewName = 'paper';
+                    paint();
+                });
+                foot.appendChild(back);
+            }
+        }
+        function shut() {
+            document.removeEventListener('keydown', onKey, true);
+            backdrop.remove();
+        }
+        function onKey(ev) {
+            if (ev.key !== 'Escape') return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            ev.stopImmediatePropagation();
+            shut();
+        }
+        backdrop._closeBill = shut;
+        mask.addEventListener('click', shut);
+        closeBtn.addEventListener('click', shut);
+        body.addEventListener('click', function (ev) {
+            var subject = ev.target.closest('[data-store-bill-subject]');
+            var all = ev.target.closest('[data-store-bill-all]');
+            var tab = ev.target.closest('[data-store-bill-tab]');
+            var pageBtn = ev.target.closest('[data-store-bill-page]');
+            var lineBtn = ev.target.closest('[data-store-bill-line]');
+            if (subject || all) ev.preventDefault();
+            if (subject) {
+                billTab = subject.getAttribute('data-store-bill-subject') || '全部';
+                billPage = 1;
+                viewName = 'lines';
+                paint();
+                return;
+            }
+            if (all) {
+                billTab = '全部';
+                billPage = 1;
+                viewName = 'lines';
+                paint();
+                return;
+            }
+            if (tab) {
+                billTab = tab.getAttribute('data-store-bill-tab') || '全部';
+                billPage = 1;
+                paint();
+                return;
+            }
+            if (pageBtn && !pageBtn.disabled) {
+                billPage += Number(pageBtn.getAttribute('data-store-bill-page')) || 0;
+                paint();
+                return;
+            }
+            if (lineBtn) {
+                billLineId = lineBtn.getAttribute('data-store-bill-line') || '';
+                viewName = 'line';
+                paint();
+            }
+        });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(backdrop);
+        paint();
+    }
+
+    /** 门店档案 · 本店已确认的提现对账单。异议由财务在对账单确认里处理。 */
     function panelStoreReconcile(store) {
         var root = el('div', 'supplier-detail-tab');
         root.appendChild(sectionTitle('对账确认'));
@@ -6019,11 +6309,19 @@
             var cell = dispute;
             if (cases.length) {
                 var link = el('a', 'erp-link', dispute);
-                link.href = 'mdm_aftersale_reconcile.html?tab=cases&bill=' + encodeURIComponent(bill.billNo || '');
+                link.href = '#';
+                link.addEventListener('click', function (ev) {
+                    ev.preventDefault();
+                    openStoreBillSheet(bill.id);
+                });
                 cell = { node: link };
             }
             var billLink = el('a', 'erp-link', bill.billNo || '查看对账单');
-            billLink.href = 'mdm_aftersale_reconcile.html?open=' + encodeURIComponent(bill.id || '');
+            billLink.href = '#';
+            billLink.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                openStoreBillSheet(bill.id);
+            });
             return [{ node: billLink }, bill.cutoff || '—', bill.confirmedAt || '—', String(bill.lineCount || 0), netText, cell];
         });
         root.appendChild(dataTable(['对账单号', '截止时间', '确认时间', '笔数', '确认金额', '异议'], rows));
