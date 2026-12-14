@@ -5260,6 +5260,31 @@
     "status": "diff",
     "date": "2026-12-04"
   },
+  "43be0c5|MDM/mdm_settle_purchase_invoice.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-14"
+  },
+  "43be0c5|store-app/h5/invoice-apply.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-14"
+  },
+  "43be0c5|store-app/h5/invoice-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-14"
+  },
+  "43be0c5|store-app/h5/invoice-manage.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-14"
+  },
+  "43be0c5|store-app/h5/invoice-profile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-14"
+  },
   "43f76b9|MDM/mdm_bd_h5.html": {
     "regions": 0,
     "status": "diff",

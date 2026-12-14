@@ -1,10 +1,44 @@
 {
-  "latestSha": "3967ed1d7c3553e46f2aa9548ede07fb08273f94",
-  "total": 853,
+  "latestSha": "43be0c5fa78676ec94fb22d4900edd14c02a43f6",
+  "total": 854,
   "days": [
     {
       "date": "2026-12-14",
       "items": [
+        {
+          "sha": "43be0c5",
+          "type": "feat",
+          "text": "完善代采发票明细与多文件回传原型",
+          "author": "Codex",
+          "time": "16:18",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "store-app/h5/invoice-apply.html",
+              "module": "",
+              "title": "申请开票 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-detail.html",
+              "module": "",
+              "title": "开票详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-manage.html",
+              "module": "",
+              "title": "发票管理 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/invoice-profile.html",
+              "module": "",
+              "title": "开票资料 · 丰银宝"
+            }
+          ]
+        },
         {
           "sha": "3967ed1",
           "type": "feat",
