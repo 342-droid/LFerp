@@ -1331,15 +1331,15 @@
   /* ---------- 接入配置 · 平台签署主体（可多家，字段与原来相同） ---------- */
   function copyPlatformSubject(row) {
     row = row || {};
-    var seal = SEALS.filter(function (item) { return item.id === row.sealId; })[0];
+    var seal = row.sealId ? SEALS.filter(function (item) { return item.id === row.sealId; })[0] : null;
     return {
       id: row.id || '',
       corpName: row.corpName || '',
       corpIdentNo: row.corpIdentNo || '',
       corpAuthStatus: row.corpAuthStatus || 'none',
       businessId: row.businessId || '',
-      sealId: seal ? seal.id : (row.sealId || SEALS[0].id),
-      sealName: seal ? seal.name : (row.sealName || (SEALS[0] && SEALS[0].name) || '')
+      sealId: seal ? seal.id : (row.sealId || ''),
+      sealName: seal ? seal.name : (row.sealName || '')
     };
   }
 
@@ -1422,61 +1422,44 @@
     return 'PS' + String(n + 1).padStart(3, '0');
   }
 
-  function sealChoices(selectedId, selectedName) {
-    var list = SEALS.slice();
-    if (selectedId && !list.some(function (item) { return item.id === selectedId; })) {
-      list.push({ id: selectedId, name: selectedName || selectedId });
-    }
-    return list;
-  }
-
   function readPlatformDraft() {
-    var cards = document.querySelectorAll('#ctPlatformSubjects [data-ps-card]');
-    if (!cards.length) return platformSubjects();
-    return Array.prototype.map.call(cards, function (card) {
-      var sealId = (card.querySelector('[data-ps-seal]') || {}).value || '';
-      var choices = sealChoices(sealId, '');
-      var seal = choices.filter(function (item) { return item.id === sealId; })[0] || choices[0] || SEALS[0];
+    var rows = document.querySelectorAll('#ctPlatformSubjects [data-ps-row]');
+    if (!rows.length) return platformSubjects();
+    return Array.prototype.map.call(rows, function (row) {
       return copyPlatformSubject({
-        id: card.getAttribute('data-ps-id'),
-        corpName: (card.querySelector('[data-ps-name]') || {}).value,
-        corpIdentNo: (card.querySelector('[data-ps-ident]') || {}).value,
-        corpAuthStatus: card.getAttribute('data-ps-auth') || 'none',
-        businessId: (card.querySelector('[data-ps-biz]') || {}).value,
-        sealId: seal && seal.id,
-        sealName: seal && seal.name
+        id: row.getAttribute('data-ps-id'),
+        corpName: (row.querySelector('[data-ps-name]') || {}).value,
+        corpIdentNo: (row.querySelector('[data-ps-ident]') || {}).value,
+        corpAuthStatus: row.getAttribute('data-ps-auth') || 'none',
+        businessId: row.getAttribute('data-ps-biz') || '',
+        sealId: row.getAttribute('data-ps-seal') || '',
+        sealName: row.getAttribute('data-ps-seal-name') || ''
       });
     });
   }
 
-  function platformSubjectCardHtml(item, index, total) {
-    var options = sealChoices(item.sealId, item.sealName).map(function (seal) {
-      return '<option value="' + esc(seal.id) + '"' + (seal.id === item.sealId ? ' selected' : '') + '>' + esc(seal.name + '（' + seal.id + '）') + '</option>';
-    }).join('');
+  function platformSubjectRowHtml(item, total) {
     var remove = total > 1 ? '<button type="button" class="ct-link" data-ps-remove>删除</button>' : '';
-    return '<div class="ct-ps-card" data-ps-card data-ps-id="' + esc(item.id) + '" data-ps-auth="' + esc(item.corpAuthStatus || 'none') + '">' +
-      '<div class="ct-ps-card__head"><span>签署主体 ' + (index + 1) + '</span>' + remove + '</div>' +
-      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>企业名称</div>' +
-        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-name value="' + esc(item.corpName) + '" placeholder="冷丰在法大大授权的企业名称"></div></div>' +
-      '<div class="pts-rule-field"><div class="pts-rule-field__label">统一社会信用代码</div>' +
-        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-ident maxlength="32" value="' + esc(item.corpIdentNo) + '"></div></div>' +
-      '<div class="pts-rule-field"><div class="pts-rule-field__label">授权状态</div>' +
-        '<div class="pts-rule-field__control"><div style="line-height:36px;" data-ps-auth-tag>' + tagHtml(AUTH_STATUS, item.corpAuthStatus) + '</div>' +
-        '<div style="margin-top:8px;"><button type="button" class="erp-btn" data-ps-auth-btn>发起企业授权</button></div></div></div>' +
-      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>自动签场景码</div>' +
-        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-biz maxlength="32" value="' + esc(item.businessId) + '" placeholder="法大大已审核的 businessId"></div></div>' +
-      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>默认印章</div>' +
-        '<div class="pts-rule-field__control"><select class="erp-select" data-ps-seal>' + options + '</select></div></div>' +
-      '</div>';
+    return '<tr data-ps-row data-ps-id="' + esc(item.id) + '" data-ps-auth="' + esc(item.corpAuthStatus || 'none') + '" data-ps-biz="' + esc(item.businessId || '') + '" data-ps-seal="' + esc(item.sealId || '') + '" data-ps-seal-name="' + esc(item.sealName || '') + '">' +
+      '<td><input class="erp-input" data-ps-name value="' + esc(item.corpName) + '" placeholder="冷丰在法大大授权的企业名称"></td>' +
+      '<td><input class="erp-input" data-ps-ident maxlength="32" value="' + esc(item.corpIdentNo) + '"></td>' +
+      '<td><span data-ps-auth-tag>' + tagHtml(AUTH_STATUS, item.corpAuthStatus) + '</span></td>' +
+      '<td><span class="ct-ops"><button type="button" class="ct-link" data-ps-auth-btn>发起企业授权</button>' + remove + '</span></td>' +
+      '</tr>';
   }
 
   function renderPlatformSubjects(list) {
     var box = document.getElementById('ctPlatformSubjects');
     if (!box) return;
     list = (list && list.length) ? list : platformSubjects();
-    box.innerHTML = '<div class="ct-ps-list">' + list.map(function (item, index) {
-      return platformSubjectCardHtml(item, index, list.length);
-    }).join('') + '</div>';
+    box.innerHTML = '<table class="ct-ps-table"><thead><tr>' +
+      '<th><span class="erp-req">*</span>企业名称</th>' +
+      '<th><span class="erp-req">*</span>统一社会信用代码</th>' +
+      '<th>授权状态</th>' +
+      '<th>操作</th>' +
+      '</tr></thead><tbody>' +
+      list.map(function (item) { return platformSubjectRowHtml(item, list.length); }).join('') +
+      '</tbody></table>';
   }
 
   function persistPlatformDraft(list) {
@@ -1499,9 +1482,8 @@
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       var nth = i + 1;
-      if (!String(item.corpName || '').trim()) return '请填写签署主体 ' + nth + ' 的企业名称';
-      if (!String(item.businessId || '').trim()) return '请填写签署主体 ' + nth + ' 的自动签场景码';
-      if (!item.sealId) return '请选择签署主体 ' + nth + ' 的默认印章';
+      if (!String(item.corpName || '').trim()) return '请填写第 ' + nth + ' 行的企业名称';
+      if (!String(item.corpIdentNo || '').trim()) return '请填写第 ' + nth + ' 行的统一社会信用代码';
       var name = String(item.corpName).trim();
       if (seen[name]) return '企业名称不能重复';
       seen[name] = true;
@@ -1539,7 +1521,7 @@
       box.addEventListener('click', function (event) {
         var authBtn = event.target.closest('[data-ps-auth-btn]');
         if (authBtn) {
-          var authCard = authBtn.closest('[data-ps-card]');
+          var authCard = authBtn.closest('[data-ps-row]');
           if (authCard) authCard.setAttribute('data-ps-auth', 'done');
           persistPlatformDraft(readPlatformDraft());
           paintConfig();
@@ -1553,7 +1535,7 @@
           toast('至少保留一家平台签署主体', 'error');
           return;
         }
-        var card = removeBtn.closest('[data-ps-card]');
+        var card = removeBtn.closest('[data-ps-row]');
         var id = card && card.getAttribute('data-ps-id');
         renderPlatformSubjects(list.filter(function (item) { return item.id !== id; }));
       });
@@ -1565,9 +1547,7 @@
         var list = readPlatformDraft();
         list.push(copyPlatformSubject({
           id: nextPlatformSubjectId(list),
-          corpAuthStatus: 'none',
-          sealId: SEALS[0].id,
-          sealName: SEALS[0].name
+          corpAuthStatus: 'none'
         }));
         renderPlatformSubjects(list);
       });
@@ -2006,6 +1986,26 @@
     }
   }
 
+  function fitPlatformSubjectSelects(root) {
+    var selects = (root || document).querySelectorAll('[data-platform-subject]');
+    if (!selects.length) return;
+    var probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:nowrap;visibility:hidden;';
+    document.body.appendChild(probe);
+    Array.prototype.forEach.call(selects, function (sel) {
+      var cs = window.getComputedStyle(sel);
+      probe.style.font = cs.font;
+      var max = 0;
+      Array.prototype.forEach.call(sel.options, function (opt) {
+        probe.textContent = opt.textContent || '';
+        if (probe.offsetWidth > max) max = probe.offsetWidth;
+      });
+      sel.style.width = (max + 56) + 'px';
+    });
+    if (probe.parentNode) probe.parentNode.removeChild(probe);
+  }
+
   function savedPlatformSubjectIds(remoteId) {
     var id = qs('id');
     var tpl = id ? findTpl(id) : null;
@@ -2030,6 +2030,7 @@
         }
         return actorRowHtml(actor, selected);
       }).join('');
+      fitPlatformSubjectSelects(actorBody);
     }
     renderControlTree(remote);
     renderRemoteDocs(remote);
