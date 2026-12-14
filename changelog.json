@@ -1,7 +1,121 @@
 {
-  "latestSha": "f38c4e4634d0847cd6d8c61e9665debe31a7a0dc",
-  "total": 851,
+  "latestSha": "6676d5cbcbb83862eb5e564b7190b180430f0a0c",
+  "total": 852,
   "days": [
+    {
+      "date": "2026-12-14",
+      "items": [
+        {
+          "sha": "6676d5c",
+          "type": "feat",
+          "text": "接入配置支持多家平台签署主体，模板绑定时可选择",
+          "author": "sisi",
+          "time": "15:48",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "module": "冷丰WMS",
+              "title": "接入配置"
+            },
+            {
+              "file": "SCM/basic_settings_contract_party.html",
+              "module": "冷丰WMS",
+              "title": "签署主体"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task.html",
+              "module": "冷丰WMS",
+              "title": "签署任务"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_detail.html",
+              "module": "冷丰WMS",
+              "title": "签署任务详情"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template.html",
+              "module": "冷丰WMS",
+              "title": "合同模板"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "module": "冷丰WMS",
+              "title": "合同模板配置"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_contract_config.html",
+              "text": "平台签署主体可以新增多家，字段仍是企业名称、统一社会信用代码、授权状态、自动签场景码和默认印章"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "text": "甲方为平台方时，角色「平台方」后面可下拉选择已配置的主体"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template.html",
+              "text": "签署方带出选中的平台主体名称"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-12",
       "items": [
