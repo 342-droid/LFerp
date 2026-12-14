@@ -26,7 +26,7 @@
     income: [
       { id: 'keep', label: '维持原入账', talk: false, credit: 'none', release: true, hint: '收入成立。门店确认关闭后，冻结的可提现解冻。' },
       { id: 'topup', label: '手动补差', talk: false, credit: 'input', release: true, hint: '收入少了。补差记入可提现。门店确认关闭后，原来冻住的金额一并解冻。' },
-      { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '这笔收入不入账。门店确认关闭后，冻结金额冲掉，不再回到可提现。' },
+      { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '只冲这笔收入自己冻住的可提现。不够时整笔仍待核，不动货款、不动在途。门店确认关闭后，冻住的金额冲掉，不再回到可提现。' },
       { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' },
       { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ]
@@ -1015,7 +1015,8 @@
       bizNo: (found && found.id) || '',
       remark: remark.slice(0, 100),
       operator: '财务 / caiwu',
-      counterparty: '平台'
+      counterparty: '平台',
+      lineCover: Math.abs(Number(found && found.amount) || 0) || amount
     });
   }
 

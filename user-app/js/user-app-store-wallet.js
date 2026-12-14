@@ -35,12 +35,6 @@
     setText('swDepositWithdrawable', '0.00');
     setText('swAvailable', moneyPlain(snap.available));
     setText('swWithdrawable', moneyPlain(snap.withdrawable));
-    var freezeEl = document.getElementById('swDisputeFreeze');
-    var frozen = Number(snap.disputeFrozen || 0) + Number(snap.billFrozen || 0);
-    if (freezeEl) {
-      freezeEl.hidden = !(frozen > 0.001);
-      freezeEl.textContent = frozen > 0.001 ? '冻结 ' + moneyPlain(frozen) + ' 元，账单确认后可提现' : '';
-    }
     setText('swGoodsQuota', moneyPlain(snap.goodsQuota));
     setText('swInTransit', moneyPlain(snap.inTransit != null ? snap.inTransit : snap.pending));
     var gap = Number(snap.depositGap || 0);
