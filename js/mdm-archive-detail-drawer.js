@@ -4565,10 +4565,14 @@
         function syncPathHint() {
             var acctNow = selectedValue('store-adjust-acct') || account;
             var dirNow = selectedValue('store-adjust-dir') || direction;
-            pathHint.textContent =
+            var path =
                 dirNow === '减少'
                     ? '划拨路径：' + acctNow + ' → 平台基本户（出账）'
                     : '划拨路径：平台基本户 → ' + acctNow + '（入账）';
+            pathHint.textContent =
+                acctNow === '余额账户' && dirNow === '减少'
+                    ? path + '。已冻结金额不能调出。'
+                    : path;
         }
 
         acctRadios.addEventListener('change', function () {

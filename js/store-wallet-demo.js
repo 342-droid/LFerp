@@ -8,6 +8,10 @@
  * - 售后/责任类扣款：账户=平台；付款方式可为余额账户或保证金账户
  * - 佣金回退 / 进货支付：付款方式=余额账户；不扣货款
  * - 进货支付底层扣款顺序：货款 → 余额(可提现) → 支付宝/微信
+ * - 未确认账单、收入异议只占用可提现，不占用进货
+ * - 冲减只扣这笔收入自己的冻结；不够则整笔不成
+ * - 手动调账不能动已冻结金额
+ * 同一商户号下门店与贸易商复用资金时：资金池同一套，应收应付、核销、红冲按归属方记账，各端只看自己的账本。当前演示两套钱包尚未并池。
  * - 混合支付：先冻结积分+余额，先验三方回调，再解冻划拨余额、扣减积分
  * - 保证金补缴出双分录：余额账户支出 + 保证金账户划拨入账
  */
@@ -29,7 +33,7 @@
     ruleSnapshot: { D: 2000, L: 8000, version: '加盟资金规则-v2026.07' },
     depositRequired: 2000,
     depositActual: 2000,
-    /* 余额 = 货款 + 可提现 + 在途 = 10000；进货可用 = 货款 + 可提现 */
+    /* 余额 = 货款 + 可提现 + 在途。未确认账单和收入异议只压可提现，不压进货。 */
     goodsQuota: 6000,
     /* 货款已缴（累计入货款层，消费不减少）；需补 = 应缴 - 已缴 */
     goodsQuotaPaid: 8000,
@@ -677,11 +681,13 @@
     var dw = round2(d.disputeFrozen || 0);
     var bf = round2(d.billFrozen || 0);
     var goodsQuota = round2(Math.max(0, Number(d.goodsQuota || 0) - fq));
-    var withdrawable = round2(Math.max(0, Number(d.withdrawable || 0) - fw - dw - bf));
+    /* 支付冻结占用可提现。未确认账单、收入异议只再压提现，不压进货、不压账面余额。 */
+    var withdrawableBook = round2(Math.max(0, Number(d.withdrawable || 0) - fw));
+    var withdrawable = round2(Math.max(0, withdrawableBook - dw - bf));
     var pendingAvail = round2(Math.max(0, pending - fp));
-    /* 余额含在途（资金仍在钱包）；进货 / 提现不含在途 */
-    var restockAvailable = isStoreServiceDisabled() ? 0 : round2(goodsQuota + withdrawable);
-    var available = round2(goodsQuota + withdrawable + pendingAvail);
+    /* 余额含在途（资金仍在钱包）；进货不含在途，也不扣未确认账单和收入异议 */
+    var restockAvailable = isStoreServiceDisabled() ? 0 : round2(goodsQuota + withdrawableBook);
+    var available = round2(goodsQuota + withdrawableBook + pendingAvail);
     var settle = Object.assign({}, DEFAULT.settleAccount, d.settleAccount || {});
     return {
       storeName: d.storeName,
@@ -1400,36 +1406,29 @@
       return { ok: false, message: '缺少账变类型', snapshot: snapshot(d) };
     }
     var rawW = round2(Math.max(0, Number(d.withdrawable || 0)));
-    var rawG = round2(Math.max(0, Number(d.goodsQuota || 0)));
-    var rawP = round2(Math.max(0, Number(d.pending || 0)));
-    var rawTotal = round2(rawW + rawG + rawP);
     if (dir === '减少') {
-      if (amt > rawTotal + 0.001) {
+      /* 冲减只承接这笔收入自己冻在可提现里的金额。不够就整笔不成，不动货款、不动在途、不记欠款。 */
+      var lineCover = round2(Math.max(0, Number(meta.lineCover != null ? meta.lineCover : amt)));
+      if (Math.abs(amt - lineCover) > 0.001) {
         return {
           ok: false,
-          message: '冲减金额不能超过余额账户账面余额（当前¥' + rawTotal.toFixed(2) + '）',
+          message: '没有部分扣回，须按这笔收入的整笔金额冲减。整笔仍待核。',
           snapshot: snapshot(d)
         };
       }
-      var left = amt;
-      var takeW = Math.min(rawW, left);
-      d.withdrawable = round2(rawW - takeW);
-      left = round2(left - takeW);
-      if (left > 0) {
-        var takeG = Math.min(rawG, left);
-        d.goodsQuota = round2(rawG - takeG);
-        left = round2(left - takeG);
+      var held = round2(Math.min(lineCover, Math.max(0, Number(d.disputeFrozen || 0))));
+      var otherHold = round2(
+        Number(d.frozenWithdrawable || 0) + Math.max(0, Number(d.disputeFrozen || 0) - held)
+      );
+      var cover = round2(Math.min(held, Math.max(0, rawW - otherHold)));
+      if (amt > cover + 0.001) {
+        return {
+          ok: false,
+          message: '这笔收入的冻结不够冲减整笔（可承接¥' + cover.toFixed(2) + '）。没有部分扣回，整笔仍待核，不动货款和在途。',
+          snapshot: snapshot(d)
+        };
       }
-      if (left > 0) d.pending = round2(rawP - left);
-      d.frozenWithdrawable = round2(
-        Math.min(Number(d.frozenWithdrawable || 0), Math.max(0, Number(d.withdrawable || 0)))
-      );
-      d.frozenGoodsQuota = round2(
-        Math.min(Number(d.frozenGoodsQuota || 0), Math.max(0, Number(d.goodsQuota || 0)))
-      );
-      d.frozenPending = round2(
-        Math.min(Number(d.frozenPending || 0), Math.max(0, Number(d.pending || 0)))
-      );
+      d.withdrawable = round2(rawW - amt);
     } else {
       d.withdrawable = round2(Number(d.withdrawable || 0) + amt);
     }
@@ -1491,7 +1490,7 @@
   /**
    * 运营手动调账：金额为平台基本户与所选门店账户之间划拨
    * 增加：平台基本户 → 所选账户入账；减少：所选账户出账 → 平台基本户
-   * 不受货款不可提现、在途及冻结占用限制；操作人取实际后台账号
+   * 已冻结金额不能调出。未确认账单、收入异议、支付冻结都留在原账户。操作人取实际后台账号
    * accountType: 余额账户 | 保证金账户
    * direction: 增加 | 减少
    * meta.reason: 该账户该方向的账变类型，或「其他」
@@ -1549,40 +1548,34 @@
         d.depositActual = round2(depositAvail + amt);
       }
     } else {
-      /* 手动调账不受货款不可提现、在途、冻结占用限制，按账面全额划拨 */
+      /* 只调未冻结部分。已冻结的可提现、货款、在途保持不动。 */
       var rawW = round2(Math.max(0, Number(d.withdrawable || 0)));
       var rawG = round2(Math.max(0, Number(d.goodsQuota || 0)));
       var rawP = round2(Math.max(0, Number(d.pending || 0)));
-      var rawTotal = round2(rawW + rawG + rawP);
+      var availW = round2(Math.max(0, rawW - Number(d.frozenWithdrawable || 0) - Number(d.disputeFrozen || 0) - Number(d.billFrozen || 0)));
+      var availG = round2(Math.max(0, rawG - Number(d.frozenGoodsQuota || 0)));
+      var availP = round2(Math.max(0, rawP - Number(d.frozenPending || 0)));
+      var availTotal = round2(availW + availG + availP);
       if (dir === '减少') {
-        if (amt > rawTotal + 0.001) {
+        if (amt > availTotal + 0.001) {
           return {
             ok: false,
-            message: '调减金额不能超过余额账户账面余额（当前¥' + rawTotal.toFixed(2) + '）',
+            message: '已冻结金额不能调账。可调减未冻结余额¥' + availTotal.toFixed(2),
             snapshot: snapshot(d)
           };
         }
         var left = amt;
-        var takeW = Math.min(rawW, left);
+        var takeW = Math.min(availW, left);
         d.withdrawable = round2(rawW - takeW);
         left = round2(left - takeW);
         if (left > 0) {
-          var takeG = Math.min(rawG, left);
+          var takeG = Math.min(availG, left);
           d.goodsQuota = round2(rawG - takeG);
           left = round2(left - takeG);
         }
         if (left > 0) {
-          d.pending = round2(rawP - left);
+          d.pending = round2(rawP - Math.min(availP, left));
         }
-        d.frozenWithdrawable = round2(
-          Math.min(Number(d.frozenWithdrawable || 0), Math.max(0, Number(d.withdrawable || 0)))
-        );
-        d.frozenGoodsQuota = round2(
-          Math.min(Number(d.frozenGoodsQuota || 0), Math.max(0, Number(d.goodsQuota || 0)))
-        );
-        d.frozenPending = round2(
-          Math.min(Number(d.frozenPending || 0), Math.max(0, Number(d.pending || 0)))
-        );
       } else {
         d.withdrawable = round2(Number(d.withdrawable || 0) + amt);
       }
