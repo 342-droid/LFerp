@@ -1,7 +1,8 @@
-/* 结算侧栏：清分、策略、清分台账（含异常单 Tab）、供应商、承运商运费、佣金、补偿、结算后回退。 */
+/* 财务侧栏：结算中心（策略、清分、结算、回退）与代采开票、对账单确认并列。 */
 (function () {
     var wp = window.wmsPath || { page: function (f) { return f; }, asset: function (r) { return r; } };
     var currentPage = String(window.location.pathname.split('/').pop() || '').replace(/\.html$/i, '');
+    var onReconcile = currentPage === 'mdm_aftersale_reconcile';
     if (currentPage === 'mdm_settle_fee_config' || currentPage === 'mdm_settle_freight_config') {
         window.location.replace(wp.page('mdm_order_freight_config.html'));
         return;
@@ -18,20 +19,27 @@
     };
     var params = new URLSearchParams(window.location.search);
     var view = params.get('view') || 'summary';
-    if (view === 'exception') {
+    if (!onReconcile && view === 'exception') {
         window.location.replace(wp.page('mdm_settle_index.html') + '?view=ledger&tab=exception');
         return;
     }
     if (!names[view]) view = 'summary';
     var onInvoice = currentPage === 'mdm_settle_purchase_invoice';
-    var items = Object.keys(names).map(function (key) {
-        return '<li class="menu-item"><a class="menu-link' + (!onInvoice && view === key ? ' active' : '') +
-            '" href="' + wp.page('mdm_settle_index.html') + '?view=' + key + '">' +
-            '<span>' + names[key] + '</span></a></li>';
+    var centerItems = Object.keys(names).map(function (key) {
+        return '<li><a' + (!onInvoice && !onReconcile && view === key ? ' class="active"' : '') +
+            ' href="' + wp.page('mdm_settle_index.html') + '?view=' + key + '">' +
+            names[key] + '</a></li>';
     }).join('');
-    items += '<li class="menu-item"><a class="menu-link' + (onInvoice ? ' active' : '') +
+    var items = '<li class="menu-item">' +
+        '<a href="#" class="menu-link" onclick="toggleSubmenu(this); return false;">' +
+        '<span>结算中心</span><button type="button" class="menu-toggle">▼</button></a>' +
+        '<ul class="submenu expanded">' + centerItems + '</ul></li>' +
+        '<li class="menu-item"><a class="menu-link' + (onInvoice ? ' active' : '') +
         '" href="' + wp.page('mdm_settle_purchase_invoice.html') + '">' +
-        '<span>代采开票管理</span></a></li>';
+        '<span>代采开票管理</span></a></li>' +
+        '<li class="menu-item"><a class="menu-link' + (onReconcile ? ' active' : '') +
+        '" href="' + wp.page('mdm_aftersale_reconcile.html') + '">' +
+        '<span>对账单确认</span></a></li>';
     var host = document.getElementById('sidebar-container');
     if (!host) return;
     /* 平台/供应商视角改由版头组织切换，侧栏不再放门户互跳入口 */
@@ -49,5 +57,5 @@
     host.innerHTML = '<aside class="sidebar" id="sidebar">' +
         '<div class="sidebar-header"><img src="' + wp.asset('image/冷丰图标.png') +
         '" alt="冷丰结算"><span>冷丰结算</span></div>' +
-        '<div class="settle-sidebar-caption">结算中心</div><ul class="sidebar-menu">' + items + '</ul></aside>';
+        '<ul class="sidebar-menu">' + items + '</ul></aside>';
 })();

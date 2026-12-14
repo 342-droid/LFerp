@@ -73,7 +73,7 @@
 .mdm-rc-drawer__body {
   flex: 1;
   overflow: auto;
-  padding: 16px 20px 24px;
+  padding: 16px 20px 88px;
 }
 
 .mdm-rc-meta {
@@ -111,14 +111,18 @@
   margin-bottom: 16px;
 }
 
-.mdm-rc-photos img {
+.mdm-rc-photos img,
+.mdm-rc-photos video {
   width: 96px;
   height: 96px;
   object-fit: contain;
   border-radius: 8px;
   border: 1px solid #eee;
-  cursor: zoom-in;
   background: #fff7ef;
+}
+
+.mdm-rc-photos img {
+  cursor: zoom-in;
 }
 
 .mdm-rc-result {
@@ -251,7 +255,8 @@
   display: none !important;
 }
 
-.mdm-rc-viewer img {
+.mdm-rc-viewer img,
+.mdm-rc-viewer video {
   max-width: 86%;
   max-height: 86%;
   border-radius: 8px;
@@ -409,6 +414,11 @@
   padding: 8px 6px;
   border: 1px solid #e5e5e5;
   text-align: center;
+}
+
+.mdm-rc-paper__table th:first-child,
+.mdm-rc-paper__table td:first-child {
+  text-align: right;
 }
 
 .mdm-rc-paper__table tr.is-total td {
@@ -585,8 +595,52 @@
   color: #888;
 }
 
-#rcAmountWrap[hidden] {
+#rcAmountWrap[hidden],
+#rcAdjust[hidden] {
   display: none !important;
+}
+
+.mdm-rc-adjust {
+  margin: 0 0 12px;
+  padding: 12px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+}
+
+.mdm-rc-adjust__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.mdm-rc-adjust .store-adjust-upload__list {
+  flex: 1;
+  min-width: 0;
+}
+
+.mdm-rc-adjust__label {
+  width: 84px;
+  flex: 0 0 84px;
+  line-height: 32px;
+  font-size: 13px;
+  color: #333;
+  text-align: right;
+}
+
+.mdm-rc-adjust .store-adjust__amount .erp-input {
+  width: 180px;
+  height: 32px;
+}
+
+.mdm-rc-adjust__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.mdm-rc-adjust__field .mdm-rc-upload__tip {
+  margin: 4px 0 0;
 }
 
 .mdm-rc-handled {
@@ -594,4 +648,62 @@
   padding: 10px 12px;
   background: #f7f8fa;
   border-radius: 8px;
+}
+
+/* 门店详情里就地弹出对账单，盖在门店抽屉之上 */
+.store-bill-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 4300;
+}
+
+.store-bill-sheet__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.store-bill-sheet__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(920px, 100%);
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.store-bill-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.store-bill-sheet__x {
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: #999;
+  cursor: pointer;
+}
+
+.store-bill-sheet__body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 20px 24px;
+}
+
+.store-bill-sheet__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid #f0f0f0;
 }

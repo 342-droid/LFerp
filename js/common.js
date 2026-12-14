@@ -103,10 +103,11 @@ function loadHeader() {
         const isMdmPage = /\/MDM\//i.test(path) || /\/MDM$/i.test(path) || pageFile.startsWith('mdm_');
         const isMdmAuditPage = pageFile.startsWith('mdm_audit_');
         const isMdmOrderPage = pageFile.startsWith('mdm_order_');
-        const isMdmAftersalePage = pageFile.startsWith('mdm_aftersale_');
+        const isFinanceReconcilePage = pageFile === 'mdm_aftersale_reconcile.html';
+        const isMdmAftersalePage = pageFile.startsWith('mdm_aftersale_') && !isFinanceReconcilePage;
         const isMdmMarketingPage = pageFile.startsWith('mdm_marketing_');
         const isMdmLivePage = pageFile.startsWith('mdm_live_');
-        const isMdmSettlePage = pageFile.startsWith('mdm_settle_');
+        const isMdmSettlePage = pageFile.startsWith('mdm_settle_') || isFinanceReconcilePage;
         const isMdmBdPage = pageFile.startsWith('mdm_bd_');
         const isMdmProductPage = pageFile.startsWith('mdm_product_') || pageFile === 'mdm_supplier_product.html';
         const isMdmMemberPage = pageFile.startsWith('mdm_member_');
@@ -287,8 +288,9 @@ function resolveOrgSwitchNavigation(prev, next) {
     var pageFile = (path.split('/').pop() || '').toLowerCase().split('?')[0];
     if (pageFile && !pageFile.endsWith('.html')) pageFile += '.html';
     var isOrderPage = pageFile.indexOf('mdm_order_') === 0;
-    var isSettlePage = pageFile.indexOf('mdm_settle_') === 0;
-    var isAftersalePage = pageFile.indexOf('mdm_aftersale_') === 0;
+    var isFinanceReconcile = pageFile === 'mdm_aftersale_reconcile.html';
+    var isSettlePage = pageFile.indexOf('mdm_settle_') === 0 || isFinanceReconcile;
+    var isAftersalePage = pageFile.indexOf('mdm_aftersale_') === 0 && !isFinanceReconcile;
     var isSettleSupplier = pageFile === 'mdm_settle_supplier_portal.html';
     var nextIsSupplier = isSupplierOrgId(next.id);
     var wp = window.wmsPath || { page: function (f) { return f; } };
@@ -298,8 +300,7 @@ function resolveOrgSwitchNavigation(prev, next) {
         var aftersalePlatformOnly = {
             'mdm_aftersale_guarantee.html': 1,
             'mdm_aftersale_report.html': 1,
-            'mdm_aftersale_feedback.html': 1,
-            'mdm_aftersale_reconcile.html': 1
+            'mdm_aftersale_feedback.html': 1
         };
         if (nextIsSupplier && aftersalePlatformOnly[pageFile]) {
             return wp.page('mdm_aftersale_ticket.html');
