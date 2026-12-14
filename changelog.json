@@ -1,10 +1,81 @@
 {
-  "latestSha": "43be0c5fa78676ec94fb22d4900edd14c02a43f6",
-  "total": 854,
+  "latestSha": "0581ad3042a70c23be20baff4086accf9f45deb2",
+  "total": 855,
   "days": [
     {
       "date": "2026-12-14",
       "items": [
+        {
+          "sha": "0581ad3",
+          "type": "feat",
+          "text": "需求单明细展示尾差调整，发布按商品包金额占用",
+          "author": "342-droid",
+          "time": "18:25",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建和详情的商品明细增加「尾差调整」，有正负差额时标出调整金额；XQ00016 为负尾差、XQ00017 为正尾差；新发布需求按商品包金额占用额度"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "需求详情的商品明细增加「尾差调整」"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "需求详情的商品明细增加「尾差调整」"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "需求详情的商品明细增加「尾差调整」"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "需求详情的商品明细增加「尾差调整」"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "需求详情的商品明细增加「尾差调整」"
+            }
+          ]
+        },
         {
           "sha": "43be0c5",
           "type": "feat",
