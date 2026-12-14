@@ -636,11 +636,33 @@
   color: #999;
 }
 
+.pi-inv__file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.pi-inv__file span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pi-inv__ops {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 12px;
+}
+
+.pi-inv__file .pi-inv__ops {
+  margin-top: 0;
+  flex: none;
 }
 
 .pi-note {

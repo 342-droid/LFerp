@@ -7,13 +7,15 @@
   var page = 1;
   var pageSize = 20;
   var selected = {};
-  var uploadFile = '';
-  var replaceFile = '';
+  var uploadFiles = [];
+  var replaceFiles = [];
   var importNames = [];
   var importRows = [];
   var importDone = false;
   var previewTarget = null;
-  var activeSub = '';
+  var activeLineId = '';
+  var activeDetailId = '';
+  var previewFileIndex = -1;
 
   function blankFilter() {
     return { sub: '', store: '', supplier: '', title: '', kind: '', status: '', start: '', end: '' };
@@ -94,8 +96,7 @@
 
   function ops(row) {
     var id = row.line.id;
-    var sub = row.app.subOrderNo;
-    var html = '<button type="button" class="pi-pc-link" data-act="detail" data-sub="' + esc(sub) + '">查看详情</button>';
+    var html = '<button type="button" class="pi-pc-link" data-act="detail" data-id="' + esc(id) + '">查看详情</button>';
     if (row.line.status === 'invoiced') {
       html += '<button type="button" class="pi-pc-link" data-act="preview" data-id="' + esc(id) + '">查看发票</button>';
       html += '<button type="button" class="pi-pc-link" data-act="replace" data-id="' + esc(id) + '">重新上传</button>';
@@ -180,33 +181,35 @@
 
   function dropHtml(inputId, nameId) {
     return '<div class="pi-drop" data-drop="' + inputId + '">' +
-      '<strong>点击上传或将文件拖到此处</strong><span>支持 pdf、ofd、png、jpg</span>' +
-      '<input id="' + inputId + '" type="file" accept=".pdf,.ofd,.png,.jpg,.jpeg" hidden></div>' +
-      '<div class="pi-file" id="' + nameId + '" hidden><span></span><button type="button" data-clear="' + inputId + '">移除</button></div>';
+      '<strong>点击上传或将文件拖到此处，可一次选择多张</strong><span>支持 pdf、ofd、png、jpg</span>' +
+      '<input id="' + inputId + '" type="file" accept=".pdf,.ofd,.png,.jpg,.jpeg" multiple hidden></div>' +
+      '<div class="pi-file-list" id="' + nameId + '"></div>';
   }
 
-  function bindDrop(inputId, nameId, onName) {
+  function bindDrop(inputId, nameId, onNames) {
     var drop = document.querySelector('[data-drop="' + inputId + '"]');
     var input = document.getElementById(inputId);
     var nameEl = document.getElementById(nameId);
-    function show(file) {
-      var name = file && file.name ? file.name : '';
-      onName(name);
-      if (!name) {
-        nameEl.hidden = true;
-        input.value = '';
-        return;
-      }
-      nameEl.hidden = false;
-      nameEl.querySelector('span').textContent = name;
+    var names = [];
+    function render() {
+      onNames(names.slice());
+      nameEl.innerHTML = names.map(function (name, index) {
+        return '<div class="pi-file"><span>' + esc(name) + '</span><button type="button" data-clear="' + inputId + '" data-index="' + index + '">移除</button></div>';
+      }).join('');
+    }
+    function add(fileList) {
+      Array.prototype.forEach.call(fileList || [], function (file) {
+        var name = file && file.name ? file.name : '';
+        if (name && names.indexOf(name) < 0) names.push(name);
+      });
+      input.value = '';
+      render();
     }
     drop.addEventListener('click', function (e) {
       if (e.target.closest('[data-clear]')) return;
       input.click();
     });
-    input.addEventListener('change', function () {
-      show(input.files && input.files[0]);
-    });
+    input.addEventListener('change', function () { add(input.files); });
     ['dragenter', 'dragover'].forEach(function (type) {
       drop.addEventListener(type, function (e) {
         e.preventDefault();
@@ -217,45 +220,56 @@
     drop.addEventListener('drop', function (e) {
       e.preventDefault();
       drop.classList.remove('is-over');
-      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      show(file);
+      add(e.dataTransfer && e.dataTransfer.files);
     });
-    var clear = nameEl.querySelector('[data-clear]');
-    clear.addEventListener('click', function (e) {
+    nameEl.addEventListener('click', function (e) {
+      var clear = e.target.closest('[data-clear]');
+      if (!clear) return;
       e.stopPropagation();
-      show(null);
+      names.splice(Number(clear.getAttribute('data-index')), 1);
+      render();
     });
+    render();
+  }
+
+  function existingFilesHtml(line) {
+    var files = PI.lineFiles(line);
+    if (!files.length) return '';
+    return '<div class="pi-file-list" style="margin-top:12px">' + files.map(function (file) {
+      return '<div class="pi-file"><span>原文件：' + esc(file.fileName || '—') + '</span></div>';
+    }).join('') + '</div>';
   }
 
   function openUpload(id) {
     var row = lineById(id);
     if (!row) return;
-    uploadFile = '';
-    activeSub = id;
+    uploadFiles = [];
+    activeLineId = id;
     document.getElementById('piUploadBody').innerHTML = metaHtml(row) + dropHtml('piUploadFile', 'piUploadName');
     open('piUpload');
-    bindDrop('piUploadFile', 'piUploadName', function (name) { uploadFile = name || ''; });
+    bindDrop('piUploadFile', 'piUploadName', function (names) { uploadFiles = names; });
   }
 
   function openReplace(id) {
     var row = lineById(id);
     if (!row) return;
-    replaceFile = '';
-    activeSub = id;
+    replaceFiles = [];
+    activeLineId = id;
     document.getElementById('piReplaceBody').innerHTML =
-      metaHtml(row) +
-      '<div class="pi-file" style="margin-top:12px"><span>原文件：' + esc(row.line.fileName || '—') + '</span></div>' +
-      dropHtml('piReplaceFile', 'piReplaceName');
+      metaHtml(row) + existingFilesHtml(row.line) + dropHtml('piReplaceFile', 'piReplaceName');
     open('piReplace');
-    bindDrop('piReplaceFile', 'piReplaceName', function (name) { replaceFile = name || ''; });
+    bindDrop('piReplaceFile', 'piReplaceName', function (names) { replaceFiles = names; });
   }
 
-  function openPreview(id) {
+  function openPreview(id, fileIndex) {
     var row = lineById(id);
     if (!row) return;
     previewTarget = row;
+    previewFileIndex = fileIndex == null || fileIndex === '' ? -1 : Number(fileIndex);
+    var files = PI.lineFiles(row.line);
+    var file = previewFileIndex >= 0 ? files[previewFileIndex] : null;
     document.getElementById('piPreviewTitle').textContent = PI.kindLabel(row.line.kind) + '发票';
-    document.getElementById('piPreviewBody').innerHTML = PI.invoicePreviewHtml(row.app, row.line);
+    document.getElementById('piPreviewBody').innerHTML = PI.invoicePreviewHtml(row.app, row.line, file);
     open('piPreview');
   }
 
@@ -268,41 +282,70 @@
       encodeURIComponent(sub) + '">' + esc(sub) + '</a>';
   }
 
-  function openDetail(sub) {
-    var app = PI.get(sub);
-    if (!app) return;
+  function kindAmountHtml(app, line) {
     var amt = PI.amounts(app);
-    var profile = app.profile || {};
-    var lines = (app.lines || []).map(function (line) {
-      var actions = line.status === 'invoiced'
-        ? '<button type="button" class="pi-pc-link" data-act="preview" data-id="' + esc(line.id) + '">查看发票</button> ' +
-          '<button type="button" class="pi-pc-link" data-act="replace" data-id="' + esc(line.id) + '">重新上传</button>'
-        : '<button type="button" class="pi-pc-link" data-act="upload" data-id="' + esc(line.id) + '">上传发票</button>';
-      return '<div class="pi-line"><div><b>' + esc(PI.kindLabel(line.kind)) + '</b>　' + esc(PI.formatMoney(line.amount)) +
-        '　' + badge(line.status) +
-        '<div style="margin-top:4px;color:#909399">文件 ' + esc(line.fileName || '—') +
-        '　上传 ' + esc(line.uploadedAt || '—') + '　' + esc(line.uploader || '—') + '</div></div><div>' + actions + '</div></div>';
+    if (line.kind === 'freight') {
+      return '<div class="pi-amt__row">' +
+        kv('运费实付金额', PI.formatMoney(app.freightPaid)) +
+        kv('运费成功退款金额', PI.formatMoney(app.freightRefund)) +
+        kv('运费开票金额', PI.formatMoney(amt.freight)) +
+        '</div>';
+    }
+    return '<div class="pi-amt__row">' +
+      kv('商品实付金额', PI.formatMoney(app.goodsPaid)) +
+      kv('商品成功退款金额', PI.formatMoney(app.goodsRefund)) +
+      kv('商品开票金额', PI.formatMoney(amt.goods)) +
+      '</div>';
+  }
+
+  function lineFilesHtml(line) {
+    var files = PI.lineFiles(line);
+    if (!files.length) {
+      return '<div style="margin-top:4px;color:#909399">文件 —　上传 —　—</div>';
+    }
+    return files.map(function (file, index) {
+      var view = line.status === 'invoiced'
+        ? '<button type="button" class="pi-pc-link" data-act="preview" data-id="' + esc(line.id) + '" data-file="' + index + '">查看发票</button>'
+        : '';
+      return '<div class="pi-file"><span>' + esc(file.fileName || '—') +
+        '　' + esc(file.uploadedAt || '—') + '　' + esc(file.uploader || '—') + '</span>' + view + '</div>';
     }).join('');
+  }
+
+  function openDetail(lineId) {
+    var row = lineById(lineId);
+    if (!row) return;
+    activeDetailId = lineId;
+    var app = row.app;
+    var line = row.line;
+    var profile = app.profile || {};
+    var kind = PI.kindLabel(line.kind);
+    var actions = line.status === 'invoiced'
+      ? '<button type="button" class="pi-pc-link" data-act="replace" data-id="' + esc(line.id) + '">重新上传</button>'
+      : '<button type="button" class="pi-pc-link" data-act="upload" data-id="' + esc(line.id) + '">上传发票</button>';
+    document.getElementById('piDrawerTitle').textContent = kind + '开票详情';
     document.getElementById('piDrawerBody').innerHTML =
       '<section class="pi-block"><h3>基础信息</h3><div class="pi-grid">' +
       '<div class="pi-grid__row"><span>订单号</span><b>' + proxyOrderLink(app.subOrderNo) + '</b></div>' +
       kv('门店名称', app.storeName) +
       kv('商品供应商', app.supplierName) + kv('对接BD', (app.bdName || '') + (app.bdPhone ? ' ' + app.bdPhone : '')) +
-      kv('申请时间', app.appliedAt) + kv('整体开票状态', PI.statusLabel(PI.overall(app))) +
+      kv('开票项目', kind) +
+      kv('申请时间', app.appliedAt) + kv('开票状态', PI.statusLabel(line.status === 'invoiced' ? 'done' : 'processing')) +
       '</div></section>' +
-      '<section class="pi-block"><h3>金额信息</h3><div class="pi-grid">' +
-      kv('商品实付金额', PI.formatMoney(app.goodsPaid)) + kv('商品成功退款金额', PI.formatMoney(app.goodsRefund)) +
-      kv('商品开票金额', PI.formatMoney(amt.goods)) + kv('运费实付金额', PI.formatMoney(app.freightPaid)) +
-      kv('运费成功退款金额', PI.formatMoney(app.freightRefund)) + kv('运费开票金额', PI.formatMoney(amt.freight)) +
-      kv('开票总金额', PI.formatMoney(amt.total)) +
-      '</div></section>' +
+      '<section class="pi-block"><h3>金额信息</h3><div class="pi-amt">' + kindAmountHtml(app, line) + '</div></section>' +
       '<section class="pi-block"><h3>开票资料</h3><div class="pi-grid">' +
       kv('发票抬头', profile.title) + kv('税号', profile.taxNo) +
       kv('开户银行', profile.bank) + kv('银行账号', profile.account) +
       kv('企业地址', profile.address) + kv('企业电话', profile.phone) +
       '</div></section>' +
-      '<section class="pi-block"><h3>开票明细</h3>' + lines + '</section>';
+      '<section class="pi-block"><h3>开票明细</h3>' +
+      '<div class="pi-line"><div><b>' + esc(kind) + '</b>　' + esc(PI.formatMoney(line.amount)) +
+      '　' + badge(line.status) + lineFilesHtml(line) + '</div><div>' + actions + '</div></div></section>';
     open('piDrawer');
+  }
+
+  function refreshDetail() {
+    if (activeDetailId && !document.getElementById('piDrawer').hidden) openDetail(activeDetailId);
   }
 
   function renderImport() {
@@ -432,10 +475,10 @@
     var act = e.target.closest('[data-act]');
     if (!act) return;
     var type = act.getAttribute('data-act');
-    if (type === 'detail') openDetail(act.getAttribute('data-sub'));
+    if (type === 'detail') openDetail(act.getAttribute('data-id'));
     else if (type === 'upload') openUpload(act.getAttribute('data-id'));
     else if (type === 'replace') openReplace(act.getAttribute('data-id'));
-    else if (type === 'preview') openPreview(act.getAttribute('data-id'));
+    else if (type === 'preview') openPreview(act.getAttribute('data-id'), act.getAttribute('data-file'));
   }
 
   document.getElementById('qQuery').addEventListener('click', function () {
@@ -492,29 +535,29 @@
   });
   document.getElementById('btnImport').addEventListener('click', openImport);
   document.getElementById('piUploadOk').addEventListener('click', function () {
-    if (!uploadFile) {
+    if (!uploadFiles.length) {
       toast('请选择发票文件', 'error');
       return;
     }
-    var res = PI.upload(activeSub, uploadFile);
+    var res = PI.upload(activeLineId, uploadFiles);
     if (!res.ok) {
       toast(res.msg, 'error');
       return;
     }
     close('piUpload');
-    toast('发票已上传');
+    toast('已上传 ' + res.count + ' 张发票');
     renderTable();
-    if (!document.getElementById('piDrawer').hidden) openDetail(res.app.subOrderNo);
+    refreshDetail();
   });
   document.getElementById('piReplaceOk').addEventListener('click', function () {
-    if (!replaceFile) {
+    if (!replaceFiles.length) {
       toast('请选择新的发票文件', 'error');
       return;
     }
-    var id = activeSub;
-    var name = replaceFile;
-    ask('确认替换该条开票明细的发票文件？替换后，门店将查看和下载最新文件。', function () {
-      var res = PI.replace(id, name);
+    var id = activeLineId;
+    var names = replaceFiles.slice();
+    ask('确认替换该条开票明细的发票文件？本次选择的 ' + names.length + ' 张将替换已上传的发票，门店随后查看和下载最新文件。', function () {
+      var res = PI.replace(id, names);
       if (!res.ok) {
         toast(res.msg, 'error');
         return;
@@ -522,7 +565,7 @@
       close('piReplace');
       toast('发票已替换');
       renderTable();
-      if (!document.getElementById('piDrawer').hidden) openDetail(res.app.subOrderNo);
+      refreshDetail();
     });
   });
   document.getElementById('piImportOk').addEventListener('click', function () {
@@ -539,7 +582,9 @@
   });
   document.getElementById('piPreviewDown').addEventListener('click', function () {
     if (!previewTarget) return;
-    PI.downloadInvoiceFile(previewTarget.app, previewTarget.line);
+    var files = PI.lineFiles(previewTarget.line);
+    var file = previewFileIndex >= 0 ? files[previewFileIndex] : null;
+    PI.downloadInvoiceFile(previewTarget.app, previewTarget.line, file);
   });
   document.getElementById('piConfirmCancel').addEventListener('click', function () { close('piConfirm'); });
   document.getElementById('piDrawerClose').addEventListener('click', function () { close('piDrawer'); });

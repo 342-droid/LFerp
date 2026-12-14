@@ -153,6 +153,36 @@
   gap: 0 16px;
 }
 
+.pi-amt__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+.pi-amt__row .pi-grid__row span {
+  width: auto;
+  white-space: nowrap;
+}
+
+.pi-amt__total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 10px 0 8px;
+  border-top: 1px solid #ebeef5;
+  font-size: 13px;
+}
+
+.pi-amt__total span {
+  color: #909399;
+}
+
+.pi-amt__total b {
+  color: #303133;
+  font-weight: 600;
+}
+
 .pi-grid__row {
   display: flex;
   gap: 8px;
@@ -312,6 +342,10 @@
   font-size: 13px;
   line-height: 1.7;
   color: #303133;
+}
+
+.pi-file-ph + .pi-file-ph {
+  margin-top: 12px;
 }
 
 .pi-file-ph {
