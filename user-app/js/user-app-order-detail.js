@@ -151,8 +151,25 @@
   }
 
   function applyInvoiceType() {
+    var row = document.getElementById('orderInvoiceRow');
+    var detailRow = document.getElementById('orderInvoiceDetailRow');
     var invoiceTypeEl = document.getElementById('orderInvoiceType');
-    if (invoiceTypeEl) invoiceTypeEl.textContent = getInvoiceTypeLabel();
+    if (!row || !invoiceTypeEl) return;
+    row.hidden = true;
+    if (detailRow) detailRow.hidden = true;
+    var no = getParams().get('orderNo') || '';
+    var PI = window.LfPurchaseInvoice;
+    var app = isRestockHostPage() && PI && typeof PI.get === 'function' ? PI.get(no) : null;
+    if (app && (app.reserved || app.submitted)) {
+      invoiceTypeEl.textContent = (app.profile || {}).title || '未完善开票抬头';
+      row.hidden = false;
+      return;
+    }
+    var order = getStoredDemoOrder();
+    var invoice = order && order.invoice;
+    if (!invoice) return;
+    invoiceTypeEl.textContent = invoice.type === 'electronic' ? invoice.title || '未完善开票抬头' : '不开发票';
+    row.hidden = false;
   }
 
   function getClosedReason() {

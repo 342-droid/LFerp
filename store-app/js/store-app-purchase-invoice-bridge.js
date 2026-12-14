@@ -24,12 +24,19 @@
     return file;
   }
 
+  function requestLabel(app) {
+    var order = window.UaOrdersStore && window.UaOrdersStore.getByNo(app.subOrderNo);
+    var status = order ? order.status : app.orderStatus;
+    return ['pending_accept', 'shipping', 'receipt', 'receiving'].indexOf(status) >= 0
+      ? '查看开票进度' : '查看发票';
+  }
+
   function buttonFor(app) {
     if (!app) return '';
     var sub = encodeURIComponent(app.subOrderNo);
     if (app.reserved && !app.submitted) {
       return '<a class="ua-order-btn ua-order-btn--outline" data-pi-act="go" href="' +
-        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">查看开票进度</a>';
+        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">' + requestLabel(app) + '</a>';
     }
     if (PI.canApply(app)) {
       return '<a class="ua-order-btn ua-order-btn--primary" data-pi-act="go" href="' +
@@ -52,7 +59,7 @@
     var sub = encodeURIComponent(app.subOrderNo);
     if (app.reserved && !app.submitted) {
       return '<a class="ua-od-footer__btn ua-od-footer__btn--primary" data-pi-act="go" href="' +
-        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">查看开票进度</a>';
+        pageHref('invoice-detail.html?sub=' + sub + '&from=order') + '">' + requestLabel(app) + '</a>';
     }
     if (PI.canApply(app)) {
       return '<a class="ua-od-footer__btn ua-od-footer__btn--primary" data-pi-act="go" href="' +
@@ -72,7 +79,6 @@
 
   function decorateList() {
     var current = PI.currentStoreId();
-    var list = document.querySelector('.ua-orders-list');
     document.querySelectorAll('.ua-order-card[data-order-no]').forEach(function (card) {
       var no = card.getAttribute('data-order-no') || '';
       var app = PI.get(no);
@@ -89,13 +95,8 @@
       if (!actions) return;
       actions.insertAdjacentHTML('beforeend', html);
     });
-    if (!list) return;
-    var ordered = [];
-    PI.apps(current).forEach(function (app) {
-      var card = list.querySelector('.ua-order-card[data-order-no="' + app.subOrderNo + '"]');
-      if (card) ordered.push(card);
-    });
-    for (var i = ordered.length - 1; i >= 0; i--) list.insertBefore(ordered[i], list.firstChild);
+    // Invoice actions decorate the shared order list without changing its date order.
+    if (typeof window.__uaOrdersRefilter === 'function') window.__uaOrdersRefilter();
   }
 
   function decorateDetail() {
@@ -156,6 +157,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('pageshow', decorate);
+  document.addEventListener('ua-orders-rendered', decorate);
   window.addEventListener('storage', function (e) {
     if (!e || e.key === PI.KEY) decorate();
   });

@@ -306,9 +306,8 @@
   function applySeed(filter) {
     filter = filter || readFilter();
     var storeSide = isStoreApp();
-    var rows = (storeSide ? storeRows() : userRows()).filter(function (row) {
-      return rowMatches(row, filter);
-    });
+    // Filters control visibility only. Keep every status available to the top tabs.
+    var rows = storeSide ? storeRows() : userRows();
     removeMatrixOrders();
     var asKept = readAftersaleList().filter(function (rec) {
       return !rec || String(rec.id || '').indexOf(AS_PREFIX) !== 0;
@@ -342,8 +341,29 @@
 
   function ensureSeed() {
     var existing = listMatrixOrders();
-    if (existing.length) return existing;
+    if (existing.length) {
+      var storeSide = isStoreApp();
+      var rows = storeSide ? storeRows() : userRows();
+      var records = readAftersaleList();
+      rows.forEach(function (row) {
+        var orderNo = (storeSide ? ORDER_PREFIX_STORE : ORDER_PREFIX_USER) + row.id;
+        if (existing.some(function (order) { return order.orderNo === orderNo; })) return;
+        var order = global.UaOrdersStore.upsert(buildOrder(row, storeSide));
+        var record = buildAftersale(row, order);
+        if (record && !records.some(function (item) { return item.id === record.id; })) records.unshift(record);
+      });
+      writeAftersaleList(records);
+      return listMatrixOrders();
+    }
     return applySeed(readFilter());
+  }
+
+  function setOrderFilter(tab) {
+    var filter = readFilter();
+    filter.order = tab === 'review' ? 'receipt' : tab;
+    writeFilter(filter);
+    var select = document.getElementById('uaOrderAsDemoOrder');
+    if (select) select.value = filter.order;
   }
 
   function orderOptions() {
@@ -438,10 +458,18 @@
   function hideStaticCardsIfFiltered() {
     var filter = readFilter();
     if (filter.order === 'all' && filter.aftersale === 'all') return;
-    document.querySelectorAll('.ua-order-card:not([data-matrix-demo="1"])').forEach(function (card) {
+    document.querySelectorAll('.ua-order-card[data-status]').forEach(function (card) {
       if (filter.aftersale !== 'all' && filter.aftersale !== 'none') {
-        card.hidden = true;
-        return;
+        if (card.getAttribute('data-as-filter') !== filter.aftersale) {
+          card.hidden = true;
+          return;
+        }
+      } else if (filter.aftersale === 'none') {
+        var aftersale = card.getAttribute('data-as-filter') || 'none';
+        if (aftersale !== 'none') {
+          card.hidden = true;
+          return;
+        }
       }
       if (filter.order === 'all') return;
       var st = card.getAttribute('data-status') || '';
@@ -479,6 +507,7 @@
     ensureSeed: ensureSeed,
     applySeed: applySeed,
     getFilter: readFilter,
+    setOrderFilter: setOrderFilter,
     hideStaticCardsIfFiltered: hideStaticCardsIfFiltered,
     AS_LABEL: AS_LABEL
   };

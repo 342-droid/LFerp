@@ -298,13 +298,13 @@
     }
 
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.ua-orders-tab'));
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.ua-order-card[data-status]'));
     var emptyEl = document.getElementById('ordersEmpty');
     var endEl = document.querySelector('.ua-orders-end');
-    if (!tabs.length || !cards.length) return;
+    if (!tabs.length) return;
 
     function applyTab(tab, pushState) {
       setActiveTab(tab, tabs);
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.ua-order-card[data-status]'));
       filterOrders(tab, cards, emptyEl, endEl);
       if (window.UaOrderMatrixDemo && window.UaOrderMatrixDemo.hideStaticCardsIfFiltered) {
         window.UaOrderMatrixDemo.hideStaticCardsIfFiltered();
@@ -328,11 +328,30 @@
     window.__uaOrdersRefilter = function () {
       applyTab(getActiveTab(), false);
     };
+    function refreshOrders() {
+      injectDemoOrders();
+      applyRestockOrdersMode();
+      if (!isFromRestock()) applyOrderCardTitles();
+      bindDemoOrderLinks();
+      applyTab(getActiveTab(), false);
+      document.dispatchEvent(new Event('ua-orders-rendered'));
+    }
+    window.addEventListener('pageshow', refreshOrders);
+    window.addEventListener('focus', refreshOrders);
+    window.addEventListener('storage', refreshOrders);
 
     tabs.forEach(function (tabEl) {
       tabEl.addEventListener('click', function (e) {
         e.preventDefault();
+        if (window.UaOrderMatrixDemo && window.UaOrderMatrixDemo.setOrderFilter) {
+          window.UaOrderMatrixDemo.setOrderFilter(tabEl.getAttribute('data-tab'));
+        }
+        injectDemoOrders();
+        applyRestockOrdersMode();
+        if (!isFromRestock()) applyOrderCardTitles();
+        bindDemoOrderLinks();
         applyTab(tabEl.getAttribute('data-tab'), true);
+        document.dispatchEvent(new Event('ua-orders-rendered'));
       });
     });
 
@@ -381,7 +400,13 @@
       return isFromRestock() ? restock : !restock;
     });
     var wrap = document.querySelector('.ua-orders-list') || document.querySelector('#ordersList');
-    if (!wrap || !list.length) return;
+    if (!wrap) return;
+    // Replace the rendered snapshot so returning from details cannot duplicate or retain stale cards.
+    wrap.querySelectorAll('[data-demo-order="1"]').forEach(function (card) { card.remove(); });
+    list.sort(function (a, b) {
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    });
+    if (!list.length) return;
     var html = list
       .map(function (order) {
         var fresh = window.UaOrdersStore.getByNo(order.orderNo) || order;

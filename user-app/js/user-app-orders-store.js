@@ -223,6 +223,11 @@
       upstairsFee: Number(order.upstairsFee) || 0,
       upstairs: order.upstairs || null,
       store: order.store || null,
+      invoice: order.invoice && typeof order.invoice === 'object' ? {
+        type: order.invoice.type === 'electronic' ? 'electronic' : 'none',
+        title: String(order.invoice.title || ''),
+        email: String(order.invoice.email || '')
+      } : null,
       matrixDemo: !!order.matrixDemo,
       asType: order.asType || '',
       asStage: order.asStage || '',

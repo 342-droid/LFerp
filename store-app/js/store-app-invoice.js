@@ -241,7 +241,7 @@
       shell.innerHTML = '<div class="ua-scroll pi-scroll">' + statusBar() + nav('开票详情', backHref()) +
         '<section class="pi-hero"><div class="pi-hero__status">开票需求已记录</div><div class="pi-hero__amt"><span>¥</span>' + esc(PI.formatMoney(waitingAmount.total)) + '</div></section>' +
         '<section class="pi-section"><h2 class="pi-section__title">开票进度</h2>' +
-        '<p class="pi-tip">下单时已选择开票。待该子订单完成且整体售后期结束后，系统自动提交开票申请，无需再次操作。</p>' +
+        '<p class="pi-tip">下单时已选择开票。待该订单完成且整体售后期结束后，系统自动提交开票申请，无需再次操作。</p>' +
         '<div class="pi-kv"><span>订单号</span><b>' + esc(app.subOrderNo) + '</b></div>' +
         '<div class="pi-kv"><span>供应商</span><b>' + esc(app.supplierName) + '</b></div>' +
         '<div class="pi-kv"><span>选择时间</span><b>' + esc(app.reservedAt || '') + '</b></div></section>' +

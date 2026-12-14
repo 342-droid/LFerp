@@ -105,6 +105,34 @@
       operator: OPERATOR,
       currentStoreId: CURRENT_STORE,
       apps: [
+        /* 下单已选择开票：待接单、待发货、待收货均有固定示例。 */
+        Object.assign({}, HZ, {
+          subOrderNo: 'JH2026121204792', parentOrderNo: 'PO2026121204792',
+          supplierName: '冷丰优选', orderStatus: 'pending_accept',
+          orderedAt: '2026-12-12 14:18:24', paidAt: '2026-12-12 14:18:24',
+          completedAt: '', block: 'period',
+          reserved: true, reservedAt: '2026-12-12 14:18:24', profile: clone(PROFILE_HZ),
+          goodsPaid: 47.92, goodsRefund: 0, freightPaid: 0, freightRefund: 0,
+          items: [item('可口可乐', '罐装', 1, 47.92, 'restock/product-cola.svg')]
+        }),
+        Object.assign({}, HZ, {
+          subOrderNo: 'JH2026121204793', parentOrderNo: 'PO2026121204793',
+          supplierName: '冷丰优选', orderStatus: 'shipping',
+          orderedAt: '2026-12-12 14:20:24', paidAt: '2026-12-12 14:20:24',
+          completedAt: '', block: 'period',
+          reserved: true, reservedAt: '2026-12-12 14:20:24', profile: clone(PROFILE_HZ),
+          goodsPaid: 95.84, goodsRefund: 0, freightPaid: 0, freightRefund: 0,
+          items: [item('可口可乐', '罐装', 2, 47.92, 'restock/product-cola.svg')]
+        }),
+        Object.assign({}, HZ, {
+          subOrderNo: '7057245568105', parentOrderNo: 'PO7057245568105',
+          supplierName: 'W002 嘉兴仓', orderStatus: 'receipt',
+          orderedAt: '2026-12-12 14:34:05', paidAt: '2026-12-12 14:34:05',
+          completedAt: '', block: 'period',
+          reserved: true, reservedAt: '2026-12-12 14:34:05', profile: clone(PROFILE_HZ),
+          goodsPaid: 66.30, goodsRefund: 0, freightPaid: 0, freightRefund: 0,
+          items: [item('新鲜蔬菜组合', '组合装', 3, 22.10, 'order-product-2.svg')]
+        }),
         /* 1 已完成，售后期未结束 */
         Object.assign({}, HZ, {
           subOrderNo: 'JH20261208011',
@@ -392,6 +420,20 @@
             row.lines = buildLines(row);
             save(data);
           });
+          var changed = false;
+          data.apps.forEach(function (app) {
+            if (app.subOrderNo === 'JH2026121204792' && app.reserved && !app.submitted && app.orderStatus === 'completed') {
+              app.orderStatus = 'pending_accept';
+              app.completedAt = '';
+              changed = true;
+            }
+          });
+          seed().apps.forEach(function (example) {
+            if (data.apps.some(function (app) { return app.subOrderNo === example.subOrderNo; })) return;
+            data.apps.push(example);
+            changed = true;
+          });
+          if (changed) save(data);
           return data;
         }
       }
@@ -874,7 +916,7 @@
     var payable = round2((app.goodsPaid || 0) + (app.freightPaid || 0));
     return {
       orderNo: app.subOrderNo,
-      status: 'completed',
+      status: app.orderStatus || 'completed',
       createdAt: app.orderedAt || app.completedAt,
       paidAt: app.paidAt || app.completedAt,
       completedAt: app.completedAt,
@@ -890,6 +932,9 @@
       supplierName: app.supplierName,
       storeId: app.storeId,
       invoiceDemo: true,
+      invoice: app.profile && (app.reserved || app.submitted) ? {
+        type: 'electronic', title: app.profile.title, email: app.email || ''
+      } : { type: 'none', title: '', email: '' },
       splitGroupId: app.parentOrderNo || '',
       items: (app.items || []).map(function (row) {
         return {
@@ -917,10 +962,21 @@
     }
     var have = {};
     (global.UaOrdersStore.list() || []).forEach(function (order) {
-      if (order && order.orderNo) have[order.orderNo] = 1;
+      if (order && order.orderNo) have[order.orderNo] = order;
     });
     load().apps.slice().reverse().forEach(function (app) {
-      if (have[app.subOrderNo]) return;
+      var existing = have[app.subOrderNo];
+      if (existing) {
+        // Correct only the previously generated fixture, preserving subsequent order operations.
+        if (app.subOrderNo === 'JH2026121204792' && existing.invoiceDemo &&
+            existing.status === 'completed' && existing.completedAt === '2026-12-12 16:18:24') {
+          global.UaOrdersStore.upsert(Object.assign({}, existing, {
+            status: 'pending_accept', completedAt: '',
+            invoice: { type: 'electronic', title: app.profile.title, email: app.email || '' }
+          }));
+        }
+        return;
+      }
       if (onList && app.storeId !== CURRENT_STORE) return;
       if (!onList && app.storeId !== CURRENT_STORE && app.subOrderNo !== queryNo) return;
       global.UaOrdersStore.upsert(toUaOrder(app));
