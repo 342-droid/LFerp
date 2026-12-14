@@ -248,6 +248,15 @@
         businessId: 'BIZ-LF-COOP-001',
         sealId: 'SEAL-LF-001',
         sealName: '冷丰合同专用章',
+        platformSubjects: [{
+          id: 'PS001',
+          corpName: '浙江冷丰供应链科技有限公司',
+          corpIdentNo: '91330000MA2XXXXX1X',
+          corpAuthStatus: 'done',
+          businessId: 'BIZ-LF-COOP-001',
+          sealId: 'SEAL-LF-001',
+          sealName: '冷丰合同专用章'
+        }],
         connectedAt: '2026-08-20 10:12:00'
       },
       catalogVersion: CATALOG_VERSION,
@@ -614,14 +623,18 @@
       if (!raw) return seed();
       var parsed = JSON.parse(raw);
       var base = seed();
+      var parsedCfg = parsed.config || {};
       var data = {
-        config: Object.assign(base.config, parsed.config || {}),
+        config: Object.assign({}, base.config, parsedCfg),
         catalogVersion: parsed.catalogVersion || '',
         templates: parsed.templates && parsed.templates.length ? parsed.templates : base.templates,
         parties: parsed.parties && parsed.parties.length ? parsed.parties : base.parties,
         tasks: parsed.tasks && parsed.tasks.length ? parsed.tasks : base.tasks
       };
-      return stripUserRegisterScene(ensureDemoTaskStatuses(migrateStoreContracts(data)));
+      if (!Array.isArray(parsedCfg.platformSubjects) || !parsedCfg.platformSubjects.length) {
+        delete data.config.platformSubjects;
+      }
+      return stripUserRegisterScene(ensureDemoTaskStatuses(migrateStoreContracts(ensurePlatformSubjects(data))));
     } catch (e) {
       return seed();
     }
@@ -1315,9 +1328,189 @@
     if (r) r.addEventListener('click', onReset);
   }
 
-  /* ---------- 接入配置 ---------- */
-  function initConfig() {
-    var cfg = state.config;
+  /* ---------- 接入配置 · 平台签署主体（可多家，字段与原来相同） ---------- */
+  function copyPlatformSubject(row) {
+    row = row || {};
+    var seal = SEALS.filter(function (item) { return item.id === row.sealId; })[0];
+    return {
+      id: row.id || '',
+      corpName: row.corpName || '',
+      corpIdentNo: row.corpIdentNo || '',
+      corpAuthStatus: row.corpAuthStatus || 'none',
+      businessId: row.businessId || '',
+      sealId: seal ? seal.id : (row.sealId || SEALS[0].id),
+      sealName: seal ? seal.name : (row.sealName || (SEALS[0] && SEALS[0].name) || '')
+    };
+  }
+
+  function legacyPlatformSubject(cfg) {
+    cfg = cfg || {};
+    return copyPlatformSubject({
+      id: 'PS001',
+      corpName: cfg.corpName,
+      corpIdentNo: cfg.corpIdentNo,
+      corpAuthStatus: cfg.corpAuthStatus,
+      businessId: cfg.businessId,
+      sealId: cfg.sealId,
+      sealName: cfg.sealName
+    });
+  }
+
+  function mirrorFirstPlatformSubject(list, cfg) {
+    cfg = cfg || (state && state.config);
+    var first = list && list[0];
+    if (!first || !cfg) return;
+    cfg.corpName = first.corpName || '';
+    cfg.corpIdentNo = first.corpIdentNo || '';
+    cfg.corpAuthStatus = first.corpAuthStatus || 'none';
+    cfg.businessId = first.businessId || '';
+    cfg.sealId = first.sealId || '';
+    cfg.sealName = first.sealName || '';
+  }
+
+  function ensurePlatformSubjects(data) {
+    if (!data || !data.config) return data;
+    var cfg = data.config;
+    if (Array.isArray(cfg.platformSubjects) && cfg.platformSubjects.length) {
+      cfg.platformSubjects = cfg.platformSubjects.map(function (item, index) {
+        var copy = copyPlatformSubject(item);
+        if (!copy.id) copy.id = 'PS' + String(index + 1).padStart(3, '0');
+        return copy;
+      });
+      mirrorFirstPlatformSubject(cfg.platformSubjects, cfg);
+      return data;
+    }
+    cfg.platformSubjects = [legacyPlatformSubject(cfg)];
+    return data;
+  }
+
+  function platformSubjects() {
+    var cfg = (state && state.config) || {};
+    if (Array.isArray(cfg.platformSubjects) && cfg.platformSubjects.length) {
+      return cfg.platformSubjects.map(copyPlatformSubject);
+    }
+    return [legacyPlatformSubject(cfg)];
+  }
+
+  function findPlatformSubject(id) {
+    if (!id) return null;
+    var found = null;
+    platformSubjects().forEach(function (item) {
+      if (!found && item.id === id) found = item;
+    });
+    return found;
+  }
+
+  function isPlatformPartyA(actor) {
+    return !!(actor && actor.actorId === '甲方' && actor.role === '平台方');
+  }
+
+  function platformCorpName(actor) {
+    var found = actor && findPlatformSubject(actor.platformSubjectId);
+    if (found && found.corpName) return found.corpName;
+    if (actor && actor.platformCorpName) return actor.platformCorpName;
+    var list = platformSubjects();
+    return (state.config && state.config.corpName) || (list[0] && list[0].corpName) || '平台方';
+  }
+
+  function nextPlatformSubjectId(list) {
+    var n = 0;
+    (list || []).forEach(function (item) {
+      var matched = String(item && item.id || '').match(/^PS(\d+)$/);
+      if (matched) n = Math.max(n, Number(matched[1]));
+    });
+    return 'PS' + String(n + 1).padStart(3, '0');
+  }
+
+  function sealChoices(selectedId, selectedName) {
+    var list = SEALS.slice();
+    if (selectedId && !list.some(function (item) { return item.id === selectedId; })) {
+      list.push({ id: selectedId, name: selectedName || selectedId });
+    }
+    return list;
+  }
+
+  function readPlatformDraft() {
+    var cards = document.querySelectorAll('#ctPlatformSubjects [data-ps-card]');
+    if (!cards.length) return platformSubjects();
+    return Array.prototype.map.call(cards, function (card) {
+      var sealId = (card.querySelector('[data-ps-seal]') || {}).value || '';
+      var choices = sealChoices(sealId, '');
+      var seal = choices.filter(function (item) { return item.id === sealId; })[0] || choices[0] || SEALS[0];
+      return copyPlatformSubject({
+        id: card.getAttribute('data-ps-id'),
+        corpName: (card.querySelector('[data-ps-name]') || {}).value,
+        corpIdentNo: (card.querySelector('[data-ps-ident]') || {}).value,
+        corpAuthStatus: card.getAttribute('data-ps-auth') || 'none',
+        businessId: (card.querySelector('[data-ps-biz]') || {}).value,
+        sealId: seal && seal.id,
+        sealName: seal && seal.name
+      });
+    });
+  }
+
+  function platformSubjectCardHtml(item, index, total) {
+    var options = sealChoices(item.sealId, item.sealName).map(function (seal) {
+      return '<option value="' + esc(seal.id) + '"' + (seal.id === item.sealId ? ' selected' : '') + '>' + esc(seal.name + '（' + seal.id + '）') + '</option>';
+    }).join('');
+    var remove = total > 1 ? '<button type="button" class="ct-link" data-ps-remove>删除</button>' : '';
+    return '<div class="ct-ps-card" data-ps-card data-ps-id="' + esc(item.id) + '" data-ps-auth="' + esc(item.corpAuthStatus || 'none') + '">' +
+      '<div class="ct-ps-card__head"><span>签署主体 ' + (index + 1) + '</span>' + remove + '</div>' +
+      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>企业名称</div>' +
+        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-name value="' + esc(item.corpName) + '" placeholder="冷丰在法大大授权的企业名称"></div></div>' +
+      '<div class="pts-rule-field"><div class="pts-rule-field__label">统一社会信用代码</div>' +
+        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-ident maxlength="32" value="' + esc(item.corpIdentNo) + '"></div></div>' +
+      '<div class="pts-rule-field"><div class="pts-rule-field__label">授权状态</div>' +
+        '<div class="pts-rule-field__control"><div style="line-height:36px;" data-ps-auth-tag>' + tagHtml(AUTH_STATUS, item.corpAuthStatus) + '</div>' +
+        '<div style="margin-top:8px;"><button type="button" class="erp-btn" data-ps-auth-btn>发起企业授权</button></div></div></div>' +
+      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>自动签场景码</div>' +
+        '<div class="pts-rule-field__control"><input class="erp-input" data-ps-biz maxlength="32" value="' + esc(item.businessId) + '" placeholder="法大大已审核的 businessId"></div></div>' +
+      '<div class="pts-rule-field"><div class="pts-rule-field__label"><span class="erp-req">*</span>默认印章</div>' +
+        '<div class="pts-rule-field__control"><select class="erp-select" data-ps-seal>' + options + '</select></div></div>' +
+      '</div>';
+  }
+
+  function renderPlatformSubjects(list) {
+    var box = document.getElementById('ctPlatformSubjects');
+    if (!box) return;
+    list = (list && list.length) ? list : platformSubjects();
+    box.innerHTML = '<div class="ct-ps-list">' + list.map(function (item, index) {
+      return platformSubjectCardHtml(item, index, list.length);
+    }).join('') + '</div>';
+  }
+
+  function persistPlatformDraft(list) {
+    list = (list || []).map(function (item, index) {
+      var copy = copyPlatformSubject(item);
+      copy.corpName = String(copy.corpName || '').trim();
+      copy.corpIdentNo = String(copy.corpIdentNo || '').trim();
+      copy.businessId = String(copy.businessId || '').trim();
+      if (!copy.id) copy.id = 'PS' + String(index + 1).padStart(3, '0');
+      return copy;
+    });
+    state.config.platformSubjects = list;
+    mirrorFirstPlatformSubject(list);
+    saveStore(state);
+    return list;
+  }
+
+  function validatePlatformDraft(list) {
+    var seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var nth = i + 1;
+      if (!String(item.corpName || '').trim()) return '请填写签署主体 ' + nth + ' 的企业名称';
+      if (!String(item.businessId || '').trim()) return '请填写签署主体 ' + nth + ' 的自动签场景码';
+      if (!item.sealId) return '请选择签署主体 ' + nth + ' 的默认印章';
+      var name = String(item.corpName).trim();
+      if (seen[name]) return '企业名称不能重复';
+      seen[name] = true;
+    }
+    return '';
+  }
+
+  function paintConfig() {
+    var cfg = state.config || {};
     var setVal = function (id, v) {
       var el = document.getElementById(id);
       if (el) el.value = v == null ? '' : v;
@@ -1328,71 +1521,94 @@
     setVal('ctOpenCorpId', cfg.openCorpId);
     setVal('ctServerUrl', cfg.serverUrl);
     setVal('ctCallbackUrl', cfg.callbackUrl);
-    setVal('ctCorpName', cfg.corpName);
-    setVal('ctCorpIdentNo', cfg.corpIdentNo);
-    setVal('ctBusinessId', cfg.businessId);
-    fillSelect(document.getElementById('ctSealName'), SEALS.map(function (seal) {
-      return { value: seal.id, label: seal.name + '（' + seal.id + '）' };
-    }), cfg.sealId || SEALS[0].id);
-    var authEl = document.getElementById('ctCorpAuth');
-    if (authEl) authEl.innerHTML = tagHtml(AUTH_STATUS, cfg.corpAuthStatus);
+    renderPlatformSubjects(platformSubjects());
     var conn = document.getElementById('ctConnected');
     if (conn) {
       conn.innerHTML = cfg.connectedAt
         ? '<span class="ct-status-dot is-ok">已连通 · 最近一次 ' + esc(cfg.connectedAt) + '</span>'
         : '<span class="ct-status-dot is-off">未连通</span>';
     }
+  }
+
+  /* ---------- 接入配置 ---------- */
+  function initConfig() {
+    paintConfig();
+    var box = document.getElementById('ctPlatformSubjects');
+    if (box && !box.getAttribute('data-bound')) {
+      box.setAttribute('data-bound', '1');
+      box.addEventListener('click', function (event) {
+        var authBtn = event.target.closest('[data-ps-auth-btn]');
+        if (authBtn) {
+          var authCard = authBtn.closest('[data-ps-card]');
+          if (authCard) authCard.setAttribute('data-ps-auth', 'done');
+          persistPlatformDraft(readPlatformDraft());
+          paintConfig();
+          toast('已打开企业授权页并完成授权（演示 getCorpAuthUrl）', 'success');
+          return;
+        }
+        var removeBtn = event.target.closest('[data-ps-remove]');
+        if (!removeBtn) return;
+        var list = readPlatformDraft();
+        if (list.length < 2) {
+          toast('至少保留一家平台签署主体', 'error');
+          return;
+        }
+        var card = removeBtn.closest('[data-ps-card]');
+        var id = card && card.getAttribute('data-ps-id');
+        renderPlatformSubjects(list.filter(function (item) { return item.id !== id; }));
+      });
+    }
+    var addBtn = document.getElementById('ctAddPlatformSubject');
+    if (addBtn && !addBtn.getAttribute('data-bound')) {
+      addBtn.setAttribute('data-bound', '1');
+      addBtn.addEventListener('click', function () {
+        var list = readPlatformDraft();
+        list.push(copyPlatformSubject({
+          id: nextPlatformSubjectId(list),
+          corpAuthStatus: 'none',
+          sealId: SEALS[0].id,
+          sealName: SEALS[0].name
+        }));
+        renderPlatformSubjects(list);
+      });
+    }
     var ping = document.getElementById('ctPingBtn');
-    if (ping) {
+    if (ping && !ping.getAttribute('data-bound')) {
+      ping.setAttribute('data-bound', '1');
       ping.addEventListener('click', function () {
         state.config.connectedAt = nowText();
         saveStore(state);
+        paintConfig();
         toast('已获取服务访问凭证（演示 getAccessToken）', 'success');
-        initConfig();
-      });
-    }
-    var authBtn = document.getElementById('ctAuthBtn');
-    if (authBtn) {
-      authBtn.addEventListener('click', function () {
-        state.config.corpAuthStatus = 'done';
-        saveStore(state);
-        toast('已打开企业授权页并完成授权（演示 getCorpAuthUrl）', 'success');
-        initConfig();
       });
     }
     var saveBtn = document.getElementById('ctSaveBtn');
-    if (saveBtn) {
+    if (saveBtn && !saveBtn.getAttribute('data-bound')) {
+      saveBtn.setAttribute('data-bound', '1');
       saveBtn.addEventListener('click', function () {
         var appId = (document.getElementById('ctAppId') || {}).value || '';
         var callback = (document.getElementById('ctCallbackUrl') || {}).value || '';
-        var corpName = (document.getElementById('ctCorpName') || {}).value || '';
         if (!String(appId).trim()) return toast('请填写 AppId', 'error');
         if (!String(callback).trim()) return toast('请填写事件回调地址', 'error');
-        if (!String(corpName).trim()) return toast('请填写平台企业名称', 'error');
+        var draft = readPlatformDraft();
+        var invalid = validatePlatformDraft(draft);
+        if (invalid) return toast(invalid, 'error');
         state.config.env = document.getElementById('ctEnv').value;
         state.config.appId = String(appId).trim();
         state.config.appSecret = document.getElementById('ctAppSecret').value;
         state.config.openCorpId = document.getElementById('ctOpenCorpId').value;
         state.config.serverUrl = document.getElementById('ctServerUrl').value;
         state.config.callbackUrl = String(callback).trim();
-        var businessId = String((document.getElementById('ctBusinessId') || {}).value || '').trim();
-        var sealId = (document.getElementById('ctSealName') || {}).value || '';
-        var seal = SEALS.filter(function (item) { return item.id === sealId; })[0];
-        if (!businessId) return toast('请填写自动签场景码', 'error');
-        if (!seal) return toast('请选择法大大印章', 'error');
-        state.config.corpName = String(corpName).trim();
-        state.config.corpIdentNo = document.getElementById('ctCorpIdentNo').value;
-        state.config.businessId = businessId;
-        state.config.sealId = seal.id;
-        state.config.sealName = seal.name;
-        saveStore(state);
+        persistPlatformDraft(draft);
+        paintConfig();
         toast('接入配置已保存', 'success');
       });
     }
     var cancelBtn = document.getElementById('ctCancelBtn');
-    if (cancelBtn) {
+    if (cancelBtn && !cancelBtn.getAttribute('data-bound')) {
+      cancelBtn.setAttribute('data-bound', '1');
       cancelBtn.addEventListener('click', function () {
-        initConfig();
+        paintConfig();
         toast('已还原未保存修改', 'success');
       });
     }
@@ -1501,7 +1717,12 @@
     }
     tb.innerHTML = rows.map(function (t) {
       var actors = (t.actors || []).map(function (a) {
-        return a.role + '·' + (a.signMode === 'auto' ? '自动签' : '手动签');
+        var role = a.role || '';
+        if (isPlatformPartyA(a)) {
+          var corp = platformCorpName(a);
+          if (corp) role = '平台方（' + corp + '）';
+        }
+        return role + '·' + (a.signMode === 'auto' ? '自动签' : '手动签');
       }).join('；');
       var st = t.status === 'on'
         ? '<span class="ct-tag ct-tag--ok">启用</span>'
@@ -1587,11 +1808,24 @@
     if (value != null) el.value = value;
   }
 
-  function actorRowHtml(actor) {
+  function actorRowHtml(actor, selectedSubjectId) {
     actor = actor || { actorId: '', role: '', actorType: 'corp', signMode: 'manual', keyword: '' };
+    var roleCell = esc(actor.role || '—');
+    if (isPlatformPartyA(actor)) {
+      var subjects = platformSubjects().filter(function (item) { return item.corpName; });
+      var chosen = selectedSubjectId;
+      if (!chosen || !subjects.some(function (item) { return item.id === chosen; })) {
+        chosen = subjects[0] ? subjects[0].id : '';
+      }
+      var options = subjects.map(function (item) {
+        return '<option value="' + esc(item.id) + '"' + (item.id === chosen ? ' selected' : '') + '>' + esc(item.corpName) + '</option>';
+      }).join('');
+      if (!options) options = '<option value="">请先在接入配置新增平台签署主体</option>';
+      roleCell = '<div class="ct-platform-role"><span>平台方</span><select class="erp-select" data-platform-subject aria-label="平台签署主体">' + options + '</select></div>';
+    }
     return '<tr>' +
       '<td>' + esc(actor.actorId || '—') + '</td>' +
-      '<td>' + esc(actor.role || '—') + '</td>' +
+      '<td>' + roleCell + '</td>' +
       '<td>' + (actor.actorType === 'person' ? '个人' : '企业') + '</td>' +
       '<td>' + (actor.signMode === 'auto' ? '自动签' : '手动签') + '</td>' +
       '<td>' + esc(actor.keyword || '—') + '</td>' +
@@ -1772,11 +2006,31 @@
     }
   }
 
+  function savedPlatformSubjectIds(remoteId) {
+    var id = qs('id');
+    var tpl = id ? findTpl(id) : null;
+    if (!tpl || (remoteId && tpl.remoteId !== remoteId)) return [];
+    return (tpl.actors || []).filter(isPlatformPartyA).map(function (actor) {
+      return actor.platformSubjectId || '';
+    });
+  }
+
   function paintRemote(remoteId) {
     var remote = remoteOfId(remoteId);
     var actors = remote ? remote.actors : [];
     var actorBody = document.getElementById('ctActorBody');
-    if (actorBody) actorBody.innerHTML = actors.map(actorRowHtml).join('');
+    if (actorBody) {
+      var savedIds = savedPlatformSubjectIds(remote && remote.id);
+      var cursor = 0;
+      actorBody.innerHTML = actors.map(function (actor) {
+        var selected = '';
+        if (isPlatformPartyA(actor)) {
+          selected = savedIds[cursor] || '';
+          cursor += 1;
+        }
+        return actorRowHtml(actor, selected);
+      }).join('');
+    }
     renderControlTree(remote);
     renderRemoteDocs(remote);
     var order = document.getElementById('ctSignOrder');
@@ -2032,6 +2286,24 @@
       if ((remote.actors || []).some(function (actor) { return !actor.actorId; })) {
         return toast('参与方标识与法大大模板不一致，无法保存', 'error');
       }
+      var platformSelects = Array.prototype.slice.call(document.querySelectorAll('#ctActorBody [data-platform-subject]'));
+      var platformCursor = 0;
+      var missingPlatform = false;
+      var actors = (remote.actors || []).map(function (actor) {
+        var copy = Object.assign({}, actor);
+        if (!isPlatformPartyA(copy)) return copy;
+        var sel = platformSelects[platformCursor];
+        platformCursor += 1;
+        var subject = findPlatformSubject(sel && sel.value);
+        if (!subject || !subject.corpName) {
+          missingPlatform = true;
+          return copy;
+        }
+        copy.platformSubjectId = subject.id;
+        copy.platformCorpName = subject.corpName;
+        return copy;
+      });
+      if (missingPlatform) return toast('请选择平台签署主体', 'error');
       var payload = {
         name: name,
         scene: scene,
@@ -2043,7 +2315,7 @@
         autoStartConfirm: remote.launch === 'confirm' ? !!(document.getElementById('ctAutoStartConfirm') || {}).checked : false,
         kind: remote.launch === 'supplement' ? 'supplement' : '',
         signInOrder: !!remote.signInOrder,
-        actors: remote.actors.map(function (actor) { return Object.assign({}, actor); }),
+        actors: actors,
         docs: remote.docs.map(function (doc) { return Object.assign({}, doc); }),
         fill: remote.fill.slice(),
         storePartnerTypes: storePartnerTypes,
@@ -2201,6 +2473,10 @@
       }
       if (actor.actorId === '冷丰供应链' || actor.role === '冷丰供应链') {
         push('冷丰供应链');
+        return;
+      }
+      if (isPlatformPartyA(actor)) {
+        push(platformCorpName(actor));
         return;
       }
       if (actor.signMode === 'auto' || actor.actorId === '甲方' || actor.role === '平台方') {
@@ -3245,7 +3521,7 @@
       else if (shown === 'cancelled' || shown === 'terminated' || shown === 'voided' || shown === 'voiding' || shown === 'overdue') st = tagHtml(TASK_STATUS, shown);
       else st = '<span class="ct-tag ct-tag--info">待签署</span>';
       var named = task.actorParties && task.actorParties[actor.actorId];
-      var who = named || (isPlatform ? state.config.corpName : (party ? party.name : actor.role));
+      var who = named || (isPlatformPartyA(actor) ? platformCorpName(actor) : (isPlatform ? state.config.corpName : (party ? party.name : actor.role)));
       var mode = actor.signMode === 'auto' ? '自动签' : '手动签';
       var canCopy = shown === 'sign_progress' || shown === 'sign_completed';
       var linkCell = canCopy
@@ -3287,6 +3563,7 @@
     }).map(function (actor) {
       var namedWho = task.actorParties && task.actorParties[actor.actorId];
       if (namedWho) return namedWho;
+      if (isPlatformPartyA(actor)) return platformCorpName(actor);
       if (actor.actorId === '甲方' || actor.role === '平台方') return '平台方';
       return actor.role || '平台方';
     }).join('、');
