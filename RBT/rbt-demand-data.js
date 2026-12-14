@@ -178,6 +178,37 @@
         ];
     }
 
+    var TAIL_DEMOS = {
+        negative: {
+            packageAmount: '40000.00', goodsAmount: '44800.00', serviceFee: '3584.00', amount: '48384.00', roundingAdjustment: '-0.60',
+            skus: [
+                { code: 'SKU20004', name: '开业拉新物料', standardPrice: '30.00', salePrice: '36.29', qty: 300, originalAmount: '10887.00', roundingAdjustment: '0.00', amount: '10887.00' },
+                { code: 'SKU20005', name: '门头招牌及店内品宣', standardPrice: '18000.00', salePrice: '21772.80', qty: 1, originalAmount: '21772.80', roundingAdjustment: '0.00', amount: '21772.80' },
+                { code: 'SKU20006', name: '门店监控套装', standardPrice: '13000.00', salePrice: '15724.80', qty: 1, originalAmount: '15724.80', roundingAdjustment: '-0.60', amount: '15724.20' }
+            ]
+        },
+        positive: {
+            packageAmount: '30000.06', goodsAmount: '33600.07', serviceFee: '2688.01', amount: '36288.08', roundingAdjustment: '0.01',
+            skus: [
+                { code: 'SKU20007', name: 'POS及会员管理系统', standardPrice: '12000.01', salePrice: '14515.21', qty: 1, originalAmount: '14515.21', roundingAdjustment: '0.00', amount: '14515.21' },
+                { code: 'SKU20008', name: '抖音本地生活投放', standardPrice: '10000.02', salePrice: '12096.02', qty: 1, originalAmount: '12096.02', roundingAdjustment: '0.00', amount: '12096.02' },
+                { code: 'SKU20009', name: '开业督导服务', standardPrice: '8000.03', salePrice: '9676.84', qty: 1, originalAmount: '9676.84', roundingAdjustment: '0.01', amount: '9676.85' }
+            ]
+        }
+    };
+
+    function applyTailDemo(item, type) {
+        var demo = TAIL_DEMOS[type];
+        if (!item || !demo) return false;
+        item.packageAmount = demo.packageAmount;
+        item.goodsAmount = demo.goodsAmount;
+        item.serviceFee = demo.serviceFee;
+        item.amount = demo.amount;
+        item.roundingAdjustment = demo.roundingAdjustment;
+        item.skus = demo.skus.map(function (sku) { return Object.assign({}, sku); });
+        return true;
+    }
+
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
@@ -300,7 +331,9 @@
             rowSeed(Object.assign({
                 code: 'XQ00016', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
                 pkg: image, plan: imagePlan, status: '门店付款中',
-                skus: linesOf(imageLines), amount: '48384.00',
+                skus: linesOf(TAIL_DEMOS.negative.skus), packageAmount: TAIL_DEMOS.negative.packageAmount,
+                goodsAmount: TAIL_DEMOS.negative.goodsAmount, serviceFee: TAIL_DEMOS.negative.serviceFee,
+                amount: TAIL_DEMOS.negative.amount, roundingAdjustment: TAIL_DEMOS.negative.roundingAdjustment,
                 creator: '夏利', createdAt: '2026-11-06 11:22:09', updater: '王丽', updatedAt: '2026-11-12 17:20:08',
                 acceptedAt: '2026-11-06 13:05:44',
                 paidAt: '2026-11-07 09:22:05',
@@ -324,7 +357,9 @@
             rowSeed({
                 code: 'XQ00017', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
                 pkg: ops, plan: opsPlan, status: '待接单',
-                skus: linesOf(opsLines), amount: '36288.00',
+                skus: linesOf(TAIL_DEMOS.positive.skus), packageAmount: TAIL_DEMOS.positive.packageAmount,
+                goodsAmount: TAIL_DEMOS.positive.goodsAmount, serviceFee: TAIL_DEMOS.positive.serviceFee,
+                amount: TAIL_DEMOS.positive.amount, roundingAdjustment: TAIL_DEMOS.positive.roundingAdjustment,
                 creator: '周海', createdAt: '2026-11-12 08:46:15', updater: '周海', updatedAt: '2026-11-12 08:46:15'
             }),
             /* 已结束：结清的形象包，供贸易商收款「已结束」查看。不占用额度。 */
@@ -381,6 +416,10 @@
             updater: spec.updater,
             updatedAt: spec.updatedAt
         };
+        if (spec.packageAmount != null) row.packageAmount = spec.packageAmount;
+        if (spec.goodsAmount != null) row.goodsAmount = spec.goodsAmount;
+        if (spec.serviceFee != null) row.serviceFee = spec.serviceFee;
+        if (spec.roundingAdjustment != null) row.roundingAdjustment = spec.roundingAdjustment;
         if (spec.traderName) row.traderName = spec.traderName;
         if (spec.traderPhone) row.traderPhone = spec.traderPhone;
         if (spec.providerName) row.providerName = spec.providerName;
@@ -431,6 +470,24 @@
 
     /* 商品金额 = 售价×数量；总金额沿用 amount；服务费 = 总金额 − 商品金额。 */
     function ensureAmountParts(item) {
+        var hasQuotedAmounts = item && item.packageAmount != null && item.roundingAdjustment != null &&
+            Array.isArray(item.skus) && item.skus.every(function (sku) {
+                return sku && sku.amount != null && sku.roundingAdjustment != null;
+            });
+        if (hasQuotedAmounts) {
+            var quotedGoods = fromCents(centsOf(item.goodsAmount));
+            var quotedTotal = fromCents(centsOf(item.amount));
+            var quotedFee = fromCents(centsOf(item.serviceFee));
+            var quotedPackage = fromCents(centsOf(item.packageAmount));
+            var quotedTail = fromCents(centsOf(item.roundingAdjustment));
+            var quotedChanged = false;
+            if (item.goodsAmount !== quotedGoods) { item.goodsAmount = quotedGoods; quotedChanged = true; }
+            if (item.amount !== quotedTotal) { item.amount = quotedTotal; quotedChanged = true; }
+            if (item.serviceFee !== quotedFee) { item.serviceFee = quotedFee; quotedChanged = true; }
+            if (item.packageAmount !== quotedPackage) { item.packageAmount = quotedPackage; quotedChanged = true; }
+            if (item.roundingAdjustment !== quotedTail) { item.roundingAdjustment = quotedTail; quotedChanged = true; }
+            return quotedChanged;
+        }
         var goods = 0;
         (item.skus || []).forEach(function (sku) {
             var qty = Number(sku && sku.qty);
@@ -1038,6 +1095,13 @@
                 item.status = '待确认签约';
                 changed = true;
             }
+            /* 给现有会话补正、负尾差示例，需求详情可直接查看两种展示。 */
+            if (item.code === 'XQ00016' && String(item.roundingAdjustment || '') !== '-0.60') {
+                if (applyTailDemo(item, 'negative')) changed = true;
+            }
+            if (item.code === 'XQ00017' && String(item.roundingAdjustment || '') !== '0.01') {
+                if (applyTailDemo(item, 'positive')) changed = true;
+            }
             /* 早期演示把 XQ00012 的商品金额写成了总金额，按肉类 1.80 系数补回。 */
             if (item.code === 'XQ00012' && String(item.amount) === '1257.60') {
                 item.amount = '2263.68';
@@ -1140,8 +1204,9 @@
         return Number(num.toFixed(2));
     }
 
-    /* 占用按商品金额。已记下占用额的单，释放时用当时的金额。 */
+    /* 新发布需求按商品包金额占用；旧单没有商品包金额时回落到商品金额。 */
     function occupyAmount(demand) {
+        if (demand && demand.packageAmount != null && demand.packageAmount !== '') return moneyNumber(demand.packageAmount);
         return moneyNumber(demand && demand.goodsAmount);
     }
 
@@ -2060,6 +2125,7 @@
     ];
 
     function lineSaleCents(sku) {
+        if (sku && sku.amount != null && String(sku.amount).trim() !== '') return centsOf(sku.amount);
         var qty = Number(sku && sku.qty);
         if (!isFinite(qty) || qty < 0) qty = 0;
         return centsOf(sku && sku.salePrice) * qty;
