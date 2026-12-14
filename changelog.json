@@ -1,10 +1,156 @@
 {
-  "latestSha": "b26616f960c2b684ae20aabac01a9e6bf9fafa0f",
-  "total": 856,
+  "latestSha": "889916b0310ad51c2381340efcd35e8d1fe67561",
+  "total": 857,
   "days": [
     {
       "date": "2026-12-15",
       "items": [
+        {
+          "sha": "889916b",
+          "type": "feat",
+          "text": "对账单确认改到财务，门店和财务按同一批项目对账",
+          "author": "sisi",
+          "time": "03:26",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_feedback.html",
+              "module": "冷丰售后",
+              "title": "意见反馈"
+            },
+            {
+              "file": "MDM/mdm_aftersale_guarantee.html",
+              "module": "冷丰售后",
+              "title": "售后保障期管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_aftersale_refund.html",
+              "module": "冷丰售后",
+              "title": "退款单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_report.html",
+              "module": "冷丰售后",
+              "title": "举报管理"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "MDM/mdm_settle_purchase_invoice.html",
+              "module": "冷丰结算",
+              "title": "代采开票管理"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "从售后改到财务，与结算中心、代采开票管理并列；异议按收入或扣款处理，手动补款在当前页调账，金额不能大于本次扣款，佣金还不能超过100；门店确认前可变更处理方式，留下原操作和变更操作，也可只跟进；对账单正文下不再展示异议与处理结果，项目列右对齐"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "点对账单号或异议，在当前页弹出对账单，只能查看"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "待确认项目为直播佣金、商城佣金、POS收入、佣金回退、门店承担、RBF还款；充值、退款、保证金、进货支付、异议补款不进单；还款单不能异议；不再写金额口径说明"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "已确认账单与财务同一批项目；已冻结的RBF还款不进确认金额；能看到原操作和变更操作；不再写金额口径说明"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "策略管理到结算后回退收进结算中心，可展开收起"
+            },
+            {
+              "file": null,
+              "text": "售后侧栏不再放对账单确认"
+            }
+          ]
+        },
         {
           "sha": "b26616f",
           "type": "feat",
@@ -14,8 +160,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -194,8 +340,8 @@
               "text": "余额账户调减时，已冻结金额不能调出"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "冲减只扣这笔收入自己冻住的可提现，不够就整笔不成"
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "对账异议: 冲减只扣这笔收入自己冻住的可提现，不够就整笔不成"
             },
             {
               "file": "user-app/h5/store-reconcile.html",
@@ -1690,8 +1836,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket.html",
@@ -2364,8 +2510,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -2490,8 +2636,16 @@
           ],
           "notes": [
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "去掉已驳回；对账确认的筛选和表格改成与售后单同一套；补款、退回、补差和冲减写入账变"
+              "file": null,
+              "text": "对账异议: 去掉已驳回"
+            },
+            {
+              "file": null,
+              "text": "对账确认的筛选和表格改成与售后单同一套"
+            },
+            {
+              "file": null,
+              "text": "补款、退回、补差和冲减写入账变"
             },
             {
               "file": "user-app/h5/store-reconcile.html",
@@ -2541,8 +2695,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -2596,8 +2750,16 @@
               "text": "确认单旁新增异议单页签，可筛选待平台处理、待确认、已关闭；历史对账单按日历查询，超过一个月的日期置灰；各状态补了样例"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "打开对账单可直接处理异议；处理方式增加其他，只留图文说明、不动线上资金；状态改为待处理、待门店确认、已关闭、已驳回"
+              "file": null,
+              "text": "对账异议: 打开对账单可直接处理异议"
+            },
+            {
+              "file": null,
+              "text": "处理方式增加其他，只留图文说明、不动线上资金"
+            },
+            {
+              "file": null,
+              "text": "状态改为待处理、待门店确认、已关闭、已驳回"
             },
             {
               "file": "MDM/mdm_archive_store.html",
@@ -2712,6 +2874,11 @@
           "author": "u ｌ",
           "time": "17:11",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
@@ -2831,6 +2998,11 @@
           "author": "u ｌ",
           "time": "17:07",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
@@ -2993,8 +3165,13 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
             },
             {
               "file": "user-app/h5/store-bind-card.html",
@@ -3032,8 +3209,8 @@
               "text": "对账单说明与提现页对齐，异议信息改为浅色卡片"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "对账单说明与门店端对齐，异议明细和异议金额改为浅色卡片"
+              "file": null,
+              "text": "对账异议: 对账单说明与门店端对齐，异议明细和异议金额改为浅色卡片"
             }
           ]
         },
@@ -3056,8 +3233,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -3086,8 +3263,8 @@
             },
             {
               "file": "MDM/mdm_audit_store_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "RBT/rbt_h5_store.html",
@@ -3199,8 +3376,8 @@
               "text": "可提现下方显示冻结金额，含未确认账单和收入异议"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "处理方式改为补款、退回、补差或沟通，门店确认关闭后才解冻"
+              "file": null,
+              "text": "对账异议: 处理方式改为补款、退回、补差或沟通，门店确认关闭后才解冻"
             },
             {
               "file": "MDM/mdm_aftersale_ticket.html",
@@ -3250,8 +3427,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -3398,10 +3575,6 @@
             {
               "file": "user-app/h5/store-reconcile.html",
               "text": "对账单和明细与提现页同一份，待结款和已结款都可核对"
-            },
-            {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "提现对账异议: 已确认对账单可查看对账单和明细，金额列改为确认金额"
             },
             {
               "file": "user-app/h5/store-withdraw.html",
@@ -5488,8 +5661,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -5563,8 +5736,8 @@
             },
             {
               "file": "MDM/mdm_audit_store_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -5677,14 +5850,6 @@
               "text": "已生成结算单、打款前的金额标为待结款"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "提现对账异议: 挪到售后独立菜单"
-            },
-            {
-              "file": "MDM/mdm_audit_store_reconcile.html",
-              "text": "提现对账异议: 挪到售后独立菜单"
-            },
-            {
               "file": "user-app/h5/store-withdraw.html",
               "text": "提现对账异议: 挪到售后独立菜单"
             },
@@ -5765,8 +5930,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_provider.html",
@@ -5800,8 +5965,8 @@
             },
             {
               "file": "MDM/mdm_audit_store_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_audit_store_registration.html",
@@ -5905,14 +6070,6 @@
             {
               "file": "user-app/h5/store-reconcile.html",
               "text": "已确认的对账单和异议处理结果可在丰银宝查看"
-            },
-            {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "text": "提现对账异议: 审核中心可查看并审核门店提交的对账异议"
-            },
-            {
-              "file": "MDM/mdm_audit_store_reconcile.html",
-              "text": "提现对账异议: 审核中心可查看并审核门店提交的对账异议"
             },
             {
               "file": "user-app/h5/store-withdraw.html",
@@ -6527,8 +6684,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_store.html",
@@ -7282,8 +7439,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -8066,8 +8223,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket.html",
@@ -9636,8 +9793,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -10468,8 +10625,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -11842,8 +11999,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -14026,8 +14183,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -16730,6 +16887,11 @@
           "author": "sisi",
           "time": "00:59",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_archive_carrier.html",
               "module": "冷丰WMS",
@@ -22179,8 +22341,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -22707,8 +22869,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -23337,8 +23499,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -33008,8 +33170,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -33363,8 +33525,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -36779,11 +36941,6 @@
               "title": "售后保障期管理"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
-            },
-            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -39000,11 +39157,6 @@
               "title": "售后保障期管理"
             },
             {
-              "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
-            },
-            {
               "file": "MDM/mdm_aftersale_refund.html",
               "module": "冷丰售后",
               "title": "退款单"
@@ -39369,8 +39521,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -39438,8 +39590,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -39495,6 +39647,11 @@
           "author": "sisi",
           "time": "16:33",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_archive_carrier.html",
               "module": "冷丰WMS",
@@ -40268,6 +40425,11 @@
           "time": "18:29",
           "pages": [
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
@@ -40419,6 +40581,11 @@
           "author": "sisi",
           "time": "00:14",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
@@ -40908,8 +41075,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -40963,8 +41130,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -42158,6 +42325,11 @@
           "author": "sisi",
           "time": "18:14",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
@@ -44175,6 +44347,11 @@
           "time": "19:38",
           "pages": [
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -44734,6 +44911,11 @@
           "time": "14:26",
           "pages": [
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
               "title": "结算中心"
@@ -44886,6 +45068,11 @@
           "author": "Di Wu",
           "time": "13:06",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_settle_index.html",
               "module": "冷丰结算",
@@ -46782,8 +46969,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -48442,8 +48629,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -48695,8 +48882,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -48864,8 +49051,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket_detail.html",
@@ -49078,8 +49265,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket.html",
@@ -50353,8 +50540,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -54213,8 +54400,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -56739,8 +56926,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -56994,6 +57181,11 @@
           "author": "sisi",
           "time": "11:28",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
@@ -59928,6 +60120,11 @@
           "time": "17:25",
           "pages": [
             {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
               "file": "MDM/mdm_settle_account_config.html",
               "module": "冷丰结算",
               "title": "账户配置"
@@ -61368,8 +61565,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -61647,8 +61844,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -61696,8 +61893,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket_detail.html",
@@ -62098,8 +62295,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket_detail.html",
@@ -63137,8 +63334,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -63282,8 +63479,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_ticket_detail.html",
@@ -63730,8 +63927,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_store.html",
@@ -63848,8 +64045,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -64587,8 +64784,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_store.html",
@@ -65121,8 +65318,8 @@
           "pages": [
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_archive_carrier.html",
@@ -65382,8 +65579,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -65582,8 +65779,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -67152,8 +67349,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -67461,8 +67658,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -67624,8 +67821,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -68755,8 +68952,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -70243,8 +70440,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -70623,8 +70820,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -72491,8 +72688,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -72546,8 +72743,8 @@
             },
             {
               "file": "MDM/mdm_aftersale_reconcile.html",
-              "module": "冷丰售后",
-              "title": "对账异议"
+              "module": "冷丰结算",
+              "title": "对账单确认"
             },
             {
               "file": "MDM/mdm_aftersale_refund.html",
@@ -72735,6 +72932,11 @@
           "author": "sisi",
           "time": "18:30",
           "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
             {
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
