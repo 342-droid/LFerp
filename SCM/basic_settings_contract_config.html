@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/lf-contract.css">
+    <link rel="stylesheet" href="../css/lf-contract.css?v=20261214-platform-inline">
 </head>
 <body data-ct-page="config">
     <div id="sidebar-container"></div>
@@ -97,36 +97,9 @@
             <section class="pts-rule-card">
                 <div class="pts-rule-card__title">平台签署主体</div>
                 <div class="pts-rule-card__body">
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>企业名称</div>
-                        <div class="pts-rule-field__control"><input class="erp-input" id="ctCorpName" placeholder="冷丰在法大大授权的企业名称"></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">统一社会信用代码</div>
-                        <div class="pts-rule-field__control"><input class="erp-input" id="ctCorpIdentNo" maxlength="32"></div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label">授权状态</div>
-                        <div class="pts-rule-field__control">
-                            <div id="ctCorpAuth" style="line-height:36px;"></div>
-                            <div style="margin-top:8px;">
-                                <button type="button" class="erp-btn" id="ctAuthBtn">发起企业授权</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>自动签场景码</div>
-                        <div class="pts-rule-field__control">
-                            <input class="erp-input" id="ctBusinessId" maxlength="32" placeholder="法大大已审核的 businessId">
-                            <div class="ct-field-tip">平台自动签要传场景码。只填印章名称不能自动盖章。</div>
-                        </div>
-                    </div>
-                    <div class="pts-rule-field">
-                        <div class="pts-rule-field__label"><span class="erp-req">*</span>默认印章</div>
-                        <div class="pts-rule-field__control">
-                            <select class="erp-select" id="ctSealName"></select>
-                            <div class="ct-field-tip">从法大大企业印章中选择。创建任务时平台参与方使用该印章做自动签。</div>
-                        </div>
+                    <div id="ctPlatformSubjects"></div>
+                    <div class="ct-ps-add">
+                        <button type="button" class="erp-btn" id="ctAddPlatformSubject">+ 新增签署主体</button>
                     </div>
                 </div>
             </section>
@@ -164,6 +137,6 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/basic-settings-contract.js?v=20261210-drop-agreements"></script>
+    <script src="../js/basic-settings-contract.js?v=20261214-platform-subjects"></script>
 </body>
 </html>

@@ -1039,3 +1039,44 @@ body[data-ct-page="task"] .table td.ct-party-col {
   flex-wrap: wrap;
   gap: 4px 8px;
 }
+
+.ct-ps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-ps-card {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: #fafafa;
+  padding: 12px 16px 4px;
+}
+
+.ct-ps-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+.ct-ps-add {
+  margin-top: 4px;
+}
+
+.ct-platform-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ct-actor-table .ct-platform-role .erp-select {
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  height: 32px;
+  flex: 0 0 auto;
+}
