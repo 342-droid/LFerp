@@ -1,7 +1,32 @@
 {
-  "latestSha": "91d3c9be3e1c2aa8d303102b32c76c5848cbde82",
-  "total": 865,
+  "latestSha": "cdedb5f2d69d087573e2f5706e463ab3dbad4bae",
+  "total": 866,
   "days": [
+    {
+      "date": "2026-12-16",
+      "items": [
+        {
+          "sha": "cdedb5f",
+          "type": "feat",
+          "text": "支付路由收成一张产品表，指定应用时能看到改用哪条",
+          "author": "sisi",
+          "time": "00:40",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "module": "冷丰WMS",
+              "title": "支付路由配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "text": "通道、商户号和支付产品合成一张表，平台只能停用启用和指定应用；指定应用弹层先展示产品信息，勾选应用时能看到当前用的产品和改用本产品后的结果"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-15",
       "items": [
