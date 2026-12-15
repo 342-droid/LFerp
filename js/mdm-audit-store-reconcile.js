@@ -623,7 +623,7 @@
   }
 
   function subjectRank(key, kind) {
-    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', 'RBF还款'];
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', '采购付款'];
     var index = order.indexOf(key);
     if (index >= 0) return index;
     if (kind === 'commission' || kind === 'pos') return 20;

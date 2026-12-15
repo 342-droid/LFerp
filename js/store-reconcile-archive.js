@@ -137,7 +137,7 @@
   }
 
   var MODERN_SUBJECTS = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
-  var CONFIRM_ORDER = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', 'RBF还款'];
+  var CONFIRM_ORDER = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', '采购付款'];
   /** 用户自己发起，或只在账户之间划拨，不进对账单。和提现对账同一份。 */
   var SKIP_CONFIRM_SUBJECTS = {
     '充值': true,
@@ -214,7 +214,7 @@
     var disputeDeduct = 0;
     (lines || []).forEach(function (line) {
       if (!line || !needsConfirmSubject(line.subject)) return;
-      var key = line.subject || (line.kind === 'pos' ? 'POS收入' : (line.kind === 'commission' ? '直播佣金' : (line.kind === 'rbf' ? 'RBF还款' : '佣金回退')));
+      var key = line.subject || (line.kind === 'pos' ? 'POS收入' : (line.kind === 'commission' ? '直播佣金' : (line.kind === 'rbf' ? '采购付款' : '佣金回退')));
       var tag = line.kind === 'rbf' ? (line.rbfStatus || line.settleTag || '已冻结') : settleTagOf(line);
       var id = key + '|' + tag;
       if (!map[id]) {
@@ -323,7 +323,7 @@
 
   /**
    * 已确认对账单与提现对账同一套内容。
-   * 含待结款佣金、需要确认的账户出入金和 RBF 还款。
+   * 含待结款佣金、需要确认的账户出入金和采购付款。
    * 充值、退款、保证金入账、保证金补缴、进货支付、异议补款不进对账单。
    */
   function fillSnapshot(bill, salt) {
@@ -397,11 +397,11 @@
       {
         id: bill.id + '-RBF-F',
         kind: 'rbf',
-        subject: 'RBF还款',
+        subject: '采购付款',
         rbfStatus: '已冻结',
         settleTag: '已冻结',
         skipNet: true,
-        title: 'RBF还款',
+        title: '采购付款',
         amount: 200,
         orderNo: 'RBF-F-' + salt,
         billNo: 'RBF-F-' + salt,
@@ -411,10 +411,10 @@
       {
         id: bill.id + '-RBF-P',
         kind: 'rbf',
-        subject: 'RBF还款',
+        subject: '采购付款',
         rbfStatus: '已扣款',
         settleTag: '已扣款',
-        title: 'RBF还款',
+        title: '采购付款',
         amount: 120,
         orderNo: 'RBF-P-' + salt,
         billNo: 'RBF-P-' + salt,
@@ -422,6 +422,45 @@
         time: at(24)
       }
     ];
+  }
+
+  /* 对账单科目曾用名「RBF还款」。旧账本里的名字改成采购付款，避免和补上的采购付款各占一行。 */
+  function renameProcureSubject(parsed) {
+    var changed = false;
+    function hit(value) {
+      return value === 'RBF还款';
+    }
+    (parsed.bills || []).forEach(function (bill) {
+      (bill.lines || []).forEach(function (row) {
+        if (!row) return;
+        if (hit(row.subject)) {
+          row.subject = '采购付款';
+          changed = true;
+        }
+        if (hit(row.title)) {
+          row.title = '采购付款';
+          changed = true;
+        }
+      });
+      (bill.subjects || []).forEach(function (row) {
+        if (row && hit(row.key)) {
+          row.key = '采购付款';
+          changed = true;
+        }
+      });
+    });
+    (parsed.cases || []).forEach(function (item) {
+      if (!item) return;
+      if (hit(item.subject)) {
+        item.subject = '采购付款';
+        changed = true;
+      }
+      if (hit(item.title)) {
+        item.title = '采购付款';
+        changed = true;
+      }
+    });
+    return changed;
   }
 
   function ensureConfirmSubjects(bill) {
@@ -808,6 +847,7 @@
         localStorage.setItem(KEY, JSON.stringify(parsed));
       }
       var changed = false;
+      if (renameProcureSubject(parsed)) changed = true;
       parsed.bills.forEach(function (bill) {
         if (isModernBill(bill)) return;
         var salt = 1;
@@ -1623,6 +1663,7 @@
     statementOf: statementOf,
     syncDisputeFreeze: syncDisputeFreeze,
     settleTagOf: settleTagOf,
+    statementStatus: statementStatus,
     needsConfirmSubject: needsConfirmSubject,
     addConfirmedBill: addConfirmedBill,
     reviewCase: reviewCase,
