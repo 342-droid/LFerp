@@ -984,7 +984,7 @@
             shown(toolIcon(receive, orange), '收货') +
             shown(toolIcon(purchase, red), '进货') +
             shown(toolIcon(wallet, orange), '门店钱包') +
-            shown(toolIcon(biz, orange), '经营中心') +
+            shown(toolIcon(biz, orange), '结算账单') +
             shown(toolIcon(stock, blue), '库存查询') +
             shown(toolIcon(aftersale, blue), '售后') +
             shown(toolIcon(onboard, blue), '商户进件') +

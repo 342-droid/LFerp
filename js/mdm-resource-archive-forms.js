@@ -1420,13 +1420,14 @@
         nameWrap.appendChild(nc);
         body.appendChild(formRow('门店名称', true, nameWrap));
         refs.shortNameInp = txt('', '');
-        refs.shortNameInp.readOnly = true;
-        refs.shortNameInp.style.background = '#f5f5f5';
+        refs.shortNameInp.addEventListener('input', function () {
+            refs.shortNameLocked = true;
+        });
         var shortWrap = document.createElement('div');
         shortWrap.appendChild(refs.shortNameInp);
         var shortTip = document.createElement('div');
         shortTip.style.cssText = 'margin-top:6px;font-size:12px;color:#999;line-height:1.5;';
-        shortTip.textContent = '取门店名称，不可改；仓储站点维护储位后回写为「储位编码-储位名称」。';
+        shortTip.textContent = '默认取门店名称；仓储站点维护储位后回写为「储位编码-储位名称」，可继续编辑。';
         shortWrap.appendChild(shortTip);
         body.appendChild(formRow('门店简称', false, shortWrap));
         refs.bindBdSel = sel([{ value: '', label: '请选择绑定BD' }], '');
@@ -1591,11 +1592,11 @@
             refs.nameInp.value = cellPlainText(c[2]);
             var storeCode = cellPlainText(c[0]);
             var mapped = window.MdmStoreSiteSlot && window.MdmStoreSiteSlot.getByStore(storeCode);
-            refs.shortNameLocked = !!(mapped && mapped.fromSite);
-            refs.shortNameInp.value =
-                mapped && mapped.fromSite
-                    ? window.MdmStoreSiteSlot.composeShortName(mapped.slotCode, mapped.slotName)
-                    : refs.nameInp.value;
+            var shortName = mapped
+                ? window.MdmStoreSiteSlot.getShortName(storeCode, refs.nameInp.value)
+                : tr.getAttribute('data-short-name') || refs.nameInp.value;
+            refs.shortNameLocked = !!(mapped && mapped.fromSite) || shortName !== refs.nameInp.value;
+            refs.shortNameInp.value = shortName;
             var bindBdName = cellPlainText(c[5]);
             if (bindBdName === '—') bindBdName = '';
             hydrateBdSelectFromPeoplePage(refs.bindBdSel, bindBdName);
@@ -2848,7 +2849,7 @@
                     source: 'PC 创建门店',
                     subjectName: selectedLabel(refs.subjectSel),
                     storeName: name,
-                    shortName: name,
+                    shortName: refs.shortNameInp ? String(refs.shortNameInp.value || '').trim() || name : name,
                     bd: selectedLabel(refs.bindBdSel),
                     contact: refs.contactInp ? String(refs.contactInp.value || '').trim() : '',
                     phone: refs.phoneInp ? String(refs.phoneInp.value || '').trim() : '',
@@ -3053,18 +3054,19 @@
                 }
                 var nextName =
                     refs.nameInp ? String(refs.nameInp.value || '').trim() : storeName;
-                var nextShort = nextName;
+                var nextShort = refs.shortNameInp
+                    ? String(refs.shortNameInp.value || '').trim() || nextName
+                    : nextName;
                 if (window.MdmStoreSiteSlot) {
                     var mapped = window.MdmStoreSiteSlot.getByStore(nextCode || storeId);
-                    if (mapped && mapped.fromSite) {
-                        nextShort = window.MdmStoreSiteSlot.composeShortName(mapped.slotCode, mapped.slotName);
-                    } else {
+                    if (!(mapped && mapped.fromSite)) {
                         window.MdmStoreSiteSlot.syncFromStore({
                             storeCode: nextCode || storeId,
                             storeName: nextName || storeName,
                             source: 'store'
                         });
                     }
+                    window.MdmStoreSiteSlot.saveShortName(nextCode || storeId, nextName || storeName, nextShort);
                 }
                 tr.setAttribute('data-short-name', nextShort || nextName || storeName);
                 var bindings = readJsonStore('mdm_store_warehouse_bindings_v1');

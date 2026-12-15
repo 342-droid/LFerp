@@ -551,8 +551,8 @@
     }
 
     var TRADER_ACCOUNTS = {
-        '杭州鲜达贸易有限公司': { accountName: '杭州鲜达贸易有限公司', accountNo: '6230610210001001007' },
-        '上海冷链融资租赁有限公司': { accountName: '上海冷链融资租赁有限公司', accountNo: '6217920210001002008' }
+        '杭州鲜达贸易有限公司': { accountName: '杭州鲜达贸易有限公司', bankName: '杭州银行', accountNo: '6230610210001001007' },
+        '上海冷链融资租赁有限公司': { accountName: '上海冷链融资租赁有限公司', bankName: '浦发银行', accountNo: '6217920210001002008' }
     };
 
     /* 跟进中：待结款 = 应收 − 已结款。还没有已结款时按 0 减。没有应收时不计算。 */
@@ -1449,6 +1449,7 @@
             billLine('已结款', fund.settled ? yuan(fund.settled) : '未产生') +
             billLine('待结款', fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) +
             billLine('收款账户名称', payee.accountName || '—') +
+            billLine('开户银行', payee.bankName || '—') +
             billLine('收款账户', payee.accountNo || '—');
         if (fundTab === 'overview') fundTab = 'share';
         var shares = fund.shares.slice().reverse();
@@ -1549,7 +1550,8 @@
             var row = TRADER_ACCOUNTS[name] || {};
             var current = name === mine ? '<em class="rbt-recharge-tip__mine">当前</em>' : '';
             return '<div class="rbt-recharge-tip__item"><strong>' + esc(row.accountName || name) + current + '</strong>' +
-                '<span>账号 ' + esc(row.accountNo || '—') + '</span></div>';
+                '<span>账号 ' + esc(row.accountNo || '—') + '</span>' +
+                '<span>开户银行 ' + esc(row.bankName || '—') + '</span></div>';
         }).join('');
         var mask = document.createElement('div');
         mask.className = 'rbt-h5-pay-mask';

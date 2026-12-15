@@ -1783,6 +1783,13 @@
     return null;
   }
 
+  function withStoreFields(fields) {
+    var selected = fields.slice();
+    var codeIndex = selected.findIndex(function (field) { return field.key === 'storeCode'; });
+    selected.splice.apply(selected, [codeIndex + 1, 0].concat(window.MdmStoreExport.fields));
+    return selected;
+  }
+
   function getOrderExportSpec(kind) {
     var page = getOrderPageCheckSpec();
     if (!page) return null;
@@ -1791,7 +1798,7 @@
       return {
         kind: 'clearing',
         title: '导出订单清分明细',
-        fields: CLEARING_EXPORT_FIELDS,
+        fields: withStoreFields(CLEARING_EXPORT_FIELDS),
         storageKey: isRetail ? RETAIL_CLEARING_EXPORT_FIELDS_KEY : PROXY_CLEARING_EXPORT_FIELDS_KEY,
         filePrefix: (isRetail ? '零售订单清分明细_' : '代采订单清分明细_'),
         taskTitle: '订单清分明细导出',
@@ -1804,7 +1811,7 @@
     return {
       kind: 'order',
       title: '导出订单',
-      fields: isRetail ? RETAIL_EXPORT_FIELDS : PROXY_EXPORT_FIELDS,
+      fields: withStoreFields(isRetail ? RETAIL_EXPORT_FIELDS : PROXY_EXPORT_FIELDS),
       storageKey: isRetail ? RETAIL_EXPORT_FIELDS_KEY : PROXY_EXPORT_FIELDS_KEY,
       filePrefix: isRetail ? '零售订单_' : '代采订单_',
       taskTitle: '订单列表导出',
@@ -1875,6 +1882,9 @@
       var raw = localStorage.getItem(spec.storageKey);
       var list = raw ? JSON.parse(raw) : null;
       if (!Array.isArray(list) || !list.length) return defaults;
+      if (!localStorage.getItem(spec.storageKey + ':storeFields')) {
+        list = list.concat(window.MdmStoreExport.fields.map(function (field) { return field.key; }));
+      }
       var selected = spec.fields
         .map(function (f) {
           return f.key;
@@ -1902,6 +1912,7 @@
   function writeOrderExportFields(spec, keys) {
     try {
       localStorage.setItem(spec.storageKey, JSON.stringify(keys || []));
+      localStorage.setItem(spec.storageKey + ':storeFields', '1');
       if (spec.kind !== 'clearing') {
         localStorage.setItem(spec.storageKey + ':payNo', '1');
       }
@@ -2246,7 +2257,18 @@
     };
   }
 
-  function collectOrderGoodsExportLines(row) {
+  function orderStoreExportFields(row, detail, store, storeId, storeCode, lookupStore) {
+    return lookupStore({
+      storeId: row.getAttribute('data-store-id') || storeId,
+      storeCode: storeCode,
+      storeName: row.getAttribute('data-store') || store || (detail.delivery && detail.delivery.store),
+      storeShortName: row.getAttribute('data-store-short-name'),
+      businessLine: row.getAttribute('data-biz-line'),
+      brand: row.getAttribute('data-brand-name')
+    });
+  }
+
+  function collectOrderGoodsExportLines(row, lookupStore) {
     var cells = getOrderExportDataCells(row);
     var col = getOrderExportColMap();
     var detail = resolveOrderDetailForExport(row) || {};
@@ -2320,8 +2342,9 @@
       finishTime: resolveOrderFinishTime(row, detail),
       bd: resolveOrderBd(detail)
     };
+    var storeFields = orderStoreExportFields(row, detail, base.store, base.storeId, base.storeCode, lookupStore);
     return goods.map(function (item, index) {
-      return Object.assign({}, base, {
+      return Object.assign({}, base, storeFields, {
         goodsName: resolveGoodsExportName(item, cellTextOf(cells, col.goods)),
         spec: resolveGoodsExportSpec(item),
         skuCode: (item && (item.sku || item.skuCode || item.spu)) || '—',
@@ -2335,61 +2358,92 @@
     });
   }
 
-  function collectOrderExportRecords(spec, orderRows) {
+  function clearingGroups(detail) {
+    if (!detail || detail.clearingEmpty) return [];
+    var clearing = detail.clearing || {};
+    if (clearing.skus && clearing.skus.length) {
+      return clearing.skus.map(function (sku) {
+        return { sku: sku, rows: sku.rows || [] };
+      });
+    }
+    if (detail.storeCommissionRate == null || detail.storeCommissionRate === '') return [];
+    return [{ rows: clearing.storeRows || detail.clearingStoreRows || [] }];
+  }
+
+  function countClearingExportRows(orderRows) {
+    return orderRows.reduce(function (count, row) {
+      return clearingGroups(resolveOrderDetailForExport(row)).reduce(function (total, group) {
+        return total + group.rows.length;
+      }, count);
+    }, 0);
+  }
+
+  function collectClearingExportLines(row, lookupStore) {
+    var detail = resolveOrderDetailForExport(row);
+    var groups = clearingGroups(detail);
+    if (!groups.some(function (group) { return group.rows.length; })) return [];
+
+    var cells = getOrderExportDataCells(row);
+    var columns = getOrderExportColMap();
+    var store = cellTextOf(cells, columns.store);
+    var storeId = cellTextOf(cells, columns.storeId);
+    var storeCode = resolveStoreCode(row, storeId);
+    var tags = detail.tags || {};
+    var payment = window.OrderLiveDetail.resolvePayments(detail).find(function (item) {
+      return item.direction === '收款' && item.status === '成功' && item.channelNo && item.channelNo !== '—';
+    });
+    var base = Object.assign({
+      orderNo: cellTextOf(cells, columns.orderNo),
+      orderStatus: cellTextOf(cells, columns.orderStatus),
+      orderScene: cellTextOf(cells, columns.scene),
+      aftersaleStatus: window.OrderLiveDetail.getOrderAftersaleStatus(row.getAttribute('data-order-id'), row),
+      orderChannel: tags.channel === 'MINI_PROGRAM' ? '小程序' : tags.channel,
+      store: store,
+      storeCode: storeCode,
+      bd: resolveOrderBd(detail),
+      channelNo: payment ? payment.channelNo : ''
+    }, orderStoreExportFields(row, detail, store, storeId, storeCode, lookupStore));
+    var goods = detail.goods || [];
+    var refunds = resolveSkuRefundCents(goods, detail.aftersales, detail);
     var records = [];
-    (orderRows || []).forEach(function (row) {
-      if (spec.kind === 'order') {
-        records = records.concat(collectOrderGoodsExportLines(row));
+    groups.forEach(function (group) {
+      var sku = group.sku;
+      var goodsIndex = sku ? goods.findIndex(function (item) {
+        return sku.skuCode ? sku.skuCode === (item.skuCode || item.sku) : sku.name === item.name;
+      }) : -1;
+      var item = goods[goodsIndex] || {};
+      var itemColumns = {};
+      if (sku) {
+        var refund = refunds[goodsIndex] || 0;
+        itemColumns = {
+          skuName: sku.name || item.name,
+          spec: resolveGoodsExportSpec(item),
+          skuCode: sku.skuCode || item.skuCode || item.sku,
+          qty: item.qty,
+          paid: sku.paid,
+          aftersaleAmount: centsToYuanText(refund),
+          netPaid: centsToYuanText(yuanToCents(sku.paid) - refund),
+          roleCommission: sku.roleCommission,
+          supplierCost: sku.supplierCost,
+          marginRate: sku.marginRate
+        };
       }
+      group.rows.forEach(function (entry) {
+        records.push(Object.assign({}, base, itemColumns, {
+          payee: entry.payee || entry.name,
+          role: entry.role || entry.party,
+          account: entry.account,
+          method: entry.method || entry.rate,
+          strategy: [entry.strategyDefault ? '默认策略' : '', entry.strategyName].filter(Boolean).join(' / '),
+          receivable: entry.receivable || entry.amount,
+          received: entry.received,
+          clearStatus: entry.clearStatus || entry.status,
+          settleStatus: entry.settleStatus,
+          bookStatus: entry.bookStatus
+        }));
+      });
     });
     return records;
-  }
-
-  function csvEscape(value) {
-    var s = String(value == null ? '' : value);
-    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
-
-  function buildOrderExportCsv(spec, fieldKeys, records) {
-    var fields = (spec.fields || []).filter(function (f) {
-      return fieldKeys.indexOf(f.key) >= 0;
-    });
-    var header = fields.map(function (f) {
-      return csvEscape(f.label);
-    }).join(',');
-    var lines = [header];
-    records.forEach(function (rec) {
-      lines.push(
-        fields
-          .map(function (f) {
-            return csvEscape(rec[f.key]);
-          })
-          .join(',')
-      );
-    });
-    return '\ufeff' + lines.join('\r\n');
-  }
-
-  /** 范围内有清分数据的行数：SKU 清分项优先，否则门店明细 */
-  function countClearingExportRows(orderRows) {
-    var count = 0;
-    (orderRows || []).forEach(function (row) {
-      var detail = resolveOrderDetailForExport(row);
-      if (!detail || detail.clearingEmpty) return;
-      var clearing = detail.clearing || {};
-      if (clearing.skus && clearing.skus.length) {
-        clearing.skus.forEach(function (sku) {
-          count += (sku.rows && sku.rows.length) ? sku.rows.length : 0;
-        });
-        return;
-      }
-      var storeRows = clearing.storeRows || [];
-      if (storeRows.length && detail.storeCommissionRate != null && detail.storeCommissionRate !== '') {
-        count += storeRows.length;
-      }
-    });
-    return count;
   }
 
   function closeOrderExportModal() {
@@ -2455,7 +2509,7 @@
     );
   }
 
-  function submitOrderListExport(spec, scope, fieldKeys, triggerEl) {
+  async function submitOrderListExport(spec, scope, fieldKeys, sourceRows, triggerEl) {
     var now = new Date();
     var stamp =
       now.getFullYear() +
@@ -2464,29 +2518,21 @@
       '-' +
       String(now.getDate()).padStart(2, '0');
     var scopeLabel = scope === 'selected' ? '勾选数据' : '所有查询数据';
-    var sourceRows = scope === 'selected' ? getCheckedOrderListRows(spec) : getVisibleOrderListRows();
-    var exportRecords = spec.kind === 'order' ? collectOrderExportRecords(spec, sourceRows) : [];
-    var count =
-      spec.kind === 'clearing'
-        ? countClearingExportRows(sourceRows)
-        : spec.kind === 'order'
-          ? exportRecords.length
-          : sourceRows.length;
-    var unit =
-      spec.kind === 'clearing'
-        ? '条清分明细'
-        : spec.kind === 'order'
-          ? '条商品明细'
-          : '条';
-    var csvContent =
-      spec.kind === 'order' ? buildOrderExportCsv(spec, fieldKeys, exportRecords) : '';
-    var fileExt = spec.kind === 'order' ? '.csv' : '.xlsx';
+    var fields = spec.fields.filter(function (field) { return fieldKeys.indexOf(field.key) >= 0; });
+    var lookupStore = fields.some(function (field) { return window.MdmStoreExport.fields.indexOf(field) >= 0; })
+      ? await window.MdmStoreExport.loadStoreLookup()
+      : function () { return {}; };
+    var collectLines = spec.kind === 'clearing' ? collectClearingExportLines : collectOrderGoodsExportLines;
+    var exportRecords = sourceRows.flatMap(function (row) { return collectLines(row, lookupStore); });
+    var count = exportRecords.length;
+    var unit = spec.kind === 'clearing' ? '条清分明细' : '条商品明细';
+    var csvContent = window.MdmStoreExport.toCsv(fields, exportRecords);
     if (window.LfFileCenterNotify && typeof window.LfFileCenterNotify.bump === 'function') {
       window.LfFileCenterNotify.bump(
         {
           title: spec.taskTitle || '订单列表导出',
           type: spec.taskType || 'order-list-export',
-          fileName: spec.filePrefix + stamp + fileExt,
+          fileName: spec.filePrefix + stamp + '.csv',
           csvContent: csvContent,
           size: csvContent ? (csvContent.length / 1024).toFixed(1) + ' KB' : undefined
         },
@@ -2593,7 +2639,7 @@
         syncOrderExportFieldAll(backdrop);
       }
     });
-    backdrop.querySelector('.js-order-export-ok').addEventListener('click', function () {
+    backdrop.querySelector('.js-order-export-ok').addEventListener('click', async function (event) {
       var scopeInput = backdrop.querySelector('input[name="orderExportScope"]:checked');
       var scope = scopeInput ? scopeInput.value : 'query';
       var fieldKeys = collectOrderExportFields(backdrop);
@@ -2614,10 +2660,17 @@
         if (typeof showToast === 'function') showToast('所选订单暂无清分明细可导出', 'warning');
         return;
       }
-      writeOrderExportFields(spec, fieldKeys);
-      closeOrderExportModal();
-      document.removeEventListener('keydown', onKeydown);
-      submitOrderListExport(spec, scope, fieldKeys, document.getElementById(spec.btnId));
+      var button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await submitOrderListExport(spec, scope, fieldKeys, pickedRows, document.getElementById(spec.btnId));
+        writeOrderExportFields(spec, fieldKeys);
+        if (backdrop.isConnected) closeOrderExportModal();
+      } catch (error) {
+        if (typeof showToast === 'function') showToast('导出失败，请重试', 'warning');
+      } finally {
+        button.disabled = false;
+      }
     });
   }
 

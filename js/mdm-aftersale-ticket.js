@@ -1029,7 +1029,131 @@
     if (typeof showToast === 'function') showToast('已取消售后单：' + id, 'success');
   }
 
+  var EXPORT_FIELDS = [
+    { key: 'id', label: '售后单号' },
+    { key: 'source', label: '售后来源' },
+    { key: 'type', label: '售后类型' },
+    { key: 'status', label: '售后状态' },
+    { key: 'orderSource', label: '订单来源' },
+    { key: 'liveSession', label: '直播场次' },
+    { key: 'fulfillment', label: '履约方式' },
+    { key: 'nickname', label: '用户昵称' },
+    { key: 'phone', label: '用户手机' },
+    { key: 'store', label: '提货门店' },
+    { key: 'storeAddress', label: '门店地址' },
+    { key: 'productName', label: '商品名称' },
+    { key: 'productSpec', label: '商品规格' },
+    { key: 'productSku', label: '商品编码' },
+    { key: 'applyAmount', label: '申请退款金额' },
+    { key: 'approveAmount', label: '审批退款金额' },
+    { key: 'refundExecStatus', label: '退款执行状态' },
+    { key: 'actualAmount', label: '实际退款金额' },
+    { key: 'couponAmount', label: '券退还金额' },
+    { key: 'pointsAmount', label: '积分退还数量' },
+    { key: 'reason', label: '售后原因' },
+    { key: 'approver', label: '审批人' },
+    { key: 'settleStatus', label: '结算状态' },
+    { key: 'occurTime', label: '售后发生时间' },
+    { key: 'approveTime', label: '审批时间' },
+    { key: 'applyTime', label: '申请时间' },
+    { key: 'updateTime', label: '更新时间' },
+    { key: 'orderNo', label: '订单号' },
+    { key: 'storeCode', label: '门店编号' }
+  ].concat(window.MdmStoreExport.fields);
+  var EXPORT_FIELDS_KEY = 'lfAftersaleExportFieldsV1';
+
+  function openExportModal() {
+    if (document.querySelector(".aftersale-export-backdrop")) return;
+    var stored = [];
+    try { stored = JSON.parse(localStorage.getItem(EXPORT_FIELDS_KEY) || '[]'); } catch (error) {}
+    if (!Array.isArray(stored) || !stored.length) stored = EXPORT_FIELDS.map(function (field) { return field.key; });
+    else if (stored.indexOf('storeCode') < 0 && !localStorage.getItem(EXPORT_FIELDS_KEY + ':storeCode')) stored.push('storeCode');
+    var modal = document.createElement('div');
+    modal.className = 'aftersale-export-backdrop';
+    modal.innerHTML =
+      '<div class="aftersale-export-dialog" role="dialog" aria-modal="true" aria-labelledby="aftersaleExportTitle">' +
+      '<header><h3 id="aftersaleExportTitle">导出售后单</h3><button type="button" data-export-close aria-label="关闭">×</button></header>' +
+      '<div class="aftersale-export-body"><div class="aftersale-export-bar"><strong>导出字段</strong>' +
+      '<label><input type="checkbox" data-export-all> 全选</label></div>' +
+      '<div class="aftersale-export-fields">' + EXPORT_FIELDS.map(function (field) {
+        return '<label><input type="checkbox" data-export-field value="' + field.key + '"' +
+          (stored.indexOf(field.key) >= 0 ? ' checked' : '') + '><span>' + field.label + '</span></label>';
+      }).join('') + '</div></div>' +
+      '<footer><button type="button" data-export-close>取消</button>' +
+      '<button type="button" data-export-submit>确定导出</button></footer></div>';
+    document.body.appendChild(modal);
+    var boxes = Array.from(modal.querySelectorAll('[data-export-field]'));
+    var all = modal.querySelector('[data-export-all]');
+    function syncAll() {
+      var checked = boxes.filter(function (box) { return box.checked; }).length;
+      all.checked = checked === boxes.length;
+      all.indeterminate = checked > 0 && checked < boxes.length;
+    }
+    function close() {
+      modal.remove();
+      document.removeEventListener('keydown', onKeydown);
+    }
+    function onKeydown(event) { if (event.key === 'Escape') close(); }
+    syncAll();
+    document.addEventListener('keydown', onKeydown);
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal || event.target.closest('[data-export-close]')) close();
+    });
+    all.addEventListener('change', function () {
+      boxes.forEach(function (box) { box.checked = all.checked; });
+      syncAll();
+    });
+    boxes.forEach(function (box) { box.addEventListener('change', syncAll); });
+    modal.querySelector('[data-export-submit]').addEventListener('click', async function (event) {
+      var fields = EXPORT_FIELDS.filter(function (field) {
+        return boxes.some(function (box) { return box.value === field.key && box.checked; });
+      });
+      if (!fields.length) {
+        if (typeof showToast === 'function') showToast('请至少选择一个导出字段', 'warning');
+        return;
+      }
+      var button = event.currentTarget;
+      button.disabled = true;
+      try {
+        var lookupStore = await window.MdmStoreExport.loadStoreLookup();
+        var records = state.filtered.map(function (row) {
+          return Object.assign({}, row, lookupStore({
+            storeName: row.store,
+            storeId: row.storeId,
+            storeCode: row.storeCode,
+            storeShortName: row.storeShortName,
+            businessLine: row.businessLine,
+            brand: row.brand
+          }));
+        });
+        var csvContent = window.MdmStoreExport.toCsv(fields, records);
+        var date = new Date();
+        var stamp = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') +
+          '-' + String(date.getDate()).padStart(2, '0');
+        if (!window.LfFileCenterNotify) throw new Error('文件中心不可用');
+        window.LfFileCenterNotify.bump({
+          title: '售后单导出',
+          type: 'aftersale-export',
+          fileName: '售后单_' + stamp + '.csv',
+          csvContent: csvContent,
+          size: (csvContent.length / 1024).toFixed(1) + ' KB'
+        }, { fromEl: $('asTicketExport'), toast: false });
+        try {
+          localStorage.setItem(EXPORT_FIELDS_KEY, JSON.stringify(fields.map(function (field) { return field.key; })));
+          localStorage.setItem(EXPORT_FIELDS_KEY + ':storeCode', '1');
+        } catch (error) {}
+        close();
+        if (typeof showToast === 'function') showToast('已提交导出 ' + records.length + ' 条售后单，请到文件中心下载', 'success');
+      } catch (error) {
+        if (typeof showToast === 'function') showToast('导出失败，请重试', 'warning');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   function init() {
+    $('asTicketExport').addEventListener('click', openExportModal);
     syncReasonFilterOptions(false);
     bindEvents();
     refresh(true);

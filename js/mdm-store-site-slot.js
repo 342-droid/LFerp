@@ -67,9 +67,19 @@
 
   function getShortName(storeCode, fallbackName) {
     var rec = getByStore(storeCode);
-    if (rec && rec.fromSite) return composeShortName(rec.slotCode, rec.slotName);
     if (rec && rec.shortName) return rec.shortName;
+    if (rec && rec.fromSite) return composeShortName(rec.slotCode, rec.slotName);
     return String(fallbackName || '').trim();
+  }
+
+  function saveShortName(storeCode, storeName, shortName) {
+    var code = String(storeCode || '').trim();
+    if (!code) return null;
+    var prev = getByStore(code) || syncFromStore({ storeCode: code, storeName: storeName });
+    return upsert(Object.assign({}, prev, {
+      storeName: String(storeName || '').trim() || prev.storeName || '',
+      shortName: String(shortName || '').trim()
+    }));
   }
 
   /* 建店 / 入驻编辑：简称跟门店名称，储位名称同步为门店名称 */
@@ -188,6 +198,7 @@
     getByStore: getByStore,
     getByHub: getByHub,
     getShortName: getShortName,
+    saveShortName: saveShortName,
     syncFromStore: syncFromStore,
     updateFromSite: updateFromSite,
     listLinked: listLinked,
