@@ -691,8 +691,29 @@
   }
 
   function tagBadge(tag) {
-    if (tag === '已结款') return '<em class="mdm-rc-st is-ok">已结款</em>';
-    return '<em class="mdm-rc-st is-due">待结款</em>';
+    var text = api && api.statementStatus ? api.statementStatus(tag) : (tag === '已结款' ? '已结款' : '待结款');
+    return '<em class="mdm-rc-st ' + (text === '已结款' ? 'is-ok' : 'is-due') + '">' + esc(text) + '</em>';
+  }
+
+  function rowMoneyCells(row) {
+    var signed = row.signed != null ? row.signed : (row.kind === 'penalty' ? -row.amount : row.amount);
+    var income = '—';
+    var deduct = '—';
+    var confirm = '—';
+    if (row.tag === '已冻结' || (row.kind === 'rbf' && !signed)) {
+      deduct = moneyDoc(row.amount);
+    } else if (signed > 0) {
+      income = moneyDoc(signed);
+      confirm = moneyDoc(signed);
+    } else if (signed < 0) {
+      deduct = moneyDoc(-signed);
+      confirm = moneyDoc(signed);
+    } else if (row.kind === 'penalty') {
+      deduct = moneyDoc(row.amount);
+    } else if (row.amount) {
+      income = moneyDoc(row.amount);
+    }
+    return { income: income, deduct: deduct, confirm: confirm };
   }
 
   function statementOf(bill) {
@@ -723,15 +744,15 @@
       );
     }).join('');
     var rows = view.rows.map(function (row) {
-      var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
+      var cells = rowMoneyCells(row);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(row)) + '</td>' +
           '<td>' + tagBadge(row.tag) + '</td>' +
           '<td>' + row.count + '</td>' +
-          '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
-          '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
-          '<td>' + due + '</td>' +
+          '<td>' + cells.income + '</td>' +
+          '<td>' + cells.deduct + '</td>' +
+          '<td>' + cells.confirm + '</td>' +
           '<td><a href="#" data-rc-bill-subject="' + esc(row.key) + '">明细</a></td>' +
         '</tr>'
       );

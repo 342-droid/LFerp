@@ -383,8 +383,17 @@
   };
 
   function needsConfirmSubject(subject) {
-    var name = String(subject || '');
-    return !SKIP_CONFIRM_SUBJECTS[name] && !HIDDEN_CONFIRM_SUBJECTS[name];
+    var raw = String(subject || '');
+    var name = raw.replace(/[()（）]/g, '');
+    /* 店庆补贴等「其他」不是对账单科目，和 PC 对账单确认同一份名单。 */
+    if (!name || name.indexOf('其他') === 0) return false;
+    if (SKIP_CONFIRM_SUBJECTS[raw] || SKIP_CONFIRM_SUBJECTS[name]) return false;
+    if (HIDDEN_CONFIRM_SUBJECTS[raw] || HIDDEN_CONFIRM_SUBJECTS[name]) return false;
+    var hidden = false;
+    Object.keys(HIDDEN_CONFIRM_SUBJECTS).forEach(function (key) {
+      if (String(key).replace(/[()（）]/g, '') === name) hidden = true;
+    });
+    return !hidden;
   }
 
   /** 账户明细里需要确认的入金、出金。提现不进对账单，保证金锁定也不是出金入金。 */
@@ -672,20 +681,32 @@
     return billState(it) !== 'pending';
   }
 
-  function statusBadge(state, text) {
-    var label = text || '';
-    if (state === 'settled') return '<em class="ua-wd-st is-posted">' + esc(label || '已结款') + '</em>';
-    if (state === 'in') return '<em class="ua-wd-st is-posted">' + esc(label || '已入账') + '</em>';
-    if (state === 'out') return '<em class="ua-wd-st is-out">' + esc(label || '已出账') + '</em>';
-    if (state === 'failed') return '<em class="ua-wd-st is-fail">' + esc(label || '失败') + '</em>';
-    if (state === '已冻结' || state === '已扣款' || state === '已打款') {
-      return '<em class="ua-wd-st is-rbf">' + esc(label || state) + '</em>';
-    }
-    return '<em class="ua-wd-st is-due">' + esc(label || '待结款') + '</em>';
+  /** 明细内部状态。对账单展示时再收成待结款、已结款。 */
+  function rawTag(it) {
+    var state = billState(it);
+    if (state === 'settled') return '已结款';
+    if (state === 'in') return '已入账';
+    if (state === 'out') return '已出账';
+    if (state === 'failed') return '失败';
+    if (state === '已冻结' || state === '已扣款' || state === '已打款') return state;
+    return '待结款';
+  }
+
+  function shownTag(it) {
+    var api = global.StoreReconcileArchive;
+    var raw = rawTag(it);
+    if (api && typeof api.statementStatus === 'function') return api.statementStatus(raw);
+    if (raw === '已结款' || raw === '已入账' || raw === '已出账' || raw === '已扣款' || raw === '已打款') return '已结款';
+    return '待结款';
+  }
+
+  function statusBadge(text) {
+    var label = text === '已结款' ? '已结款' : '待结款';
+    return '<em class="ua-wd-st ' + (label === '已结款' ? 'is-posted' : 'is-due') + '">' + label + '</em>';
   }
 
   function settleBadge(it) {
-    return statusBadge(billState(it), it && it.statusText);
+    return statusBadge(shownTag(it));
   }
 
   function subjectGroups() {
@@ -718,26 +739,26 @@
     var map = {};
     var order = [];
     session.bill.forEach(function (it) {
-      var state = billState(it);
-      var id = subjectKey(it) + '|' + state;
+      if (!isOnBill(it)) return;
+      var label = shownTag(it);
+      var id = subjectKey(it) + '|' + label;
       if (!map[id]) {
-        map[id] = { key: subjectKey(it), kind: it.kind, state: state, statusText: it.statusText || '', count: 0, amount: 0, confirm: 0 };
+        map[id] = { key: subjectKey(it), kind: it.kind, state: label, statusText: label, count: 0, amount: 0, confirm: 0, hold: 0 };
         order.push(id);
       }
       var group = map[id];
+      var face = Math.abs(Number(it.amount) || 0);
       group.count += 1;
-      group.amount = Math.round((group.amount + (Number(it.amount) || 0)) * 100) / 100;
+      group.amount = Math.round((group.amount + face) * 100) / 100;
       group.confirm = roundMoney(group.confirm + lineConfirmEffect(it));
+      if (billState(it) === '已冻结') group.hold = roundMoney(group.hold + face);
     });
     order.sort(function (a, b) {
       var ga = map[a];
       var gb = map[b];
       var rank = subjectRank(ga.key, ga.kind) - subjectRank(gb.key, gb.kind);
       if (rank) return rank;
-      var stateOrder = { due: 0, settled: 1, in: 2, out: 3, '已冻结': 4, '已扣款': 5, '已打款': 6, failed: 7 };
-      var sa = stateOrder[ga.state] == null ? 8 : stateOrder[ga.state];
-      var sb = stateOrder[gb.state] == null ? 8 : stateOrder[gb.state];
-      if (sa !== sb) return sa - sb;
+      if (ga.state !== gb.state) return ga.state === '待结款' ? -1 : 1;
       return gb.amount - ga.amount;
     });
     return order.map(function (id) { return map[id]; });
@@ -944,16 +965,15 @@
     var rows = statusGroups().map(function (group) {
       var incomeCell = group.confirm > 0 ? moneyDoc(group.confirm) : '—';
       var deductCell = '—';
-      if (group.state === '已冻结') deductCell = moneyDoc(group.amount);
-      else if (group.state === 'failed') {
-        if (group.kind === 'penalty') deductCell = moneyDoc(group.amount);
-        else incomeCell = moneyDoc(group.amount);
-      } else if (group.confirm < 0) deductCell = moneyDoc(Math.abs(group.confirm));
+      if (group.confirm < 0) deductCell = moneyDoc(Math.abs(group.confirm));
+      else if (!group.confirm && group.hold) deductCell = moneyDoc(group.hold);
+      else if (!group.confirm && group.kind === 'penalty') deductCell = moneyDoc(group.amount);
+      else if (!group.confirm && group.amount) incomeCell = moneyDoc(group.amount);
       var confirmCell = group.confirm === 0 ? '—' : moneyDoc(group.confirm);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(group)) + '</td>' +
-          '<td>' + statusBadge(group.state, group.statusText) + '</td>' +
+          '<td>' + statusBadge(group.statusText) + '</td>' +
           '<td>' + group.count + '</td>' +
           '<td>' + incomeCell + '</td>' +
           '<td>' + deductCell + '</td>' +

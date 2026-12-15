@@ -6040,9 +6040,28 @@
             return 40;
         }
         function tagBadge(tag) {
-            var text = tag || '待结款';
-            var ok = text === '已结款' || text === '已入账' || text === '已出账' || text === '已打款';
-            return '<em class="mdm-rc-st ' + (ok ? 'is-ok' : 'is-due') + '">' + esc(text) + '</em>';
+            var text = api && api.statementStatus ? api.statementStatus(tag) : (tag === '已结款' ? '已结款' : '待结款');
+            return '<em class="mdm-rc-st ' + (text === '已结款' ? 'is-ok' : 'is-due') + '">' + esc(text) + '</em>';
+        }
+        function rowMoneyCells(row) {
+            var signed = row.signed != null ? row.signed : (row.kind === 'penalty' ? -row.amount : row.amount);
+            var income = '—';
+            var deduct = '—';
+            var confirm = '—';
+            if (row.tag === '已冻结' || (row.kind === 'rbf' && !signed)) {
+                deduct = moneyDoc(row.amount);
+            } else if (signed > 0) {
+                income = moneyDoc(signed);
+                confirm = moneyDoc(signed);
+            } else if (signed < 0) {
+                deduct = moneyDoc(-signed);
+                confirm = moneyDoc(signed);
+            } else if (row.kind === 'penalty') {
+                deduct = moneyDoc(row.amount);
+            } else if (row.amount) {
+                income = moneyDoc(row.amount);
+            }
+            return { income: income, deduct: deduct, confirm: confirm };
         }
         function signedHtml(kind, amount) {
             var neg = kind === 'penalty' || Number(amount) < 0;
@@ -6081,11 +6100,11 @@
                     moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount) + '</b></div>';
             }).join('');
             var rows = (view.rows || []).map(function (row) {
-                var due = moneyDoc(row.kind === 'penalty' ? -row.amount : row.amount);
+                var cells = rowMoneyCells(row);
                 return '<tr><td>' + esc(lineLabel(row)) + '</td><td>' + tagBadge(row.tag) + '</td><td>' + row.count + '</td>' +
-                    '<td>' + (row.kind === 'penalty' ? '—' : moneyDoc(row.amount)) + '</td>' +
-                    '<td>' + (row.kind === 'penalty' ? moneyDoc(row.amount) : '—') + '</td>' +
-                    '<td>' + due + '</td>' +
+                    '<td>' + cells.income + '</td>' +
+                    '<td>' + cells.deduct + '</td>' +
+                    '<td>' + cells.confirm + '</td>' +
                     '<td><a href="#" data-store-bill-subject="' + esc(row.key) + '">明细</a></td></tr>';
             }).join('');
             return '<article class="mdm-rc-paper"><h2>对账单</h2><div class="mdm-rc-paper__meta">' +
