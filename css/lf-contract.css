@@ -123,6 +123,69 @@ body[data-ct-page="task"] .table td.ct-party-col {
   line-height: 1.5;
 }
 
+.ct-no-cell__line {
+  white-space: nowrap;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-doc-suffix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.ct-doc-suffix-table th,
+.ct-doc-suffix-table td {
+  border: 1px solid #eee;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ct-doc-suffix-table th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.ct-doc-suffix-table th:last-child,
+.ct-doc-suffix-table td:last-child {
+  width: 380px;
+}
+
+.ct-suffix-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-ct-page="template-form"] .ct-suffix-mode {
+  width: auto;
+  min-width: 196px;
+  height: 36px;
+  flex: 1 1 auto;
+}
+
+body[data-ct-page="template-form"] .ct-suffix-input {
+  width: 88px;
+  height: 36px;
+  flex: 0 0 88px;
+  text-align: center;
+  padding: 0 8px;
+}
+
+body[data-ct-page="template-form"] .ct-suffix-input[hidden] {
+  display: none;
+}
+
+body[data-ct-page="template-form"] .ct-suffix-input.is-locked,
+body[data-ct-page="template-form"] .ct-suffix-input:disabled {
+  background: #f5f5f5;
+  color: #bfbfbf;
+  cursor: not-allowed;
+}
+
 .ct-scene-grid {
   display: flex;
   flex-wrap: nowrap;

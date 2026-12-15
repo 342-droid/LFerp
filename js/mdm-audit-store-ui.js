@@ -695,7 +695,9 @@
         body.appendChild(detailRow('签署协议', live.agreementNames || row.contractName || live.name));
         if (partyLabel === '门店' && row.storeCode && window.LfContract.contractNo && window.LfContract.taskTemplates) {
             var contractNos = window.LfContract.taskTemplates(live).map(function (doc) {
-                return window.LfContract.contractNo(row.storeCode, { name: doc.name });
+                return window.LfContract.contractNoOf
+                    ? window.LfContract.contractNoOf(live, doc)
+                    : window.LfContract.contractNo(row.storeCode, { name: doc.name });
             }).filter(Boolean);
             if (contractNos.length) body.appendChild(detailRow('合同编号', contractNos.join('、')));
         }

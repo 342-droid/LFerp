@@ -1368,7 +1368,7 @@
         var codeTip = document.createElement('div');
         codeTip.style.cssText = 'margin-top:6px;font-size:12px;color:#999;line-height:1.5;';
         codeTip.textContent = opts.storeCode
-            ? '编码按品牌首拼和入驻年月生成，如 LF-HY-26120001。签署时合同编号用这个编码：合作合同不加尾号，其余按类型加 -1、-2、-3。'
+            ? '编码按品牌首拼和入驻年月生成，如 LF-HY-26120001。合同编号以这个编码为底，模板上选择不加后缀，或再加两位序号。'
             : '入驻审核通过后按品牌生成，如 LF-HY-26120001（汉言，2026 年 12 月序号 0001）。注销后不回收。';
         codeWrap.appendChild(refs.codeInp);
         codeWrap.appendChild(codeTip);

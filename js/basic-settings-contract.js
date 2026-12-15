@@ -620,7 +620,7 @@
   function loadStore() {
     try {
       var raw = global.localStorage.getItem(STORE_KEY);
-      if (!raw) return seed();
+      if (!raw) return ensureDemoStoreCodes(seed());
       var parsed = JSON.parse(raw);
       var base = seed();
       var parsedCfg = parsed.config || {};
@@ -634,7 +634,7 @@
       if (!Array.isArray(parsedCfg.platformSubjects) || !parsedCfg.platformSubjects.length) {
         delete data.config.platformSubjects;
       }
-      return stripUserRegisterScene(ensureDemoTaskStatuses(migrateStoreContracts(ensurePlatformSubjects(data))));
+      return ensureDemoStoreCodes(stripUserRegisterScene(ensureDemoTaskStatuses(migrateStoreContracts(ensurePlatformSubjects(data)))));
     } catch (e) {
       return seed();
     }
@@ -694,7 +694,7 @@
     global.localStorage.setItem(STORE_KEY, JSON.stringify(data));
   }
 
-  var state = loadStore();
+  var state;
 
   function toast(msg, type) {
     if (typeof global.showToast === 'function') global.showToast(msg, type || 'success');
@@ -762,43 +762,676 @@
     return lines.join('\n');
   }
 
-  /* 法大大模板不能配自定义合同编号。签署时按门店编码生成：合作合同等于门店编码，其余按类型加尾号。 */
-  var EXTRA_CONTRACT_KEY = 'lf_contract_no_extra_v1';
+  /*
+   * 合同编号在生成签署任务时写入。三个合作场景里只能有一份不填后缀，编号等于档案编码；其余是档案编码-两位后缀。
+   * 门店用门店编码；供应商、贸易商、服务商用各自档案编号。需求单上的销售、采购合同仍用门店编码。
+   * 后缀由操作员在合同模板上填写，不按业务场景自动匹配。
+   * 须为 01–99 的两位整数，且不能和其他合同已经占用的后缀重复。
+   * 模板上改了后缀，已经生成的任务仍用签发时记下的整段编号。
+   * builtin / extra 只用于把改规则之前已经发出的任务编号冻住，不再给新任务取号。
+   */
+  var EXTRA_CONTRACT_KEY = 'lf_contract_no_extra_v2';
+  /* 档案页上已有的编号。杭州鲜达供应链、宁波绿源只在签署演示里，按供应商号段补了编号。 */
+  var DEMO_PARTY_CODES = {
+    '小牛供应链': 'SUP20188302',
+    '珠宝集采中心': 'SUP20188303',
+    '华东辅料仓配': 'SUP-SUB-003',
+    '杭州鲜达供应链有限公司': 'SUP20188211',
+    '宁波绿源食品有限公司': 'SUP20188212',
+    '杭州鲜达贸易有限公司': 'TRD20190001',
+    '上海冷链融资租赁有限公司': 'TRD20190002',
+    '冷丰': 'PRV20190001',
+    '宁波海丰商业保理有限公司': 'PRV20190002'
+  };
+  var DEMO_STORE_CODES = {
+    '鲜丰水果文一西路店': 'LF-LFGT-26080002',
+    '老城烧烤武林店': 'LF-LFGT-26080005',
+    '中心店01': 'LF-LFGT-26080001',
+    '蒋村公交站店': 'LF-LFGT-26080003',
+    '西溪湿地南门店': 'LF-LFGT-26080004',
+    '西湖中心生鲜店': 'LF-LFGT-26080001',
+    '冷丰演示门店': 'LF-HY-26120001',
+    '五角场体验店': 'LF-HY-26120002',
+    '张江快闪店': 'LF-HY-26120003'
+  };
 
-  function contractSuffix(spec) {
+  function padSuffix(n) {
+    var s = String(parseInt(n, 10) || '');
+    if (!s) return '';
+    return s.length >= 2 ? s : ('0' + s);
+  }
+
+  function normalizeSuffix(value) {
+    var raw = String(value == null ? '' : value).trim().replace(/^-+/, '');
+    if (!/^\d{1,2}$/.test(raw)) return '';
+    var n = parseInt(raw, 10);
+    if (!n || n > 99) return '';
+    return padSuffix(n);
+  }
+
+  function actorRoleText(spec) {
+    var parts = [];
+    (spec && spec.actors || []).forEach(function (actor) {
+      if (!actor) return;
+      if (actor.role) parts.push(actor.role);
+      if (actor.actorId) parts.push(actor.actorId);
+    });
+    return parts.join(' ');
+  }
+
+  function builtinContractSuffix(spec) {
     spec = spec || {};
     var name = String(spec.name || spec.title || '');
     var key = String(spec.key || '');
-    var storeAndTrader = name.indexOf('门店') >= 0 && name.indexOf('贸易商') >= 0;
-    var traderAndLf = name.indexOf('贸易商') >= 0 && (name.indexOf('冷丰') >= 0 || name.indexOf('供应链') >= 0);
-    if (key === 'sale' || name.indexOf('销售合同') >= 0 || storeAndTrader) return '1';
-    if (name.indexOf('清分') >= 0) return '3';
-    if (key === 'purchase' || name.indexOf('采购合同') >= 0 || traderAndLf) return '2';
-    if (name.indexOf('合作') >= 0) return '';
-    return extraContractSuffix(name);
+    var scene = String(spec.scene || '');
+    var roles = actorRoleText(spec);
+    var storeAndTrader = (name.indexOf('门店') >= 0 && name.indexOf('贸易商') >= 0 && name.indexOf('入驻') < 0)
+      || (roles.indexOf('门店') >= 0 && roles.indexOf('贸易商') >= 0);
+    var traderAndLf = (name.indexOf('贸易商') >= 0 && (name.indexOf('冷丰') >= 0 || name.indexOf('供应链') >= 0) && name.indexOf('入驻') < 0 && name.indexOf('合作协议') < 0)
+      || (roles.indexOf('贸易商') >= 0 && roles.indexOf('门店') < 0 && (roles.indexOf('冷丰供应链') >= 0 || roles.indexOf('冷丰') >= 0));
+    if (key === 'sale' || name.indexOf('销售合同') >= 0 || storeAndTrader) return '01';
+    if (name.indexOf('清分') >= 0 && name.indexOf('供应商') < 0 && scene !== 'supplier' && scene !== 'trader' && scene !== 'provider') return '03';
+    if (key === 'purchase' || name.indexOf('采购合同') >= 0 || traderAndLf) return '02';
+    var storeCoop = name.indexOf('品牌合作') >= 0
+      || (scene === 'store' && name.indexOf('合作') >= 0)
+      || (!scene && name.indexOf('合作') >= 0 && name.indexOf('供应商') < 0 && name.indexOf('贸易商') < 0);
+    if (storeCoop && name.indexOf('清分') < 0) return '04';
+    return '';
+  }
+
+  function readExtraMap() {
+    try { return JSON.parse(localStorage.getItem(EXTRA_CONTRACT_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  function writeExtraMap(map) {
+    try { localStorage.setItem(EXTRA_CONTRACT_KEY, JSON.stringify(map || {})); } catch (e) {}
+  }
+
+  function usedSuffixSet() {
+    var used = { '01': 1, '02': 1, '03': 1, '04': 1 };
+    var map = readExtraMap();
+    Object.keys(map).forEach(function (key) {
+      var n = normalizeSuffix(map[key]);
+      if (n) used[n] = 1;
+    });
+    (state && state.templates || []).forEach(function (tpl) {
+      docsOfTpl(tpl).forEach(function (doc) {
+        var n = normalizeSuffix(doc && doc.noSuffix);
+        if (n) used[n] = 1;
+      });
+    });
+    return used;
   }
 
   function extraContractSuffix(name) {
     var label = String(name || '').trim();
     if (!label) return '';
-    var map = {};
-    try { map = JSON.parse(localStorage.getItem(EXTRA_CONTRACT_KEY) || '{}') || {}; } catch (e) { map = {}; }
-    if (map[label]) return String(map[label]);
-    var used = { '1': 1, '2': 1, '3': 1 };
-    Object.keys(map).forEach(function (key) { used[String(map[key])] = 1; });
-    var n = 4;
-    while (used[String(n)]) n += 1;
-    map[label] = String(n);
-    try { localStorage.setItem(EXTRA_CONTRACT_KEY, JSON.stringify(map)); } catch (e2) {}
-    return String(n);
+    var map = readExtraMap();
+    if (map[label]) return normalizeSuffix(map[label]);
+    var used = usedSuffixSet();
+    var n = 5;
+    while (used[padSuffix(n)]) n += 1;
+    var suffix = padSuffix(n);
+    map[label] = suffix;
+    writeExtraMap(map);
+    return suffix;
+  }
+
+  function warmExtraSuffixes() {
+    var names = [];
+    REMOTE_TEMPLATES.forEach(function (remote) {
+      var key = '';
+      if (remote.scene === 'demand') key = remote.id === 'STPL-RBT-BUY' ? 'purchase' : 'sale';
+      (remote.docs || []).forEach(function (doc) {
+        if (!doc || !doc.name || names.indexOf(doc.name) >= 0) return;
+        var built = builtinContractSuffix({ name: doc.name, scene: remote.scene, actors: remote.actors, key: key });
+        if (!built) names.push(doc.name);
+      });
+    });
+    names.sort();
+    names.forEach(extraContractSuffix);
+  }
+
+  function suffixFromTemplates(spec) {
+    if (!state || !state.templates) return '';
+    spec = spec || {};
+    var templateId = String(spec.templateId || '');
+    if (!templateId) return '';
+    var name = String(spec.name || spec.title || '');
+    var id = String(spec.id || spec.docId || '');
+    var found = '';
+    state.templates.forEach(function (tpl) {
+      if (found || tpl.id !== templateId) return;
+      docsOfTpl(tpl).forEach(function (doc) {
+        if (found || !doc || !doc.noSuffix) return;
+        if ((id && doc.id === id) || (name && doc.name === name)) found = normalizeSuffix(doc.noSuffix);
+      });
+    });
+    return found;
+  }
+
+  function legacySuffix(spec) {
+    spec = spec || {};
+    var chosen = normalizeSuffix(spec.suffix || spec.noSuffix);
+    if (chosen) return chosen;
+    var saved = suffixFromTemplates(spec);
+    if (saved) return saved;
+    var built = builtinContractSuffix(spec);
+    if (built) return built;
+    return extraContractSuffix(spec.name || spec.title || '');
+  }
+
+  function configuredSuffixByName(name, docId) {
+    var label = String(name || '').trim();
+    var id = String(docId || '');
+    if ((!label && !id) || !state || !state.templates) return '';
+    var found = '';
+    state.templates.forEach(function (tpl) {
+      docsOfTpl(tpl).forEach(function (doc) {
+        if (found || !doc) return;
+        var same = (id && doc.id === id) || (label && doc.name === label);
+        if (!same) return;
+        found = normalizeSuffix(doc.noSuffix);
+      });
+    });
+    return found;
+  }
+
+  function contractSuffix(spec) {
+    spec = spec || {};
+    var chosen = normalizeSuffix(spec.suffix || spec.noSuffix);
+    if (chosen) return chosen;
+    var saved = suffixFromTemplates(spec);
+    if (saved) return saved;
+    return configuredSuffixByName(spec.name || spec.title || '', spec.id || spec.docId || '');
+  }
+
+  function exactSuffix(value) {
+    var raw = String(value == null ? '' : value).trim();
+    if (!/^\d{2}$/.test(raw)) return '';
+    var n = parseInt(raw, 10);
+    if (n < 1 || n > 99) return '';
+    return raw;
+  }
+
+  /* 已被其他合同占用的后缀。同一份文档（同一 docId）改回自己的旧后缀不算重复。正在编辑的模板以表单里的新值为准。 */
+  function suffixUsedByOther(suffix, docId, editingTplId) {
+    var owner = '';
+    function consider(doc) {
+      if (owner || !doc) return;
+      if (docId && doc.id === docId) return;
+      if (normalizeSuffix(doc.noSuffix) !== suffix) return;
+      owner = doc.name || suffix;
+    }
+    (state && state.templates || []).forEach(function (tpl) {
+      if (editingTplId && tpl.id === editingTplId) return;
+      docsOfTpl(tpl).forEach(consider);
+    });
+    (state && state.tasks || []).forEach(function (task) {
+      (task.docs || []).forEach(consider);
+    });
+    return owner;
   }
 
   function contractNo(storeCode, spec) {
     var base = String(storeCode || '').trim();
     if (!base) return '';
     var suffix = contractSuffix(spec || {});
-    return suffix ? (base + '-' + suffix) : base;
+    return suffix ? (base + '-' + suffix) : '';
   }
+
+  function partyStoreCode(party) {
+    if (!party || party.type !== 'store') return '';
+    return String(party.storeCode || DEMO_STORE_CODES[party.name] || '').trim();
+  }
+
+  function demandSiblingStoreCode(task, tasks, parties) {
+    if (!task || !task.demandCode) return '';
+    var list = tasks || (state && state.tasks) || [];
+    var partyList = parties || (state && state.parties) || [];
+    var found = '';
+    list.forEach(function (other) {
+      if (found || !other || other === task || other.id === task.id) return;
+      if (other.demandCode !== task.demandCode) return;
+      var code = String(other.storeCode || '').trim();
+      if (!code) {
+        var party = partyList.filter(function (item) { return item.id === other.partyId; })[0];
+        code = partyStoreCode(party);
+      }
+      if (code) found = code;
+    });
+    return found;
+  }
+
+  function resolveStoreCode(task) {
+    if (!task) return '';
+    var direct = String(task.storeCode || '').trim();
+    if (direct) return direct;
+    var party = findParty(task.partyId);
+    var fromParty = partyStoreCode(party);
+    if (fromParty) return fromParty;
+    var storeName = task.actorParties && task.actorParties['门店'];
+    if (storeName && DEMO_STORE_CODES[storeName]) return DEMO_STORE_CODES[storeName];
+    if (task.scene === 'demand') return demandSiblingStoreCode(task);
+    return '';
+  }
+
+  function issuedSuffixOf(task, doc) {
+    doc = doc || {};
+    var saved = normalizeSuffix(doc.noSuffix);
+    if (saved || !task || !Array.isArray(task.docs)) return saved;
+    task.docs.forEach(function (item) {
+      if (saved || !item) return;
+      if ((doc.id && item.id === doc.id) || (!doc.id && doc.name && item.name === doc.name)) {
+        saved = normalizeSuffix(item.noSuffix);
+      }
+    });
+    return saved;
+  }
+
+  function partyArchiveCode(party) {
+    if (!party || party.type === 'store') return '';
+    return String(party.archiveCode || DEMO_PARTY_CODES[party.name] || '').trim();
+  }
+
+  /* 门店、需求单用门店编码。供应商、贸易商、服务商入驻用对方档案编号。 */
+  function resolveContractBase(task) {
+    var store = resolveStoreCode(task);
+    if (store) return store;
+    if (!task || task.scene === 'store' || task.scene === 'demand') return '';
+    return partyArchiveCode(findParty(task.partyId));
+  }
+
+  function composeContractNo(base, suffix) {
+    base = String(base || '').trim();
+    suffix = normalizeSuffix(suffix);
+    return base && suffix ? (base + '-' + suffix) : '';
+  }
+
+  function storedContractNo(task, doc) {
+    doc = doc || {};
+    var direct = String(doc.contractNo || '').trim();
+    if (direct) return direct;
+    var found = '';
+    (task && task.docs || []).forEach(function (item) {
+      if (found || !item || !item.contractNo) return;
+      if ((doc.id && item.id === doc.id) || (!doc.id && doc.name && item.name === doc.name)) {
+        found = String(item.contractNo).trim();
+      }
+    });
+    return found;
+  }
+
+  function coopBlankScene(scene) {
+    return scene === 'store' || scene === 'trader' || scene === 'supplier';
+  }
+
+  function clearingContract(doc) {
+    return !!(doc && String(doc.name || '').indexOf('清分') >= 0);
+  }
+
+  function usesPlainCode(doc, scene) {
+    if (!doc || !coopBlankScene(scene)) return false;
+    if (doc.suffixMode === 'manual') return false;
+    if (doc.suffixMode === 'code') return true;
+    return !normalizeSuffix(doc.noSuffix);
+  }
+
+  function contractNoOf(task, doc) {
+    var base = resolveContractBase(task);
+    var suffix = issuedSuffixOf(task, doc);
+    if (base && suffix) return base + '-' + suffix;
+    if (base && usesPlainCode(doc, task && task.scene)) return base;
+    var stored = storedContractNo(task, doc);
+    if (stored) return stored;
+    return '';
+  }
+
+  /* 生成任务时把整段编号写上。选了取编码、无后缀的那一份，编号就是档案编码。已写下的编号不再改。 */
+  function stampTaskContractNos(task) {
+    if (!task || !Array.isArray(task.docs)) return false;
+    var base = resolveContractBase(task);
+    var changed = false;
+    task.docs.forEach(function (doc) {
+      if (!doc || String(doc.contractNo || '').trim()) return;
+      var suffix = normalizeSuffix(doc.noSuffix);
+      var no = '';
+      if (base && suffix) no = base + '-' + suffix;
+      else if (base && usesPlainCode(doc, task.scene)) no = base;
+      if (!no) return;
+      doc.contractNo = no;
+      changed = true;
+    });
+    return changed;
+  }
+
+  function contractNoForDemand(demandCode, key, storeCode) {
+    var purchase = key === 'purchase';
+    var name = purchase ? '采购合同' : '销售合同';
+    var docId = purchase ? 'DOC-RBT-BUY' : 'DOC-RBT-SALE';
+    var bizRef = 'rbt-demand:' + String(demandCode || '') + ':' + (purchase ? 'purchase' : 'sale');
+    var existing = (state.tasks || []).filter(function (task) {
+      return task && task.bizRef === bizRef;
+    })[0];
+    if (existing) {
+      var issued = contractNoOf(existing, { id: docId, name: name });
+      if (issued) return issued;
+    }
+    return contractNo(storeCode, { name: name, id: docId, key: purchase ? 'purchase' : 'sale' });
+  }
+
+  function taskContractNoHtml(task) {
+    var nos = taskContractNos(task);
+    if (!nos.length) return '—';
+    return '<div class="ct-no-cell">' + nos.map(function (no) {
+      return '<div class="ct-no-cell__line">' + esc(no) + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function taskContractNos(task) {
+    if (!task) return [];
+    var docs = taskDocs(task);
+    if (!docs.length) docs = [{ id: '', name: task.name || '' }];
+    var nos = [];
+    var seen = {};
+    docs.forEach(function (doc) {
+      var no = contractNoOf(task, doc);
+      if (!no || seen[no]) return;
+      seen[no] = true;
+      nos.push(no);
+    });
+    return nos;
+  }
+
+  function ensureDemoStoreCodes(data) {
+    if (!data) return data;
+    var changed = false;
+    var byId = {};
+    (data.parties || []).forEach(function (party) {
+      if (!party) return;
+      byId[party.id] = party;
+      if (party.type === 'store' && !party.storeCode && DEMO_STORE_CODES[party.name]) {
+        party.storeCode = DEMO_STORE_CODES[party.name];
+        changed = true;
+      }
+      if (party.type !== 'store' && !party.archiveCode && DEMO_PARTY_CODES[party.name]) {
+        party.archiveCode = DEMO_PARTY_CODES[party.name];
+        changed = true;
+      }
+    });
+    (data.tasks || []).forEach(function (task) {
+      if (!task || task.storeCode || (task.scene !== 'store' && task.scene !== 'demand')) return;
+      var party = byId[task.partyId];
+      var code = partyStoreCode(party);
+      if (!code && task.actorParties) code = DEMO_STORE_CODES[task.actorParties['门店']] || '';
+      if (!code && task.scene === 'demand') code = demandSiblingStoreCode(task, data.tasks, data.parties);
+      if (!code) return;
+      task.storeCode = code;
+      changed = true;
+    });
+    if (changed) saveStore(data);
+    return data;
+  }
+
+  /* 把已经发出的任务后缀抄到任务上。之后改模板，这些任务不再跟着变。 */
+  function freezeIssuedSuffixes(data) {
+    if (!data || !Array.isArray(data.tasks)) return data;
+    var changed = false;
+    data.tasks.forEach(function (task) {
+      if (!task || task.suffixFrozen) return;
+      var source = Array.isArray(task.docs) && task.docs.length ? task.docs : taskDocs(task);
+      var tpl = findTpl(task.templateId);
+      task.docs = (source || []).map(function (doc) {
+        var copy = {
+          id: (doc && doc.id) || '',
+          name: (doc && doc.name) || '',
+          bodyId: (doc && doc.bodyId) || '',
+          noSuffix: normalizeSuffix(doc && doc.noSuffix)
+        };
+        if (!copy.noSuffix && task.scene !== 'store') {
+          var key = '';
+          if (task.scene === 'demand') {
+            key = copy.name === '采购合同' || (tpl && demandKindOf(tpl) === 'purchase') ? 'purchase' : 'sale';
+          }
+          copy.noSuffix = legacySuffix({
+            name: copy.name,
+            id: copy.id,
+            templateId: task.templateId,
+            scene: task.scene,
+            actors: (tpl && tpl.actors) || [],
+            key: key
+          });
+        }
+        return copy;
+      });
+      task.suffixFrozen = true;
+      changed = true;
+    });
+    if (changed) saveStore(data);
+    return data;
+  }
+
+  /* 已经生成的任务把整段合同编号记下来。缺后缀的老任务仍按当时的冻结合同补一次，新任务不走这里。 */
+  function freezeIssuedContractNos(data) {
+    if (!data || !Array.isArray(data.tasks)) return data;
+    var changed = false;
+    data.tasks.forEach(function (task) {
+      if (!task) return;
+      var tpl = findTpl(task.templateId);
+      if (!Array.isArray(task.docs) || !task.docs.length) {
+        var source = taskDocs(task);
+        if (!source.length) return;
+        task.docs = source.map(function (doc) {
+          return {
+            id: (doc && doc.id) || '',
+            name: (doc && doc.name) || '',
+            bodyId: (doc && doc.bodyId) || '',
+            noSuffix: normalizeSuffix(doc && doc.noSuffix)
+          };
+        });
+        changed = true;
+      }
+      task.docs.forEach(function (doc) {
+        if (!doc || doc.noSuffix || doc.contractNo) return;
+        var key = '';
+        if (task.scene === 'demand') {
+          key = doc.name === '采购合同' || (tpl && demandKindOf(tpl) === 'purchase') ? 'purchase' : 'sale';
+        }
+        doc.noSuffix = legacySuffix({
+          name: doc.name,
+          id: doc.id,
+          templateId: task.templateId,
+          scene: task.scene,
+          actors: (tpl && tpl.actors) || [],
+          key: key
+        });
+        if (doc.noSuffix) changed = true;
+      });
+      if (stampTaskContractNos(task)) changed = true;
+    });
+    if (changed) saveStore(data);
+    return data;
+  }
+
+  /*
+   * 后缀全部手填。门店合作、贸易商合作、供应商合作里，只能有一份合同不填后缀，
+   * 这一份的编号等于档案编码。清分合同的后缀是 03。其余合同都要有唯一的两位序号。
+   */
+  var SUFFIX_POLICY = '20261215-manual-blank';
+  var SUFFIX_MODE_POLICY = '20261215-suffix-mode';
+
+  function usedSuffixMap(data) {
+    var used = {};
+    function mark(doc) {
+      var suffix = normalizeSuffix(doc && doc.noSuffix);
+      if (!suffix || !doc) return;
+      var key = doc.id || doc.name || suffix;
+      if (!used[suffix] || used[suffix] === key) used[suffix] = key;
+    }
+    (data.templates || []).forEach(function (tpl) {
+      docsOfTpl(tpl).forEach(mark);
+    });
+    (data.tasks || []).forEach(function (task) {
+      (task.docs || []).forEach(mark);
+    });
+    return used;
+  }
+
+  function nextOpenSuffix(used, selfKey) {
+    var n;
+    for (n = 1; n <= 99; n++) {
+      var suffix = padSuffix(n);
+      if (!used[suffix] || used[suffix] === selfKey) return suffix;
+    }
+    return '';
+  }
+
+  function mutableTplDocs(tpl) {
+    if (!tpl) return [];
+    if (!Array.isArray(tpl.docs) || !tpl.docs.length) {
+      var remote = remoteOfId(tpl.remoteId);
+      tpl.docs = ((remote && remote.docs) || []).map(function (doc) {
+        return {
+          id: (doc && doc.id) || '',
+          name: (doc && doc.name) || '',
+          bodyId: (doc && doc.bodyId) || '',
+          noSuffix: normalizeSuffix(doc && doc.noSuffix)
+        };
+      });
+    }
+    return tpl.docs;
+  }
+
+  function applyManualBlankPolicy(data) {
+    if (!data || data.suffixPolicy === SUFFIX_POLICY || data.suffixPolicy === SUFFIX_MODE_POLICY) return data;
+    var changed = false;
+    (data.templates || []).forEach(function (tpl) {
+      if (!tpl || tpl.scene !== 'store') return;
+      mutableTplDocs(tpl).forEach(function (doc) {
+        if (!doc) return;
+        var next = clearingContract(doc) ? '03' : '';
+        if (doc.noSuffix !== next) {
+          doc.noSuffix = next;
+          changed = true;
+        }
+      });
+    });
+    (data.tasks || []).forEach(function (task) {
+      if (!task || task.scene !== 'store' || !Array.isArray(task.docs)) return;
+      var base = resolveContractBase(task);
+      task.docs.forEach(function (doc) {
+        if (!doc) return;
+        if (clearingContract(doc)) {
+          if (doc.noSuffix !== '03') {
+            doc.noSuffix = '03';
+            changed = true;
+          }
+          var numbered = base ? (base + '-03') : '';
+          if (numbered && doc.contractNo !== numbered) {
+            doc.contractNo = numbered;
+            changed = true;
+          }
+          return;
+        }
+        if (doc.noSuffix) {
+          doc.noSuffix = '';
+          changed = true;
+        }
+        if (base && doc.contractNo !== base) {
+          doc.contractNo = base;
+          changed = true;
+        }
+      });
+    });
+    var used = usedSuffixMap(data);
+    used['03'] = 'DOC-ST-CLEAR';
+    (data.templates || []).forEach(function (tpl) {
+      if (!tpl || tpl.scene === 'store') return;
+      mutableTplDocs(tpl).forEach(function (doc) {
+        if (!doc || clearingContract(doc)) return;
+        if (normalizeSuffix(doc.noSuffix) !== '03') return;
+        var suffix = nextOpenSuffix(used, doc.id || doc.name);
+        doc.noSuffix = suffix;
+        if (suffix) used[suffix] = doc.id || doc.name || suffix;
+        changed = true;
+      });
+    });
+    data.suffixPolicy = SUFFIX_POLICY;
+    changed = true;
+    if (changed) saveStore(data);
+    return data;
+  }
+
+  /* 每种合作场景最多一份「取编码、无后缀」。多出来的空后缀改为手动输入，门店清分仍用 03。 */
+  function applySuffixModePolicy(data) {
+    if (!data || data.suffixPolicy === SUFFIX_MODE_POLICY) return data;
+    ['store', 'supplier', 'trader'].forEach(function (scene) {
+      var groups = {};
+      (data.templates || []).forEach(function (tpl) {
+        if (!tpl || tpl.scene !== scene) return;
+        mutableTplDocs(tpl).forEach(function (doc) {
+          if (!doc) return;
+          var key = doc.id || doc.name;
+          if (!key) return;
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(doc);
+        });
+      });
+      var emptyIds = [];
+      Object.keys(groups).forEach(function (key) {
+        var suffix = '';
+        groups[key].forEach(function (doc) {
+          var saved = normalizeSuffix(doc.noSuffix);
+          if (saved && !suffix) suffix = saved;
+        });
+        if (suffix) {
+          groups[key].forEach(function (doc) {
+            doc.noSuffix = suffix;
+            doc.suffixMode = 'manual';
+          });
+          return;
+        }
+        emptyIds.push(key);
+      });
+      var codeId = '';
+      if (scene === 'store') {
+        emptyIds.forEach(function (key) {
+          if (codeId || clearingContract(groups[key][0])) return;
+          codeId = key;
+        });
+      } else if (emptyIds.length === 1) {
+        codeId = emptyIds[0];
+      }
+      emptyIds.forEach(function (key) {
+        groups[key].forEach(function (doc) {
+          if (key === codeId) {
+            doc.noSuffix = '';
+            doc.suffixMode = 'code';
+            return;
+          }
+          doc.suffixMode = 'manual';
+          if (scene === 'store' && clearingContract(doc)) doc.noSuffix = '03';
+        });
+      });
+    });
+    (data.templates || []).forEach(function (tpl) {
+      if (!tpl || coopBlankScene(tpl.scene)) return;
+      mutableTplDocs(tpl).forEach(function (doc) {
+        if (!doc) return;
+        doc.suffixMode = 'manual';
+      });
+    });
+    data.suffixPolicy = SUFFIX_MODE_POLICY;
+    saveStore(data);
+    return data;
+  }
+
+  state = loadStore();
+  warmExtraSuffixes();
+  freezeIssuedSuffixes(state);
+  freezeIssuedContractNos(state);
+  applyManualBlankPolicy(state);
+  applySuffixModePolicy(state);
 
   function splitContractPaper(body, no) {
     var lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
@@ -1087,17 +1720,14 @@
     if (!task) return;
     var party = findParty(task.partyId);
     var tpls = taskTemplates(task);
-    var demandKey = task.scene === 'demand' ? (demandKindOf(findTpl(task.templateId)) || 'sale') : '';
     var docs = (tpls.length ? tpls : [{ id: task.templateId, name: task.name || '合同' }]).map(function (tpl) {
       var body = fillContractParty(docContractBody(tpl), party);
       var signed = isTemplateSigned(task, tpl.id);
-      var spec = { name: tpl.name || '' };
-      if (demandKey) spec.key = tpls.length === 1 ? demandKey : '';
       return {
         id: tpl.id,
         name: tpl.name || '合同',
         body: body,
-        contractNo: task.storeCode ? contractNo(task.storeCode, spec) : '',
+        contractNo: contractNoOf(task, { id: tpl.id, name: tpl.name || '' }),
         seal: signed ? sealModel(task, party, tpl, body) : null
       };
     });
@@ -1300,6 +1930,23 @@
     if (!task) return [];
     if (Array.isArray(task.docs) && task.docs.length) return task.docs;
     return docsOfTpl(findTpl(task.templateId));
+  }
+
+  function issuedDocs(tpl) {
+    var scene = tpl && tpl.scene;
+    return docsOfTpl(tpl).map(function (doc) {
+      var suffix = normalizeSuffix(doc && doc.noSuffix);
+      var mode = doc && (doc.suffixMode === 'code' || doc.suffixMode === 'manual')
+        ? doc.suffixMode
+        : (suffix ? 'manual' : (coopBlankScene(scene) ? 'code' : 'manual'));
+      return {
+        id: (doc && doc.id) || '',
+        name: (doc && doc.name) || '',
+        bodyId: (doc && doc.bodyId) || '',
+        noSuffix: mode === 'code' ? '' : suffix,
+        suffixMode: mode
+      };
+    });
   }
 
   function findTask(id) {
@@ -1716,7 +2363,10 @@
         '<td>' + esc(sceneOf(t.scene).name) + '</td>' +
         '<td>' + esc(partnerTypeLabel(t)) + scopeExtraLabel(t) + '</td>' +
         '<td>' + esc(t.remoteId) + '<div class="ct-field-tip" style="margin:2px 0 0">' + esc(t.remoteName) + '</div></td>' +
-        '<td>' + esc(docsOfTpl(t).map(function (doc) { return doc.name; }).join('、') || '—') + '</td>' +
+        '<td>' + esc(docsOfTpl(t).map(function (doc) {
+          var suffix = normalizeSuffix(doc && doc.noSuffix);
+          return (doc.name || '—') + (suffix ? '（' + suffix + '）' : '');
+        }).join('、') || '—') + '</td>' +
         '<td>' + esc(actors) + '</td>' +
         '<td>' + st + '</td>' +
         '<td>' + esc(t.updatedAt) + '</td>' +
@@ -1958,19 +2608,210 @@
       '</tr></thead><tbody>' + body + '</tbody></table>';
   }
 
+  function savedDocSuffix(remote, doc) {
+    var id = qs('id');
+    var tpl = id ? findTpl(id) : null;
+    if (!tpl || !remote || !doc || tpl.remoteId !== remote.id) return '';
+    var found = '';
+    docsOfTpl(tpl).forEach(function (item) {
+      if (found || !item) return;
+      if (item.id === doc.id || item.name === doc.name) found = normalizeSuffix(item.noSuffix);
+    });
+    return found;
+  }
+
+  function defaultDocSuffix(remote, doc) {
+    return savedDocSuffix(remote, doc);
+  }
+
+  function plainCodeLabel(scene) {
+    if (scene === 'supplier') return '取供应商编码，无后缀';
+    if (scene === 'trader') return '取贸易商编码，无后缀';
+    return '取门店编码，无后缀';
+  }
+
+  function docSuffixMode(doc, scene) {
+    if (!doc) return 'manual';
+    if (doc.suffixMode === 'code' || doc.suffixMode === 'manual') return doc.suffixMode;
+    if (normalizeSuffix(doc.noSuffix)) return 'manual';
+    return coopBlankScene(scene) ? 'code' : 'manual';
+  }
+
+  function savedDocRecord(remote, doc) {
+    var id = qs('id');
+    var tpl = id ? findTpl(id) : null;
+    if (!tpl || !remote || !doc || tpl.remoteId !== remote.id) return null;
+    var found = null;
+    docsOfTpl(tpl).forEach(function (item) {
+      if (found || !item) return;
+      if (item.id === doc.id || item.name === doc.name) found = item;
+    });
+    return found;
+  }
+
+  function plainOwnerDocId(scene, editingTplId, releasedIds) {
+    var owner = '';
+    (state && state.templates || []).forEach(function (tpl) {
+      if (owner || !tpl || tpl.scene !== scene) return;
+      if (editingTplId && tpl.id === editingTplId) return;
+      docsOfTpl(tpl).forEach(function (doc) {
+        if (owner || !doc || docSuffixMode(doc, scene) !== 'code') return;
+        var key = doc.id || doc.name || '';
+        if (releasedIds && releasedIds[key]) return;
+        owner = key;
+      });
+    });
+    return owner;
+  }
+
+  /* 当前表单里选了「手动输入」的合同，不再占着无后缀名额。操作者可以改选另一份。 */
+  function formPlainOwner(box) {
+    var sceneId = box._remoteScene || '';
+    var selects = box.querySelectorAll('[data-suffix-mode]');
+    var released = {};
+    var chosen = '';
+    Array.prototype.forEach.call(selects, function (sel) {
+      var id = sel.getAttribute('data-suffix-mode') || '';
+      if (!id) return;
+      if (sel.value === 'code') {
+        if (!chosen) chosen = id;
+      } else {
+        released[id] = true;
+      }
+    });
+    if (chosen) return chosen;
+    return plainOwnerDocId(sceneId, qs('id'), released);
+  }
+
+  function validateManualSuffixes(scene, docs, editingTplId) {
+    var seen = {};
+    var blanks = [];
+    var i;
+    for (i = 0; i < docs.length; i++) {
+      var doc = docs[i];
+      var label = (doc && doc.name) || '文档';
+      var mode = docSuffixMode(doc, scene);
+      if (mode === 'code') {
+        if (!coopBlankScene(scene)) return { error: '请为「' + label + '」填写合同编号后缀' };
+        blanks.push(doc);
+        continue;
+      }
+      var raw = String(doc && doc.noSuffix || '').trim();
+      if (!raw) return { error: '请为「' + label + '」填写合同编号后缀' };
+      var suffix = exactSuffix(raw);
+      if (!suffix) return { error: '「' + label + '」的合同编号后缀须为两位正整数，如 03' };
+      if (seen[suffix]) return { error: '同一模板里每份合同的合同编号后缀不能重复' };
+      var owner = suffixUsedByOther(suffix, doc.id, editingTplId);
+      if (owner) return { error: '合同编号后缀 ' + suffix + ' 已被「' + owner + '」使用' };
+      seen[suffix] = true;
+      doc.noSuffix = suffix;
+      doc.suffixMode = 'manual';
+    }
+    if (coopBlankScene(scene) && blanks.length) {
+      var ids = {};
+      var released = {};
+      docs.forEach(function (item) {
+        if (docSuffixMode(item, scene) !== 'manual') return;
+        var key = item.id || item.name;
+        if (key) released[key] = true;
+      });
+      blanks.forEach(function (doc) {
+        var key = doc.id || doc.name;
+        if (key) ids[key] = true;
+      });
+      var outside = plainOwnerDocId(scene, editingTplId, released);
+      if (outside && !ids[outside]) ids[outside] = true;
+      if (Object.keys(ids).length > 1) return { error: '同一业务场景只能有一份合同取编码、无后缀' };
+    }
+    return { docs: docs };
+  }
+
+  function readDocSuffixes(remote) {
+    var docs = (remote && remote.docs) || [];
+    var sceneId = (document.getElementById('ctTplScene') || {}).value || '';
+    var editingId = qs('id');
+    var list = [];
+    var i;
+    for (i = 0; i < docs.length; i++) {
+      var doc = docs[i];
+      var sel = document.querySelector('#ctDocList [data-suffix-mode="' + doc.id + '"]');
+      var input = document.querySelector('#ctDocList [data-no-suffix="' + doc.id + '"]');
+      var mode = sel && sel.value === 'code' && coopBlankScene(sceneId) ? 'code' : 'manual';
+      var raw = mode === 'code' ? '' : String(input && input.value || '').trim();
+      list.push(Object.assign({}, doc, { noSuffix: raw, suffixMode: mode }));
+    }
+    return validateManualSuffixes(sceneId, list, editingId);
+  }
+
+  function syncSuffixModes(box) {
+    if (!box) return;
+    var sceneId = box._remoteScene || '';
+    if (!coopBlankScene(sceneId)) return;
+    var selects = box.querySelectorAll('[data-suffix-mode]');
+    var owner = formPlainOwner(box);
+    Array.prototype.forEach.call(selects, function (sel) {
+      var id = sel.getAttribute('data-suffix-mode') || '';
+      var blocked = !!(owner && owner !== id);
+      var codeOpt = sel.querySelector('option[value="code"]');
+      if (codeOpt) codeOpt.disabled = blocked;
+      if (blocked && sel.value === 'code') sel.value = 'manual';
+      var input = box.querySelector('[data-no-suffix="' + id + '"]');
+      if (input) input.hidden = sel.value !== 'manual';
+      sel.title = blocked ? '本业务场景已有合同选择取编码、无后缀' : '';
+    });
+  }
+
+  function suffixCellHtml(sceneId, doc, mode, suffix, taken) {
+    if (!coopBlankScene(sceneId)) {
+      return '<input class="erp-input ct-suffix-input" data-no-suffix="' + esc(doc.id) + '" value="' + esc(suffix) + '" maxlength="2" inputmode="numeric" placeholder="01" autocomplete="off" aria-label="' + esc((doc.name || '') + '合同编号后缀') + '">';
+    }
+    var label = plainCodeLabel(sceneId);
+    return '<div class="ct-suffix-edit">' +
+      '<select class="erp-select ct-suffix-mode" data-suffix-mode="' + esc(doc.id) + '" aria-label="' + esc((doc.name || '') + '合同编号后缀') + '">' +
+      '<option value="code"' + (mode === 'code' ? ' selected' : '') + (taken ? ' disabled' : '') + '>' + esc(label) + '</option>' +
+      '<option value="manual"' + (mode === 'code' ? '' : ' selected') + '>手动输入</option>' +
+      '</select>' +
+      '<input class="erp-input ct-suffix-input" data-no-suffix="' + esc(doc.id) + '" value="' + esc(mode === 'code' ? '' : suffix) + '" maxlength="2" inputmode="numeric" placeholder="03" autocomplete="off"' + (mode === 'code' ? ' hidden' : '') + ' aria-label="' + esc((doc.name || '') + '两位序号') + '">' +
+      '</div>';
+  }
+
   function renderRemoteDocs(remote) {
     var box = document.getElementById('ctDocList');
     if (!box) return;
     var docs = remote && remote.docs ? remote.docs : [];
+    var sceneId = (document.getElementById('ctTplScene') || {}).value || (remote && remote.scene) || '';
     box._remoteDocs = docs;
-    box._remoteScene = remote ? remote.scene : '';
-    box.innerHTML = docs.length
-      ? docs.map(function (doc, index) {
-        return '<div><button type="button" class="ct-link" data-remote-doc="' + index + '">' + esc(doc.name) + '</button> <span class="ct-field-tip">' + esc(doc.id) + '</span></div>';
-      }).join('')
-      : '<span class="ct-field-tip">该签署模板没有文档</span>';
+    box._remoteScene = sceneId;
+    if (!docs.length) {
+      box.innerHTML = '<span class="ct-field-tip">该签署模板没有文档</span>';
+    } else {
+      var formOwner = plainOwnerDocId(sceneId, qs('id'));
+      box.innerHTML = '<table class="ct-doc-suffix-table"><thead><tr><th>合同文档</th><th>合同编号后缀</th></tr></thead><tbody>' +
+        docs.map(function (doc, index) {
+          var saved = savedDocRecord(remote, doc);
+          var mode = 'manual';
+          var suffix = saved ? (normalizeSuffix(saved.noSuffix) || '') : '';
+          if (coopBlankScene(sceneId)) {
+            mode = saved ? docSuffixMode(saved, sceneId) : 'manual';
+            if (!saved) suffix = '';
+            var key = doc.id || doc.name;
+            if (mode === 'code' && formOwner && formOwner !== key) mode = 'manual';
+            if (mode === 'code') formOwner = key;
+          }
+          var taken = !!(coopBlankScene(sceneId) && formOwner && formOwner !== (doc.id || doc.name));
+          return '<tr><td><button type="button" class="ct-link" data-remote-doc="' + index + '">' + esc(doc.name) + '</button>' +
+            '<div class="ct-field-tip">' + esc(doc.id) + '</div></td>' +
+            '<td>' + suffixCellHtml(sceneId, doc, mode, suffix, taken) + '</td></tr>';
+        }).join('') +
+        '</tbody></table>';
+      syncSuffixModes(box);
+    }
     if (!box.getAttribute('data-bound')) {
       box.setAttribute('data-bound', '1');
+      box.addEventListener('change', function (event) {
+        if (!event.target || !event.target.hasAttribute('data-suffix-mode')) return;
+        syncSuffixModes(box);
+      });
       box.addEventListener('click', function (event) {
         var btn = event.target.closest('[data-remote-doc]');
         if (!btn) return;
@@ -2224,7 +3065,7 @@
       document.querySelectorAll('#ctTplScene, #ctTplName, #ctRemoteTpl, #ctTplOn, #ctTplOff, #ctAutoStart, #ctAutoStartOnboard, #ctAutoStartConfirm, #ctSignOrder').forEach(function (el) {
         el.disabled = true;
       });
-      document.querySelectorAll('#ctStorePartnerType input, #ctBizLine input, #ctBrandName input, #ctActorBody input, #ctActorBody select, #ctFillList input').forEach(function (el) {
+      document.querySelectorAll('#ctStorePartnerType input, #ctBizLine input, #ctBrandName input, #ctActorBody input, #ctActorBody select, #ctFillList input, #ctDocList input, #ctDocList select').forEach(function (el) {
         el.disabled = true;
       });
       document.querySelectorAll('[data-act="del-actor"]').forEach(function (btn) { btn.style.display = 'none'; });
@@ -2284,6 +3125,8 @@
         return toast('请选择发起规则', 'error');
       }
       if (!remote || !remote.docs || !remote.docs.length) return toast('该签署模板没有文档，无法保存', 'error');
+      var suffixPack = readDocSuffixes(remote);
+      if (suffixPack.error) return toast(suffixPack.error, 'error');
       if ((remote.actors || []).some(function (actor) { return !actor.actorId; })) {
         return toast('参与方标识与法大大模板不一致，无法保存', 'error');
       }
@@ -2317,7 +3160,7 @@
         kind: remote.launch === 'supplement' ? 'supplement' : '',
         signInOrder: !!remote.signInOrder,
         actors: actors,
-        docs: remote.docs.map(function (doc) { return Object.assign({}, doc); }),
+        docs: suffixPack.docs,
         fill: remote.fill.slice(),
         storePartnerTypes: storePartnerTypes,
         storePartnerType: storePartnerTypes[0] || '',
@@ -2330,6 +3173,20 @@
         payload.id = nextTplId();
         state.templates.unshift(payload);
       }
+      var savedDocs = payload.docs || [];
+      var savedById = {};
+      savedDocs.forEach(function (doc) {
+        if (doc && doc.id) savedById[doc.id] = doc;
+      });
+      (state.templates || []).forEach(function (item) {
+        if (!item || item.scene !== scene || item === payload || (tpl && item === tpl)) return;
+        mutableTplDocs(item).forEach(function (doc) {
+          var next = doc && savedById[doc.id];
+          if (!next || next === doc) return;
+          doc.suffixMode = next.suffixMode;
+          doc.noSuffix = next.suffixMode === 'code' ? '' : (next.noSuffix || '');
+        });
+      });
       saveStore(state);
       toast(tpl ? '模板绑定已保存' : '已新增模板绑定', 'success');
       go('basic_settings_contract_template.html');
@@ -2424,7 +3281,7 @@
       if (qScene && t.scene !== qScene) return false;
       if (qKw) {
         var party = findParty(t.partyId);
-        var blob = [t.id, t.name, t.fadadaTaskId, t.partyNames, t.demandCode, party && party.name, taskPartyList(t).join(' ')].join(' ');
+        var blob = [t.id, t.name, t.fadadaTaskId, t.partyNames, t.demandCode, party && party.name, taskPartyList(t).join(' '), taskContractNos(t).join(' ')].join(' ');
         if (blob.indexOf(qKw) < 0) return false;
       }
       return true;
@@ -2434,7 +3291,7 @@
     closeTaskQr();
     closeActorLinkPop();
     if (!rows.length) {
-      tb.innerHTML = '<tr><td colspan="10" class="ct-empty">没有符合条件的签署任务</td></tr>';
+      tb.innerHTML = '<tr><td colspan="11" class="ct-empty">没有符合条件的签署任务</td></tr>';
       refreshRowNo();
       return;
     }
@@ -2442,6 +3299,7 @@
       return '<tr data-id="' + esc(t.id) + '">' +
         '<td><button type="button" class="ct-link" data-act="view">' + esc(t.id) + '</button></td>' +
         '<td><button type="button" class="ct-link" data-act="read">' + esc(t.name) + '</button></td>' +
+        '<td class="ct-no-col">' + taskContractNoHtml(t) + '</td>' +
         '<td>' + esc(sceneOf(t.scene).name) + '</td>' +
         '<td class="ct-party-col">' + taskPartyHtml(t) + '</td>' +
         '<td>' + tagHtml(TASK_STATUS, displayStatus(t)) + '</td>' +
@@ -2764,8 +3622,12 @@
         scene: task.scene,
         kind: 'abolish',
         templateId: '',
-        docs: [{ id: 'DOC-ABOLISH', name: '解除协议', bodyId: '' }],
+        docs: [{ id: 'DOC-ABOLISH', name: '解除协议', bodyId: '', noSuffix: configuredSuffixByName('解除协议', 'DOC-ABOLISH') }],
+        suffixFrozen: true,
         partyId: task.partyId,
+        storeCode: task.storeCode || '',
+        demandCode: task.demandCode || '',
+        actorParties: task.actorParties || null,
         status: 'sign_progress',
         platformSign: 'pending',
         signedDocIds: [],
@@ -2778,6 +3640,7 @@
         originalTaskId: task.id
       };
       syncTaskSignUrls(abolish);
+      stampTaskContractNos(abolish);
       task.status = 'voiding';
       task.abolishTaskId = abolish.id;
       state.tasks.unshift(abolish);
@@ -2838,7 +3701,8 @@
     });
     bindQueryReset(document.getElementById('ctTaskFilter'), renderTaskTable, function () {
       document.getElementById('qTaskKw').value = '';
-      document.getElementById('qTaskScene').value = '';
+      var scene = document.getElementById('qTaskScene');
+      if (scene) scene.value = '';
       renderTaskTable();
     });
     var addBtn = document.getElementById('ctTaskAddBtn');
@@ -2937,6 +3801,8 @@
     var docs = docsOfTpl(tpl);
     var actors = (tpl && tpl.actors && tpl.actors.length) ? tpl.actors : (remote && remote.actors) || [];
     if (!remote || !docs.length) return '该签署模板没有文档，任务未创建';
+    var suffixError = validateManualSuffixes(tpl.scene, docs, tpl.id);
+    if (suffixError.error) return suffixError.error;
     if (!actors.length || actors.some(function (actor) { return !actor.actorId; })) {
       return '参与方标识与法大大模板不一致，任务未创建';
     }
@@ -3010,6 +3876,8 @@
       kind: 'settle_supplement',
       templateId: tpl.id,
       agreementNames: docsOfTpl(tpl).map(function (doc) { return doc.name; }).join('、') || tpl.name,
+      docs: issuedDocs(tpl),
+      suffixFrozen: true,
       partyId: party.id,
       status: 'sign_progress',
       platformSign: 'pending',
@@ -3026,6 +3894,7 @@
       pushApp: true
     };
     syncTaskSignUrls(task);
+    stampTaskContractNos(task);
     state.tasks.unshift(task);
     saveStore(state);
     return task;
@@ -3432,6 +4301,7 @@
         actorParties = purchase
           ? { '贸易商': trader.name, '冷丰供应链': '冷丰供应链' }
           : { '门店': storeParty.name, '贸易商': trader.name };
+        if (purchase && looked.storeParty && looked.storeParty.name) actorParties['门店'] = looked.storeParty.name;
         partyNames = purchase ? (trader.name + '、冷丰供应链') : (storeParty.name + '、' + trader.name);
         party = purchase ? trader : storeParty;
       } else {
@@ -3454,11 +4324,16 @@
         scene: scene,
         templateId: tpl.id,
         agreementNames: agreementLabel,
+        docs: issuedDocs(tpl),
+        suffixFrozen: true,
         storePartnerType: scene === 'store' && partnerSel ? partnerSel.value : '',
         partyId: party.id,
         partyNames: partyNames,
         actorParties: actorParties,
         demandCode: demandNo,
+        storeCode: demand
+          ? partyStoreCode(looked && looked.storeParty)
+          : (scene === 'store' ? partyStoreCode(party) : ''),
         status: 'sign_progress',
         platformSign: 'pending',
         signedDocIds: [],
@@ -3477,6 +4352,7 @@
         createdTask.pushApp = true;
       }
       syncTaskSignUrls(createdTask);
+      stampTaskContractNos(createdTask);
       state.tasks.unshift(createdTask);
       saveStore(state);
       toast('已发起 1 条签署任务，包含 ' + docs.length + ' 份文档', 'success');
@@ -3773,6 +4649,8 @@
       identNo: spec.identNo || '',
       contact: spec.contact || '',
       address: spec.address || '',
+      storeCode: spec.type === 'store' ? (DEMO_STORE_CODES[name] || '') : '',
+      archiveCode: spec.type === 'store' ? '' : (DEMO_PARTY_CODES[name] || ''),
       identStatus: 'done',
       authStatus: spec.authStatus || 'done',
       fadadaId: '',
@@ -3842,6 +4720,8 @@
       scene: scene,
       templateId: tpl.id,
       agreementNames: names.join('、'),
+      docs: issuedDocs(tpl),
+      suffixFrozen: true,
       storePartnerType: partnerType,
       partyId: party.id,
       status: status,
@@ -3860,6 +4740,7 @@
       notifyType: ['start']
     };
     syncTaskSignUrls(task);
+    stampTaskContractNos(task);
     state.tasks.unshift(task);
     saveStore(state);
     return task;
@@ -4036,13 +4917,14 @@
         return '<tr data-id="' + esc(task.id) + '">' +
           '<td>' + esc(task.id) + '</td>' +
           '<td>' + esc(task.name) + '</td>' +
+          '<td class="ct-no-col">' + taskContractNoHtml(task) + '</td>' +
           '<td>' + tagHtml(TASK_STATUS, shown) + '</td>' +
           '<td>' + esc(task.createdAt || '—') + '</td>' +
           '<td class="erp-actions-cell"><span class="ct-ops">' + taskOpsHtml(task) + '</span></td>' +
           '</tr>';
       }).join('')
-      : '<tr><td colspan="5">还没有推送签署任务</td></tr>';
-    table.innerHTML = '<thead><tr><th>任务编号</th><th>合同</th><th>任务状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>' + body + '</tbody>';
+      : '<tr><td colspan="6">还没有推送签署任务</td></tr>';
+    table.innerHTML = '<thead><tr><th>任务编号</th><th>合同</th><th>合同编号</th><th>任务状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>' + body + '</tbody>';
     table.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-act]');
       if (!btn) return;
@@ -4109,6 +4991,11 @@
         return item && item.status === 'on' && item.remoteId === spec.remoteId && item.autoStartConfirm;
       })[0];
       if (!tpl) return;
+      var block = createBlockReason(tpl);
+      if (block) {
+        toast(block, 'error');
+        return;
+      }
       var party = upsertParty({
         type: spec.partyType,
         name: spec.partyName,
@@ -4121,6 +5008,8 @@
         scene: 'demand',
         templateId: tpl.id || spec.templateId,
         agreementNames: spec.title,
+        docs: issuedDocs(tpl),
+        suffixFrozen: true,
         partyId: party.id,
         partyNames: spec.partyNames,
         actorParties: spec.actorParties,
@@ -4140,6 +5029,7 @@
         notifyType: ['start']
       };
       syncTaskSignUrls(task);
+      stampTaskContractNos(task);
       state.tasks.unshift(task);
       made.push(task);
     });
@@ -4264,8 +5154,12 @@
               scene: task.scene,
               kind: 'abolish',
               templateId: '',
-              docs: [{ id: 'DOC-ABOLISH', name: '解除协议', bodyId: '' }],
+              docs: [{ id: 'DOC-ABOLISH', name: '解除协议', bodyId: '', noSuffix: configuredSuffixByName('解除协议', 'DOC-ABOLISH') }],
+              suffixFrozen: true,
               partyId: task.partyId,
+              storeCode: task.storeCode || '',
+              demandCode: task.demandCode || '',
+              actorParties: task.actorParties || null,
               status: 'sign_progress',
               platformSign: 'pending',
               signedDocIds: [],
@@ -4279,6 +5173,7 @@
               archiveRequestId: requestId
             };
             syncTaskSignUrls(abolish);
+            stampTaskContractNos(abolish);
             task.status = 'voiding';
             task.abolishTaskId = abolish.id;
             state.tasks.unshift(abolish);
@@ -4332,6 +5227,8 @@
     contractBodyOf: contractBodyOf,
     fillContractParty: fillContractParty,
     contractNo: contractNo,
+    contractNoOf: contractNoOf,
+    contractNoForDemand: contractNoForDemand,
     contractSuffix: contractSuffix,
     splitContractPaper: splitContractPaper,
     renderContractPaper: renderContractPaper,
