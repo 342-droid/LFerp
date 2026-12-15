@@ -1,10 +1,137 @@
 {
-  "latestSha": "b0cbbaa894784314d7247cbf1adeeb0ae629b3e6",
-  "total": 861,
+  "latestSha": "51d25f471358622718938606294df07a8f8f7c42",
+  "total": 862,
   "days": [
     {
       "date": "2026-12-15",
       "items": [
+        {
+          "sha": "51d25f4",
+          "type": "feat",
+          "text": "需求单经门店确认后开放贸易商接单",
+          "author": "342-droid",
+          "time": "16:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "发布后等待门店确认；按退回来源重新发布或作废；将门店确认时间放在贸易商前，详情展示确认和退回记录，新增一张待门店确认的演示单"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "在需求列表和详情确认发布或填写原因退回；同步展示新状态"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "需求大厅仅开放待贸易商接单的需求；更新接单、撤回及签约提示"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "将平台履约中的需求纳入收款视图"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "text": "在需求单待各方签署时开放对应签署操作"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "识别平台履约中的付款单，需求详情展示确认和退回记录"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "适配平台履约状态和需求详情变更"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "来源需求详情展示门店确认和退回记录"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "关联需求详情展示门店确认和退回记录"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "关联需求详情展示门店确认和退回记录"
+            }
+          ]
+        },
         {
           "sha": "b0cbbaa",
           "type": "feat",
