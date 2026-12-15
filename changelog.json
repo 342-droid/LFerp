@@ -1,10 +1,112 @@
 {
-  "latestSha": "33730e27f5d4eaa3723d15ad4e45abdf8f37deec",
-  "total": 858,
+  "latestSha": "9fd561979203fe6d350e24f40e239adb5671b19b",
+  "total": 859,
   "days": [
     {
       "date": "2026-12-15",
       "items": [
+        {
+          "sha": "9fd5619",
+          "type": "feat",
+          "text": "对账单科目状态与结算状态按通道对齐",
+          "author": "sisi",
+          "time": "12:21",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "对账单科目只保留直播佣金、商城佣金、POS收入、佣金回退、门店承担、RBF还款；状态只显示待结款和已结款，店庆补贴不再计入确认金额"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "已确认对账单按待结款、已结款拆开，明细能看到项目和状态；对账单卡片不再被验收开关挡住"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "状态与丰银宝一致，只显示待结款和已结款；RBF冻结记在扣款，确认金额为横杠"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "对账单状态和金额口径与对账单确认一致"
+            },
+            {
+              "file": null,
+              "text": "清分汇总: 结算状态随通道变化，微信为待汇款、部分汇款、已汇款，汇付为待结款、部分结款、已结款、异常"
+            },
+            {
+              "file": null,
+              "text": "清分台账: 增加通道筛选，结算状态随微信或汇付切换"
+            },
+            {
+              "file": null,
+              "text": "供应商结算: 结算状态随通道变化"
+            },
+            {
+              "file": null,
+              "text": "承运商结算: 结算状态随通道变化"
+            },
+            {
+              "file": null,
+              "text": "佣金清算: 清算状态随通道变化"
+            }
+          ]
+        },
         {
           "sha": "33730e2",
           "type": "feat",
@@ -12103,6 +12205,11 @@
               "file": "user-app/h5/store-recharge.html",
               "module": "",
               "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
             },
             {
               "file": "user-app/h5/store-wallet.html",
