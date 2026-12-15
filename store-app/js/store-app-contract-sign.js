@@ -57,8 +57,8 @@
     if (titleEl) titleEl.textContent = tpl.name || '签署合同';
     var body = api.contractBodyOf(tpl);
     if (party) body = api.fillContractParty(body, party);
-    var no = task && task.storeCode && api.contractNo
-      ? api.contractNo(task.storeCode, { name: tpl.name || '', key: task.scene === 'demand' && tpl.name === '采购合同' ? 'purchase' : (task.scene === 'demand' ? 'sale' : '') })
+    var no = task && api.contractNoOf
+      ? api.contractNoOf(task, { id: tpl.id || '', name: tpl.name || '' })
       : '';
     if (paperEl && api.renderContractPaper) {
       paperEl.classList.add('is-laid');

@@ -1705,12 +1705,19 @@
     function demandContractCode(item, key) {
         var base = archiveStoreCode(item);
         var api = window.LfContract;
-        if (base && api && typeof api.contractNo === 'function') {
-            return api.contractNo(base, {
-                key: key,
-                name: key === 'purchase' ? '采购合同' : '销售合同'
-            });
+        if (base && api && typeof api.contractNoForDemand === 'function') {
+            var issued = api.contractNoForDemand(item && item.code, key, base);
+            if (issued) return issued;
         }
+        if (base && api && typeof api.contractNo === 'function') {
+            var configured = api.contractNo(base, {
+                key: key,
+                name: key === 'purchase' ? '采购合同' : '销售合同',
+                id: key === 'purchase' ? 'DOC-RBT-BUY' : 'DOC-RBT-SALE'
+            });
+            if (configured) return configured;
+        }
+        if (base) return '';
         var seq = String(item && item.code || '').replace(/\D/g, '') || '00001';
         return (key === 'purchase' ? 'CG' : 'XS') + seq;
     }

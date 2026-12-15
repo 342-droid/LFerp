@@ -1502,9 +1502,9 @@
     store.companyAgreementSignUrl = task.signUrl;
     store.companyAgreementName = task.agreementNames || store.companyAgreementName || agreementTitle(store.partnerDivision);
     var contractNos = [];
-    if (store.storeCode && typeof api.contractNo === 'function' && typeof api.taskTemplates === 'function') {
+    if (store.storeCode && typeof api.taskTemplates === 'function' && (typeof api.contractNoOf === 'function' || typeof api.contractNo === 'function')) {
       contractNos = api.taskTemplates(task).map(function (doc) {
-        return api.contractNo(store.storeCode, { name: doc.name });
+        return api.contractNoOf ? api.contractNoOf(task, doc) : api.contractNo(store.storeCode, { name: doc.name });
       }).filter(Boolean);
     }
     store.companyAgreementNo = contractNos.join('、') || task.id;
