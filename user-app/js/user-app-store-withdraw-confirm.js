@@ -5,11 +5,11 @@
  * - 全部待结款佣金，以及需要确认的账户出入金（不含提现）
  * - 充值、退款、保证金入账、保证金补缴、进货支付、异议补款不进对账单：用户自己发起，或只是账户之间划拨
  * - 收入：直播佣金、商城佣金、POS收入；退货退款回退已经清分的佣金
- * - 佣金或收入结款入金后，RBF 按这笔收入生成还款单并冻结。已冻结、已扣款都要确认
+ * - 佣金或收入结款入金后，按这笔收入生成采购付款并冻结。已冻结、已扣款都要确认
  * - 同一笔确认过后，状态再变也不再确认。例如冻结时确认过，打款后不再出现
- * - 本次确认金额 = 待结款佣金 + 入金 − 出金 − 收入异议。已冻结的还款单只确认，不进净额
- * - RBF 还款单任何状态都不能异议。可对对应的收入或佣金异议
- * - 收入异议的冻结 = 这笔收入 − 对应 RBF 还款。可提 = 收入/佣金 − 还款冻结
+ * - 本次确认金额 = 待结款佣金 + 入金 − 出金 − 收入异议。已冻结的采购付款只确认，不进净额
+ * - 采购付款任何状态都不能异议。可对对应的收入或佣金异议
+ * - 收入异议的冻结 = 这笔收入 − 对应采购付款。可提 = 收入/佣金 − 还款冻结
  * - 扣款有异议时，确认金额不减这笔扣款
  * - 只有自提单经过门店，门店不发货，没有少发扣款
  * 确认一次即可。只对有问题的笔标异议。不改清分。
@@ -99,7 +99,7 @@
   }
 
   function subjectRank(key, kind) {
-    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', 'RBF还款'];
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', '采购付款'];
     var index = order.indexOf(key);
     if (index >= 0) return index;
     if (kind === 'commission' || kind === 'pos') return 20;
@@ -442,7 +442,7 @@
   }
 
   /**
-   * 结款入金之后，RBF 按这笔收入生成还款单。
+   * 结款入金之后，按这笔收入生成采购付款。
    * 单号不变。已冻结、已扣款、已打款只是状态。确认记在单号上，状态变了也不再确认。
    */
   function rbfItems() {
@@ -450,9 +450,9 @@
       {
         id: 'RBF-L006',
         kind: 'rbf',
-        subject: 'RBF还款',
+        subject: '采购付款',
         rbfStatus: '已冻结',
-        title: 'RBF还款',
+        title: '采购付款',
         amount: 200,
         sourceId: 'LG-L006',
         sourceTitle: '佣金结算',
@@ -465,9 +465,9 @@
       {
         id: 'RBF-L019',
         kind: 'rbf',
-        subject: 'RBF还款',
+        subject: '采购付款',
         rbfStatus: '已扣款',
-        title: 'RBF还款',
+        title: '采购付款',
         amount: 120,
         sourceId: 'LG-L019',
         sourceTitle: '佣金结算',
@@ -480,9 +480,9 @@
       {
         id: 'RBF-L007B',
         kind: 'rbf',
-        subject: 'RBF还款',
+        subject: '采购付款',
         rbfStatus: '已打款',
-        title: 'RBF还款',
+        title: '采购付款',
         amount: 80,
         sourceId: 'LG-L007B',
         sourceTitle: '佣金结算',
@@ -516,7 +516,7 @@
   }
 
   /**
-   * 待确认：待结款佣金、账户出入金、尚未确认的 RBF 还款。
+   * 待确认：待结款佣金、账户出入金、尚未确认的采购付款。
    * 同一笔确认过后就不再出现。状态从已冻结变成已扣款或已打款，单号不变，也不再确认。
    */
   function pendingItems() {
@@ -675,7 +675,7 @@
     return billState(it) === 'due';
   }
 
-  /** 待结算仍有售后，不进单。待结款、已入账、已出账、失败和 RBF 还款都要确认。 */
+  /** 待结算仍有售后，不进单。待结款、已入账、已出账、失败和采购付款都要确认。 */
   function isOnBill(it) {
     return billState(it) !== 'pending';
   }
@@ -1090,15 +1090,15 @@
     var repay = rbfHoldOf(it);
     var facts = '';
     if (it.kind === 'rbf') {
-      facts = '<p class="ua-wd-rc__lead">这笔是 RBF 还款，不能提出异议。可对对应的收入或佣金发起异议。确认过后，状态变成已扣款或已打款也不会再次要求确认。</p>';
+      facts = '<p class="ua-wd-rc__lead">这笔是采购付款，不能提出异议。可对对应的收入或佣金发起异议。确认过后，状态变成已扣款或已打款也不会再次要求确认。</p>';
     } else if (rec && rec.status === 'dispute') {
       facts = it.kind === 'penalty'
         ? '<p class="ua-wd-rc__lead">这笔扣款已提出异议，本次确认金额不变。</p>'
         : '<p class="ua-wd-rc__lead">这笔收入已提出异议，冻结 ¥' + money(hold) +
-          (repay ? '（收入 ¥' + money(it.amount) + ' − RBF还款 ¥' + money(repay) + '）' : '') +
+          (repay ? '（收入 ¥' + money(it.amount) + ' − 采购付款 ¥' + money(repay) + '）' : '') +
           '。可提＝收入－还款冻结。</p>';
     } else if (repay) {
-      facts = '<p class="ua-wd-rc__lead">对应 RBF 还款 ¥' + money(repay) + '。若提出异议，冻结金额为 ¥' + money(hold) + '，即收入减去还款。可提＝收入－还款冻结。</p>';
+      facts = '<p class="ua-wd-rc__lead">对应采购付款 ¥' + money(repay) + '。若提出异议，冻结金额为 ¥' + money(hold) + '，即收入减去采购付款。可提＝收入－还款冻结。</p>';
     } else if (state === 'settled' || state === 'in') {
       facts = '<p class="ua-wd-rc__lead">这笔已经入账，计入本次确认金额。</p>';
     } else if (state === 'out') {
@@ -1125,7 +1125,7 @@
     if (it.kind === 'rbf') {
       rows.push(['对应收入', esc((it.sourceTitle || '收入') + ' ¥' + money(it.sourceAmount || 0))]);
     }
-    if (repay) rows.push(['RBF还款', '¥' + money(repay)]);
+    if (repay) rows.push(['采购付款', '¥' + money(repay)]);
     if (it.channel) rows.push(['渠道', esc(it.channel)]);
     if (it.kind === 'penalty') rows.push(['关联订单', esc(it.orderNo)]);
     if (it.contact) rows.push(['顾客', esc(it.contact)]);
@@ -1156,7 +1156,7 @@
           '<button type="button" class="ua-wd-rc-item__submit" data-rc-submit="' + esc(it.id) + '">提交异议</button>' +
         '</div>';
     } else if (it.kind === 'rbf') {
-      action = '<p class="ua-wd-rc-item__done">还款单不能提出异议</p>';
+      action = '';
     } else {
       action = '<button type="button" class="ua-wd-rc-item__flag" data-rc-dispute="' + esc(it.id) + '">有异议</button>';
     }
@@ -1198,7 +1198,7 @@
       progress.hidden = session.view === 'subjects';
       progress.textContent = session.view === 'subjects' ? '' : (dsFoot.count
         ? '已标异议 ' + dsFoot.count + ' 笔，冻结 ' + moneyDoc(dsFoot.amount) + '。收入异议按收入减去还款后的可提部分冻结'
-        : '待结款 ' + dueCount + ' 笔，账户出入金 ' + flowCount + ' 笔，RBF还款 ' + rbfCount + ' 笔');
+        : '待结款 ' + dueCount + ' 笔，账户出入金 ' + flowCount + ' 笔，采购付款 ' + rbfCount + ' 笔');
     }
     if (next) {
       next.disabled = !session.bill.filter(isOnBill).length;
