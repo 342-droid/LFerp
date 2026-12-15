@@ -1,10 +1,140 @@
 {
-  "latestSha": "9fd561979203fe6d350e24f40e239adb5671b19b",
-  "total": 859,
+  "latestSha": "86977f5590f84095d6b6f9942073a38349e64d1a",
+  "total": 860,
   "days": [
     {
       "date": "2026-12-15",
       "items": [
+        {
+          "sha": "86977f5",
+          "type": "feat",
+          "text": "钱包演示调账改为手工补录",
+          "author": "sisi",
+          "time": "16:22",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "SCM/basic_settings_order.html",
+              "module": "冷丰WMS",
+              "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/biz-commission.html",
+              "module": "",
+              "title": "经营中心 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/restock.html",
+              "module": "",
+              "title": "进货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/store-pay-password.html",
+              "module": "",
+              "title": "设置支付密码 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "module": "",
+              "title": "我的钱包 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-wallet.html",
+              "text": "演示调账改为「其他(手工补录)」，已经打开过的原型会自动改掉这一笔"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "「其他」开头的账变不进对账单"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "「其他」开头的账变不进对账单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "「其他」开头的账变不进对账单"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "「其他」开头的账变不进对账单"
+            },
+            {
+              "file": null,
+              "text": "手动调账说明里的例子改为「其他(具体原因)」"
+            }
+          ]
+        },
         {
           "sha": "9fd5619",
           "type": "feat",

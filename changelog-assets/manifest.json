@@ -8910,6 +8910,101 @@
     "status": "diff",
     "date": "2026-12-02"
   },
+  "86977f5|MDM/mdm_aftersale_reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|SCM/basic_settings_order.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|store-app/h5/biz-commission.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|store-app/h5/restock-order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|store-app/h5/restock-orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|store-app/h5/restock-refund-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/checkout.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/order-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/order-refund-detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/orders.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/restock.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-pay-password.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-recharge.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-wallet.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-withdraw-records.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "86977f5|user-app/h5/store-withdraw.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
   "86bf9cc|MDM/mdm_aftersale_feedback.html": {
     "before": "changelog-assets/86bf9cc/MDM__mdm_aftersale_feedback.html.before.jpg",
     "after": "changelog-assets/86bf9cc/MDM__mdm_aftersale_feedback.html.after.jpg",
