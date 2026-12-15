@@ -258,3 +258,72 @@
 
 @media(max-width:1000px) { .settle-description { grid-template-columns:repeat(2,minmax(0,1fr)); } .settle-form-two { grid-template-columns:1fr; } }
 @media(max-width:650px) { .settle-description { grid-template-columns:1fr; } .settle-form-row { grid-template-columns:1fr; gap:4px; } }
+
+/* 结算后回退导出弹窗，对齐订单导出 */
+.order-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.order-filter-btn--default {
+  border: 1px solid #dcdfe6;
+  background: #ffffff;
+  color: #666666;
+}
+.order-filter-btn--default:hover {
+  border-color: #ff7019;
+  color: #ff7019;
+}
+.order-verify-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.order-export-modal {
+  width: min(760px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+.order-export-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #ebeef5;
+}
+.order-export-modal__head h3 { margin: 0; font-size: 16px; font-weight: 600; color: #303133; }
+.order-export-modal__close {
+  width: 28px; height: 28px; border: none; background: transparent; color: #909399;
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.order-export-modal__body { padding: 16px 20px 8px; overflow: auto; }
+.order-export-modal__section + .order-export-modal__section { margin-top: 16px; }
+.order-export-modal__label { font-size: 14px; font-weight: 600; color: #303133; }
+.order-export-modal__label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.order-export-modal__scopes { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.order-export-modal__scope { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #303133; }
+.order-export-modal__scope span { color: #909399; font-size: 12px; }
+.order-export-modal__all { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #606266; }
+.order-export-modal__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; margin-top: 10px; }
+.order-export-modal__field { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #303133; }
+.order-export-modal__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid #ebeef5; }
+.order-detail-btn { height: 28px; padding: 0 12px; border-radius: 4px; font-size: 12px; font-family: inherit; cursor: pointer; white-space: nowrap; }
+.order-detail-btn--ghost { border: 1px solid #dcdfe6; background: #f5f7fa; color: #606266; }
+.order-detail-btn--primary { border: 1px solid #ff7019; background: #ff7019; color: #fff; }
+@media (max-width: 720px) { .order-export-modal__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

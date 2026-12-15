@@ -1487,6 +1487,21 @@ button.ua-wd-ntc__line {
   background: #fff7e6;
 }
 
+.ua-wd-st.is-out {
+  color: #666;
+  background: #f4f4f5;
+}
+
+.ua-wd-st.is-fail {
+  color: #c45656;
+  background: #fdecec;
+}
+
+.ua-wd-st.is-rbf {
+  color: #c2410c;
+  background: #fff1e8;
+}
+
 .ua-wd-rc-tabs {
   display: flex;
   gap: 8px;

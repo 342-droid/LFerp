@@ -43,16 +43,21 @@
         SPB00002: ['ONS00002'],
         SPB00003: ['ONS00003']
     };
-    /* 主链路：待接单 → 待确认签约 → 待签署 → 发货中 → 门店付款中 → 已完成。签完进入发货中。 */
-    var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
-    var ACTIVE_DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
+    /* 主链路：待门店确认发布 → 待贸易商接单 → 待贸易商确认签约 → 待各方签署 → 平台履约中 → 门店付款中 → 已完成。 */
+    var DEMAND_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署', '平台履约中', '门店付款中', '已完成'];
+    var ACTIVE_DEMAND_STATUSES = DEMAND_STATUSES.slice();
     var CANCELABLE_DEMAND_STATUSES = [];
     var CLOSED_DEMAND_STATUSES = ['已作废'];
     var STATUS_MIGRATE = {
-        '已发布': '待接单',
-        '待报价': '待接单',
-        '待审核': '待接单',
-        '已报价': '待接单',
+        '已发布': '待贸易商接单',
+        '待报价': '待贸易商接单',
+        '待审核': '待贸易商接单',
+        '已报价': '待贸易商接单',
+        '待接单': '待贸易商接单',
+        '待确认签约': '待贸易商确认签约',
+        '待重新确认': '待平台重新发布',
+        '待签署': '待各方签署',
+        '发货中': '平台履约中',
         '待还款': '门店付款中',
         '支付中': '门店付款中',
         '还款中': '门店付款中',
@@ -253,7 +258,7 @@
                 return;
             }
             if (DEMAND_STATUSES.indexOf(item.status) < 0 && CLOSED_DEMAND_STATUSES.indexOf(item.status) < 0) {
-                item.status = '待接单';
+                item.status = '待贸易商接单';
                 changed = true;
             }
         });
@@ -765,15 +770,23 @@
         return '<div class="rbt-demand__cell"><span>' + esc(label) + '</span><b>' + esc(value || '—') + '</b></div>';
     }
 
+    function renderStorePublishActions(item) {
+        if (!item || item.status !== '待门店确认发布' || !account || item.storeCode !== account.code) return '';
+        return '<div class="rbt-demand__foot rbt-demand__foot--confirm">' +
+            '<button type="button" class="rbt-demand__cancel is-ghost" data-return-demand="' + esc(item.code) + '">退回</button>' +
+            '<button type="button" class="rbt-demand__cancel" data-confirm-publish="' + esc(item.code) + '">确认发布</button>' +
+            '</div>';
+    }
+
     /* 列表只留摘要和操作。商品、创建时间、结算期数在详情里看。 */
     function renderDemand(item, withCancel) {
         var cancel = withCancel && canCancelDemand(item) && item.storeCode === account.code
             ? '<button type="button" class="rbt-demand__cancel" data-cancel="' + esc(item.code) + '">取消需求</button>'
             : '';
-        var sign = item.status === '待签署'
+        var sign = item.status === '待各方签署'
             ? '<button type="button" class="rbt-demand__cancel" data-sign="' + esc(item.code) + '">去签署</button>'
             : '';
-        var receive = item.status === '发货中'
+        var receive = item.status === '平台履约中'
             ? '<button type="button" class="rbt-demand__cancel" data-open-ship="' + esc(item.code) + '">确认收货</button>'
             : '';
         var storeLine = item.storeCode !== account.code
@@ -783,7 +796,7 @@
         var statusClass = shownPhase === '已完成'
             ? ' is-done'
             : (CLOSED_DEMAND_STATUSES.indexOf(item.status) >= 0 ? ' is-off' : '');
-        var actions = receive || sign || cancel;
+        var actions = renderStorePublishActions(item) || (receive || sign || cancel ? '<div class="rbt-demand__foot">' + (receive || sign || cancel) + '</div>' : '');
         return '<article class="rbt-demand" data-demand="' + esc(item.code) + '">' +
             '<div class="rbt-demand__top"><h2 class="rbt-demand__name">' + esc(item.packageName || '—') + '</h2>' +
             '<span class="rbt-demand__status' + statusClass + '">' + esc(shownPhase || item.status || '—') + '</span></div>' +
@@ -794,7 +807,7 @@
             demandCell('结算周期', item.repayCycle || '—') +
             demandCell('结算方式', item.repayMethod || '—') +
             '</div>' +
-            (actions ? '<div class="rbt-demand__foot">' + actions + '</div>' : '') +
+            actions +
             '</article>';
     }
 
@@ -830,7 +843,7 @@
         return '';
     }
 
-    /* 发货记录跟在商品下面。发货中且尚未确认的记录可以确认收货，确认数量等于发货数量。补缴凭证等确认发货完成、进入门店付款中或已完成后再显示。 */
+    /* 发货记录跟在商品下面。平台履约中且尚未确认的记录可以确认收货，确认数量等于发货数量。 */
     function renderShipDetail(item) {
         var rows = (item && item.shipments) || [];
         var shipped = 0;
@@ -839,7 +852,7 @@
         });
         var total = Number(String(item && item.amount || '').replace(/[¥,]/g, '')) || 0;
         var over = rows.length && shipped - total > 0.001;
-        var canConfirm = item && item.status === '发货中';
+        var canConfirm = item && item.status === '平台履约中';
         var body = rows.length
             ? rows.map(function (row) {
                 var action = row.confirmed
@@ -869,7 +882,7 @@
             body + supplement + '</section>';
     }
 
-    /* 待签署及之后展示关联合同；已签署可查看正文，待签署可去签署。 */
+    /* 待各方签署及之后展示关联合同；已签署可查看正文，待各方签署可去签署。 */
     function demandContractStatusClass(status) {
         if (status === '已签署') return ' is-done';
         if (status === '已作废') return ' is-off';
@@ -887,7 +900,7 @@
             return '<section class="rbt-demand-sheet"><h3>关联合同</h3>' +
                 '<p class="rbt-demand-sheet__empty">暂无关联合同</p></section>';
         }
-        var canSign = item.status === '待签署';
+        var canSign = item.status === '待各方签署';
         var rows = contracts.map(function (contract) {
             var status = (contract && contract.signStatus) || '待签署';
             var openable = status === '已签署';
@@ -924,7 +937,7 @@
             '</div>' +
             '<p class="rbt-demand__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
             (item.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(item.acceptedAt) + '</p>' : '') +
-            '</article>' +
+            renderStorePublishActions(item) + '</article>' +
             '<section class="rbt-demand-sheet"><h3>商品</h3>' + renderDemandSkus(item) + '</section>' +
             renderDemandContracts(item) +
             renderShipDetail(item) +
@@ -1281,7 +1294,7 @@
 
     function repayDemands() {
         return repayViews().filter(function (item) {
-            return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
+            return item && (item.status === '平台履约中' || item.status === '门店付款中' || item.status === '还款中' || item.status === '已完成');
         });
     }
 
@@ -2588,6 +2601,8 @@
         var back = event.target.closest('[data-back]');
         var pkgButton = event.target.closest('[data-package]');
         var cancel = event.target.closest('[data-cancel]');
+        var confirmPublish = event.target.closest('[data-confirm-publish]');
+        var returnDemand = event.target.closest('[data-return-demand]');
         var sign = event.target.closest('[data-sign]');
         var confirmSign = event.target.closest('[data-confirm-sign]');
         var nextStep = event.target.closest('[data-next]');
@@ -2713,7 +2728,7 @@
             var signResult = signApi && typeof signApi.signDemand === 'function'
                 ? signApi.signDemand(signedCode, { role: 'store', code: account && account.code, name: account && account.name }, confirmSign.getAttribute('data-contract-key'))
                 : { ok: false };
-            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，系统已自动划款，需求进入发货中');
+            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，系统已自动划款，需求进入平台履约中');
             else if (signResult && signResult.ok) toast('签署成功');
             else if (signResult && signResult.reason === 'signed') toast('你已签署');
             else toast('当前不能签署');
@@ -2741,6 +2756,32 @@
         if (sign) {
             signCode = sign.getAttribute('data-sign') || '';
             screen = 'sign';
+            render();
+            return;
+        }
+        if (confirmPublish) {
+            var confirmCode = confirmPublish.getAttribute('data-confirm-publish') || '';
+            if (!window.confirm('确认发布该需求？确认后贸易商可在需求大厅接单。')) return;
+            var confirmApi = window.RbtDemandData;
+            var confirmResult = confirmApi && typeof confirmApi.confirmStorePublish === 'function'
+                ? confirmApi.confirmStorePublish(confirmCode, account)
+                : { ok: false };
+            toast(confirmResult && confirmResult.ok ? '已确认发布，等待贸易商接单' : '当前需求不能确认发布');
+            render();
+            return;
+        }
+        if (returnDemand) {
+            var returnCode = returnDemand.getAttribute('data-return-demand') || '';
+            var returnReason = window.prompt('请输入退回原因（必填，最多100字）', '');
+            if (returnReason == null) return;
+            var returnApi = window.RbtDemandData;
+            var returnResult = returnApi && typeof returnApi.returnDemandByStore === 'function'
+                ? returnApi.returnDemandByStore(returnCode, account, returnReason)
+                : { ok: false };
+            if (returnResult && returnResult.ok) toast('需求已退回，等待平台重新发布');
+            else if (returnResult && returnResult.reason === 'empty') toast('请输入退回原因');
+            else if (returnResult && returnResult.reason === 'long') toast('退回原因最多100字');
+            else toast('当前需求不能退回');
             render();
             return;
         }
@@ -2850,7 +2891,7 @@
                 repayPeriod: isRatioPay ? '' : String(repayPeriod),
                 settleRatios: publishRatios ? JSON.parse(JSON.stringify(publishRatios)) : [],
                 dailyAmount: publishDaily || '',
-                status: '待接单',
+                status: '待贸易商接单',
                 quotaHeld: false,
                 creator: publisher,
                 createdAt: publishAt,

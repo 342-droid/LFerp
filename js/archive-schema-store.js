@@ -1,17 +1,21 @@
 /* 基础设置 · 建档配置
    字段库：可复用的原生字段和衍生字段。系统字段只改显示名，控件沿用新增页上的原控件。
    保存后提醒写在字段上：未填写提示必填。日期提前 30 天只提示临期，不拦截；过了日期提示已过期，并拦住下一步和保存。
-   建档模板：把字段和列表筛选挂到主体、商家档案、人员入口。
+   建档模板：把字段和列表筛选挂到主体、入驻审核、商家档案、人员入口。入驻审核按门店、供应商、贸易商、服务商分开配。
    系统控件第一次按原标签对上后，把字段编号写在控件上，之后只认编号。 */
 (function (global) {
     var KEY = 'lf_archive_schema_v2';
-    var GROUPS = ['主体', '档案', '人员'];
+    var GROUPS = ['主体', '入驻审核', '档案', '人员'];
     var SCENES = [
         { id: 'subject.store', group: '主体', name: '门店主体', entry: '所有主体 · 新增门店', sections: ['基础信息', '联系信息', '证照与结算'] },
         { id: 'subject.supplier', group: '主体', name: '供应商主体', entry: '所有主体 · 新增供应商', sections: ['基础信息', '联系信息', '证照与结算'] },
         { id: 'subject.warehouse', group: '主体', name: '仓库主体', entry: '所有主体 · 新增仓库', sections: ['基础信息', '联系信息', '证照与结算'] },
         { id: 'subject.trader', group: '主体', name: '贸易商主体', entry: '所有主体 · 新增贸易商', sections: ['基础信息', '联系信息', '证照与结算'] },
         { id: 'subject.provider', group: '主体', name: '服务商主体', entry: '所有主体 · 新增服务商', sections: ['基础信息', '联系信息', '证照与结算'] },
+        { id: 'audit.store', group: '入驻审核', name: '门店入驻审核', entry: '审核中心 · 入驻审核（门店）', sections: ['主体字段', '门店档案字段', 'RBF联营', '地址与场地', '老板 / 联系人', '加盟店资料'] },
+        { id: 'audit.supplier', group: '入驻审核', name: '供应商入驻审核', entry: '审核中心 · 入驻审核（供应商）', sections: ['供应商商家字段'] },
+        { id: 'audit.trader', group: '入驻审核', name: '贸易商入驻审核', entry: '审核中心 · 入驻审核（贸易商）', sections: ['贸易商商家字段'] },
+        { id: 'audit.provider', group: '入驻审核', name: '服务商入驻审核', entry: '审核中心 · 入驻审核（服务商）', sections: ['服务商商家字段'] },
         { id: 'archive.store', group: '档案', name: '门店档案', entry: '商家列表 · 门店档案', sections: ['基础信息', 'RBF联营', '地址与位置', '门店设施', '运营与评估'] },
         { id: 'archive.supplier', group: '档案', name: '供应商档案', entry: '商家列表 · 供应商档案', sections: ['基础信息', '地址与仓库', '结算方式'] },
         { id: 'archive.warehouse', group: '档案', name: '仓库档案', entry: '商家列表 · 仓库档案', sections: ['基础信息', '地址与面积'] },
@@ -282,6 +286,31 @@
             { title: '服务商信息', items: [
                 { sec: '基础信息' }, { label: '服务商名称' }, { label: '服务商简称' }, { label: '服务商类型' }, { label: '服务商状态' },
                 { sec: '地址' }, { label: '服务商地址' }, { label: '详细地址' }, { map: true }
+            ] }
+        ],
+        'audit.store': [
+            { title: '入驻资料', items: [
+                { sec: '主体字段' }, { label: '主体名称' }, { label: '绑定BD' }, { label: '主体类型' }, { materials: true },
+                { sec: '门店档案字段' }, { label: '门店编码' }, { label: '门店名称' }, { label: '门店简称' }, { label: '门店合作类型' }, { label: '门店类型' }, { label: '事业线' }, { label: '品牌名称' }, { label: '业务线' },
+                { sec: 'RBF联营' }, { label: '是否申请RBF联营' }, { label: 'RBF等级' }, { label: '门店额度' }, { label: '需求发布次数' }, { label: '保证金是否缴纳' }, { label: '缴纳凭证' },
+                { sec: '地址与场地' }, { label: '配送仓库' }, { label: '详细地址' }, { label: '门头/场地照' }, { label: '有无冷藏柜' }, { label: '冷藏柜照片' }, { label: '有无冷冻柜' }, { label: '冷冻柜照片' },
+                { sec: '老板 / 联系人' }, { label: '联系人' }, { label: '手机号码' }, { label: '验证码' },
+                { sec: '加盟店资料' }, { label: '门店楼层' }, { label: '店门口口述视频' }, { label: '店内口述视频' }, { collapse: '特殊情况说明' }
+            ] }
+        ],
+        'audit.supplier': [
+            { title: '入驻资料', items: [
+                { sec: '供应商商家字段' }, { label: '主体名称' }, { label: '主体类型' }, { materials: true }, { label: '联系人' }, { label: '手机号码' }
+            ] }
+        ],
+        'audit.trader': [
+            { title: '入驻资料', items: [
+                { sec: '贸易商商家字段' }, { label: '主体名称' }, { label: '主体类型' }, { materials: true }, { label: '门店名称' }, { label: '联系人' }, { label: '手机号码' }
+            ] }
+        ],
+        'audit.provider': [
+            { title: '入驻资料', items: [
+                { sec: '服务商商家字段' }, { label: '主体名称' }, { label: '主体类型' }, { materials: true }, { label: '门店名称' }, { label: '联系人' }, { label: '手机号码' }
             ] }
         ],
         'archive.store': [
@@ -732,18 +761,34 @@
             var data = JSON.parse(raw);
             if (!data || data.version !== 2 || !Array.isArray(data.fields) || !Array.isArray(data.metrics)) throw new Error('bad');
             var have = {};
+            var repaired = false;
             (data.templates || []).forEach(function (tpl) { if (tpl && tpl.id) have[tpl.id] = tpl; });
+            var blanks = {};
+            blankTemplates().forEach(function (tpl) { blanks[tpl.id] = tpl; });
             data.templates = SCENES.map(function (scene) {
-                var old = have[scene.id] || { id: scene.id, placements: [], metrics: [] };
+                var old = have[scene.id];
+                if (!old) {
+                    repaired = true;
+                    return blanks[scene.id];
+                }
                 old.placements = Array.isArray(old.placements) ? old.placements : [];
                 old.metrics = Array.isArray(old.metrics) ? old.metrics : [];
                 return old;
             });
             var catalog = {};
-            var repaired = false;
             systemFields().forEach(function (field) { catalog[field.id] = field; });
             data.fields.forEach(function (field) {
-                if (field.origin === 'system' && catalog[field.id]) field.formType = catalog[field.id].formType;
+                if (field.origin === 'system' && catalog[field.id]) {
+                    field.formType = catalog[field.id].formType;
+                    var nextScopes = field.scopes || [];
+                    (catalog[field.id].scopes || []).forEach(function (scope) {
+                        if (nextScopes.indexOf(scope) < 0) {
+                            nextScopes.push(scope);
+                            repaired = true;
+                        }
+                    });
+                    field.scopes = nextScopes;
+                }
                 if (field.origin === 'system' && SYSTEM_DEPEND[field.id]) field.depend = SYSTEM_DEPEND[field.id];
                 if (field.dataType === 'number') {
                     field.dataType = 'float';
@@ -809,6 +854,7 @@
                 if (JSON.stringify(tpl.filters || []) !== before) repaired = true;
             });
             if (ensureSubjectArchiveLinks(data.templates)) repaired = true;
+            if (fillAuditSeed(data)) repaired = true;
             if (repaired) write(data);
             return data;
         } catch (e) {
@@ -1491,6 +1537,29 @@
             });
         });
         return ids;
+    }
+
+    /* 入驻审核模板第一次补齐预置字段。之后用户移出的字段不再自动加回。 */
+    function fillAuditSeed(data) {
+        if (!data || data.auditSeed) return false;
+        var blanks = {};
+        blankTemplates().forEach(function (tpl) {
+            if (tpl && String(tpl.id).indexOf('audit.') === 0) blanks[tpl.id] = tpl;
+        });
+        (data.templates || []).forEach(function (tpl) {
+            var blank = blanks[tpl.id];
+            if (!blank) return;
+            var have = {};
+            tpl.placements = Array.isArray(tpl.placements) ? tpl.placements : [];
+            tpl.placements.forEach(function (row) { if (row && row.fieldId) have[row.fieldId] = true; });
+            (blank.placements || []).forEach(function (row) {
+                if (!row || !row.fieldId || have[row.fieldId]) return;
+                tpl.placements.push(JSON.parse(JSON.stringify(row)));
+            });
+            if (!Array.isArray(tpl.groups) || !tpl.groups.length) tpl.groups = deriveGroups(tpl);
+        });
+        data.auditSeed = 1;
+        return true;
     }
 
     function archiveSceneOf(subjectId) {
@@ -2376,10 +2445,8 @@
 
     function surfacesOf(sceneId) {
         return {
-            'subject.store': ['BD端门店进件', 'H5门店注册', '入驻审核（门店）', '进件审核（门店）'],
-            'subject.supplier': ['入驻审核（供应商）', '进件审核（供应商）'],
-            'subject.trader': ['入驻审核（贸易商）'],
-            'subject.provider': ['入驻审核（服务商）']
+            'subject.store': ['BD端门店进件', 'H5门店注册', '进件审核（门店）'],
+            'subject.supplier': ['进件审核（供应商）']
         }[sceneId] || [];
     }
 

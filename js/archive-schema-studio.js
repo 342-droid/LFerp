@@ -601,7 +601,7 @@
                     '<div class="pts-rule-field"><div class="pts-rule-field__label"></div><div class="pts-rule-field__control"><button type="button" class="erp-btn" id="asSetUnlink">取消关联</button></div></div>';
             } else {
                 html = g ? '<div class="pts-rule-field"><div class="pts-rule-field__label">分组标题</div><div class="pts-rule-field__control"><input class="erp-input" id="asSetGroupName" value="' + esc(g.name) + '"></div></div>' +
-                    '<p class="as-settings-empty">分组标题会出现在新增页这一步里。可直接在中间画布改名，或把字段拖进这一组。同一步骤里拖动分组卡片可调整顺序。</p>' : '';
+                    '<p class="as-settings-empty">分组标题会出现在' + (String(scene.id).indexOf('audit.') === 0 ? '审核页' : '新增页') + '这一步里。可直接在中间画布改名，或把字段拖进这一组。同一步骤里拖动分组卡片可调整顺序。</p>' : '';
             }
         } else if (ui.tab === 'form' && sel && sel.type === 'link-pick') {
             var archiveId = S.archiveSceneOf(scene.id);
@@ -970,12 +970,23 @@
         if (name) name.textContent = scene.group + ' / ' + scene.name;
         if (entry) entry.textContent = scene.entry;
         var surfaceNote = document.getElementById('asSurfaceNote');
+        var auditScene = String(scene.id).indexOf('audit.') === 0;
+        if (auditScene) {
+            var formTab = document.getElementById('asTabForm');
+            var filterTab = document.getElementById('asTabFilter');
+            var listHint = document.getElementById('asListHint');
+            if (formTab) formTab.textContent = '审核页排版';
+            if (filterTab) filterTab.hidden = true;
+            if (listHint) listHint.hidden = true;
+        }
         if (surfaceNote) {
             var names = S.surfacesOf(scene.id);
-            if (S.archiveSceneOf(scene.id)) {
+            if (auditScene) {
+                surfaceNote.textContent = '本模板只决定这个角色入驻审核的详情和编辑。移出的字段不再出现，也不再校验。新增页和进件审核不跟着变。已经生成的申请单保留原填写值。';
+            } else if (S.archiveSceneOf(scene.id)) {
                 surfaceNote.textContent = names.length
-                    ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值。关联的档案分组在主体新增、进件和审核里带出；档案里增删改字段会同步，主体编辑页不显示。')
-                    : '关联的档案分组在主体新增里带出；档案里增删改字段会同步，主体编辑页不显示。';
+                    ? ('本入口的字段和提示语同时用于' + names.join('、') + '。已经生成的申请单保留原填写值。关联的档案分组在主体新增和进件审核里带出；档案里增删改字段会同步，主体编辑页不显示。入驻审核用各自角色的模板。')
+                    : '关联的档案分组在主体新增和进件审核里带出；档案里增删改字段会同步，主体编辑页不显示。入驻审核用各自角色的模板。';
             } else {
                 surfaceNote.textContent = names.length
                     ? ('本入口的字段和提示语同时用于' + names.join('、') + '。审核里已经生成的申请单保留原填写值，详情和编辑按当前配置显示。')

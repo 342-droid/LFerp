@@ -137,7 +137,7 @@
   function shouldShowJvModule(demand) {
     if (!demand || !demand.code) return false;
     var status = String(demand.status || '');
-    if (status === '待接单' || status === '待审核' || !demand.traderName) return false;
+    if (status === '待门店确认发布' || status === '待贸易商接单' || status === '待平台重新发布' || status === '待审核' || !demand.traderName) return false;
     return true;
   }
 
@@ -212,8 +212,8 @@
     }
     /* 接单后、进入日结付款前：模块可展示，但不伪造已扣款 */
     if (
-      status === '待确认签约' ||
-      status === '待签署' ||
+      status === '待贸易商确认签约' ||
+      status === '待各方签署' ||
       status === '待复核' ||
       status === '待审核'
     ) {

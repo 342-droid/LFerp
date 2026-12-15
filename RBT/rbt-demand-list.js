@@ -40,7 +40,7 @@
     function statusType(status) {
         if (status === '已完成') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'info';
-        if (status === '待确认签约' || status === '待重新确认' || status === '待付款' || status === '发货中') return 'warning';
+        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return '';
     }
@@ -59,18 +59,19 @@
                 {
                     dataIndex: 'status',
                     title: '状态',
-                    minWidth: 110,
+                    minWidth: 150,
                     search: { control: 'select', options: statusOptions, placeholder: '请选择状态' }
                 },
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.installmentName); } },
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
                 { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 260, align: 'left' },
+                { dataIndex: 'storeConfirmedAt', title: '门店确认时间', minWidth: 170, formatter: function (row) { return show(row.storeConfirmedAt); } },
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
                 { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
                 { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
                 { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
-                { dataIndex: 'withdrawReason', title: '撤回原因', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.withdrawReason); } },
+                { dataIndex: 'returnReason', title: '退回/撤回原因', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.returnReason || row.withdrawReason); } },
                 { dataIndex: 'remark', title: '备注', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.remark); } },
                 { dataIndex: 'creator', title: '创建人', minWidth: 100 },
                 { dataIndex: 'createdAt', title: '创建时间', minWidth: 170 },
@@ -214,7 +215,7 @@
             }
 
             function canGoSign(row) {
-                return !!(row && row.status === '待签署');
+                return !!(row && row.status === '待各方签署');
             }
 
             function canVoid(row) {
@@ -231,10 +232,11 @@
                 if (dataApi.voidDemand(row.code, '平台')) refreshTable();
             }
 
-            /* 待重新确认由平台重新发布，回到待接单后贸易商才可以再接。 */
+            /* 待平台重新发布按退回来源分流：门店退回后再次交门店确认，贸易商撤回后重新开放接单。 */
             function republishDemand(row) {
                 if (!canRepublish(row) || !row.code) return;
-                if (!window.confirm('确认重新发布「' + row.code + '」？发布后需求回到待接单，可被贸易商继续接单。')) return;
+                var targetStatus = row.returnSource === 'store' ? '待门店确认发布' : '待贸易商接单';
+                if (!window.confirm('确认重新发布「' + row.code + '」？发布后需求进入“' + targetStatus + '”。')) return;
                 if (dataApi.republishDemand(row.code, '平台')) refreshTable();
             }
 
@@ -270,7 +272,7 @@
                     }
                     return false;
                 });
-                if (!target || target.status !== '待签署') return null;
+                if (!target || target.status !== '待各方签署') return null;
                 var now = dataApi.nowText();
                 var signed = {};
                 target.signings = target.signings || [];
@@ -294,7 +296,7 @@
                 return dataApi.setStatus(code, '待付款', '冷丰供应链');
             }
 
-            /* 待签署在当前页查看。采购合同冷丰供应链自动签，门店和贸易商在各自端签署。 */
+            /* 待各方签署在当前页查看。采购合同冷丰供应链自动签，门店和贸易商在各自端签署。 */
             function goSign(row) {
                 if (!canGoSign(row) || !row.code) return;
                 var item = dataApi.get(row.code) || row;
@@ -473,7 +475,7 @@
                 if (ElMessage) ElMessage.success('撤回原因已保存');
             }
 
-            /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后直接待接单。 */
+            /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后等待门店确认。 */
             var createOpen = ref(false);
             var createStoreCode = ref('');
             var createPackageCode = ref('');
@@ -608,11 +610,68 @@
             }
 
             function quotedGoods(lines, multPts) {
-                var goods = 0;
+                var packageCents = 0;
                 (lines || []).forEach(function (line) {
-                    goods += lineQuoteCents(line, multPts);
+                    packageCents += packageLineCents(line);
                 });
-                return goods;
+                return Math.round(packageCents * multPts / 100);
+            }
+
+            /* 需求总金额按整包测算；SKU 仍按单价到分，二者差额由一条明细承接。 */
+            function quoteCreateLines(lines, pair) {
+                var packageCents = 0;
+                var rows = (lines || []).map(function (line, index) {
+                    var qty = qtyNumber(line && line.qtyInput);
+                    var standardCents = Math.round(priceNumber(standardText(line)) * 100);
+                    var unit = pair && pair.multPts > 0 && pair.traderPts > 0
+                        ? saleUnitCentsOf(line, pair.multPts, pair.traderPts)
+                        : 0;
+                    var original = qty && unit ? unit * qty : 0;
+                    packageCents += qty && standardCents ? standardCents * qty : 0;
+                    return {
+                        index: index,
+                        qty: qty,
+                        standardCents: standardCents,
+                        unit: unit,
+                        original: original,
+                        adjustment: 0,
+                        amount: original
+                    };
+                });
+                var goods = pair && pair.multPts > 0 ? Math.round(packageCents * pair.multPts / 100) : 0;
+                var total = pair && pair.traderPts > 0 ? Math.round(goods * pair.traderPts / 100) : 0;
+                var originalTotal = rows.reduce(function (sum, row) { return sum + row.original; }, 0);
+                var tail = total - originalTotal;
+                var carrier = null;
+                if (tail) {
+                    for (var i = rows.length - 1; i >= 0; i -= 1) {
+                        if (rows[i].qty === 1 && rows[i].original + tail >= 1) {
+                            carrier = rows[i];
+                            break;
+                        }
+                    }
+                    if (!carrier) {
+                        rows.forEach(function (row) {
+                            if (row.original + tail < 1) return;
+                            if (!carrier || row.original > carrier.original || (row.original === carrier.original && row.index > carrier.index)) {
+                                carrier = row;
+                            }
+                        });
+                    }
+                    if (carrier) {
+                        carrier.adjustment = tail;
+                        carrier.amount = carrier.original + tail;
+                    }
+                }
+                return {
+                    packageCents: packageCents,
+                    goods: goods,
+                    total: total,
+                    originalTotal: originalTotal,
+                    tail: tail,
+                    carrierFound: !tail || !!carrier,
+                    rows: rows
+                };
             }
 
             function linesReady(lines) {
@@ -775,12 +834,15 @@
                 var pair = ratePairOf(choice.plan, choice.period);
                 var multPts = pair && pair.multPts > 0 ? pair.multPts : 0;
                 var traderPts = pair && pair.traderPts > 0 ? pair.traderPts : 0;
-                var lines = createLines.value.map(function (line) {
+                var quote = quoteCreateLines(createLines.value, pair);
+                var lines = createLines.value.map(function (line, index) {
                     var qty = qtyNumber(line.qtyInput);
                     var standard = standardText(line);
                     var standardNum = priceNumber(standard);
-                    var unit = multPts && traderPts ? saleUnitCents(standard, multPts, traderPts) : 0;
-                    var cents = qty && unit ? unit * qty : 0;
+                    var quoted = quote.rows[index] || {};
+                    var unit = quoted.unit || 0;
+                    var cents = quoted.amount || 0;
+                    var adjustment = quoted.adjustment || 0;
                     return {
                         code: line.code,
                         name: line.name,
@@ -792,10 +854,11 @@
                         stdValue: line.priceTouched ? String(line.priceInput || '') : (standardNum ? standardNum.toFixed(2) : ''),
                         stdText: standardNum ? standardNum.toFixed(2) : '—',
                         priceText: unit ? (unit / 100).toFixed(2) : '—',
+                        adjustmentText: adjustment ? ((adjustment > 0 ? '+' : '') + centsText(adjustment)) : '—',
+                        hasAdjustment: !!adjustment,
                         amount: cents ? yuanText(cents) : '—'
                     };
                 });
-                var sale = 0;
                 var packageCents = 0;
                 var piece = 0;
                 var kind = 0;
@@ -808,12 +871,10 @@
                         pending = true;
                         return;
                     }
-                    sale += cents;
                     piece += qty;
                     kind += 1;
                 });
-                /* 售卖单价已含贸易商系数，总金额就是售卖金额合计。 */
-                var total = pair && multPts && traderPts && sale ? sale : NaN;
+                var total = pair && multPts && traderPts && quote.total ? quote.total : NaN;
                 var settleTip = '';
                 if (pkg && !createLines.value.length) settleTip = '请至少保留一件商品';
                 else if (pkg && pending && !multPts) settleTip = '请把商品数量和标准售卖单价填完整';
@@ -824,6 +885,7 @@
                 else if (pkg && pending) settleTip = '请把商品数量和标准售卖单价填完整';
                 else if (pkg && quota && packageCents > moneyCents(quota.available)) settleTip = '商品包金额须小于等于可用额度';
                 else if (choice.plan && choice.plan.repayMethod === '比例付' && !channelRatiosOf(choice.plan)) settleTip = '请先在产品配置中维护各渠道结算比例';
+                else if (quote.tail && !quote.carrierFound) settleTip = '尾差无法分配到商品明细';
                 return {
                     storeCode: code,
                     stores: createStores.value,
@@ -992,17 +1054,23 @@
                     if (ElMessage) ElMessage.error('门店系数与贸易商系数无法算出售价');
                     return;
                 }
-                var goods = quotedGoods(createLines.value, pair.multPts);
-                var saleTotal = 0;
-                var skus = createLines.value.map(function (line) {
+                var quote = quoteCreateLines(createLines.value, pair);
+                if (!quote.carrierFound || quote.rows.reduce(function (sum, row) { return sum + row.amount; }, 0) !== quote.total) {
+                    if (ElMessage) ElMessage.error('需求单金额计算异常，请刷新金额后重新发布');
+                    return;
+                }
+                var skus = createLines.value.map(function (line, index) {
                     var qty = qtyNumber(line.qtyInput);
-                    var unit = saleUnitCentsOf(line, pair.multPts, pair.traderPts);
-                    saleTotal += unit * qty;
+                    var quoted = quote.rows[index];
                     return {
                         code: line.code,
                         name: line.name,
-                        salePrice: (unit / 100).toFixed(2),
-                        qty: qty
+                        standardPrice: (quoted.standardCents / 100).toFixed(2),
+                        salePrice: (quoted.unit / 100).toFixed(2),
+                        qty: qty,
+                        originalAmount: centsText(quoted.original).replace(/,/g, ''),
+                        roundingAdjustment: centsText(quoted.adjustment).replace(/,/g, ''),
+                        amount: centsText(quoted.amount).replace(/,/g, '')
                     };
                 });
                 var ratios = plan && plan.repayMethod === '比例付' ? channelRatiosOf(plan) : null;
@@ -1020,10 +1088,12 @@
                     storeName: store.name || store.code,
                     packageCode: pkg.code,
                     packageName: pkg.name || pkg.code,
+                    packageAmount: centsText(quote.packageCents).replace(/,/g, ''),
                     skus: skus,
-                    goodsAmount: centsText(goods).replace(/,/g, ''),
-                    serviceFee: centsText(saleTotal - goods).replace(/,/g, ''),
-                    amount: centsText(saleTotal).replace(/,/g, ''),
+                    goodsAmount: centsText(quote.goods).replace(/,/g, ''),
+                    serviceFee: centsText(quote.total - quote.goods).replace(/,/g, ''),
+                    amount: centsText(quote.total).replace(/,/g, ''),
+                    roundingAdjustment: centsText(quote.tail).replace(/,/g, ''),
                     installmentCode: plan.code,
                     installmentName: plan.name || plan.code,
                     repayCycle: choice.cycle,
@@ -1031,20 +1101,20 @@
                     repayPeriod: choice.method === '比例付' ? '' : String(choice.period),
                     settleRatios: ratios ? JSON.parse(JSON.stringify(ratios)) : [],
                     dailyAmount: '',
-                    status: '待接单',
+                    status: '待门店确认发布',
                     quotaHeld: false,
                     creator: '平台',
                     createdAt: when,
                     updater: '平台',
                     updatedAt: when,
-                    logs: [{ time: when, operator: '平台', content: '平台代门店发布需求' }]
+                    logs: [{ time: when, operator: '平台', content: '平台代门店发布需求，等待门店确认发布' }]
                 };
                 if (typeof dataApi.occupyDemandQuota === 'function') dataApi.occupyDemandQuota(created);
                 rows.unshift(created);
                 dataApi.save(rows);
                 createOpen.value = false;
                 refreshTable();
-                if (ElMessage) ElMessage.success('需求已发布');
+                if (ElMessage) ElMessage.success('需求已发布，等待门店确认');
             }
 
             window.addEventListener('rbt-demand-ratio-saved', refreshTable);

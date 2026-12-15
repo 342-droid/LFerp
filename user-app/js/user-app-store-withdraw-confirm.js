@@ -2,11 +2,15 @@
  * 提现前对账确认
  *
  * 门店每次点提现，生成截至当前时刻的对账单和明细：
- * - 收入：直播佣金、商城佣金、POS收入
- * - 退货退款：回退已经清分的佣金；责任方是门店时由门店承担
- * - 本次确认金额 = 账期内待结款 + 已结款 − 收入异议。待结算仍有售后，不进这张单
+ * - 全部待结款佣金，以及需要确认的账户出入金（不含提现）
+ * - 充值、退款、保证金入账、保证金补缴、进货支付、异议补款不进对账单：用户自己发起，或只是账户之间划拨
+ * - 收入：直播佣金、商城佣金、POS收入；退货退款回退已经清分的佣金
+ * - 佣金或收入结款入金后，按这笔收入生成采购付款并冻结。已冻结、已扣款都要确认
+ * - 同一笔确认过后，状态再变也不再确认。例如冻结时确认过，打款后不再出现
+ * - 本次确认金额 = 待结款佣金 + 入金 − 出金 − 收入异议。已冻结的采购付款只确认，不进净额
+ * - 采购付款任何状态都不能异议。可对对应的收入或佣金异议
+ * - 收入异议的冻结 = 这笔收入 − 对应采购付款。可提 = 收入/佣金 − 还款冻结
  * - 扣款有异议时，确认金额不减这笔扣款
- * - 收入异议从可提现中冻结，处理完毕后解冻；门店再回复则重新冻结
  * - 只有自提单经过门店，门店不发货，没有少发扣款
  * 确认一次即可。只对有问题的笔标异议。不改清分。
  * 收入异议，以及还没确认的对账单金额，都从可提现里冻结。确认对账单后，未确认的那部分才解冻。
@@ -87,8 +91,6 @@
     var key = group.key || '';
     if (key === '全部') return '全部';
     if (key === '直播佣金' || key === '商城佣金' || key === 'POS收入' || key === '佣金回退' || key === '门店承担') return key;
-    if (key === '平台佣金') return '销售佣金';
-    if (group.kind === 'commission' && !key) return '销售佣金';
     if (key === '履约超时') return '履约扣款';
     if (key === '商品少发') return '少发扣款';
     if (key === '客诉责任') return '客诉扣款';
@@ -97,7 +99,7 @@
   }
 
   function subjectRank(key, kind) {
-    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担'];
+    var order = ['直播佣金', '商城佣金', 'POS收入', '佣金回退', '门店承担', '采购付款'];
     var index = order.indexOf(key);
     if (index >= 0) return index;
     if (kind === 'commission' || kind === 'pos') return 20;
@@ -362,6 +364,138 @@
     return sortByTime(list);
   }
 
+  /** 用户自己发起，或只在门店账户之间划拨，不需要确认。 */
+  var SKIP_CONFIRM_SUBJECTS = {
+    '充值': true,
+    '退款': true,
+    '保证金入账': true,
+    '保证金补缴': true,
+    '进货支付': true,
+    '异议补款': true
+  };
+  /** 销售佣金并进直播、商城；售后扣款并进门店承担。「其他」开头的账变不进对账单。 */
+  var HIDDEN_CONFIRM_SUBJECTS = {
+    '销售佣金': true,
+    '平台佣金': true,
+    '佣金结算': true,
+    '售后扣款': true
+  };
+
+  function needsConfirmSubject(subject) {
+    var raw = String(subject || '');
+    var name = raw.replace(/[()（）]/g, '');
+    /* 「其他」开头的账变不是对账单项目，和 PC 对账单确认同一份名单。 */
+    if (!name || name.indexOf('其他') === 0) return false;
+    if (SKIP_CONFIRM_SUBJECTS[raw] || SKIP_CONFIRM_SUBJECTS[name]) return false;
+    if (HIDDEN_CONFIRM_SUBJECTS[raw] || HIDDEN_CONFIRM_SUBJECTS[name]) return false;
+    var hidden = false;
+    Object.keys(HIDDEN_CONFIRM_SUBJECTS).forEach(function (key) {
+      if (String(key).replace(/[()（）]/g, '') === name) hidden = true;
+    });
+    return !hidden;
+  }
+
+  /** 账户明细里需要确认的入金、出金。提现不进对账单，保证金锁定也不是出金入金。 */
+  function ledgerSubject(type) {
+    var map = {
+      '余额支付': '进货支付',
+      '售后/责任类扣款': '门店承担',
+      '售后赔付': '门店承担',
+      '保证金补齐': '保证金补缴',
+      '保证金划拨入账': '保证金入账',
+      '首次充值': '充值'
+    };
+    return map[type] || type || '其他';
+  }
+
+  function ledgerItems() {
+    var wallet = global.StoreWalletDemo;
+    if (!wallet || typeof wallet.snapshot !== 'function') return [];
+    var rows = (wallet.snapshot().ledgers) || [];
+    var list = [];
+    rows.forEach(function (row) {
+      if (!row) return;
+      var type = String(row.type || '');
+      if (row.withdrawStatus || type === '提现申请' || type === '提现') return;
+      if (row.dir !== 'in' && row.dir !== 'out') return;
+      var incoming = row.dir === 'in';
+      var failed = row.ledgerStatus === '失败';
+      var due = row.settleTag === '待结款';
+      var subject = ledgerSubject(type);
+      if (!needsConfirmSubject(subject)) return;
+      list.push({
+        id: 'LG-' + row.id,
+        kind: incoming ? (type.indexOf('佣金') >= 0 ? 'commission' : 'income') : 'penalty',
+        subject: subject,
+        settleState: due ? 'due' : (incoming ? 'in' : 'out'),
+        skipNet: !!failed,
+        title: subject,
+        amount: Math.abs(Number(row.amount) || 0),
+        orderNo: row.bizNo || row.id,
+        billNo: row.bizNo || row.id,
+        reason: row.remark || '',
+        time: row.time || '',
+        statusText: failed ? '失败' : (due ? '待结款' : (incoming ? '已入账' : '已出账'))
+      });
+    });
+    return list;
+  }
+
+  /**
+   * 结款入金之后，按这笔收入生成采购付款。
+   * 单号不变。已冻结、已扣款、已打款只是状态。确认记在单号上，状态变了也不再确认。
+   */
+  function rbfItems() {
+    return [
+      {
+        id: 'RBF-L006',
+        kind: 'rbf',
+        subject: '采购付款',
+        rbfStatus: '已冻结',
+        title: '采购付款',
+        amount: 200,
+        sourceId: 'LG-L006',
+        sourceTitle: '佣金结算',
+        sourceAmount: 860.5,
+        orderNo: 'CM-20260801-1102',
+        billNo: 'RBF-L006',
+        reason: '佣金结款入金后生成还款单，并按还款金额冻结',
+        time: '2026-08-01 09:20:00'
+      },
+      {
+        id: 'RBF-L019',
+        kind: 'rbf',
+        subject: '采购付款',
+        rbfStatus: '已扣款',
+        title: '采购付款',
+        amount: 120,
+        sourceId: 'LG-L019',
+        sourceTitle: '佣金结算',
+        sourceAmount: 428.6,
+        orderNo: 'CM-20261207-1028',
+        billNo: 'RBF-L019',
+        reason: '还款单已从对应佣金入金中扣款',
+        time: '2026-12-07 09:30:00'
+      },
+      {
+        id: 'RBF-L007B',
+        kind: 'rbf',
+        subject: '采购付款',
+        rbfStatus: '已打款',
+        title: '采购付款',
+        amount: 80,
+        sourceId: 'LG-L007B',
+        sourceTitle: '佣金结算',
+        sourceAmount: 320,
+        orderNo: 'CM-20260803-3301',
+        billNo: 'RBF-L007B',
+        reason: '还款已打款。冻结时已确认，本次不再列出',
+        alreadyConfirmed: true,
+        time: '2026-08-03 15:00:00'
+      }
+    ];
+  }
+
   function baseItems() {
     return sortByTime(commissionItems().map(function (it) {
       it.subject = '平台佣金';
@@ -374,7 +508,7 @@
 
   function itemsForMode(mode) {
     if (mode === 'none') return [];
-    return monthItems();
+    return sortByTime(monthItems().concat(ledgerItems(), rbfItems()));
   }
 
   function sourceItems() {
@@ -382,13 +516,14 @@
   }
 
   /**
-   * 提现对账验收开关只控制有没有待确认的对账单。
-   * 有的时候给出一整张演示单：直播佣金、商城佣金、POS收入、佣金回退、门店承担都在上面。
-   * 不按已确认记录和截止时间剔除，否则确认过的项目会从这张原型单上消失。
+   * 待确认：待结款佣金、账户出入金、尚未确认的采购付款。
+   * 同一笔确认过后就不再出现。状态从已冻结变成已扣款或已打款，单号不变，也不再确认。
    */
   function pendingItems() {
     if (loadStore().mode === 'none') return [];
-    return monthItems().filter(isOnBill);
+    return sourceItems().filter(function (it) {
+      return isOnBill(it) && !isConfirmed(it) && needsConfirmSubject(it.subject);
+    });
   }
 
   function skippedCount() {
@@ -398,6 +533,37 @@
   function recordOf(id) {
     var store = loadStore();
     return (store.records && store.records[id]) || null;
+  }
+
+  /** 确认记在单号上。还款单状态变了，单号还是这一笔。 */
+  function isConfirmed(it) {
+    if (it && it.alreadyConfirmed) return true;
+    var rec = it && recordOf(it.id);
+    return !!(rec && (rec.status === 'ok' || rec.status === 'dispute'));
+  }
+
+  function rbfHoldOf(it) {
+    if (!it || it.kind === 'rbf' || it.kind === 'penalty' || it.skipNet) return 0;
+    var sum = 0;
+    rbfItems().forEach(function (row) {
+      if (row.sourceId !== it.id) return;
+      sum += Math.abs(Number(row.amount) || 0);
+    });
+    return roundMoney(Math.min(Math.abs(Number(it.amount) || 0), sum));
+  }
+
+  /** 收入异议只冻还能提的部分。可提 = 收入/佣金 − 还款冻结。 */
+  function disputeHold(it) {
+    if (!it || it.kind === 'rbf' || it.kind === 'penalty' || it.skipNet) return 0;
+    return roundMoney(Math.max(0, Math.abs(Number(it.amount) || 0) - rbfHoldOf(it)));
+  }
+
+  function lineConfirmEffect(it) {
+    if (!it || !isOnBill(it) || it.skipNet) return 0;
+    if (it.kind === 'rbf' && it.rbfStatus === '已冻结') return 0;
+    var amt = Math.abs(Number(it.amount) || 0);
+    if (it.kind === 'penalty' || (it.kind === 'rbf' && (it.rbfStatus === '已扣款' || it.rbfStatus === '已打款'))) return -amt;
+    return amt;
   }
 
   function syncFreeze() {
@@ -417,6 +583,9 @@
     session.bill.forEach(function (row) {
       if (row.id === id) it = row;
     });
+    if (it && it.kind === 'rbf') return;
+    var held = 0;
+    if (it) held = it.kind === 'penalty' ? Math.abs(Number(it.amount) || 0) : disputeHold(it);
     store.records[id] = {
       status: status,
       feedback: feedback || '',
@@ -424,7 +593,7 @@
         return { name: img.name || '图片', url: img.url || '' };
       }),
       at: formatNow(),
-      amount: it ? Math.abs(Number(it.amount) || 0) : 0,
+      amount: held,
       kind: it ? it.kind : '',
       subject: it ? subjectKey(it) : ''
     };
@@ -494,7 +663,11 @@
 
   function billState(it) {
     if (!it || it.settleState === 'pending') return 'pending';
+    if (it.kind === 'rbf') return it.rbfStatus || '已冻结';
+    if (it.skipNet) return 'failed';
     if (it.settleState === 'settled') return 'settled';
+    if (it.settleState === 'in') return 'in';
+    if (it.settleState === 'out') return 'out';
     return 'due';
   }
 
@@ -502,15 +675,37 @@
     return billState(it) === 'due';
   }
 
-  /** 对账单上要确认的：待结款，以及账期内已结款但还没确认的。待结算不进单。 */
+  /** 待结算仍有售后，不进单。待结款、已入账、已出账、失败和采购付款都要确认。 */
   function isOnBill(it) {
+    return billState(it) !== 'pending';
+  }
+
+  /** 明细内部状态。对账单展示时再收成待结款、已结款。 */
+  function rawTag(it) {
     var state = billState(it);
-    return state === 'due' || state === 'settled';
+    if (state === 'settled') return '已结款';
+    if (state === 'in') return '已入账';
+    if (state === 'out') return '已出账';
+    if (state === 'failed') return '失败';
+    if (state === '已冻结' || state === '已扣款' || state === '已打款') return state;
+    return '待结款';
+  }
+
+  function shownTag(it) {
+    var api = global.StoreReconcileArchive;
+    var raw = rawTag(it);
+    if (api && typeof api.statementStatus === 'function') return api.statementStatus(raw);
+    if (raw === '已结款' || raw === '已入账' || raw === '已出账' || raw === '已扣款' || raw === '已打款') return '已结款';
+    return '待结款';
+  }
+
+  function statusBadge(text) {
+    var label = text === '已结款' ? '已结款' : '待结款';
+    return '<em class="ua-wd-st ' + (label === '已结款' ? 'is-posted' : 'is-due') + '">' + label + '</em>';
   }
 
   function settleBadge(it) {
-    if (billState(it) === 'settled') return '<em class="ua-wd-st is-posted">已结款</em>';
-    return '<em class="ua-wd-st is-due">待结款</em>';
+    return statusBadge(shownTag(it));
   }
 
   function subjectGroups() {
@@ -520,12 +715,16 @@
       if (!isOnBill(it)) return;
       var key = subjectKey(it);
       if (!map[key]) {
-        map[key] = { key: key, kind: it.kind, count: 0, amount: 0, dispute: 0 };
+        map[key] = { key: key, kind: it.kind, count: 0, amount: 0, dispute: 0, confirm: 0, freeze: 0 };
         order.push(key);
       }
       var group = map[key];
       group.count += 1;
       group.amount = Math.round((group.amount + (Number(it.amount) || 0)) * 100) / 100;
+      group.confirm = roundMoney(group.confirm + lineConfirmEffect(it));
+      if (it.kind === 'rbf' && it.rbfStatus === '已冻结') {
+        group.freeze = roundMoney(group.freeze + Math.abs(Number(it.amount) || 0));
+      }
       var rec = recordOf(it.id);
       if (rec && rec.status === 'dispute') group.dispute += 1;
     });
@@ -539,22 +738,26 @@
     var map = {};
     var order = [];
     session.bill.forEach(function (it) {
-      var state = billState(it);
-      var id = subjectKey(it) + '|' + state;
+      if (!isOnBill(it)) return;
+      var label = shownTag(it);
+      var id = subjectKey(it) + '|' + label;
       if (!map[id]) {
-        map[id] = { key: subjectKey(it), kind: it.kind, state: state, count: 0, amount: 0 };
+        map[id] = { key: subjectKey(it), kind: it.kind, state: label, statusText: label, count: 0, amount: 0, confirm: 0, hold: 0 };
         order.push(id);
       }
       var group = map[id];
+      var face = Math.abs(Number(it.amount) || 0);
       group.count += 1;
-      group.amount = Math.round((group.amount + (Number(it.amount) || 0)) * 100) / 100;
+      group.amount = Math.round((group.amount + face) * 100) / 100;
+      group.confirm = roundMoney(group.confirm + lineConfirmEffect(it));
+      if (billState(it) === '已冻结') group.hold = roundMoney(group.hold + face);
     });
     order.sort(function (a, b) {
       var ga = map[a];
       var gb = map[b];
       var rank = subjectRank(ga.key, ga.kind) - subjectRank(gb.key, gb.kind);
       if (rank) return rank;
-      if (ga.state !== gb.state) return ga.state === 'due' ? -1 : 1;
+      if (ga.state !== gb.state) return ga.state === '待结款' ? -1 : 1;
       return gb.amount - ga.amount;
     });
     return order.map(function (id) { return map[id]; });
@@ -594,8 +797,8 @@
     var income = 0;
     var deduct = 0;
     session.bill.forEach(function (it) {
-      if (!isOnBill(it) || !isDisputed(it)) return;
-      var amt = Math.abs(Number(it.amount) || 0);
+      if (!isOnBill(it) || !isDisputed(it) || it.kind === 'rbf') return;
+      var amt = it.kind === 'penalty' ? Math.abs(Number(it.amount) || 0) : disputeHold(it);
       count += 1;
       amount += amt;
       if (it.kind === 'penalty') deduct += amt;
@@ -627,15 +830,14 @@
     return lineNet(session.bill);
   }
 
-  /** 本次确认金额：收入减扣款，再减去有异议的收入。扣款异议不减。 */
+  /** 本次确认金额：入金和待结款减去出金，再减去收入异议的可提部分。已冻结的还款不进净额。 */
   function lineNet(lines) {
     var gross = 0;
     var income = 0;
     (lines || []).forEach(function (it) {
       if (!isOnBill(it)) return;
-      var amt = Math.abs(Number(it.amount) || 0);
-      gross += it.kind === 'penalty' ? -amt : amt;
-      if (isDisputed(it) && it.kind !== 'penalty') income += amt;
+      gross += lineConfirmEffect(it);
+      if (isDisputed(it) && it.kind !== 'penalty' && it.kind !== 'rbf') income += disputeHold(it);
     });
     return roundMoney(gross - income);
   }
@@ -698,9 +900,11 @@
     };
   }
 
-  function signedMoney(kind, amount) {
+  function signedMoney(kind, amount, it) {
     var n = Number(amount) || 0;
-    if (kind === 'penalty') return '<b class="is-out">-¥' + money(n) + '</b>';
+    if (it && it.kind === 'rbf' && it.rbfStatus === '已冻结') return '<b class="is-out">冻¥' + money(n) + '</b>';
+    if (kind === 'penalty' || (it && it.kind === 'rbf')) return '<b class="is-out">-¥' + money(n) + '</b>';
+    if (it && it.skipNet) return '<b>¥' + money(n) + '</b>';
     return '<b class="is-in">+¥' + money(n) + '</b>';
   }
 
@@ -708,13 +912,19 @@
     var dispute = group.dispute
       ? '<em class="ua-wd-rc-sub__dispute">含 ' + group.dispute + ' 笔异议</em>'
       : '';
+    var freeze = group.kind === 'rbf' && group.freeze
+      ? '<em class="ua-wd-rc-sub__dispute">含冻结 ¥' + money(group.freeze) + '</em>'
+      : '';
+    var amountHtml = group.kind === 'rbf'
+      ? (group.confirm ? signedMoney('penalty', Math.abs(group.confirm)) : signedMoney('rbf', group.freeze || group.amount, { kind: 'rbf', rbfStatus: '已冻结' }))
+      : signedMoney(group.kind, group.amount);
     return (
       '<button type="button" class="ua-wd-rc-sub" data-rc-subject="' + esc(group.key) + '">' +
         '<span class="ua-wd-rc-sub__main">' +
           '<span class="ua-wd-rc-sub__name">' + esc(group.key) + '</span>' +
-          '<span class="ua-wd-rc-sub__meta">' + group.count + ' 笔' + dispute + '</span>' +
+          '<span class="ua-wd-rc-sub__meta">' + group.count + ' 笔' + dispute + freeze + '</span>' +
         '</span>' +
-        signedMoney(group.kind, group.amount) +
+        amountHtml +
         '<span class="ua-wd-rc-sub__go">明细</span>' +
       '</button>'
     );
@@ -727,17 +937,14 @@
     var income = 0;
     var deduct = 0;
     groups.forEach(function (group) {
-      if (group.kind === 'penalty') deduct += group.amount;
-      else income += group.amount;
+      if (group.confirm < 0) deduct += Math.abs(group.confirm);
+      else income += group.confirm;
     });
     income = Math.round(income * 100) / 100;
     deduct = Math.round(deduct * 100) / 100;
     var day = session.cutoff ? String(session.cutoff).slice(0, 10) : '';
     var ds = disputeSummary();
     var skipped = skippedCount();
-    var aside = '本次确认金额为账期内待结款与已结款合计。确认前冻结，确认后可提现。';
-    if (ds.income) aside += '收入异议已从确认金额扣除并冻结，结案后解冻。';
-    if (ds.deduct) aside += '扣款异议不调整确认金额。';
     var warn = skipped ? ('已确认过的 ' + skipped + ' 笔不再出现。') : '';
     var disputeBox = ds.count
       ? '<div class="ua-wd-ntc__dispute">' +
@@ -750,23 +957,26 @@
         '<div class="ua-wd-ntc__line">' +
           '<span class="ua-wd-ntc__name">' + esc(lineLabel(group)) + '</span>' +
           '<em class="ua-wd-ntc__note"></em>' +
-          '<b>' + moneyDoc(group.kind === 'penalty' ? -group.amount : group.amount) + '</b>' +
+          '<b>' + moneyDoc(group.kind === 'rbf' ? group.confirm : (group.kind === 'penalty' ? -group.amount : group.amount)) + '</b>' +
         '</div>'
       );
     }).join('');
-    var rows = statusGroups().filter(function (group) {
-      return group.state === 'due' || group.state === 'settled';
-    }).map(function (group) {
-      var signed = moneyDoc(group.kind === 'penalty' ? -group.amount : group.amount);
-      var settled = group.state === 'settled';
+    var rows = statusGroups().map(function (group) {
+      var incomeCell = group.confirm > 0 ? moneyDoc(group.confirm) : '—';
+      var deductCell = '—';
+      if (group.confirm < 0) deductCell = moneyDoc(Math.abs(group.confirm));
+      else if (!group.confirm && group.hold) deductCell = moneyDoc(group.hold);
+      else if (!group.confirm && group.kind === 'penalty') deductCell = moneyDoc(group.amount);
+      else if (!group.confirm && group.amount) incomeCell = moneyDoc(group.amount);
+      var confirmCell = group.confirm === 0 ? '—' : moneyDoc(group.confirm);
       return (
         '<tr>' +
           '<td>' + esc(lineLabel(group)) + '</td>' +
-          '<td>' + (settled ? '<em class="ua-wd-st is-posted">已结款</em>' : '<em class="ua-wd-st is-due">待结款</em>') + '</td>' +
+          '<td>' + statusBadge(group.statusText) + '</td>' +
           '<td>' + group.count + '</td>' +
-          '<td>' + (group.kind === 'penalty' ? '—' : moneyDoc(group.amount)) + '</td>' +
-          '<td>' + (group.kind === 'penalty' ? moneyDoc(group.amount) : '—') + '</td>' +
-          '<td>' + signed + '</td>' +
+          '<td>' + incomeCell + '</td>' +
+          '<td>' + deductCell + '</td>' +
+          '<td>' + confirmCell + '</td>' +
           '<td><button type="button" class="ua-wd-ntc__more" data-rc-subject="' + esc(group.key) + '">明细</button></td>' +
         '</tr>'
       );
@@ -788,7 +998,6 @@
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(net) + '</span></div>' +
         disputeBox +
-        '<p class="ua-wd-ntc__aside">' + esc(aside) + '</p>' +
         '<div class="ua-wd-ntc__lines">' +
           lines +
           '<div class="ua-wd-ntc__line is-total">' +
@@ -829,7 +1038,7 @@
           '<span class="ua-wd-rc-line__title">' + esc(it.title) + '</span>' +
           '<span class="ua-wd-rc-line__meta">' + badge + flag + esc(it.time) + '</span>' +
         '</span>' +
-        signedMoney(it.kind, it.amount) +
+        signedMoney(it.kind, it.amount, it) +
       '</button>'
     );
   }
@@ -875,24 +1084,52 @@
     });
     if (!it) return '<p class="ua-wd-rc__lead">找不到这一笔</p>';
     var rec = recordOf(it.id);
-    var settled = billState(it) === 'settled';
+    var state = billState(it);
     var badge = settleBadge(it);
-    var facts = rec && rec.status === 'dispute'
-      ? (it.kind === 'penalty'
+    var hold = disputeHold(it);
+    var repay = rbfHoldOf(it);
+    var facts = '';
+    if (it.kind === 'rbf') {
+      facts = '<p class="ua-wd-rc__lead">这笔是采购付款，不能提出异议。可对对应的收入或佣金发起异议。确认过后，状态变成已扣款或已打款也不会再次要求确认。</p>';
+    } else if (rec && rec.status === 'dispute') {
+      facts = it.kind === 'penalty'
         ? '<p class="ua-wd-rc__lead">这笔扣款已提出异议，本次确认金额不变。</p>'
-        : '<p class="ua-wd-rc__lead">这笔收入已提出异议，不计入本次确认金额，并在可提现金额中冻结。</p>')
-      : (settled
-        ? '<p class="ua-wd-rc__lead">这笔已经结款，计入本次确认金额。</p>'
-        : '<p class="ua-wd-rc__lead">生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。</p>');
+        : '<p class="ua-wd-rc__lead">这笔收入已提出异议，冻结 ¥' + money(hold) +
+          (repay ? '（收入 ¥' + money(it.amount) + ' − 采购付款 ¥' + money(repay) + '）' : '') +
+          '。可提＝收入－还款冻结。</p>';
+    } else if (repay) {
+      facts = '<p class="ua-wd-rc__lead">对应采购付款 ¥' + money(repay) + '。若提出异议，冻结金额为 ¥' + money(hold) + '，即收入减去采购付款。可提＝收入－还款冻结。</p>';
+    } else if (state === 'settled' || state === 'in') {
+      facts = '<p class="ua-wd-rc__lead">这笔已经入账，计入本次确认金额。</p>';
+    } else if (state === 'out') {
+      facts = '<p class="ua-wd-rc__lead">这笔是账户出金，从本次确认金额中扣除。</p>';
+    } else if (state === 'failed') {
+      facts = '<p class="ua-wd-rc__lead">这笔入账失败，需要确认，但不计入本次确认金额。</p>';
+    } else if (state === '已冻结') {
+      facts = '<p class="ua-wd-rc__lead">还款已冻结，需要确认。确认净额不扣这笔，钱还在账户里。</p>';
+    } else if (state === '已扣款' || state === '已打款') {
+      facts = '<p class="ua-wd-rc__lead">这笔还款已经扣出，计入本次确认金额的扣款。</p>';
+    } else {
+      facts = '<p class="ua-wd-rc__lead">生成结算单后、打款前为待结款，金额已锁定，计入本次确认金额。</p>';
+    }
+    var docLabel = '订单';
+    if (it.kind === 'rbf') docLabel = '还款单';
+    else if (it.kind === 'penalty') docLabel = '业务单';
+    else if (it.kind === 'pos') docLabel = '小票';
+    else if (String(it.id || '').indexOf('LG-') === 0) docLabel = '业务单';
     var rows = [
       ['状态', badge],
-      ['金额', signedMoney(it.kind, it.amount)],
-      [it.kind === 'penalty' ? '售后单' : (it.kind === 'pos' ? '小票' : '订单'), esc(it.billNo || it.orderNo)]
+      ['金额', signedMoney(it.kind, it.amount, it)],
+      [docLabel, esc(it.billNo || it.orderNo)]
     ];
+    if (it.kind === 'rbf') {
+      rows.push(['对应收入', esc((it.sourceTitle || '收入') + ' ¥' + money(it.sourceAmount || 0))]);
+    }
+    if (repay) rows.push(['采购付款', '¥' + money(repay)]);
     if (it.channel) rows.push(['渠道', esc(it.channel)]);
     if (it.kind === 'penalty') rows.push(['关联订单', esc(it.orderNo)]);
     if (it.contact) rows.push(['顾客', esc(it.contact)]);
-    if (it.kind !== 'penalty' && it.paid) rows.push(['实付', '¥' + money(it.paid)]);
+    if (it.kind !== 'penalty' && it.kind !== 'rbf' && it.paid) rows.push(['实付', '¥' + money(it.paid)]);
     if (it.reason) rows.push(['说明', esc(it.reason)]);
     rows.push(['时间', esc(it.time)]);
     var body = rows.map(function (row) {
@@ -918,6 +1155,8 @@
           '<p class="ua-wd-rc-item__err" id="wdRcFeedbackErr" hidden>请先填写异议说明</p>' +
           '<button type="button" class="ua-wd-rc-item__submit" data-rc-submit="' + esc(it.id) + '">提交异议</button>' +
         '</div>';
+    } else if (it.kind === 'rbf') {
+      action = '';
     } else {
       action = '<button type="button" class="ua-wd-rc-item__flag" data-rc-dispute="' + esc(it.id) + '">有异议</button>';
     }
@@ -925,7 +1164,7 @@
       '<article class="ua-wd-rc-item">' +
         '<div class="ua-wd-rc-item__top">' +
           '<span class="ua-wd-rc-item__title">' + esc(it.title) + '</span>' +
-          signedMoney(it.kind, it.amount) +
+          signedMoney(it.kind, it.amount, it) +
         '</div>' +
         facts +
         body +
@@ -950,12 +1189,16 @@
     var next = $('wdRcNext');
     var dsFoot = disputeSummary();
     var dueCount = session.bill.filter(isDue).length;
-    var settledCount = session.bill.filter(function (it) { return billState(it) === 'settled'; }).length;
+    var flowCount = session.bill.filter(function (it) {
+      var state = billState(it);
+      return state === 'in' || state === 'out' || state === 'settled' || state === 'failed';
+    }).length;
+    var rbfCount = session.bill.filter(function (it) { return it.kind === 'rbf'; }).length;
     if (progress) {
       progress.hidden = session.view === 'subjects';
       progress.textContent = session.view === 'subjects' ? '' : (dsFoot.count
-        ? '已标异议 ' + dsFoot.count + ' 笔，金额 ' + moneyDoc(dsFoot.amount) + '。收入异议会从本次确认金额中扣除'
-        : '待结款 ' + dueCount + ' 笔，已结款待确认 ' + settledCount + ' 笔');
+        ? '已标异议 ' + dsFoot.count + ' 笔，冻结 ' + moneyDoc(dsFoot.amount) + '。收入异议按收入减去还款后的可提部分冻结'
+        : '待结款 ' + dueCount + ' 笔，账户出入金 ' + flowCount + ' 笔，采购付款 ' + rbfCount + ' 笔');
     }
     if (next) {
       next.disabled = !session.bill.filter(isOnBill).length;
@@ -1178,7 +1421,7 @@
         subject: subjectKey(it),
         title: it.title,
         kind: it.kind,
-        amount: it.amount,
+        amount: it.kind === 'penalty' ? it.amount : disputeHold(it),
         orderNo: it.orderNo,
         lineNo: it.billNo,
         text: rec.feedback,
@@ -1210,7 +1453,11 @@
           contact: it.contact,
           paid: it.paid,
           channel: it.channel || '',
-          settleTag: billState(it) === 'settled' ? '已结款' : '待结款',
+          settleTag: it.statusText || (it.kind === 'rbf' ? (it.rbfStatus || '已冻结') : (billState(it) === 'settled' ? '已结款' : billState(it) === 'in' ? '已入账' : billState(it) === 'out' ? '已出账' : billState(it) === 'failed' ? '失败' : '待结款')),
+          skipNet: !!it.skipNet,
+          rbfStatus: it.rbfStatus || '',
+          sourceId: it.sourceId || '',
+          disputeHold: (saved.records[it.id] && saved.records[it.id].status === 'dispute' && it.kind !== 'penalty' && it.kind !== 'rbf') ? disputeHold(it) : undefined,
           time: it.time,
           disputed: !!(saved.records[it.id] && saved.records[it.id].status === 'dispute')
         };
@@ -1331,6 +1578,11 @@
     var disputeBtn = e.target.closest('[data-rc-dispute]');
     if (disputeBtn) {
       var nextId = disputeBtn.getAttribute('data-rc-dispute');
+      var disputeLine = null;
+      session.bill.forEach(function (row) {
+        if (row.id === nextId) disputeLine = row;
+      });
+      if (disputeLine && disputeLine.kind === 'rbf') return;
       if (session.draftId !== nextId) {
         session.draftText = '';
         session.draftImages = [];
@@ -1397,7 +1649,7 @@
           '<option value="none">无需确认</option>' +
         '</select>' +
       '</label>' +
-      '<p class="ua-wd-rc-demo__hint">有待确认时，未确认金额从可提现里冻结，确认后才解冻。同一张单、同一范围、同一金额，当天点提现只提示一次，也可点金额下方的「去确认」。取消不留下这张单，下一周期再生成。无需确认时，没有这笔待确认的账。</p>' +
+      '<p class="ua-wd-rc-demo__hint">有待确认时，未确认金额从可提现里冻结，确认后才解冻。已确认的账即使状态变了也不再出现。同一张单当天点提现只提示一次，也可点金额下方的「去确认」。要重新看这张单，先切到无需确认再切回有待确认。</p>' +
       '<button type="button" class="ua-rg-demo__apply" id="wdRcDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     var select = $('wdRcDemoMode');

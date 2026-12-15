@@ -207,15 +207,11 @@
                     search: {
                         control: 'select',
                         placeholder: '请选择',
-                        options: [
-                            { label: '主体', value: '主体' },
-                            { label: '档案', value: '档案' },
-                            { label: '人员', value: '人员' }
-                        ]
+                        options: S.groups.map(function (group) { return { label: group, value: group }; })
                     }
                 },
                 { dataIndex: 'name', title: '模板', minWidth: 140, align: 'left' },
-                { dataIndex: 'entry', title: '对应新增入口', minWidth: 220, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'entry', title: '对应页面', minWidth: 220, align: 'left', showOverflowTooltip: true },
                 { dataIndex: 'fieldCount', title: '已挂字段', minWidth: 100 }
             ];
             function requestRows(params) {

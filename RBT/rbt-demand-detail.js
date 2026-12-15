@@ -35,7 +35,7 @@
     function statusKind(status) {
         if (status === '已完成' || status === '已签署') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'neutral';
-        if (status === '待确认签约' || status === '待重新确认' || status === '待签署' || status === '待付款' || status === '发货中') return 'warning';
+        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return 'neutral';
     }
@@ -122,17 +122,29 @@
     }
 
     function skuTable(items) {
-        var head = '<tr><th>商品编码</th><th>商品名称</th><th class="is-money">售卖单价</th><th>商品数量</th><th class="is-money">售卖金额</th></tr>';
+        var head = '<tr><th>商品编码</th><th>商品名称</th><th class="is-money">售卖单价</th><th>商品数量</th><th class="is-money">尾差调整</th><th class="is-money">售卖金额</th></tr>';
         var body = !items || !items.length
-            ? '<tr><td class="is-empty" colspan="5">暂无商品</td></tr>'
+            ? '<tr><td class="is-empty" colspan="6">暂无商品</td></tr>'
             : items.map(function (item) {
                 var qty = Number(item && item.qty);
                 if (!isFinite(qty) || qty < 1) qty = 1;
                 var price = Number(String(item && item.salePrice || '').replace(/^¥/, ''));
-                var amount = isFinite(price) ? price * qty : NaN;
+                var savedAmount = Number(String(item && item.amount || '').replace(/^¥/, ''));
+                var amount = isFinite(savedAmount) ? savedAmount : (isFinite(price) ? price * qty : NaN);
+                var adjustment = Number(String(item && item.roundingAdjustment || '').replace(/^¥/, ''));
+                var adjustmentText = isFinite(adjustment) && adjustment !== 0
+                    ? ((adjustment > 0 ? '+' : '') + adjustment.toFixed(2))
+                    : '—';
+                var adjustmentTitle = adjustmentText === '—'
+                    ? ''
+                    : '因明细单价四舍五入产生差异，本行已进行尾差调整，以保证明细合计与需求单总金额一致。';
+                var adjustmentHtml = adjustmentText === '—'
+                    ? '—'
+                    : '<span class="rbt-tail-adjustment"><span>' + esc(adjustmentText) + '</span><span class="rbt-tail-adjustment__tag">尾差调整</span></span>';
                 return '<tr><td>' + esc(item && item.code) + '</td><td>' + esc(item && item.name) +
                     '</td><td class="is-money">' + esc(money(item && item.salePrice)) +
                     '</td><td>' + esc(qty) +
+                    '</td><td class="is-money" title="' + esc(adjustmentTitle) + '">' + adjustmentHtml +
                     '</td><td class="is-money">' + esc(isFinite(amount) ? money(amount) : '—') + '</td></tr>';
             }).join('');
         return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
@@ -150,6 +162,8 @@
             '.rbt-demand-table th{background:#f7f8fa;font-weight:600;color:#303133;}' +
             '.rbt-demand-table td.is-money,.rbt-demand-table th.is-money{text-align:right;}' +
             '.rbt-demand-table td.is-empty{text-align:center;color:#909399;}' +
+            '.rbt-tail-adjustment{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}' +
+            '.rbt-tail-adjustment__tag{display:inline-block;padding:1px 6px;border:1px solid #f5dab1;border-radius:3px;background:#fdf6ec;color:#e6a23c;font-size:12px;line-height:18px;}' +
             '.rbt-demand-table th.rbt-amount-group{text-align:center;}' +
             '.rbt-demand-table thead th[rowspan]{vertical-align:middle;}' +
             '.rbt-daily-flow{display:inline-flex;align-items:center;gap:4px;max-width:100%;}' +
@@ -307,7 +321,7 @@
         if (api && typeof api.hasContractStatus === 'function') {
             return api.hasContractStatus(item && item.status);
         }
-        return ['待签署', '待付款', '门店付款中', '已完成'].indexOf(item && item.status) >= 0;
+        return ['待各方签署', '待付款', '平台履约中', '门店付款中', '已完成'].indexOf(item && item.status) >= 0;
     }
 
     function resolveSignStatus(item, contract) {
@@ -316,15 +330,15 @@
         if (api && typeof api.contractSignStatus === 'function') {
             return api.contractSignStatus(item && item.status) || '—';
         }
-        return item && item.status === '待签署' ? '待签署' : '已签署';
+        return item && item.status === '待各方签署' ? '待签署' : '已签署';
     }
 
     function agreementPartyLine(party, contract) {
-        var name = party && party.name ? party.name : (party && party.role === 'trader' ? '待接单' : '—');
+        var name = party && party.name ? party.name : (party && party.role === 'trader' ? '待贸易商接单' : '—');
         var extra = party && party.code && party.role !== 'trader' && party.role !== 'supply' ? '（' + party.code + '）' : '';
         var state = party && party.signedAt
             ? ((party.signMode === 'auto' ? '已自动签署 ' : '已签署 ') + party.signedAt)
-            : (party && party.role === 'trader' && !party.name ? '待接单' : (party && party.signMode === 'auto' ? '待自动签' : '待签署'));
+            : (party && party.role === 'trader' && !party.name ? '待贸易商接单' : (party && party.signMode === 'auto' ? '待自动签' : '待签署'));
         if (contract && contract.signStatus === '已作废') state = '已作废';
         return (party && party.roleLabel ? party.roleLabel : '签署方') + '：' + name + extra + '，' + state;
     }
@@ -334,7 +348,8 @@
             var qty = Number(row && row.qty);
             if (!isFinite(qty) || qty < 1) qty = 1;
             var price = Number(String(row && row.salePrice || '').replace(/^¥/, ''));
-            var amount = isFinite(price) ? money(price * qty) : '—';
+            var savedAmount = Number(String(row && row.amount || '').replace(/^¥/, ''));
+            var amount = isFinite(savedAmount) ? money(savedAmount) : (isFinite(price) ? money(price * qty) : '—');
             return (index + 1) + '. ' + show(row && row.name) + '（' + show(row && row.code) + '）×' + qty +
                 '，售卖单价 ' + money(row && row.salePrice) + '，售卖金额 ' + amount;
         }).join('\n') || '无';
@@ -641,7 +656,7 @@
         var head = '<tr><th>协议</th><th>编号</th><th>签署方</th><th>签署状态</th></tr>';
         var body = contracts.map(function (contract) {
             var parties = (contract.parties || []).map(function (party) {
-                var name = party.name || (party.role === 'trader' ? '待接单' : '—');
+                var name = party.name || (party.role === 'trader' ? '待贸易商接单' : '—');
                 return esc(party.roleLabel) + ' ' + esc(name);
             }).join('、');
             var nameCell = performance
@@ -994,7 +1009,7 @@
     }
 
     function skuActions(item) {
-        if (!item || item.status !== '发货中') return '';
+        if (!item || item.status !== '平台履约中') return '';
         return '<div class="rbt-sku-actions">' +
             '<button type="button" class="btn" data-rbt-add-open>新增商品</button>' +
             '<button type="button" class="btn btn-primary" data-rbt-ship-open>发货</button>' +
@@ -1003,8 +1018,8 @@
     }
 
     function shipSection(item) {
-        if (!item || (item.status !== '发货中' && !(item.shipments && item.shipments.length))) return '';
-        var shipping = item.status === '发货中';
+        if (!item || (item.status !== '平台履约中' && !(item.shipments && item.shipments.length))) return '';
+        var shipping = item.status === '平台履约中';
         var records = (item.shipments || []).map(function (row) {
             var confirmQty = row.confirmed ? (row.confirmQty || row.qty) : '—';
             var remove = shipping && !row.confirmed
@@ -1104,7 +1119,8 @@
             var done = shipped[sku.code] || { qty: 0, amount: 0 };
             var left = (Number(sku.qty) || 0) - done.qty;
             var qty = left > 0 ? left : 1;
-            var sale = plainCents(sku.salePrice) * (Number(sku.qty) || 0);
+            var savedSale = plainCents(sku.amount);
+            var sale = savedSale || (plainCents(sku.salePrice) * (Number(sku.qty) || 0));
             var current = thisShipAmount(sku.salePrice, qty);
             return '<tr data-ship-row="' + esc(sku.code) + '" data-sale-price="' + esc(sku.salePrice) + '">' +
                 '<td><input type="checkbox" data-ship-check aria-label="选择' + esc(sku.name) + '"></td>' +
@@ -1347,7 +1363,12 @@
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +
-            textCell('撤回原因', item.withdrawReason || '—') +
+            textCell('门店确认人', item.storeConfirmedBy || '—') +
+            textCell('门店确认时间', item.storeConfirmedAt || '—') +
+            textCell('退回来源', item.returnSource === 'store' ? '门店' : (item.returnSource === 'trader' ? '贸易商' : '—')) +
+            textCell('退回/撤回原因', item.returnReason || item.withdrawReason || '—') +
+            textCell('退回人', item.returnedBy || '—') +
+            textCell('退回时间', item.returnedAt || '—') +
             textCell('备注', item.remark || '—') +
             textCell('创建人', item.creator) +
             textCell('创建时间', item.createdAt) +

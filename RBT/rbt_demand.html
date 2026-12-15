@@ -328,6 +328,17 @@
         .rbt-create-table td.is-money,
         .rbt-create-table th.is-money { text-align: right; }
         .rbt-create-table td.is-empty { text-align: center; color: #909399; padding: 28px 12px; }
+        .rbt-tail-adjustment { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .rbt-tail-adjustment__tag {
+            display: inline-block;
+            padding: 1px 6px;
+            border: 1px solid #f5dab1;
+            border-radius: 3px;
+            background: #fdf6ec;
+            color: #e6a23c;
+            font-size: 12px;
+            line-height: 18px;
+        }
         .rbt-create-qty { width: 96px; }
         .rbt-create-remove {
             border: 0;
@@ -412,7 +423,7 @@
                         <el-input :model-value="acceptForm.minutes" placeholder="请输入" @input="onAcceptMinutes"></el-input>
                         <span>分钟</span>
                     </div>
-                    <p class="rbt-audit-tip">贸易商接单后开始计时。超过该分钟数仍停在待确认签约，就自动回到待接单，清空接单时间、贸易商、服务商，备注记「接单超时，自动撤回」。其他贸易商可以再接。确认签约后不再退回。未保存时不自动退回。</p>
+                    <p class="rbt-audit-tip">贸易商接单后开始计时。超过该分钟数仍停在待贸易商确认签约，就自动回到待贸易商接单，清空接单时间、贸易商、服务商，备注记「接单超时，自动撤回」。其他贸易商可以再接。确认签约后不再退回。未保存时不自动退回。</p>
                     <template #footer>
                         <el-button @click="acceptOpen = false">取消</el-button>
                         <el-button type="primary" @click="saveAcceptTimeout">保存</el-button>
@@ -438,7 +449,7 @@
                 </el-dialog>
                 <el-dialog v-model="createOpen" title="新建需求单" width="1200px" append-to-body :close-on-click-modal="false">
                     <div class="rbt-create-demand">
-                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品包金额</strong>占用额度，发布后直接进入待接单。</div>
+                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品包金额</strong>占用额度，发布后进入待门店确认发布；门店确认后才开放贸易商接单。</div>
                         <div class="rbt-create-block">
                             <h3>门店</h3>
                             <div class="rbt-create-field">
@@ -475,12 +486,13 @@
                                         <th>商品数量</th>
                                         <th class="is-money">标准售卖单价</th>
                                         <th class="is-money">售卖单价</th>
+                                        <th class="is-money">尾差调整</th>
                                         <th class="is-money">售卖金额</th>
                                         <th>操作</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-if="!createView.skus.length"><td class="is-empty" colspan="8">{{ createView.skuEmpty }}</td></tr>
+                                    <tr v-if="!createView.skus.length"><td class="is-empty" colspan="9">{{ createView.skuEmpty }}</td></tr>
                                     <tr v-for="line in createView.skus" :key="line.code">
                                         <td>{{ line.code }}</td>
                                         <td>{{ line.name }}</td>
@@ -494,6 +506,10 @@
                                             <span v-else>{{ line.stdText }}</span>
                                         </td>
                                         <td class="is-money">{{ line.priceText }}</td>
+                                        <td class="is-money" :title="line.hasAdjustment ? '因明细单价四舍五入产生差异，本行已进行尾差调整，以保证明细合计与需求单总金额一致。' : ''">
+                                            <span v-if="line.hasAdjustment" class="rbt-tail-adjustment"><span>{{ line.adjustmentText }}</span><span class="rbt-tail-adjustment__tag">尾差调整</span></span>
+                                            <span v-else>—</span>
+                                        </td>
                                         <td class="is-money">{{ line.amount }}</td>
                                         <td>
                                             <button v-if="line.canDelete" type="button" class="rbt-create-remove" @click="onCreateRemove(line.code)">删除</button>
@@ -552,11 +568,11 @@
     <script src="rbt-settle-ratio.js?v=20261201-ratio-edit-history2"></script>
     <script src="rbt-product-package.js?v=20261207-line-flags"></script>
     <script src="rbt-installment.js?v=20261202-open-stock-ceiling"></script>
-    <script src="rbt-demand-data.js?v=20261210-contract-no"></script>
+    <script src="rbt-demand-data.js?v=20261214-tail-adjustment-2"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261210-contract-no"></script>
+    <script src="rbt-demand-detail.js?v=20261214-tail-adjustment-3"></script>
     <script src="rbt-trade-detail.js"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
-    <script src="rbt-demand-list.js?v=20261207-std-sale-price"></script>
+    <script src="rbt-demand-list.js?v=20261214-tail-adjustment"></script>
 </body>
 </html>

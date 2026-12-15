@@ -62,16 +62,6 @@
         ]
       };
 
-  var reconcileGroup = supplierOrg
-    ? null
-    : {
-        title: '对账单确认',
-        icon: '任务管理',
-        items: [
-          { href: 'mdm_aftersale_reconcile.html', text: '对账异议' }
-        ]
-      };
-
   function pageMatches(href) {
     return currentPage === pageBase(href);
   }
@@ -136,7 +126,6 @@
     '<ul class="sidebar-menu aftersale-sidebar-menu">' +
     renderGroup(manageGroup) +
     (feedbackGroup ? renderGroup(feedbackGroup) : '') +
-    (reconcileGroup ? renderGroup(reconcileGroup) : '') +
     '</ul></aside>';
 
   var PAGE_TABS = supplierOrg
@@ -149,8 +138,7 @@
         { href: 'mdm_aftersale_refund.html', text: '退款单' },
         { href: 'mdm_aftersale_guarantee.html', text: '售后保障期管理' },
         { href: 'mdm_aftersale_report.html', text: '举报管理' },
-        { href: 'mdm_aftersale_feedback.html', text: '意见反馈' },
-        { href: 'mdm_aftersale_reconcile.html', text: '对账异议' }
+        { href: 'mdm_aftersale_feedback.html', text: '意见反馈' }
       ];
 
   function mountPageTabs() {
