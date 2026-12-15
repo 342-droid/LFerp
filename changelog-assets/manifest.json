@@ -10116,6 +10116,56 @@
     "status": "diff",
     "date": "2026-12-07"
   },
+  "b0cbbaa|MDM/mdm_aftersale_reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_carrier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_live_room.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_supplier.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|MDM/mdm_archive_warehouse.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|user-app/h5/store-reconcile.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "b0cbbaa|user-app/h5/store-withdraw.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
   "b26616f|MDM/mdm_aftersale_reconcile.html": {
     "regions": 0,
     "status": "diff",
