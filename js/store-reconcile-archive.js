@@ -164,8 +164,17 @@
   };
 
   function needsConfirmSubject(subject) {
-    var name = String(subject || '');
-    return !SKIP_CONFIRM_SUBJECTS[name] && !HIDDEN_CONFIRM_SUBJECTS[name];
+    var raw = String(subject || '');
+    var name = raw.replace(/[()（）]/g, '');
+    /* 店庆补贴等「其他」不是对账单科目。括号有没有都不进单。 */
+    if (!name || name.indexOf('其他') === 0) return false;
+    if (SKIP_CONFIRM_SUBJECTS[raw] || SKIP_CONFIRM_SUBJECTS[name]) return false;
+    if (HIDDEN_CONFIRM_SUBJECTS[raw] || HIDDEN_CONFIRM_SUBJECTS[name]) return false;
+    var hidden = false;
+    Object.keys(HIDDEN_CONFIRM_SUBJECTS).forEach(function (key) {
+      if (String(key).replace(/[()（）]/g, '') === name) hidden = true;
+    });
+    return !hidden;
   }
 
   function settleTagOf(line) {
@@ -177,6 +186,13 @@
     if (line.settleState === 'in') return '已入账';
     if (line.settleState === 'out') return '已出账';
     if (line.settleState === 'failed') return '失败';
+    return '待结款';
+  }
+
+  /** 对账单上只展示这两个状态，和 PC 对账单确认同一套。已入账、已出账、已扣款、已打款都算已结款；已冻结仍待确认。 */
+  function statementStatus(tag) {
+    var text = String(tag || '');
+    if (text === '已结款' || text === '已入账' || text === '已出账' || text === '已扣款' || text === '已打款') return '已结款';
     return '待结款';
   }
 
@@ -1592,7 +1608,6 @@
   global.StoreReconcileArchive = {
     STATUS_TEXT: STATUS_TEXT,
     statusLabel: statusLabel,
-    statusMatches: statusMatches,
     methodsFor: methodsFor,
     adjustProfile: adjustProfile,
     closeCase: closeCase,

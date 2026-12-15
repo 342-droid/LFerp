@@ -18,6 +18,12 @@
         tab: params.get('tab') || '',
         query: '',
         status: '',
+        summaryRoute: '',
+        summaryRemit: '',
+        supplierRoute: '',
+        carrierRoute: '',
+        commissionRoute: '',
+        ledgerRoute: '',
         logKind: '',
         logFilter: '',
         supplierSelection: [],
@@ -350,6 +356,57 @@
     function isWechatChannel(row) {
         return !!(row && row.route === '微信');
     }
+    /* 结算状态跟着通道走。汇付是结款，微信是线下汇款。未选通道时两组都列出。 */
+    var HUIFU_BILL_STATUSES = ['待结款', '部分结款', '已结款', '异常'];
+    var WECHAT_BILL_STATUSES = ['待汇款', '部分汇款', '已汇款'];
+    var HUIFU_DOC_STATUSES = ['待提交', '待结款', '部分结款', '待供应商结款', '已结款', '结款失败', '已作废', '异常'];
+    var HUIFU_COMMISSION_STATUSES = ['待生成', '待结款', '部分结款', '已结款', '结款失败', '异常'];
+    var HUIFU_LEDGER_STATUSES = ['待结算', '待结款', '部分结款', '结款中', '已结款', '结款失败', '结算关闭', '异常'];
+    function statusesForRoute(route, huifuList) {
+        if (route === '微信') return WECHAT_BILL_STATUSES.slice();
+        if (route === '汇付') return huifuList.slice();
+        var all = huifuList.slice();
+        WECHAT_BILL_STATUSES.forEach(function (item) {
+            if (all.indexOf(item) < 0) all.push(item);
+        });
+        return all;
+    }
+    function huifuStatuses(kind) {
+        if (kind === 'ledger') return HUIFU_LEDGER_STATUSES;
+        if (kind === 'commission') return HUIFU_COMMISSION_STATUSES;
+        if (kind === 'doc') return HUIFU_DOC_STATUSES;
+        return HUIFU_BILL_STATUSES;
+    }
+    function routeField(id, current, statusTarget, kind) {
+        return '<label class="settle-field"><span>通道</span><select class="settle-select" id="' + h(id) + '" data-status-target="' + h(statusTarget) + '" data-status-kind="' + h(kind) + '"><option value="">全部</option>' +
+            ['汇付', '微信'].map(function (item) {
+                return '<option value="' + h(item) + '"' + (current === item ? ' selected' : '') + '>' + h(item) + '</option>';
+            }).join('') + '</select></label>';
+    }
+    function statusField(id, label, current, route, huifuList, blank) {
+        var options = statusesForRoute(route || '', huifuList);
+        var keep = options.indexOf(current) >= 0 ? current : '';
+        return '<label class="settle-field"><span>' + h(label) + '</span><select class="settle-select" id="' + h(id) + '"><option value="">' + h(blank || '全部') + '</option>' +
+            options.map(function (item) {
+                return '<option value="' + h(item) + '"' + (keep === item ? ' selected' : '') + '>' + h(item) + '</option>';
+            }).join('') + '</select></label>';
+    }
+    function applyRouteToStatusSelect(routeEl) {
+        var target = document.getElementById(routeEl.getAttribute('data-status-target'));
+        if (!target) return;
+        var options = statusesForRoute(routeEl.value, huifuStatuses(routeEl.getAttribute('data-status-kind')));
+        var current = options.indexOf(target.value) >= 0 ? target.value : '';
+        var blank = target.options.length ? target.options[0].text : '全部';
+        target.innerHTML = '<option value="">' + h(blank) + '</option>' + options.map(function (item) {
+            return '<option value="' + h(item) + '"' + (current === item ? ' selected' : '') + '>' + h(item) + '</option>';
+        }).join('');
+        var id = routeEl.id;
+        if (id === 'summary-route') { state.summaryRoute = routeEl.value; state.summaryRemit = current; }
+        else if (id === 'supplier-route') { state.supplierRoute = routeEl.value; state.status = current; }
+        else if (id === 'carrier-route') { state.carrierRoute = routeEl.value; state.status = current; }
+        else if (id === 'commission-route') { state.commissionRoute = routeEl.value; state.status = current; }
+        else if (id === 'ledger-route') { state.ledgerRoute = routeEl.value; state.ledgerSettleStatus = current; }
+    }
     /* 通道为微信不进汇付结款单。单据状态只用待汇款、部分汇款、已汇款，操作里没有加入结款单。 */
     function remitBillStatus(row) {
         if (!isWechatChannel(row)) return row && row.status || '';
@@ -528,12 +585,6 @@
     });
     commissions.forEach(function (row) { enrichPayeeAccount(row, 'payee', row.type === '平台' ? PLATFORM_PAYER_NO : undefined); });
     compensations.forEach(function (row) { enrichPayeeAccount(row, 'payee', row.payeeAccount); });
-    var SETTLEMENT_STATUSES = ['待提交', '待结款', '部分结款', '待供应商结款', '已结款', '待汇款', '部分汇款', '已汇款', '结款失败', '已作废', '异常'];
-    function statusOptions() {
-        return '<option value="">全部</option>' + SETTLEMENT_STATUSES.map(function (x) {
-            return '<option' + (state.status === x ? ' selected' : '') + '>' + x + '</option>';
-        }).join('');
-    }
     function tag(v) { var cls = /已结款|已汇款|已划拨|已销账|已到账|已出账|启用|成功/.test(v) ? 'green' : /异常|失败|阻断/.test(v) ? 'red' : /待|部分/.test(v) ? 'orange' : ''; return '<span class="settle-tag ' + cls + '">' + h(v) + '</span>'; }
     /* 金额列表头与 .money 单元格统一右对齐，避免「标题左、数值右」错位 */
     function settleNumericHead(label) {
@@ -789,6 +840,7 @@
                 if (String(row.accountNo || '').indexOf(accQ) < 0 && String(row.account || '').indexOf(accQ) < 0) return false;
             }
             if (state.ledgerFlowNo && String(row.flowNo || '').indexOf(state.ledgerFlowNo) < 0) return false;
+            if (state.ledgerRoute && (row.route || '汇付') !== state.ledgerRoute) return false;
             if (state.ledgerClearStatus && row.clearStatus !== state.ledgerClearStatus) return false;
             if (state.ledgerSettleStatus && row.settleStatus !== state.ledgerSettleStatus) return false;
             if (state.ledgerAftersaleStatus && row.aftersaleStatus !== state.ledgerAftersaleStatus) return false;
@@ -881,7 +933,8 @@
             ledgerInput('ledger-account-no', '收款账户', state.ledgerAccountNo, '请输入收款账户') +
             ledgerInput('ledger-flow-no', '通道流水号', state.ledgerFlowNo, '请输入通道流水号') +
             ledgerSelect('ledger-clear-status', '清分状态', state.ledgerClearStatus, LEDGER_CLEAR_STATUSES) +
-            ledgerSelect('ledger-settle-status', '结算状态', state.ledgerSettleStatus, LEDGER_SETTLE_STATUSES) +
+            routeField('ledger-route', state.ledgerRoute, 'ledger-settle-status', 'ledger') +
+            statusField('ledger-settle-status', '结算状态', state.ledgerSettleStatus, state.ledgerRoute, HUIFU_LEDGER_STATUSES) +
             ledgerSelect('ledger-aftersale-status', '售后状态', state.ledgerAftersaleStatus, LEDGER_AFTERSALE_STATUSES) +
             ledgerInput('ledger-strategy', '命中策略', state.ledgerStrategy, '请输入命中策略') +
             ledgerSelect('ledger-order-type', '订单类型', state.ledgerOrderType, LEDGER_ORDER_TYPES) +
@@ -953,6 +1006,7 @@
         state.ledgerAccountNo = (document.getElementById('ledger-account-no') || {}).value || '';
         state.ledgerFlowNo = (document.getElementById('ledger-flow-no') || {}).value || '';
         state.ledgerClearStatus = (document.getElementById('ledger-clear-status') || {}).value || '';
+        state.ledgerRoute = (document.getElementById('ledger-route') || {}).value || '';
         state.ledgerSettleStatus = (document.getElementById('ledger-settle-status') || {}).value || '';
         state.ledgerAftersaleStatus = (document.getElementById('ledger-aftersale-status') || {}).value || '';
         state.ledgerStrategy = (document.getElementById('ledger-strategy') || {}).value || '';
@@ -975,6 +1029,7 @@
         state.ledgerAccountNo = '';
         state.ledgerFlowNo = '';
         state.ledgerClearStatus = '';
+        state.ledgerRoute = '';
         state.ledgerSettleStatus = '';
         state.ledgerAftersaleStatus = '';
         state.ledgerStrategy = '';
@@ -1307,8 +1362,8 @@
         });
         var filterHtml='<div class="settle-card-body"><div class="settle-filter"><label class="settle-field"><span>统计时间</span><input type="date" class="settle-input" id="summary-from" value="'+h(state.summaryFrom||'')+'"></label><span>至</span><label class="settle-field"><span>&nbsp;</span><input type="date" class="settle-input" id="summary-to" value="'+h(state.summaryTo||'')+'"></label>'+
             appSelect('summary-app', state.summaryApp)+
-            '<label class="settle-field"><span>通道</span><select class="settle-select" id="summary-route"><option value="">全部</option>'+['汇付','微信'].map(function(v){return '<option'+(state.summaryRoute===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
-            '<label class="settle-field"><span>结算状态</span><select class="settle-select" id="summary-remit"><option value="">全部</option>'+['待结款','部分结款','已结款','异常','待汇款','部分汇款','已汇款'].map(function(v){return '<option'+(state.summaryRemit===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
+            routeField('summary-route', state.summaryRoute, 'summary-remit', 'bill')+
+            statusField('summary-remit', '结算状态', state.summaryRemit, state.summaryRoute, HUIFU_BILL_STATUSES)+
             '<label class="settle-field"><span>收款方类型</span><select class="settle-select" id="summary-type"><option value="">全部</option>'+['供应商','承运商','门店','BD扶商','直播运营商','商户','平台'].map(function(v){return '<option'+(state.summaryType===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
             '<label class="settle-field"><span>收款方名称</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入收款方名称"></label><div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
         return '<div class="mdm-biz-tip" role="note">应汇 = 已结款 + 待处理。退款只记清分到出结算单之间的线上退款。结算单生成后再退的不在本表扣减，各方应回退记在结算后回退。没有异常时，应汇 = 应收 − 退款；有异常时异常不进应汇。结算状态按通道：汇付为待结款、部分结款、已结款、异常；微信为待汇款、部分汇款、已汇款。收款方类型为平台的服务费跟同一通道。通道为微信的待汇款、部分汇款可确认汇款。</div>'+
@@ -1323,6 +1378,7 @@
             var sn=(state.supplierName||'').trim(), an=(state.supplierAccountName||'').trim(), ao=(state.supplierAccountNo||'').trim(), fn=(state.supplierFlowNo||'').trim();
             return (!state.supplierDateFrom || x.created.slice(0,10)>=state.supplierDateFrom) && (!state.supplierDateTo || x.created.slice(0,10)<=state.supplierDateTo) && (state.status!=='异常'||x.blocked) &&
                 (!state.supplierApp || x.app===state.supplierApp) &&
+                (!state.supplierRoute || (x.route || '汇付') === state.supplierRoute) &&
                 (!sn || String(x.supplier||'').indexOf(sn)>=0) &&
                 (!an || String(x.payeeAccountName||'').indexOf(an)>=0) && (!ao || String(x.payeeAccount||'').indexOf(ao)>=0) && billMatchesFlow(x, fn);
         });
@@ -1339,11 +1395,12 @@
         var search='<div class="settle-card-body"><div class="settle-filter">'+
             '<label class="settle-field"><span>结算单号</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入结算单号"></label>'+
             appSelect('supplier-app', state.supplierApp)+
+            routeField('supplier-route', state.supplierRoute, 'settle-status', 'doc')+
             '<label class="settle-field"><span>供应商名称</span><input class="settle-input" id="supplier-name" value="'+h(state.supplierName||'')+'" placeholder="请输入供应商名称"></label>'+
             '<label class="settle-field"><span>收款账户名称</span><input class="settle-input" id="supplier-account-name" value="'+h(state.supplierAccountName||'')+'" placeholder="请输入收款账户名称"></label>'+
             '<label class="settle-field"><span>收款账户</span><input class="settle-input" id="supplier-account-no" value="'+h(state.supplierAccountNo||'')+'" placeholder="请输入收款账户"></label>'+
             '<label class="settle-field"><span>通道流水号</span><input class="settle-input" id="supplier-flow-no" value="'+h(state.supplierFlowNo||'')+'" placeholder="请输入通道流水号"></label>'+
-            '<label class="settle-field"><span>结算状态</span><select class="settle-select" id="settle-status">'+statusOptions()+'</select></label>'+
+            statusField('settle-status', '结算状态', state.status, state.supplierRoute, HUIFU_DOC_STATUSES)+
             '<label class="settle-field"><span>创建时间</span><input aria-label="创建时间开始" type="date" class="settle-input" id="supplier-date-from" value="'+h(state.supplierDateFrom)+'"></label><span>至</span><label class="settle-field"><span>&nbsp;</span><input aria-label="创建时间结束" type="date" class="settle-input" id="supplier-date-to" value="'+h(state.supplierDateTo)+'"></label>'+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
         var head=(pending?['□']:[]).concat(['序号','应用名称','结算单号','供应商名称','收款账户名称','开户行','收款账户','货款合计（应收）','应付合计（服务费+佣金）','应付供应商净额','订单数','结算状态','创建时间','结算周期','操作']);
@@ -1366,6 +1423,7 @@
             var flowNo=(state.carrierFlowNo||'').trim();
             if (state.status==='待提交' && x.blocked) return false;
             if (state.carrierApp && x.app!==state.carrierApp) return false;
+            if (state.carrierRoute && (x.route || '汇付') !== state.carrierRoute) return false;
             return (!name || String(x.carrier).indexOf(name)>=0) && (!accountName || String(x.accountName||'').indexOf(accountName)>=0) && (!accountNo || String(x.account||'').indexOf(accountNo)>=0) && billMatchesFlow(x, flowNo) && (!state.carrierDateFrom || x.created.slice(0,10)>=state.carrierDateFrom) && (!state.carrierDateTo || x.created.slice(0,10)<=state.carrierDateTo);
         });
         var pages=Math.max(1,Math.ceil(rows.length/20));state.carrierPage=Math.min(state.carrierPage,pages);
@@ -1377,11 +1435,12 @@
         var search='<div class="settle-card-body"><div class="settle-filter">'+
             '<label class="settle-field"><span>结算单号</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入结算单号"></label>'+
             appSelect('carrier-app', state.carrierApp)+
+            routeField('carrier-route', state.carrierRoute, 'settle-status', 'doc')+
             '<label class="settle-field"><span>承运商</span><input class="settle-input" id="carrier-name" value="'+h(state.carrierName||'')+'" placeholder="请输入承运商名称"></label>'+
             '<label class="settle-field"><span>收款账户名称</span><input class="settle-input" id="carrier-account-name" value="'+h(state.carrierAccountName||'')+'" placeholder="请输入收款账户名称"></label>'+
             '<label class="settle-field"><span>收款账户</span><input class="settle-input" id="carrier-account-no" value="'+h(state.carrierAccountNo||'')+'" placeholder="请输入收款账户"></label>'+
             '<label class="settle-field"><span>通道流水号</span><input class="settle-input" id="carrier-flow-no" value="'+h(state.carrierFlowNo||'')+'" placeholder="请输入通道流水号"></label>'+
-            '<label class="settle-field"><span>结算状态</span><select class="settle-select" id="settle-status">'+statusOptions()+'</select></label>'+
+            statusField('settle-status', '结算状态', state.status, state.carrierRoute, HUIFU_DOC_STATUSES)+
             '<label class="settle-field"><span>创建时间</span><input aria-label="创建时间开始" type="date" class="settle-input" id="carrier-date-from" value="'+h(state.carrierDateFrom)+'"></label><span>至</span><label class="settle-field"><span>&nbsp;</span><input aria-label="创建时间结束" type="date" class="settle-input" id="carrier-date-to" value="'+h(state.carrierDateTo)+'"></label>'+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
         var head=(pending?['□']:[]).concat(['序号','应用名称','结算单号','承运商','承运商编码','应付运费','运单数','收款账户名称','开户行','收款账户','结算状态','创建时间','结算周期','操作']);
@@ -1396,6 +1455,7 @@
             var payeeQ=(state.commissionPayee||'').trim(), an=(state.commissionAccountName||'').trim(), ao=(state.commissionAccountNo||'').trim(), fn=(state.commissionFlowNo||'').trim();
             return (!state.query||x.id.includes(state.query))&&(!state.status||x.status===state.status)&&(!state.commissionType||x.type===state.commissionType)&&(!state.commissionRelated||x.related.includes(state.commissionRelated))&&
                 (!state.commissionApp||x.app===state.commissionApp)&&
+                (!state.commissionRoute||(x.route||'汇付')===state.commissionRoute)&&
                 (!payeeQ||String(x.payee).indexOf(payeeQ)>=0)&&(!an||String(x.payeeAccountName||'').indexOf(an)>=0)&&(!ao||String(x.payeeAccount||'').indexOf(ao)>=0)&&billMatchesFlow(x,fn);
         });
         var tr=rows.map(function(x){
@@ -1405,12 +1465,13 @@
         var filters='<div class="settle-card-body"><div class="settle-filter">'+
             '<label class="settle-field"><span>结款单号</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入结款单号"></label>'+
             appSelect('commission-app', state.commissionApp)+
+            routeField('commission-route', state.commissionRoute, 'settle-status', 'commission')+
             '<label class="settle-field"><span>收款方名称</span><input class="settle-input" id="commission-payee" value="'+h(state.commissionPayee||'')+'" placeholder="请输入收款方名称"></label>'+
             '<label class="settle-field"><span>收款方类型</span><select class="settle-select" id="commission-type"><option value="">请选择</option>'+['门店','BD扶商','直播运营商','商户','平台'].map(function(v){return '<option'+(state.commissionType===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
             '<label class="settle-field"><span>收款账户名称</span><input class="settle-input" id="commission-account-name" value="'+h(state.commissionAccountName||'')+'" placeholder="请输入收款账户名称"></label>'+
             '<label class="settle-field"><span>收款账户</span><input class="settle-input" id="commission-account-no" value="'+h(state.commissionAccountNo||'')+'" placeholder="请输入收款账户"></label>'+
             '<label class="settle-field"><span>通道流水号</span><input class="settle-input" id="commission-flow-no" value="'+h(state.commissionFlowNo||'')+'" placeholder="请输入通道流水号"></label>'+
-            '<label class="settle-field"><span>清算状态</span><select class="settle-select" id="settle-status"><option value="">请选择</option>'+['待生成','待结款','已结款','部分结款','结款失败','异常','待汇款','部分汇款','已汇款'].map(function(v){return '<option'+(state.status===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
+            statusField('settle-status', '清算状态', state.status, state.commissionRoute, HUIFU_COMMISSION_STATUSES, '请选择')+
             '<label class="settle-field"><span>关联供应商结款单</span><input class="settle-input" id="commission-related" value="'+h(state.commissionRelated||'')+'" placeholder="请输入关联供应商结款单"></label>'+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
         return '<div class="mdm-biz-tip" role="note"><strong>冷丰特选</strong>里，通道为微信的状态是待汇款、部分汇款、已汇款。通道为汇付的从汇付划出。出账前被拦住是异常，打款没成功是结款失败。</div>'+
@@ -2354,8 +2415,8 @@
                 state.carrierPage=1;
             }
             if(state.view==='policy'){state.policyType=(document.getElementById('policy-type')||{}).value||'';state.policyStore=(document.getElementById('policy-store')||{}).value||'';}
-            if(state.view==='supplier'){state.supplierApp=(document.getElementById('supplier-app')||{}).value||'';}
-            if(state.view==='carrier'){state.carrierApp=(document.getElementById('carrier-app')||{}).value||'';}
+            if(state.view==='supplier'){state.supplierApp=(document.getElementById('supplier-app')||{}).value||'';state.supplierRoute=(document.getElementById('supplier-route')||{}).value||'';}
+            if(state.view==='carrier'){state.carrierApp=(document.getElementById('carrier-app')||{}).value||'';state.carrierRoute=(document.getElementById('carrier-route')||{}).value||'';}
             if(state.view==='summary'){state.summaryType=(document.getElementById('summary-type')||{}).value||'';state.summaryApp=(document.getElementById('summary-app')||{}).value||'';state.summaryRoute=(document.getElementById('summary-route')||{}).value||'';state.summaryRemit=(document.getElementById('summary-remit')||{}).value||'';state.summaryFrom=(document.getElementById('summary-from')||{}).value||'';state.summaryTo=(document.getElementById('summary-to')||{}).value||'';}
             if(state.view==='commission'){
                 state.commissionType=(document.getElementById('commission-type')||{}).value||'';
@@ -2365,6 +2426,7 @@
                 state.commissionAccountNo=(document.getElementById('commission-account-no')||{}).value||'';
                 state.commissionFlowNo=(document.getElementById('commission-flow-no')||{}).value||'';
                 state.commissionApp=(document.getElementById('commission-app')||{}).value||'';
+                state.commissionRoute=(document.getElementById('commission-route')||{}).value||'';
             }
             if(state.view==='compensation'){
                 state.compensationRelated=(document.getElementById('compensation-related')||{}).value||'';
@@ -2401,10 +2463,10 @@
         }
         if(act==='reset'){
             state.query='';state.status='';
-            state.supplierPage=1;state.supplierDateFrom='';state.supplierDateTo='';state.supplierName='';state.supplierAccountName='';state.supplierAccountNo='';state.supplierFlowNo='';state.supplierApp='';
-            state.carrierPage=1;state.carrierDateFrom='';state.carrierDateTo='';state.carrierName='';state.carrierAccountName='';state.carrierAccountNo='';state.carrierFlowNo='';state.carrierApp='';
+            state.supplierPage=1;state.supplierDateFrom='';state.supplierDateTo='';state.supplierName='';state.supplierAccountName='';state.supplierAccountNo='';state.supplierFlowNo='';state.supplierApp='';state.supplierRoute='';
+            state.carrierPage=1;state.carrierDateFrom='';state.carrierDateTo='';state.carrierName='';state.carrierAccountName='';state.carrierAccountNo='';state.carrierFlowNo='';state.carrierApp='';state.carrierRoute='';
             state.policyType='';state.policyStore='';state.summaryType='';state.summaryApp='';state.summaryRoute='';state.summaryRemit='';state.summaryFrom='';state.summaryTo='';
-            state.commissionType='';state.commissionRelated='';state.commissionPayee='';state.commissionAccountName='';state.commissionAccountNo='';state.commissionFlowNo='';state.commissionApp='';
+            state.commissionType='';state.commissionRelated='';state.commissionPayee='';state.commissionAccountName='';state.commissionAccountNo='';state.commissionFlowNo='';state.commissionApp='';state.commissionRoute='';
             state.compensationRelated='';state.compensationPayee='';state.compensationType='';state.compensationAccountName='';state.compensationAccountNo='';state.compensationFlowNo='';state.compensationPayMethod='';state.compensationApp='';
             state.clawbackRefund='';state.clawbackOrder='';state.clawbackParty='';state.clawbackType='';state.clawbackApp='';state.clawbackRoute='';state.clawbackSumFrom='';state.clawbackSumTo='';state.clawbackSumRoute='';state.clawbackDrill=false;state.clawbackDrillFrom='';state.clawbackDrillTo='';state.clawbackSumSelection=[];state.clawbackLineSelection=[];
             state.exceptionPayee='';state.exceptionStatus='';state.exceptionAccountName='';state.exceptionAccountNo='';state.exceptionFlowNo='';state.exceptionApp='';state.exceptionPage=1;
@@ -2738,6 +2800,7 @@
     });
     app.addEventListener('input',function(e){if(e.target.dataset.policy && state.policyDraft && e.target.type!=='checkbox')state.policyDraft[e.target.dataset.policy]=e.target.value;});
     app.addEventListener('change',function(e){
+        if(e.target.getAttribute && e.target.getAttribute('data-status-target')) applyRouteToStatusSelect(e.target);
         if(e.target.dataset.genPart){ syncGenerateFrom(e.target); }
         if(e.target.dataset.config){
             config[e.target.dataset.config]=e.target.type==='checkbox'?e.target.checked:e.target.value;
