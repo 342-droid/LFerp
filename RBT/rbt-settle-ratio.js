@@ -167,7 +167,7 @@
         }).join('；');
     }
 
-    var EDITABLE_STATUSES = ['待接单', '待确认签约', '待签署', '发货中', '门店付款中'];
+    var EDITABLE_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待各方签署', '平台履约中', '门店付款中'];
 
     function canEdit(item) {
         return !!(item && EDITABLE_STATUSES.indexOf(item.status) >= 0);

@@ -35,7 +35,7 @@
     function statusKind(status) {
         if (status === '已完成' || status === '已签署') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'neutral';
-        if (status === '待确认签约' || status === '待重新确认' || status === '待签署' || status === '待付款' || status === '发货中') return 'warning';
+        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return 'neutral';
     }
@@ -321,7 +321,7 @@
         if (api && typeof api.hasContractStatus === 'function') {
             return api.hasContractStatus(item && item.status);
         }
-        return ['待签署', '待付款', '门店付款中', '已完成'].indexOf(item && item.status) >= 0;
+        return ['待各方签署', '待付款', '平台履约中', '门店付款中', '已完成'].indexOf(item && item.status) >= 0;
     }
 
     function resolveSignStatus(item, contract) {
@@ -330,15 +330,15 @@
         if (api && typeof api.contractSignStatus === 'function') {
             return api.contractSignStatus(item && item.status) || '—';
         }
-        return item && item.status === '待签署' ? '待签署' : '已签署';
+        return item && item.status === '待各方签署' ? '待签署' : '已签署';
     }
 
     function agreementPartyLine(party, contract) {
-        var name = party && party.name ? party.name : (party && party.role === 'trader' ? '待接单' : '—');
+        var name = party && party.name ? party.name : (party && party.role === 'trader' ? '待贸易商接单' : '—');
         var extra = party && party.code && party.role !== 'trader' && party.role !== 'supply' ? '（' + party.code + '）' : '';
         var state = party && party.signedAt
             ? ((party.signMode === 'auto' ? '已自动签署 ' : '已签署 ') + party.signedAt)
-            : (party && party.role === 'trader' && !party.name ? '待接单' : (party && party.signMode === 'auto' ? '待自动签' : '待签署'));
+            : (party && party.role === 'trader' && !party.name ? '待贸易商接单' : (party && party.signMode === 'auto' ? '待自动签' : '待签署'));
         if (contract && contract.signStatus === '已作废') state = '已作废';
         return (party && party.roleLabel ? party.roleLabel : '签署方') + '：' + name + extra + '，' + state;
     }
@@ -656,7 +656,7 @@
         var head = '<tr><th>协议</th><th>编号</th><th>签署方</th><th>签署状态</th></tr>';
         var body = contracts.map(function (contract) {
             var parties = (contract.parties || []).map(function (party) {
-                var name = party.name || (party.role === 'trader' ? '待接单' : '—');
+                var name = party.name || (party.role === 'trader' ? '待贸易商接单' : '—');
                 return esc(party.roleLabel) + ' ' + esc(name);
             }).join('、');
             var nameCell = performance
@@ -1009,7 +1009,7 @@
     }
 
     function skuActions(item) {
-        if (!item || item.status !== '发货中') return '';
+        if (!item || item.status !== '平台履约中') return '';
         return '<div class="rbt-sku-actions">' +
             '<button type="button" class="btn" data-rbt-add-open>新增商品</button>' +
             '<button type="button" class="btn btn-primary" data-rbt-ship-open>发货</button>' +
@@ -1018,8 +1018,8 @@
     }
 
     function shipSection(item) {
-        if (!item || (item.status !== '发货中' && !(item.shipments && item.shipments.length))) return '';
-        var shipping = item.status === '发货中';
+        if (!item || (item.status !== '平台履约中' && !(item.shipments && item.shipments.length))) return '';
+        var shipping = item.status === '平台履约中';
         var records = (item.shipments || []).map(function (row) {
             var confirmQty = row.confirmed ? (row.confirmQty || row.qty) : '—';
             var remove = shipping && !row.confirmed
@@ -1363,7 +1363,12 @@
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +
-            textCell('撤回原因', item.withdrawReason || '—') +
+            textCell('门店确认人', item.storeConfirmedBy || '—') +
+            textCell('门店确认时间', item.storeConfirmedAt || '—') +
+            textCell('退回来源', item.returnSource === 'store' ? '门店' : (item.returnSource === 'trader' ? '贸易商' : '—')) +
+            textCell('退回/撤回原因', item.returnReason || item.withdrawReason || '—') +
+            textCell('退回人', item.returnedBy || '—') +
+            textCell('退回时间', item.returnedAt || '—') +
             textCell('备注', item.remark || '—') +
             textCell('创建人', item.creator) +
             textCell('创建时间', item.createdAt) +

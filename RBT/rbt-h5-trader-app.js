@@ -156,7 +156,7 @@
     function pendingDemands() {
         if (isServiceProvider()) return [];
         return demandRows().filter(function (item) {
-            return item && item.status === '待接单' && !item.traderName;
+            return item && item.status === '待贸易商接单' && !item.traderName;
         }).sort(function (a, b) {
             return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
         });
@@ -228,16 +228,16 @@
     function hallActions(item, accepted) {
         var code = esc(item.code);
         if (!accepted) return '<button type="button" class="rbt-hall-card__btn" data-accept="' + code + '">接单</button>';
-        if (item.status === '待确认签约') {
+        if (item.status === '待贸易商确认签约') {
             return '<button type="button" class="rbt-hall-card__btn is-ghost" data-withdraw="' + code + '">撤回接单</button>' +
                 '<button type="button" class="rbt-hall-card__btn" data-confirm-deal="' + code + '">确认签约</button>';
         }
-        if (item.status === '待签署') return '<button type="button" class="rbt-hall-card__btn" data-sign="' + code + '">去签署</button>';
+        if (item.status === '待各方签署') return '<button type="button" class="rbt-hall-card__btn" data-sign="' + code + '">去签署</button>';
         return '';
     }
 
     function hallStatus(item, accepted) {
-        var status = accepted ? (item.status || '已接单') : '待接单';
+        var status = accepted ? (item.status || '已接单') : '待贸易商接单';
         var statusClass = status === '已完成' ? ' is-done' : (status === '已作废' || status === '已驳回' ? ' is-off' : '');
         return { text: status, className: statusClass };
     }
@@ -311,7 +311,7 @@
             return '<section class="rbt-hall-sheet"><h3>关联合同</h3>' +
                 '<p class="rbt-hall-sheet__empty">暂无关联合同</p></section>';
         }
-        var canSign = item.status === '待签署';
+        var canSign = item.status === '待各方签署';
         var rows = contracts.map(function (contract) {
             var status = (contract && contract.signStatus) || '待签署';
             var openable = status === '已签署';
@@ -581,14 +581,14 @@
         };
     }
 
-    /* 作废只发生在待接单、待确认签约、待重新确认、待签署。驳回也停在生成付款主单之前。这两种没有付款主单，不进收款。 */
+    /* 作废只发生在待门店确认发布、待贸易商接单、待贸易商确认签约、待平台重新发布、待各方签署。 */
     function closedBid(item) {
         return item && item.status === '已完成';
     }
 
-    /* 付款单在进入发货中时生成。付款中包含发货中、门店付款中、还款中。待确认签约、待签署不在这里。 */
+    /* 付款单在进入平台履约中时生成。付款中包含平台履约中、门店付款中、还款中。 */
     function fulfillingBid(item) {
-        return item && (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中');
+        return item && (item.status === '平台履约中' || item.status === '门店付款中' || item.status === '还款中');
     }
 
     function collectDemands(closed) {
@@ -745,7 +745,7 @@
             boardMetrics(packFunds(items), kind) + '</article>';
     }
 
-    /* 收款总览同时给出付款单和子单。付款单从进入发货中起算；子单是它下面的结款明细。发货中可以还没有子单。 */
+    /* 收款总览同时给出付款单和子单。付款单从进入平台履约中起算；子单是它下面的结款明细。 */
     function renderCollectBoard() {
         var paying = collectDemands(false);
         var closed = collectDemands(true);
@@ -1998,12 +1998,12 @@
         var accepted = acceptedDemands();
         var hall = acceptedView ? accepted : pending;
         scroll.innerHTML = '<div class="rbt-h5-hall-tabs" role="tablist">' +
-            '<button type="button" data-hall-tab="pending"' + (acceptedView ? '' : ' class="is-on"') + '>待接单(' + pending.length + ')</button>' +
+            '<button type="button" data-hall-tab="pending"' + (acceptedView ? '' : ' class="is-on"') + '>待贸易商接单(' + pending.length + ')</button>' +
             '<button type="button" data-hall-tab="accepted"' + (acceptedView ? ' class="is-on"' : '') + '>已接单(' + accepted.length + ')</button>' +
             '</div>' +
             (hall.length
                 ? hall.map(function (item) { return renderHallCard(item, acceptedView); }).join('')
-                : '<div class="rbt-h5-empty">' + (acceptedView ? '暂无已接单需求' : '暂无待接单需求') + '</div>');
+                : '<div class="rbt-h5-empty">' + (acceptedView ? '暂无已接单需求' : '暂无待贸易商接单需求') + '</div>');
     }
 
     function open(next) {
@@ -2030,7 +2030,7 @@
         }
     }
 
-    /* 接单成功后提示去已接单确认签约。稍后处理留在待接单。 */
+    /* 接单成功后提示去已接单确认签约。稍后处理留在待贸易商接单。 */
     function closeAcceptDone() {
         document.querySelectorAll('[data-accept-done]').forEach(function (node) {
             node.remove();
@@ -2090,7 +2090,7 @@
         mask.innerHTML =
             '<div class="rbt-accept-dialog rbt-withdraw-dialog" role="dialog" aria-modal="true" aria-labelledby="rbtWithdrawTitle">' +
             '<h2 id="rbtWithdrawTitle">撤回接单</h2>' +
-            '<p>撤回后需平台重新确认，确认前不能再次接单</p>' +
+            '<p>撤回后需平台重新发布，重新发布前不能再次接单</p>' +
             (chips ? '<div class="rbt-withdraw-reasons">' + chips + '</div>' : '') +
             '<textarea maxlength="100" placeholder="请填写撤回原因"></textarea>' +
             '<div class="rbt-accept-dialog__actions">' +
@@ -2122,7 +2122,7 @@
                 ? api.withdrawAccept(code, { name: traderName(), phone: account && account.phone }, value)
                 : { ok: false };
             closeWithdraw();
-            if (withdrawResult && withdrawResult.ok) toast('已撤回接单，待平台重新确认');
+            if (withdrawResult && withdrawResult.ok) toast('已撤回接单，待平台重新发布');
             else if (withdrawResult && withdrawResult.reason === 'long') toast('撤回原因不超过 100 个字');
             else toast('当前不能撤回');
             render();
@@ -2316,7 +2316,7 @@
                 openBalanceShort(signResult);
                 return;
             }
-            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，系统已自动划款，需求进入发货中');
+            if (signResult && signResult.ok && signResult.done) toast('各方已完成签署，系统已自动划款，需求进入平台履约中');
             else if (signResult && signResult.ok) toast('签署成功');
             else if (signResult && signResult.reason === 'signed') toast('你已签署');
             else toast('当前不能签署');

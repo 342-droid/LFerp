@@ -423,7 +423,7 @@
                         <el-input :model-value="acceptForm.minutes" placeholder="请输入" @input="onAcceptMinutes"></el-input>
                         <span>分钟</span>
                     </div>
-                    <p class="rbt-audit-tip">贸易商接单后开始计时。超过该分钟数仍停在待确认签约，就自动回到待接单，清空接单时间、贸易商、服务商，备注记「接单超时，自动撤回」。其他贸易商可以再接。确认签约后不再退回。未保存时不自动退回。</p>
+                    <p class="rbt-audit-tip">贸易商接单后开始计时。超过该分钟数仍停在待贸易商确认签约，就自动回到待贸易商接单，清空接单时间、贸易商、服务商，备注记「接单超时，自动撤回」。其他贸易商可以再接。确认签约后不再退回。未保存时不自动退回。</p>
                     <template #footer>
                         <el-button @click="acceptOpen = false">取消</el-button>
                         <el-button type="primary" @click="saveAcceptTimeout">保存</el-button>
@@ -449,7 +449,7 @@
                 </el-dialog>
                 <el-dialog v-model="createOpen" title="新建需求单" width="1200px" append-to-body :close-on-click-modal="false">
                     <div class="rbt-create-demand">
-                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品包金额</strong>占用额度，发布后直接进入待接单。</div>
+                        <div class="mdm-biz-tip" role="note">平台代门店发布需求。单据归该门店，按<strong>商品包金额</strong>占用额度，发布后进入待门店确认发布；门店确认后才开放贸易商接单。</div>
                         <div class="rbt-create-block">
                             <h3>门店</h3>
                             <div class="rbt-create-field">
