@@ -153,20 +153,19 @@
   };
   /**
    * 销售佣金就是直播佣金和商城佣金，不再单列。
-   * 售后扣款并进门店承担。店庆补贴这类其他项目暂时没有。
+   * 售后扣款并进门店承担。「其他」开头的账变不进对账单。
    */
   var HIDDEN_CONFIRM_SUBJECTS = {
     '销售佣金': true,
     '平台佣金': true,
     '佣金结算': true,
-    '售后扣款': true,
-    '其他(店庆补贴)': true
+    '售后扣款': true
   };
 
   function needsConfirmSubject(subject) {
     var raw = String(subject || '');
     var name = raw.replace(/[()（）]/g, '');
-    /* 店庆补贴等「其他」不是对账单科目。括号有没有都不进单。 */
+    /* 「其他」开头的账变不是对账单项目。括号有没有都不进单。 */
     if (!name || name.indexOf('其他') === 0) return false;
     if (SKIP_CONFIRM_SUBJECTS[raw] || SKIP_CONFIRM_SUBJECTS[name]) return false;
     if (HIDDEN_CONFIRM_SUBJECTS[raw] || HIDDEN_CONFIRM_SUBJECTS[name]) return false;

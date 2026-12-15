@@ -373,19 +373,18 @@
     '进货支付': true,
     '异议补款': true
   };
-  /** 销售佣金并进直播、商城；售后扣款并进门店承担；店庆补贴暂不确认。 */
+  /** 销售佣金并进直播、商城；售后扣款并进门店承担。「其他」开头的账变不进对账单。 */
   var HIDDEN_CONFIRM_SUBJECTS = {
     '销售佣金': true,
     '平台佣金': true,
     '佣金结算': true,
-    '售后扣款': true,
-    '其他(店庆补贴)': true
+    '售后扣款': true
   };
 
   function needsConfirmSubject(subject) {
     var raw = String(subject || '');
     var name = raw.replace(/[()（）]/g, '');
-    /* 店庆补贴等「其他」不是对账单科目，和 PC 对账单确认同一份名单。 */
+    /* 「其他」开头的账变不是对账单项目，和 PC 对账单确认同一份名单。 */
     if (!name || name.indexOf('其他') === 0) return false;
     if (SKIP_CONFIRM_SUBJECTS[raw] || SKIP_CONFIRM_SUBJECTS[name]) return false;
     if (HIDDEN_CONFIRM_SUBJECTS[raw] || HIDDEN_CONFIRM_SUBJECTS[name]) return false;

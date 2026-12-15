@@ -150,7 +150,7 @@
       {
         id: 'ADJ-DEMO-01',
         time: '2026-09-10 16:28:41',
-        type: '其他(店庆补贴)',
+        type: '其他(手工补录)',
         dir: 'in',
         amount: 500,
         account: '余额账户',
@@ -159,9 +159,9 @@
         payMethod: '平台基本户',
         operator: '超级管理员 / admin',
         manualAdjust: true,
-        remark: '店庆活动补贴，已与门店核对到账凭证。',
+        remark: '手工补录一笔入账，已与门店核对到账凭证。',
         media: demoAdjustMedia([
-          { kind: 'image', name: '店庆回单.png', file: 'voucher-recharge.png', size: 503 },
+          { kind: 'image', name: '到账回单.png', file: 'voucher-recharge.png', size: 503 },
           { kind: 'image', name: '银行回执.png', file: 'voucher-bank.png', size: 291 },
           { kind: 'video', name: '沟通说明.mp4', file: 'adjust-note.mp4', size: 1128375 }
         ])
@@ -588,6 +588,24 @@
     return changed;
   }
 
+  /** 已打开过的原型里，这一笔演示调账改成手工补录。 */
+  function migrateDemoAdjustCopy(parsed) {
+    var changed = false;
+    (parsed.ledgers || []).forEach(function (row) {
+      if (!row || row.id !== 'ADJ-DEMO-01') return;
+      var type = String(row.type || '');
+      var remark = String(row.remark || '');
+      if (type.indexOf('店庆') === -1 && remark.indexOf('店庆') === -1) return;
+      row.type = '其他(手工补录)';
+      row.remark = '手工补录一笔入账，已与门店核对到账凭证。';
+      (row.media || []).forEach(function (item) {
+        if (item && String(item.name || '').indexOf('店庆') !== -1) item.name = '到账回单.png';
+      });
+      changed = true;
+    });
+    return changed;
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
@@ -605,6 +623,7 @@
             save(parsed);
           }
           if (ensureSettleTags(parsed)) save(parsed);
+          if (migrateDemoAdjustCopy(parsed)) save(parsed);
           if (migrateDisputeLedgers(parsed)) save(parsed);
           return Object.assign({}, DEFAULT, parsed);
         }
