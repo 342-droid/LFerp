@@ -51,54 +51,102 @@
   color: #333;
 }
 
-.pr-mask {
-  position: fixed;
-  inset: 0;
+#prMask .erp-modal-backdrop {
   z-index: 4200;
+}
+
+.erp-modal.pr-assign-modal {
+  max-width: 640px;
+}
+
+.pr-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.pr-info__cell--wide {
+  grid-column: 1 / -1;
+}
+
+.pr-info__k {
+  margin-bottom: 2px;
+  color: #999;
+  font-size: 12px;
+}
+
+.pr-info__v {
+  color: #333;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.pr-assign-title {
+  margin: 0 0 8px;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pr-assign {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.35);
-}
-
-.pr-dialog {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  overflow: auto;
-  padding: 20px 20px 16px;
-  border-radius: 8px;
-  background: #fff;
-}
-
-.pr-dialog h3 {
-  margin: 0 0 16px;
-  font-size: 16px;
-}
-
-.pr-dialog .form-group {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.pr-dialog .form-group label {
-  flex: 0 0 96px;
-  margin: 0;
-  text-align: right;
-}
-
-.pr-dialog .form-group input,
-.pr-dialog .form-group select {
-  flex: 1;
-  height: 32px;
-  min-width: 0;
-}
-
-.pr-dialog .form-actions {
-  display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+}
+
+.pr-assign__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #eee;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pr-assign__row:hover {
+  border-color: #ffd2b3;
+}
+
+.pr-assign__row:has(input:checked) {
+  border-color: #ff7019;
+  background: #fff7f0;
+}
+
+.pr-assign__row input {
+  margin: 3px 0 0;
+  accent-color: #ff7019;
+}
+
+.pr-assign__name {
+  display: block;
+  color: #333;
+  font-size: 13px;
+}
+
+.pr-assign__meta {
+  display: block;
+  margin-top: 2px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pr-assign__row:has(input:checked) .pr-assign__meta {
+  color: #ff7019;
+}
+
+.pr-assign-warn {
+  margin: 0 0 12px;
+  color: #cf1322;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .pr-note {
@@ -106,4 +154,10 @@
   color: #666;
   font-size: 13px;
   line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .pr-info {
+    grid-template-columns: 1fr;
+  }
 }

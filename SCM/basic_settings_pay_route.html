@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261215-pay-route">
+    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-assign-dialog">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -21,23 +22,12 @@
             <hr class="content-divider">
 
             <div class="mdm-biz-tip" role="note">
-                通道只有<strong>汇付</strong>和<strong>微信</strong>。商户号挂在通道下，支付产品挂在商户号下，系统里的支付渠道是微信或支付宝，费率写在支付产品上。同一商户号可以有多条支付产品，每条有自己的产品编号。同一条支付产品可以配给多个应用。同一个应用里，同一个支付渠道同时只启用一条，切换后原来的停用。
-            </div>
-
-            <div class="pr-tabs" role="tablist">
-                <button type="button" class="is-active" data-pr-tab="products">支付产品</button>
-                <button type="button" data-pr-tab="routes">应用路由</button>
-                <button type="button" data-pr-tab="merchants">商户号</button>
-                <button type="button" data-pr-tab="channels">通道</button>
+                支付产品就是收单商户，挂在渠道商户号下面。通道、商户号、所属公司、支付渠道、费率都在这条产品上，本页不能改。平台只能<strong>停用 / 启用</strong>，停用后不再取这条的参数值；并指定这条产品用于哪些应用。同一应用、同一支付场景只启用一条。丰银宝app、冷丰特选app 可以指定支付宝和微信；冷丰特选小程序只指定微信。哪条产品拉起支付，钱就进这条产品所挂商户号的延迟户。
             </div>
 
             <section class="search-section">
                 <form class="search-form" id="prFilter" onsubmit="return false;"></form>
             </section>
-
-            <div class="pr-toolbar">
-                <button type="button" class="btn btn-primary" id="prCreate">新增支付产品</button>
-            </div>
 
             <section class="table-section">
                 <div class="table-scroll-container">
@@ -52,6 +42,6 @@
     </div>
     <div id="prMask"></div>
     <script src="../js/common.js"></script>
-    <script src="../js/basic-settings-pay-route.js?v=20261215-pay-route"></script>
+    <script src="../js/basic-settings-pay-route.js?v=20261216-assign-dialog"></script>
 </body>
 </html>
