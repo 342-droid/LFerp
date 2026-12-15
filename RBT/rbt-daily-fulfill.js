@@ -211,7 +211,7 @@
     function phaseOf(item, remain) {
         if (!item) return '—';
         if (item.status === '已完成') return '已完成';
-        if (item.status === '发货中' || item.status === '门店付款中' || item.status === '还款中') {
+        if (item.status === '平台履约中' || item.status === '门店付款中' || item.status === '还款中') {
             if (remain != null && amountOf(remain) <= 0) return '已完成';
             if ((remain == null || amountOf(remain) <= 0) && isSettled(item.code)) return '已完成';
             return '付款中';
@@ -251,7 +251,7 @@
 
     /* 付款单在自动划款进入发货中时就有。按日自动扣款仍从门店付款中开始。 */
     function hasPayOrder(status) {
-        return status === '发货中' || status === '门店付款中' || status === '还款中' || status === '已完成';
+        return status === '平台履约中' || status === '门店付款中' || status === '还款中' || status === '已完成';
     }
 
     function inDailyPay(status) {

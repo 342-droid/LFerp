@@ -38,7 +38,7 @@
 
     function partyName(party) {
         if (party && party.name) return party.name;
-        if (party && party.role === 'trader') return '待接单';
+        if (party && party.role === 'trader') return '待贸易商接单';
         return '—';
     }
 
@@ -65,7 +65,7 @@
                 var state = partyState(party);
                 var extra = party.code && party.role !== 'trader' && party.role !== 'supply'
                     ? '（' + esc(party.code) + '）' : '';
-                if (item.status === '待签署' && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
+                if (item.status === '待各方签署' && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
                 if (partyMatches(party, actor)) actorParties.push(party);
                 return '<div class="rbt-sign-party">' +
                     '<div><b>' + esc(party.roleLabel) + '</b><span>' + esc(partyName(party)) + extra + '</span></div>' +
@@ -84,7 +84,7 @@
         var pending = actorParties.some(function (party) { return !party.signedAt; });
         var allDone = contracts.length && contracts.every(function (contract) { return contract.signStatus === '已签署'; });
         var tip = '';
-        if (allDone || item.status !== '待签署') {
+        if (allDone || item.status !== '待各方签署') {
             tip = '<p class="rbt-sign-tip">各方已完成签署，需求状态为' + esc(item.status || '—') + '。</p>';
         } else if (actor && actorParties.length && !pending) {
             tip = '<p class="rbt-sign-tip">你已签署，待其他方完成签署。</p>';
@@ -138,7 +138,7 @@
             var canSign = false;
             var rows = (contract.parties || []).map(function (party) {
                 var state = partyView(party);
-                if (item.status === '待签署' && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
+                if (item.status === '待各方签署' && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
                 if (partyMatches(party, actor)) actorParties.push(party);
                 return '<div class="rbt-sign-party">' +
                     '<div><b>' + esc(partyLabel(party)) + '</b><span>' + esc(partyName(party)) + '</span></div>' +
@@ -157,10 +157,10 @@
         }).join('');
         var selfPending = actorParties.some(function (party) { return !party.signedAt; });
         var allDone = contracts.length && contracts.every(function (contract) { return contract.signStatus === '已签署'; });
-        var banner = item.status === '待签署' && actorParties.length && !selfPending && !allDone
+        var banner = item.status === '待各方签署' && actorParties.length && !selfPending && !allDone
             ? '<div class="rbt-sign-banner" role="status"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5" r="0.8" fill="currentColor"/></svg><span>您已完成签署，待其他方完成签署</span></div>'
             : '';
-        var status = item.status || '待签署';
+        var status = item.status || '待各方签署';
         var statusClass = status === '已完成' ? ' is-done' : (status === '已作废' || status === '已驳回' ? ' is-off' : '');
         var demand = '<article class="rbt-hall-card">' +
             '<div class="rbt-hall-card__top"><h2 class="rbt-hall-card__name">' + esc(show(item.storeName)) + '</h2>' +

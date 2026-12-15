@@ -42,35 +42,48 @@
         if (!prev || !next || prev === next) return '';
         if (next === '已驳回') return '审核驳回，状态：' + prev + ' → 已驳回';
         if (next === '已作废') return '作废，状态：' + prev + ' → 已作废';
-        if (prev === '待接单' && next === '待确认签约') return '接单，状态：待接单 → 待确认签约';
-        if (prev === '待确认签约' && next === '待重新确认') {
-            var why = item && String(item.withdrawReason || '').trim();
-            return why
-                ? '撤回接单，原因：' + why + '，状态：待确认签约 → 待重新确认'
-                : '撤回接单，状态：待确认签约 → 待重新确认';
+        if (prev === '待门店确认发布' && next === '待贸易商接单') return '门店确认发布，状态：待门店确认发布 → 待贸易商接单';
+        if (prev === '待门店确认发布' && next === '待平台重新发布') {
+            var storeWhy = item && String(item.returnReason || '').trim();
+            return storeWhy
+                ? '门店退回，原因：' + storeWhy + '，状态：待门店确认发布 → 待平台重新发布'
+                : '门店退回，状态：待门店确认发布 → 待平台重新发布';
         }
-        if (prev === '待确认签约' && next === '待接单') return '接单超时，自动撤回，状态：待确认签约 → 待接单';
-        if (prev === '待重新确认' && next === '待接单') return '重新发布，状态：待重新确认 → 待接单';
-        if (prev === '待确认签约' && next === '待签署') return '确认签约，状态：待确认签约 → 待签署';
-        if (prev === '待签署' && next === '发货中') return '合同签署完成，系统自动划款支付，状态：待签署 → 发货中';
-        if (prev === '发货中' && next === '门店付款中') return '确认发货完成，按需求单明细生成交易单，状态：发货中 → 门店付款中';
+        if (prev === '待贸易商接单' && next === '待贸易商确认签约') return '接单，状态：待贸易商接单 → 待贸易商确认签约';
+        if (prev === '待贸易商确认签约' && next === '待平台重新发布') {
+            var why = item && String(item.returnReason || item.withdrawReason || '').trim();
+            return why
+                ? '贸易商撤回接单，原因：' + why + '，状态：待贸易商确认签约 → 待平台重新发布'
+                : '贸易商撤回接单，状态：待贸易商确认签约 → 待平台重新发布';
+        }
+        if (prev === '待贸易商确认签约' && next === '待贸易商接单') return '接单超时，自动撤回，状态：待贸易商确认签约 → 待贸易商接单';
+        if (prev === '待平台重新发布' && next === '待门店确认发布') return '平台重新发布，状态：待平台重新发布 → 待门店确认发布';
+        if (prev === '待平台重新发布' && next === '待贸易商接单') return '平台重新发布，状态：待平台重新发布 → 待贸易商接单';
+        if (prev === '待贸易商确认签约' && next === '待各方签署') return '确认签约，状态：待贸易商确认签约 → 待各方签署';
+        if (prev === '待各方签署' && next === '平台履约中') return '合同签署完成，系统自动划款支付，状态：待各方签署 → 平台履约中';
+        if (prev === '平台履约中' && next === '门店付款中') return '确认履约完成，按需求单明细生成交易单，状态：平台履约中 → 门店付款中';
         if (next === '已完成') return '需求完成，状态：' + prev + ' → 已完成';
         return '状态：' + prev + ' → ' + next;
     }
     /* 各方签完后系统自动划款，进入发货中，同时生成付款单，门店可以手动支付。这一步不生成交易单。确认发货完成后才进入门店付款中，生成交易单，并开始按日自动扣款。 */
-    var DEMAND_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署', '发货中', '门店付款中', '已完成'];
+    var DEMAND_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署', '平台履约中', '门店付款中', '已完成'];
     var CLOSED_STATUSES = ['已作废'];
     /* 门店付款中之前，平台可在需求单列表作废。撤回接单后的待重新确认也可作废。 */
-    var VOIDABLE_STATUSES = ['待接单', '待确认签约', '待重新确认', '待签署'];
+    var VOIDABLE_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署'];
     /* 进入这些状态时释放需求门店的已占用额度。已驳回已并入已作废。 */
     var RELEASE_STATUSES = ['已作废', '已完成'];
     /* 待签署及之后才有关联合同 */
-    var CONTRACT_STATUSES = ['待签署', '待付款', '发货中', '门店付款中', '已完成'];
+    var CONTRACT_STATUSES = ['待各方签署', '待付款', '平台履约中', '门店付款中', '已完成'];
     var STATUS_MIGRATE = {
-        '已发布': '待接单',
-        '待报价': '待接单',
-        '待审核': '待接单',
-        '已报价': '待接单',
+        '已发布': '待贸易商接单',
+        '待报价': '待贸易商接单',
+        '待审核': '待贸易商接单',
+        '已报价': '待贸易商接单',
+        '待接单': '待贸易商接单',
+        '待确认签约': '待贸易商确认签约',
+        '待重新确认': '待平台重新发布',
+        '待签署': '待各方签署',
+        '发货中': '平台履约中',
         '待还款': '门店付款中',
         '支付中': '门店付款中',
         '还款中': '门店付款中',
@@ -88,7 +101,7 @@
 
     /* 待签署仍为待签署；发货中及之后视为已签署。 */
     function contractSignStatus(status) {
-        if (status === '待签署') return '待签署';
+        if (status === '待各方签署') return '待签署';
         if (hasContractStatus(status)) return '已签署';
         return '';
     }
@@ -212,7 +225,7 @@
     /* 按门店已关联的商品包整包下单。明细不可改、不可删。
        售卖单价 = 商品包标准售卖单价 × 1.12（1 + 1.20 − 1.08），售卖金额 = 数量 × 售卖单价。
        总金额 = 折算后商品金额 × 贸易商结算系数 1.08。进行中的单每店只留一笔。
-       东城、五角场、余杭额度、次数和商品包留有空位，可以再发需求。 */
+       五角场另有一笔待门店确认发布的演示单。 */
     function extraStoreSeeds() {
         var fresh = { code: 'SPB00001', name: '汉言开业铺货包' };
         var image = { code: 'SPB00002', name: '门店形象配置包' };
@@ -242,6 +255,12 @@
             { code: 'SKU20009', name: '开业督导服务', salePrice: '8960.00', qty: 1 }
         ];
         return [
+            rowSeed({
+                code: 'XQ00022', storeCode: 'ONS00004', storeName: '五角场体验店',
+                pkg: fresh, plan: freshPlan, status: '待门店确认发布',
+                skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
+                creator: '平台', createdAt: '2026-12-15 09:30:00', updater: '平台', updatedAt: '2026-12-15 09:30:00'
+            }),
             rowSeed({
                 code: 'XQ00013', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
                 pkg: fresh, plan: freshPlan, status: '已作废',
@@ -276,7 +295,7 @@
             /* 发货中：首批铺货已到店确认，设备辅料已发出待确认，拉新人力尚未进场。 */
             rowSeed(Object.assign({
                 code: 'XQ00026', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
-                pkg: fresh, plan: freshPlan, status: '发货中',
+                pkg: fresh, plan: freshPlan, status: '平台履约中',
                 skus: linesOf(freshLines), amount: '60480.00',
                 creator: '喻巧', createdAt: '2026-11-18 09:12:18', updater: '王丽', updatedAt: '2026-11-23 09:18:40',
                 acceptedAt: '2026-11-18 11:06:22',
@@ -297,7 +316,7 @@
             /* 待签署：贸易商已确认签约，合同待各方签署。额度已由发货中占用，本单不重复占。 */
             rowSeed(Object.assign({
                 code: 'XQ00030', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
-                pkg: fresh, plan: freshPlan, status: '待签署',
+                pkg: fresh, plan: freshPlan, status: '待各方签署',
                 quotaHeld: false,
                 skus: linesOf(freshLines), amount: '60480.00',
                 creator: '喻巧', createdAt: '2026-11-25 10:18:26', updater: '王丽', updatedAt: '2026-11-26 15:42:08',
@@ -356,7 +375,7 @@
             }),
             rowSeed({
                 code: 'XQ00017', storeCode: 'ONS00003', storeName: '河东大桥道自提点',
-                pkg: ops, plan: opsPlan, status: '待接单',
+                pkg: ops, plan: opsPlan, status: '待贸易商接单',
                 skus: linesOf(TAIL_DEMOS.positive.skus), packageAmount: TAIL_DEMOS.positive.packageAmount,
                 goodsAmount: TAIL_DEMOS.positive.goodsAmount, serviceFee: TAIL_DEMOS.positive.serviceFee,
                 amount: TAIL_DEMOS.positive.amount, roundingAdjustment: TAIL_DEMOS.positive.roundingAdjustment,
@@ -533,7 +552,7 @@
     function normalizeStatus(status) {
         if (STATUS_MIGRATE[status]) return STATUS_MIGRATE[status];
         if (DEMAND_STATUSES.indexOf(status) >= 0 || CLOSED_STATUSES.indexOf(status) >= 0) return status;
-        return '待接单';
+        return '待贸易商接单';
     }
 
     /* 产品配置里的三方结算系数。会话里改过的优先，没有再回落到演示产品。 */
@@ -783,7 +802,7 @@
 
     /* 待接单及之后应能看到结算比例。 */
     function passedFirstAudit(status) {
-        return status === '待接单' || status === '待确认签约' || status === '待重新确认' || status === '待签署' || status === '发货中' || status === '待付款' || status === '门店付款中' || status === '已完成';
+        return status === '待门店确认发布' || status === '待贸易商接单' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '平台履约中' || status === '待付款' || status === '门店付款中' || status === '已完成';
     }
 
     /* 演示数据当初写在产品上的比例。待接单及之后、单上还没有渠道比例时，用它补三个渠道的默认比例。 */
@@ -867,7 +886,7 @@
         return new Date(Number(matched[1]), Number(matched[2]) - 1, Number(matched[3]), Number(matched[4]), Number(matched[5]), Number(matched[6] || 0)).getTime();
     }
 
-    /* 只处理待确认签约。确认签约后已生成合同，不再因接单超时退回。 */
+    /* 只处理待贸易商确认签约。确认签约后已生成合同，不再因接单超时退回。 */
     function expireAcceptTimeout(rows) {
         var minutes = readAcceptTimeoutMinutes();
         if (!minutes) return false;
@@ -875,10 +894,10 @@
         var now = Date.now();
         var changed = false;
         (rows || []).forEach(function (item) {
-            if (!item || item.status !== '待确认签约' || !item.acceptedAt) return;
+            if (!item || item.status !== '待贸易商确认签约' || !item.acceptedAt) return;
             var accepted = parseClock(item.acceptedAt);
             if (!isFinite(accepted) || now - accepted < limit) return;
-            item.status = '待接单';
+            item.status = '待贸易商接单';
             item.traderName = '';
             item.traderPhone = '';
             item.acceptedAt = '';
@@ -890,7 +909,7 @@
             item.remark = remark && remark.indexOf(note) < 0 ? remark + '；' + note : (remark || note);
             touchAudit(item, '系统');
             ensureLogs(item);
-            pushLog(item, '接单超时，自动撤回，状态：待确认签约 → 待接单', '系统', item.updatedAt);
+            pushLog(item, '接单超时，自动撤回，状态：待贸易商确认签约 → 待贸易商接单', '系统', item.updatedAt);
             changed = true;
         });
         return changed;
@@ -1091,8 +1110,8 @@
                 changed = true;
             }
             /* 接单后、确认签约前还没有合同。未签署的 XQ00014 从待签署收回这一步。 */
-            if (item.code === 'XQ00014' && item.status === '待签署' && !(item.signings && item.signings.length)) {
-                item.status = '待确认签约';
+            if (item.code === 'XQ00014' && item.status === '待各方签署' && !(item.signings && item.signings.length)) {
+                item.status = '待贸易商确认签约';
                 changed = true;
             }
             /* 给现有会话补正、负尾差示例，需求详情可直接查看两种展示。 */
@@ -1349,14 +1368,14 @@
     function syncDemandContracts(item, prev, status) {
         var api = window.LfContract;
         if (!api || !item || !item.code) return;
-        if (prev === '待确认签约' && status === '待签署' && typeof api.generateDemandSignTasks === 'function') {
+        if (prev === '待贸易商确认签约' && status === '待各方签署' && typeof api.generateDemandSignTasks === 'function') {
             api.generateDemandSignTasks({
                 code: item.code,
                 storeName: item.storeName,
                 traderName: item.traderName
             });
         }
-        if (prev === '待签署' && status !== '待签署' && status !== '已作废' && typeof api.completeDemandSignTasks === 'function') {
+        if (prev === '待各方签署' && status !== '待各方签署' && status !== '已作废' && typeof api.completeDemandSignTasks === 'function') {
             api.completeDemandSignTasks(item.code);
         }
         if (status === '已作废' && item.contractsVoided && typeof api.voidDemandSignTasks === 'function') {
@@ -1447,13 +1466,13 @@
         target.hasProvider = true;
     }
 
-    /* 仅待接单可接。成功后进入待确认签约，并带上绑定服务商。此时还不生成合同。 */
+    /* 仅待贸易商接单可接。成功后进入待贸易商确认签约，并带上绑定服务商。此时还不生成合同。 */
     function acceptDemand(code, trader) {
         var rows = list();
         var target = findDemand(rows, code);
         if (!target) return { ok: false, reason: 'missing' };
         if (traderIsProvider(trader)) return { ok: false, reason: 'provider', demand: target };
-        if (target.status !== '待接单' || target.traderName) {
+        if (target.status !== '待贸易商接单' || target.traderName) {
             return { ok: false, reason: 'taken', demand: target };
         }
         var name = traderNameOf(trader) || '贸易商';
@@ -1461,9 +1480,11 @@
         target.traderPhone = (trader && trader.phone) || '';
         target.acceptedAt = nowText();
         target.withdrawReason = '';
+        target.returnSource = '';
+        target.returnReason = '';
         attachBoundProvider(target, name);
         write(rows);
-        var saved = setStatus(code, '待确认签约', name);
+        var saved = setStatus(code, '待贸易商确认签约', name);
         if (!saved) return { ok: false, reason: 'missing' };
         return { ok: true, demand: saved };
     }
@@ -1514,22 +1535,22 @@
         return { ok: true, balance: balance, need: need, demand: item };
     }
 
-    /* 待确认签约由接单贸易商确认。余额足够时进入待签署，生成两份合同，并冻结本单实付。余额不足则不生成合同、不冻结。 */
+    /* 待贸易商确认签约由接单贸易商确认。余额足够时进入待各方签署，生成两份合同，并冻结本单实付。余额不足则不生成合同、不冻结。 */
     function confirmSigning(code, trader) {
         var rows = list();
         var target = findDemand(rows, code);
         if (!target) return { ok: false, reason: 'missing' };
-        if (target.status !== '待确认签约') return { ok: false, reason: 'status', demand: target };
+        if (target.status !== '待贸易商确认签约') return { ok: false, reason: 'status', demand: target };
         var name = traderNameOf(trader);
         if (!name || target.traderName !== name) return { ok: false, reason: 'trader', demand: target };
         var covered = traderBalanceCheck(target, trader);
         if (!covered.ok) return covered;
-        var saved = setStatus(code, '待签署', name);
+        var saved = setStatus(code, '待各方签署', name);
         if (!saved) return { ok: false, reason: 'missing' };
         return { ok: true, demand: saved };
     }
 
-    /* 确认签约前可撤回。必须填写原因。清空接单贸易商，进入待重新确认；平台重新发布后才回到待接单。 */
+    /* 确认签约前可撤回。必须填写原因。清空接单贸易商，进入待平台重新发布。 */
     function withdrawAccept(code, trader, reason) {
         var why = String(reason || '').trim();
         if (!why) return { ok: false, reason: 'empty' };
@@ -1537,25 +1558,79 @@
         var rows = list();
         var target = findDemand(rows, code);
         if (!target) return { ok: false, reason: 'missing' };
-        if (target.status !== '待确认签约') return { ok: false, reason: 'status', demand: target };
+        if (target.status !== '待贸易商确认签约') return { ok: false, reason: 'status', demand: target };
         var name = traderNameOf(trader);
         if (!name || target.traderName !== name) return { ok: false, reason: 'trader', demand: target };
         target.traderName = '';
         target.traderPhone = '';
         target.acceptedAt = '';
         target.withdrawReason = why;
+        target.returnSource = 'trader';
+        target.returnReason = why;
+        target.returnedBy = name;
+        target.returnedAt = nowText();
         clearDemandProvider(target);
         write(rows);
-        var saved = setStatus(code, '待重新确认', name);
+        var saved = setStatus(code, '待平台重新发布', name);
         if (!saved) return { ok: false, reason: 'missing' };
         return { ok: true, demand: saved };
     }
 
-    function canRepublishDemand(demand) {
-        return !!(demand && demand.status === '待重新确认');
+    function storeActorName(store) {
+        return (store && (store.person || store.name || store.storeName)) || '门店';
     }
 
-    /* 平台确认后重新发布，需求回到待接单，贸易商可以再接。 */
+    function storeMatchesDemand(store, demand) {
+        if (!store || !demand) return false;
+        var code = store.code || store.storeCode || '';
+        return !!code && code === demand.storeCode;
+    }
+
+    /* 平台代发后由需求所属门店确认，确认后才开放给贸易商接单。 */
+    function confirmStorePublish(code, store) {
+        var rows = list();
+        var target = findDemand(rows, code);
+        if (!target) return { ok: false, reason: 'missing' };
+        if (target.status !== '待门店确认发布') return { ok: false, reason: 'status', demand: target };
+        if (!storeMatchesDemand(store, target)) return { ok: false, reason: 'store', demand: target };
+        var who = storeActorName(store);
+        target.storeConfirmedBy = who;
+        target.storeConfirmedAt = nowText();
+        target.returnSource = '';
+        target.returnReason = '';
+        target.returnedBy = '';
+        target.returnedAt = '';
+        write(rows);
+        var saved = setStatus(code, '待贸易商接单', who);
+        return saved ? { ok: true, demand: saved } : { ok: false, reason: 'missing' };
+    }
+
+    /* 门店只能退回，不可编辑。退回原因必填，平台随后只能重新发布或作废。 */
+    function returnDemandByStore(code, store, reason) {
+        var why = String(reason || '').trim();
+        if (!why) return { ok: false, reason: 'empty' };
+        if (why.length > 100) return { ok: false, reason: 'long' };
+        var rows = list();
+        var target = findDemand(rows, code);
+        if (!target) return { ok: false, reason: 'missing' };
+        if (target.status !== '待门店确认发布') return { ok: false, reason: 'status', demand: target };
+        if (!storeMatchesDemand(store, target)) return { ok: false, reason: 'store', demand: target };
+        var who = storeActorName(store);
+        target.returnSource = 'store';
+        target.returnReason = why;
+        target.returnedBy = who;
+        target.returnedAt = nowText();
+        target.withdrawReason = why;
+        write(rows);
+        var saved = setStatus(code, '待平台重新发布', who);
+        return saved ? { ok: true, demand: saved } : { ok: false, reason: 'missing' };
+    }
+
+    function canRepublishDemand(demand) {
+        return !!(demand && demand.status === '待平台重新发布');
+    }
+
+    /* 平台重新发布：门店退回的再次交门店确认，贸易商撤回的重新开放接单。 */
     function republishDemand(code, operator) {
         var rows = list();
         var target = findDemand(rows, code);
@@ -1563,10 +1638,9 @@
         target.traderName = '';
         target.traderPhone = '';
         target.acceptedAt = '';
-        target.withdrawReason = '';
         clearDemandProvider(target);
         write(rows);
-        return setStatus(code, '待接单', operator || '平台');
+        return setStatus(code, target.returnSource === 'store' ? '待门店确认发布' : '待贸易商接单', operator || '平台');
     }
 
     function canVoidDemand(demand) {
@@ -1686,7 +1760,7 @@
             return false;
         });
         if (!target) return { ok: false, reason: 'missing' };
-        if (target.status !== '待签署') return { ok: false, reason: 'status', demand: target };
+        if (target.status !== '待各方签署') return { ok: false, reason: 'status', demand: target };
         var contract = null;
         signContracts(target).some(function (row) {
             if (row.key === contractKey) {
@@ -1745,7 +1819,7 @@
         if (typeof window !== 'undefined' && window.RbtPartyWallet && typeof window.RbtPartyWallet.transferToSupply === 'function') {
             window.RbtPartyWallet.transferToSupply(target.traderName, code, moneyNumber(target.goodsAmount));
         }
-        var saved = setStatus(code, '发货中', '系统');
+        var saved = setStatus(code, '平台履约中', '系统');
         return { ok: true, done: true, demand: saved || target };
     }
 
@@ -1886,7 +1960,7 @@
     function canEditSettleRatios(item) {
         var ratioApi = window.RbtSettleRatio;
         if (ratioApi && typeof ratioApi.canEdit === 'function') return ratioApi.canEdit(item);
-        return !!(item && ['待接单', '待确认签约', '待签署', '发货中', '门店付款中'].indexOf(item.status) >= 0);
+        return !!(item && ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待各方签署', '平台履约中', '门店付款中'].indexOf(item.status) >= 0);
     }
 
     function settleRatioLogText(list) {
@@ -2166,7 +2240,7 @@
 
     function requireShipping(item) {
         if (!item) return '需求单不存在';
-        if (item.status !== '发货中') return '当前不是发货中，不能发货';
+        if (item.status !== '平台履约中') return '当前不是平台履约中，不能发货';
         return '';
     }
 
@@ -2287,7 +2361,7 @@
     function confirmReceipt(code, shipId, operator) {
         var rows = list();
         var target = findDemand(rows, code);
-        if (!target || target.status !== '发货中') return { ok: false, reason: '当前不能确认收货' };
+        if (!target || target.status !== '平台履约中') return { ok: false, reason: '当前不能确认收货' };
         var row = null;
         (target.shipments || []).some(function (item) {
             if (item && item.id === shipId) {
@@ -2333,7 +2407,7 @@
     /* ack 为真才改状态。未确认时只返回能不能完成，以及可以忽略的提示。 */
     function finishShip(code, ack, operator) {
         var item = get(code);
-        if (!item || item.status !== '发货中') return { ok: false, reason: '当前不是发货中' };
+        if (!item || item.status !== '平台履约中') return { ok: false, reason: '当前不是平台履约中' };
         var check = finishShipChecks(item);
         if (check.blocks.length) return { ok: false, reason: check.blocks.join('；') };
         var reason = check.warns.join('；');
@@ -2397,6 +2471,8 @@
         confirmSigning: confirmSigning,
         traderBalanceCheck: traderBalanceCheck,
         withdrawAccept: withdrawAccept,
+        confirmStorePublish: confirmStorePublish,
+        returnDemandByStore: returnDemandByStore,
         withdrawReasons: withdrawReasons,
         saveWithdrawReasons: saveWithdrawReasons,
         canRepublishDemand: canRepublishDemand,

@@ -40,7 +40,7 @@
     function statusType(status) {
         if (status === '已完成') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'info';
-        if (status === '待确认签约' || status === '待重新确认' || status === '待付款' || status === '发货中') return 'warning';
+        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return '';
     }
@@ -59,18 +59,19 @@
                 {
                     dataIndex: 'status',
                     title: '状态',
-                    minWidth: 110,
+                    minWidth: 150,
                     search: { control: 'select', options: statusOptions, placeholder: '请选择状态' }
                 },
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.installmentName); } },
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
                 { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 260, align: 'left' },
+                { dataIndex: 'storeConfirmedAt', title: '门店确认时间', minWidth: 170, formatter: function (row) { return show(row.storeConfirmedAt); } },
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
                 { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
                 { dataIndex: 'acceptedAt', title: '接单时间', minWidth: 170, formatter: function (row) { return show(row.acceptedAt); } },
                 { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
-                { dataIndex: 'withdrawReason', title: '撤回原因', minWidth: 160, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.withdrawReason); } },
+                { dataIndex: 'returnReason', title: '退回/撤回原因', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.returnReason || row.withdrawReason); } },
                 { dataIndex: 'remark', title: '备注', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.remark); } },
                 { dataIndex: 'creator', title: '创建人', minWidth: 100 },
                 { dataIndex: 'createdAt', title: '创建时间', minWidth: 170 },
@@ -214,7 +215,7 @@
             }
 
             function canGoSign(row) {
-                return !!(row && row.status === '待签署');
+                return !!(row && row.status === '待各方签署');
             }
 
             function canVoid(row) {
@@ -231,10 +232,11 @@
                 if (dataApi.voidDemand(row.code, '平台')) refreshTable();
             }
 
-            /* 待重新确认由平台重新发布，回到待接单后贸易商才可以再接。 */
+            /* 待平台重新发布按退回来源分流：门店退回后再次交门店确认，贸易商撤回后重新开放接单。 */
             function republishDemand(row) {
                 if (!canRepublish(row) || !row.code) return;
-                if (!window.confirm('确认重新发布「' + row.code + '」？发布后需求回到待接单，可被贸易商继续接单。')) return;
+                var targetStatus = row.returnSource === 'store' ? '待门店确认发布' : '待贸易商接单';
+                if (!window.confirm('确认重新发布「' + row.code + '」？发布后需求进入“' + targetStatus + '”。')) return;
                 if (dataApi.republishDemand(row.code, '平台')) refreshTable();
             }
 
@@ -270,7 +272,7 @@
                     }
                     return false;
                 });
-                if (!target || target.status !== '待签署') return null;
+                if (!target || target.status !== '待各方签署') return null;
                 var now = dataApi.nowText();
                 var signed = {};
                 target.signings = target.signings || [];
@@ -294,7 +296,7 @@
                 return dataApi.setStatus(code, '待付款', '冷丰供应链');
             }
 
-            /* 待签署在当前页查看。采购合同冷丰供应链自动签，门店和贸易商在各自端签署。 */
+            /* 待各方签署在当前页查看。采购合同冷丰供应链自动签，门店和贸易商在各自端签署。 */
             function goSign(row) {
                 if (!canGoSign(row) || !row.code) return;
                 var item = dataApi.get(row.code) || row;
@@ -473,7 +475,7 @@
                 if (ElMessage) ElMessage.success('撤回原因已保存');
             }
 
-            /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后直接待接单。 */
+            /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后等待门店确认。 */
             var createOpen = ref(false);
             var createStoreCode = ref('');
             var createPackageCode = ref('');
@@ -1099,20 +1101,20 @@
                     repayPeriod: choice.method === '比例付' ? '' : String(choice.period),
                     settleRatios: ratios ? JSON.parse(JSON.stringify(ratios)) : [],
                     dailyAmount: '',
-                    status: '待接单',
+                    status: '待门店确认发布',
                     quotaHeld: false,
                     creator: '平台',
                     createdAt: when,
                     updater: '平台',
                     updatedAt: when,
-                    logs: [{ time: when, operator: '平台', content: '平台代门店发布需求' }]
+                    logs: [{ time: when, operator: '平台', content: '平台代门店发布需求，等待门店确认发布' }]
                 };
                 if (typeof dataApi.occupyDemandQuota === 'function') dataApi.occupyDemandQuota(created);
                 rows.unshift(created);
                 dataApi.save(rows);
                 createOpen.value = false;
                 refreshTable();
-                if (ElMessage) ElMessage.success('需求已发布');
+                if (ElMessage) ElMessage.success('需求已发布，等待门店确认');
             }
 
             window.addEventListener('rbt-demand-ratio-saved', refreshTable);
