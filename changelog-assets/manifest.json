@@ -3708,6 +3708,20 @@
     "status": "diff",
     "date": "2026-12-09"
   },
+  "3222d8d|SCM/basic_settings_pay_route.html": {
+    "before": "changelog-assets/3222d8d/SCM__basic_settings_pay_route.html.before.jpg",
+    "after": "changelog-assets/3222d8d/SCM__basic_settings_pay_route.html.after.jpg",
+    "regions": 4,
+    "status": "diff",
+    "date": "2026-12-16"
+  },
+  "3222d8d|user-app/h5/checkout.html": {
+    "before": "changelog-assets/3222d8d/user-app__h5__checkout.html.before.jpg",
+    "after": "changelog-assets/3222d8d/user-app__h5__checkout.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-16"
+  },
   "32c64ff|MDM/mdm_erp_operating_report.html": {
     "before": "changelog-assets/32c64ff/MDM__mdm_erp_operating_report.html.before.jpg",
     "after": "changelog-assets/32c64ff/MDM__mdm_erp_operating_report.html.after.jpg",
@@ -3823,6 +3837,11 @@
     "date": "2026-12-15"
   },
   "33730e2|shop-h5/h5/store/register.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-15"
+  },
+  "33730e2|user-app/h5/checkout.html": {
     "regions": 0,
     "status": "diff",
     "date": "2026-12-15"
@@ -9689,6 +9708,11 @@
     "before": "changelog-assets/cdedb5f/SCM__basic_settings_pay_route.html.before.jpg",
     "after": "changelog-assets/cdedb5f/SCM__basic_settings_pay_route.html.after.jpg",
     "regions": 3,
+    "status": "diff",
+    "date": "2026-12-16"
+  },
+  "cdedb5f|user-app/h5/checkout.html": {
+    "regions": 0,
     "status": "diff",
     "date": "2026-12-16"
   },

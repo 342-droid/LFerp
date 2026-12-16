@@ -1,10 +1,39 @@
 {
-  "latestSha": "cdedb5f2d69d087573e2f5706e463ab3dbad4bae",
-  "total": 866,
+  "latestSha": "3222d8d71b75de8544dda216bac65ec759c49c52",
+  "total": 867,
   "days": [
     {
       "date": "2026-12-16",
       "items": [
+        {
+          "sha": "3222d8d",
+          "type": "feat",
+          "text": "支付路由分成产品和应用配置两个页签",
+          "author": "sisi",
+          "time": "14:59",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "module": "冷丰WMS",
+              "title": "支付路由配置"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "text": "支付产品和应用配置分两个页签；应用配置按支付渠道列出产品、通道、商户号和费率，状态为启用、停用或未配置，未配置不能启用；启用和停用要先确认；产品仍被启用中的应用使用时不能停用"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "text": "支付渠道停用、未配置或产品停用时不展示该支付方式；左下角验收开关可切换冷丰特选app和小程序"
+            }
+          ]
+        },
         {
           "sha": "cdedb5f",
           "type": "feat",
@@ -16,6 +45,11 @@
               "file": "SCM/basic_settings_pay_route.html",
               "module": "冷丰WMS",
               "title": "支付路由配置"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
             }
           ],
           "notes": [
@@ -944,6 +978,11 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
             }
           ],
           "global": true,
