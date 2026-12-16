@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="../css/basic-settings.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-list">
+    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-envspan">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -20,10 +20,6 @@
         <main class="main-content">
             <div class="content-title">基础设置 / 支付路由配置</div>
             <hr class="content-divider">
-
-            <div class="mdm-biz-tip" role="note">
-                支付产品就是收单商户，挂在渠道商户号下面。通道、商户号、所属公司、费率都在这条产品上，本页不能改。产品只能<strong>停用 / 启用</strong>，停用后不再取这条的参数值。仍被启用中的应用配置使用时不能停用，需先停用对应的应用配置。哪个应用用哪条产品，在「应用配置」页签里<strong>配置 / 修改</strong>。未配置不能启用。停用后 C 端不展示该支付方式。哪条产品拉起支付，钱就进这条产品所挂商户号的延迟户。
-            </div>
 
             <div class="pr-tabbar">
                 <div class="content-tabs" role="tablist">
@@ -67,6 +63,6 @@
     <div id="prMask"></div>
     <div id="prLog"></div>
     <script src="../js/common.js"></script>
-    <script src="../js/basic-settings-pay-route.js?v=20261216-status"></script>
+    <script src="../js/basic-settings-pay-route.js?v=20261216-multiapp"></script>
 </body>
 </html>

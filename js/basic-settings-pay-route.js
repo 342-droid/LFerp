@@ -1,9 +1,10 @@
 /**
  * 基础设置 · 支付路由配置。
  * 支付产品就是收单，挂在渠道商户号下。通道、商户号、支付产品、支付渠道、费率本页不能改。
- * 两张表：支付产品只做停用/启用；应用配置按应用+支付渠道指定产品。
- * 应用配置列：应用、支付渠道、支付产品、通道、商户号、费率、状态、操作（配置/修改、停用）。
- * 未配置不能启用。停用或未配置时 C 端不展示该支付方式。
+ * 两张表：支付产品只做停用/启用；应用配置同一张表列出生产、UAT、DEV。
+ * 应用配置列：环境、应用、支付渠道、支付产品、通道、商户号、费率、状态、操作（配置/修改、停用）。
+ * 支付产品被生产使用后，不能再配给 UAT、DEV；被 UAT 或 DEV 使用后，不能再配给生产。停用不放开这条产品。
+ * 未配置不能启用。停用或未配置时 C 端不展示该支付方式。C 端按生产环境的配置展示。
  * 哪条产品拉起支付，钱进这条产品所挂商户号的延迟户。
  * 停用、启用先二次确认。产品仍被启用中的应用配置使用时不能停用，需先停用对应应用配置。
  * 确认后的停用、启用和配置产品写入本页操作日志。
@@ -11,6 +12,7 @@
 (function (global) {
   var KEY = 'lf_pay_route_proto_v1';
   var SCENE_POLICY = '20261216-product-is-acquiring';
+  var ENVS = ['生产', 'UAT', 'DEV'];
   var APPS = [
     { name: '丰银宝app', scenes: ['支付宝支付', '微信支付'] },
     { name: '冷丰特选app', scenes: ['支付宝支付', '微信支付'] },
@@ -56,16 +58,52 @@
         { id: 'P1006', merchantId: 'M1002', name: '支付宝', payChannel: '支付宝', rate: '0.60', enabled: true, effectiveAt: '2025-12-17 18:00', version: 1, modifier: '—' },
         { id: 'P2001', merchantId: 'M2001', name: '微信直连', payChannel: '微信', rate: '0.60', enabled: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' }
       ],
-      routes: [
-        { id: 'R1002', app: '丰银宝app', scene: '支付宝支付', productId: 'P1004', sceneOn: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' },
-        { id: 'R1003', app: '丰银宝app', scene: '微信支付', productId: 'P1002', sceneOn: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' },
-        { id: 'R1005', app: '冷丰特选app', scene: '支付宝支付', productId: 'P1003', sceneOn: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' },
-        { id: 'R1006', app: '冷丰特选app', scene: '微信支付', productId: 'P1001', sceneOn: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' },
-        { id: 'R1008', app: '冷丰特选小程序', scene: '微信支付', productId: 'P2001', sceneOn: true, effectiveAt: '2025-12-12 18:00', version: 1, modifier: '—' }
-      ],
+      routes: seedRoutes(),
       logs: [],
       scenePolicy: SCENE_POLICY
     };
+  }
+
+  function seedRoutes() {
+    var bound = [
+      { id: 'R1002', app: '丰银宝app', scene: '支付宝支付', productId: 'P1004' },
+      { id: 'R1003', app: '丰银宝app', scene: '微信支付', productId: 'P1002' },
+      { id: 'R1005', app: '冷丰特选app', scene: '支付宝支付', productId: 'P1003' },
+      { id: 'R1006', app: '冷丰特选app', scene: '微信支付', productId: 'P1001' },
+      { id: 'R1008', app: '冷丰特选小程序', scene: '微信支付', productId: 'P2001' }
+    ].map(function (row) {
+      return {
+        id: row.id,
+        env: '生产',
+        app: row.app,
+        scene: row.scene,
+        productId: row.productId,
+        sceneOn: true,
+        effectiveAt: '2025-12-12 18:00',
+        version: 1,
+        modifier: '—'
+      };
+    });
+    var n = 2000;
+    ['UAT', 'DEV'].forEach(function (env) {
+      APPS.forEach(function (app) {
+        app.scenes.forEach(function (scene) {
+          n += 1;
+          bound.push({
+            id: 'R' + n,
+            env: env,
+            app: app.name,
+            scene: scene,
+            productId: '',
+            sceneOn: false,
+            effectiveAt: '2025-12-12 18:00',
+            version: 1,
+            modifier: '—'
+          });
+        });
+      });
+    });
+    return bound;
   }
 
   function nextId(list, prefix) {
@@ -124,16 +162,42 @@
 
   function activeUseText(routes) {
     return routes.map(function (route) {
-      return route.app + '的' + payChannelOfScene(route.scene);
+      return (route.env || '生产') + '的' + route.app + '的' + payChannelOfScene(route.scene);
     }).join('、');
   }
 
-  function routeOf(data, app, scene) {
+  function routeOf(data, env, app, scene) {
     var found = null;
     (data.routes || []).forEach(function (route) {
-      if (route.app === app && route.scene === scene) found = route;
+      if ((route.env || '生产') === env && route.app === app && route.scene === scene) found = route;
     });
     return found;
+  }
+
+  function usageSide(data, productId) {
+    var side = '';
+    (data.routes || []).forEach(function (route) {
+      if (!route.productId || route.productId !== productId) return;
+      var next = (route.env || '生产') === '生产' ? 'prod' : 'other';
+      if (!side) side = next;
+      else if (side !== next) side = 'both';
+    });
+    return side;
+  }
+
+  function otherSameEnvUses(data, productId, env, app, scene) {
+    return (data.routes || []).filter(function (route) {
+      return route.productId === productId && (route.env || '生产') === env && !(route.app === app && route.scene === scene);
+    });
+  }
+
+  function blockReason(data, productId, env) {
+    var side = usageSide(data, productId);
+    var want = env === '生产' ? 'prod' : 'other';
+    if (!side || side === want) return '';
+    return want === 'prod'
+      ? '已用于 UAT 或 DEV，不能再配给生产'
+      : '已用于生产，不能再配给 UAT、DEV';
   }
 
   function productUsable(data, product) {
@@ -143,7 +207,7 @@
   }
 
   function showScene(data, app, scene) {
-    var route = routeOf(data, app, scene);
+    var route = routeOf(data, '生产', app, scene);
     if (!route || route.sceneOn === false) return false;
     return productUsable(data, productOf(data, route.productId));
   }
@@ -154,7 +218,7 @@
       var added = false;
       preset.forEach(function (row) {
         var found = (data.routes || []).some(function (route) {
-          return route.app === row.app && route.scene === row.scene;
+          return route.app === row.app && route.scene === row.scene && (route.env || '生产') === (row.env || '生产');
         });
         if (!found) {
           data.routes.push(Object.assign({}, row, { id: nextId(data.routes, 'R') }));
@@ -174,25 +238,34 @@
       data.logs = [];
       changed = true;
     }
-    APPS.forEach(function (app) {
-      app.scenes.forEach(function (scene) {
-        var route = routeOf(data, app.name, scene);
-        if (!route) {
-          data.routes.push({
-            id: nextId(data.routes, 'R'),
-            app: app.name,
-            scene: scene,
-            productId: '',
-            sceneOn: true,
-            effectiveAt: nowText(),
-            version: 1,
-            modifier: '—'
-          });
-          changed = true;
-        } else if (route.sceneOn == null) {
-          route.sceneOn = true;
-          changed = true;
-        }
+    (data.routes || []).forEach(function (route) {
+      if (!route.env) {
+        route.env = '生产';
+        changed = true;
+      }
+    });
+    ENVS.forEach(function (env) {
+      APPS.forEach(function (app) {
+        app.scenes.forEach(function (scene) {
+          var route = routeOf(data, env, app.name, scene);
+          if (!route) {
+            data.routes.push({
+              id: nextId(data.routes, 'R'),
+              env: env,
+              app: app.name,
+              scene: scene,
+              productId: '',
+              sceneOn: false,
+              effectiveAt: nowText(),
+              version: 1,
+              modifier: '—'
+            });
+            changed = true;
+          } else if (route.sceneOn == null) {
+            route.sceneOn = !!route.productId;
+            changed = true;
+          }
+        });
       });
     });
     return changed;
@@ -391,12 +464,15 @@
 
   function sceneRows() {
     var rows = [];
-    APPS.forEach(function (app) {
-      app.scenes.forEach(function (scene) {
-        rows.push({ app: app.name, scene: scene });
+    ENVS.forEach(function (env) {
+      APPS.forEach(function (app) {
+        app.scenes.forEach(function (scene) {
+          rows.push({ env: env, app: app.name, scene: scene });
+        });
       });
     });
     return rows.filter(function (row) {
+      if (appQuery.env && row.env !== appQuery.env) return false;
       if (appQuery.app && row.app !== appQuery.app) return false;
       if (appQuery.payChannel && payChannelOfScene(row.scene) !== appQuery.payChannel) return false;
       return true;
@@ -429,6 +505,9 @@
   function renderAppFilter() {
     var form = document.getElementById('prAppFilter');
     form.innerHTML =
+      field('环境:', '<select id="qEnv"><option value="">全部</option>' + ENVS.map(function (env) {
+        return '<option value="' + esc(env) + '"' + (appQuery.env === env ? ' selected' : '') + '>' + esc(env) + '</option>';
+      }).join('') + '</select>') +
       field('应用:', '<select id="qApp"><option value="">全部</option>' + APPS.map(function (app) {
         return '<option value="' + esc(app.name) + '"' + (appQuery.app === app.name ? ' selected' : '') + '>' + esc(app.name) + '</option>';
       }).join('') + '</select>') +
@@ -436,6 +515,7 @@
       field('状态:', '<select id="qStatus"><option value="">全部</option><option value="on"' + (appQuery.status === 'on' ? ' selected' : '') + '>启用</option><option value="off"' + (appQuery.status === 'off' ? ' selected' : '') + '>停用</option><option value="empty"' + (appQuery.status === 'empty' ? ' selected' : '') + '>未配置</option></select>') +
       '<div class="form-actions"><button type="button" class="btn btn-secondary" id="qAppReset">重置</button><button type="button" class="btn btn-primary" id="qAppSearch">查询</button></div>';
     document.getElementById('qAppSearch').addEventListener('click', function () {
+      appQuery.env = (document.getElementById('qEnv') || {}).value || '';
       appQuery.app = (document.getElementById('qApp') || {}).value || '';
       appQuery.payChannel = (document.getElementById('qPayChannel') || {}).value || '';
       appQuery.status = (document.getElementById('qStatus') || {}).value || '';
@@ -471,14 +551,22 @@
 
   function renderApps(data) {
     document.getElementById('prAppHead').innerHTML =
-      '<tr><th>应用</th><th>支付渠道</th><th>支付产品</th><th>通道</th><th>商户号</th><th>费率</th><th>状态</th><th>操作</th></tr>';
+      '<tr><th>环境</th><th>应用</th><th>支付渠道</th><th>支付产品</th><th>通道</th><th>商户号</th><th>费率</th><th>状态</th><th>操作</th></tr>';
     var rows = sceneRows().filter(function (row) {
       if (!appQuery.status) return true;
-      var route = routeOf(data, row.app, row.scene);
+      var route = routeOf(data, row.env, row.app, row.scene);
       return routeState(route) === appQuery.status;
     });
-    document.getElementById('prAppBody').innerHTML = rows.map(function (row) {
-      var route = routeOf(data, row.app, row.scene) || { app: row.app, scene: row.scene, productId: '', sceneOn: false };
+    var envSpan = [];
+    var cursor = 0;
+    while (cursor < rows.length) {
+      var span = 1;
+      while (cursor + span < rows.length && rows[cursor + span].env === rows[cursor].env) span += 1;
+      envSpan[cursor] = span;
+      cursor += span;
+    }
+    document.getElementById('prAppBody').innerHTML = rows.map(function (row, index) {
+      var route = routeOf(data, row.env, row.app, row.scene) || { env: row.env, app: row.app, scene: row.scene, productId: '', sceneOn: false };
       var product = productOf(data, route.productId);
       var view = product ? viewOf(data, product) : { merchant: {}, channel: {} };
       var state = routeState(route);
@@ -487,8 +575,12 @@
         : statusHtml(false, '', state === 'empty' ? '未配置' : '停用');
       var toggle = state === 'empty'
         ? '<span class="pr-op-disabled" title="未配置，不能启用">启用</span>'
-        : '<a href="#" data-pr-scene-toggle="' + esc(row.app) + '" data-pr-scene="' + esc(row.scene) + '">' + (state === 'on' ? '停用' : '启用') + '</a>';
+        : '<a href="#" data-pr-scene-toggle="' + esc(row.app) + '" data-pr-scene="' + esc(row.scene) + '" data-pr-env="' + esc(row.env) + '">' + (state === 'on' ? '停用' : '启用') + '</a>';
+      var envCell = envSpan[index]
+        ? '<td class="pr-env-cell" rowspan="' + envSpan[index] + '">' + esc(row.env) + '</td>'
+        : '';
       return '<tr>' +
+        envCell +
         '<td>' + esc(row.app) + '</td>' +
         '<td>' + esc(payChannelOfScene(row.scene)) + '</td>' +
         '<td>' + esc(product ? product.name : '—') + '</td>' +
@@ -496,10 +588,10 @@
         '<td>' + esc(product ? (view.merchant.merchantNo || '—') : '—') + '</td>' +
         '<td>' + esc(product ? rateText(product.rate) : '—') + '</td>' +
         '<td>' + statusCell + '</td>' +
-        '<td><a href="#" data-pr-pick="' + esc(row.app) + '" data-pr-scene="' + esc(row.scene) + '">' + (state === 'empty' ? '配置' : '修改') + '</a> ' + toggle + '</td>' +
+        '<td><a href="#" data-pr-pick="' + esc(row.app) + '" data-pr-scene="' + esc(row.scene) + '" data-pr-env="' + esc(row.env) + '">' + (state === 'empty' ? '配置' : '修改') + '</a> ' + toggle + '</td>' +
         '</tr>';
-    }).join('') || '<tr><td colspan="8">没有应用配置</td></tr>';
-    document.getElementById('prAppCount').textContent = '共 ' + rows.length + ' 条。停用或未配置时，C端不展示该支付方式。';
+    }).join('') || '<tr><td colspan="9">没有应用配置</td></tr>';
+    document.getElementById('prAppCount').textContent = '共 ' + rows.length + ' 条。同一环境里，一条产品可以配给多个应用。已用于生产的产品不能再配给 UAT、DEV。停用或未配置时，C端不展示该支付方式。';
   }
 
   function render() {
@@ -510,9 +602,9 @@
     renderApps(data);
   }
 
-  function savePick(app, scene, productId) {
+  function savePick(env, app, scene, productId) {
     var data = load();
-    var route = routeOf(data, app, scene);
+    var route = routeOf(data, env, app, scene);
     if (!route) return false;
     var channelName = payChannelOfScene(scene);
     var before = productName(data, route.productId);
@@ -522,23 +614,28 @@
       toast('产品没有变化');
       return false;
     }
+    var blocked = next ? blockReason(data, next, env) : '';
+    if (blocked && next !== (route.productId || '')) {
+      toast(blocked);
+      return false;
+    }
     route.productId = next;
     if (!next) route.sceneOn = false;
     else if (wasEmpty) route.sceneOn = true;
     bump(route);
     var after = productName(data, next);
     addLog(data, next
-      ? (wasEmpty ? '为' : '将') + app + '的' + channelName + (wasEmpty ? '配置为「' + after + '」' : '从「' + before + '」改为「' + after + '」')
-      : '取消' + app + '的' + channelName + '所用产品，改为未配置');
+      ? (wasEmpty ? '为' : '将') + env + '的' + app + '的' + channelName + (wasEmpty ? '配置为「' + after + '」' : '从「' + before + '」改为「' + after + '」')
+      : '取消' + env + '的' + app + '的' + channelName + '所用产品，改为未配置');
     save(data);
     render();
-    toast(next ? '已' + (wasEmpty ? '配置' : '修改') + app + '的' + channelName : '已改为未配置，不能启用', 'success');
+    toast(next ? '已' + (wasEmpty ? '配置' : '修改') + env + '的' + app + '的' + channelName : '已改为未配置，不能启用', 'success');
     return true;
   }
 
-  function openPick(app, scene) {
+  function openPick(env, app, scene) {
     var data = load();
-    var route = routeOf(data, app, scene);
+    var route = routeOf(data, env, app, scene);
     var currentId = route && route.productId ? route.productId : '';
     var products = data.products.filter(function (product) {
       return sceneOf(product) === scene;
@@ -546,21 +643,28 @@
     var rows = products.map(function (product) {
       var view = viewOf(data, product);
       var meta = (view.channel.name || '—') + ' · ' + (view.merchant.merchantNo || '—') + ' · ' + rateText(product.rate);
+      var reason = blockReason(data, product.id, env);
+      var others = otherSameEnvUses(data, product.id, env, app, scene);
       if (!productUsable(data, product)) meta += ' · 已停用，指定后 C 端仍不展示';
-      return '<label class="pr-assign__row"><input type="radio" name="fProduct" value="' + esc(product.id) + '"' + (product.id === currentId ? ' checked' : '') + '>' +
+      if (reason) meta += ' · ' + reason;
+      else if (others.length) meta += ' · 本环境已用于' + others.map(function (route) {
+        return route.app + '的' + payChannelOfScene(route.scene);
+      }).join('、') + '，可以同时配给本应用';
+      var locked = !!reason && product.id !== currentId;
+      return '<label class="pr-assign__row' + (locked ? ' is-locked' : '') + '"><input type="radio" name="fProduct" value="' + esc(product.id) + '"' + (product.id === currentId ? ' checked' : '') + (locked ? ' disabled' : '') + '>' +
         '<span class="pr-assign__main"><span class="pr-assign__name">' + esc(product.name) + '</span><span class="pr-assign__meta">' + esc(meta) + '</span></span></label>';
     }).join('');
     openDialog(currentId ? '修改' : '配置',
-      '<div class="pr-info">' + infoCell('应用', app, true) + infoCell('支付渠道', payChannelOfScene(scene)) + '</div>' +
-      '<div class="mdm-biz-tip" role="note">同一应用的<strong>' + esc(payChannelOfScene(scene)) + '</strong>只使用一条产品。</div>' +
+      '<div class="pr-info">' + infoCell('环境', env) + infoCell('应用', app, true) + infoCell('支付渠道', payChannelOfScene(scene)) + '</div>' +
+      '<div class="mdm-biz-tip" role="note">同一环境里，一条产品可以配给多个应用。同一应用的<strong>' + esc(payChannelOfScene(scene)) + '</strong>只使用一条。已用于生产的产品不能再配给 UAT、DEV。</div>' +
       '<div class="pr-assign-title">支付产品</div><div class="pr-assign">' + rows + '</div>',
       function () {
         var picked = document.querySelector('input[name="fProduct"]:checked');
-        if (!picked || !picked.value) {
+        if (!picked || !picked.value || picked.disabled) {
           toast('请选择支付产品');
           return false;
         }
-        return savePick(app, scene, picked.value);
+        return savePick(env, app, scene, picked.value);
       }
     );
   }
@@ -638,15 +742,16 @@
     var link = event.target.closest('a');
     if (!link) return;
     event.preventDefault();
+    var env = link.getAttribute('data-pr-env') || '生产';
     var app = link.getAttribute('data-pr-pick') || link.getAttribute('data-pr-scene-toggle');
     var scene = link.getAttribute('data-pr-scene');
     if (link.hasAttribute('data-pr-pick')) {
-      openPick(app, scene);
+      openPick(env, app, scene);
       return;
     }
     if (!link.hasAttribute('data-pr-scene-toggle')) return;
     var data = load();
-    var route = routeOf(data, app, scene);
+    var route = routeOf(data, env, app, scene);
     if (!route) return;
     if (!route.productId) {
       toast('未配置，不能启用');
@@ -656,18 +761,18 @@
     var turnOn = route.sceneOn === false;
     confirmDialog(
       turnOn
-        ? '确定启用' + app + '的' + channelName + '？'
-        : '确定停用' + app + '的' + channelName + '？停用后 C 端不展示该支付方式。',
+        ? '确定启用' + env + '的' + app + '的' + channelName + '？'
+        : '确定停用' + env + '的' + app + '的' + channelName + '？停用后 C 端不展示该支付方式。',
       function () {
         var latest = load();
-        var current = routeOf(latest, app, scene);
+        var current = routeOf(latest, env, app, scene);
         if (!current || !current.productId) {
           toast('未配置，不能启用');
           return;
         }
         current.sceneOn = turnOn;
         bump(current);
-        addLog(latest, (turnOn ? '启用' : '停用') + app + '的' + channelName);
+        addLog(latest, (turnOn ? '启用' : '停用') + env + '的' + app + '的' + channelName);
         save(latest);
         render();
         toast(turnOn ? '已启用' : '已停用', 'success');

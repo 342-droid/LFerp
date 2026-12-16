@@ -13,6 +13,20 @@
     <style>
         [v-cloak] { display: none; }
         .as-list-host { min-height: 480px; margin-top: 16px; }
+        .as-list-host .as-roles-col .cell { white-space: normal; line-height: 28px; }
+        .as-role-marks { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+        .as-role-mark { display: inline-flex; align-items: center; gap: 4px; }
+        .as-scheme-tag {
+            display: inline-block;
+            padding: 0 6px;
+            border-radius: 2px;
+            font-style: normal;
+            font-size: 12px;
+            line-height: 18px;
+        }
+        .as-scheme-tag--live { color: #1677ff; background: #e8f3ff; }
+        .as-scheme-tag--pending { color: #d48806; background: #fff7e6; }
+        .as-scheme-tag--empty { color: #cf1322; background: #fff1f0; }
     </style>
 </head>
 <body data-as-page="template">
@@ -34,6 +48,13 @@
                     action-column-width="88"
                     :default-page-size="20"
                     :auto-format-time="false">
+                    <template #cell-roles="{row}">
+                        <span class="as-role-marks">
+                            <span v-for="item in row.roleMarks" :key="item.id" class="as-role-mark">
+                                {{ item.name }}<em class="as-scheme-tag" :class="'as-scheme-tag--' + item.mark.kind">{{ item.mark.text }}</em>
+                            </span>
+                        </span>
+                    </template>
                     <template #actions="{row,elSize}">
                         <el-button :size="elSize" text type="primary" @click="openEdit(row)">配置</el-button>
                     </template>
@@ -42,8 +63,8 @@
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261215-audit-role2"></script>
+    <script src="../js/archive-schema-store.js?v=20261217-nostatus"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="../js/archive-schema-pages.js?v=20261215-audit-role"></script>
+    <script src="../js/archive-schema-pages.js?v=20261217-roletag"></script>
 </body>
 </html>

@@ -51,10 +51,20 @@
   background: #fff7e6;
 }
 
+.pr-env-cell {
+  vertical-align: middle;
+  text-align: center;
+  background: #fff;
+}
+
 .pr-op-disabled {
-  margin-left: 8px;
   color: #c0c4cc;
   cursor: not-allowed;
+}
+
+.pr-op-disabled ~ .pr-op-disabled,
+a ~ .pr-op-disabled {
+  margin-left: 8px;
 }
 
 .pr-id {
@@ -119,6 +129,16 @@
   border: 1px solid #eee;
   border-radius: 4px;
   cursor: pointer;
+}
+
+.pr-assign__row.is-locked {
+  color: #c0c4cc;
+  cursor: not-allowed;
+  background: #fafafa;
+}
+
+.pr-assign__row.is-locked input {
+  cursor: not-allowed;
 }
 
 .pr-assign__row:hover {

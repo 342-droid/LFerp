@@ -197,34 +197,57 @@
         });
     }
 
+    /* 配置项后面的标：线上方案优先，其次待生效，都没有就是待配置。草稿不改变这个标。 */
+    function schemeMark(roleId) {
+        var tpl = S.templateOf(roleId);
+        var hasLive = !!(tpl && ((tpl.steps && tpl.steps.length) || (tpl.placements && tpl.placements.length) || (tpl.groups && tpl.groups.length)));
+        if (hasLive) return { kind: 'live', text: '生效中' };
+        if (tpl && tpl.pending && tpl.pending.effectiveAt) return { kind: 'pending', text: '待生效' };
+        return { kind: 'empty', text: '待配置' };
+    }
+
     function mountTemplateList() {
         mountList('#asTemplateApp', function () {
             var columns = [
                 {
-                    dataIndex: 'group',
-                    title: '分类',
-                    minWidth: 100,
+                    dataIndex: 'menu',
+                    title: '主菜单',
+                    minWidth: 120,
                     search: {
                         control: 'select',
                         placeholder: '请选择',
-                        options: S.groups.map(function (group) { return { label: group, value: group }; })
+                        options: (S.menus || []).map(function (menu) { return { label: menu, value: menu }; })
                     }
                 },
-                { dataIndex: 'name', title: '模板', minWidth: 140, align: 'left' },
-                { dataIndex: 'entry', title: '对应页面', minWidth: 220, align: 'left', showOverflowTooltip: true },
-                { dataIndex: 'fieldCount', title: '已挂字段', minWidth: 100 }
+                {
+                    dataIndex: 'name',
+                    title: '入口',
+                    minWidth: 140,
+                    align: 'left',
+                    search: {
+                        control: 'select',
+                        placeholder: '请选择',
+                        options: (S.entries || []).map(function (entry) { return { label: entry.name, value: entry.name }; })
+                    }
+                },
+                { dataIndex: 'roles', title: '配置项', minWidth: 720, align: 'left', className: 'as-roles-col' },
+                { dataIndex: 'page', title: '对应页面', minWidth: 180, align: 'left' }
             ];
             function requestRows(params) {
-                var rows = S.scenes.filter(function (scene) {
-                    return blank(params.group) || scene.group === params.group;
-                }).map(function (scene) {
-                    var tpl = S.templateOf(scene.id) || { placements: [], metrics: [] };
+                var rows = (S.entries || []).filter(function (entry) {
+                    if (!blank(params.menu) && entry.menu !== params.menu) return false;
+                    if (!blank(params.name) && entry.name !== params.name) return false;
+                    return true;
+                }).map(function (entry) {
                     return {
-                        id: scene.id,
-                        group: scene.group,
-                        name: scene.name,
-                        entry: scene.entry,
-                        fieldCount: (S.placementsFor ? S.placementsFor(scene.id, 'create') : (tpl.placements || [])).length
+                        id: entry.id,
+                        menu: entry.menu,
+                        name: entry.name,
+                        roles: entry.roles.map(function (role) { return role.name; }).join('、'),
+                        roleMarks: entry.roles.map(function (role) {
+                            return { id: role.id, name: role.name, mark: schemeMark(role.id) };
+                        }),
+                        page: entry.page
                     };
                 });
                 return Promise.resolve(paginate(rows, params));
@@ -232,7 +255,11 @@
             return {
                 columns: columns,
                 requestRows: requestRows,
-                openEdit: function (row) { window.location.href = templateLink(row.id); }
+                openEdit: function (row) {
+                    var entry = S.entryOf(row.id);
+                    var first = entry && entry.roles[0];
+                    window.location.href = 'basic_settings_archive_template_form.html?entry=' + encodeURIComponent(row.id) + (first ? '&id=' + encodeURIComponent(first.id) : '');
+                }
             };
         });
     }
