@@ -2301,3 +2301,60 @@
 body.ua-checkout-sheet-open {
   overflow: hidden;
 }
+
+.ua-co-channel__option[hidden] {
+  display: none !important;
+}
+
+.ua-co-channel-empty {
+  margin: 0 12px 12px;
+  padding: 14px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #999;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ua-pay-scene-demo {
+  position: fixed;
+  left: 12px;
+  bottom: 88px;
+  z-index: 80;
+  width: 220px;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+  color: #333;
+}
+
+.ua-pay-scene-demo__title {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.ua-pay-scene-demo__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ua-pay-scene-demo__row select {
+  flex: 1;
+  height: 28px;
+}
+
+.ua-pay-scene-demo__apply {
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: #ff7019;
+  color: #fff;
+  cursor: pointer;
+}
