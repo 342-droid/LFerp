@@ -1,7 +1,196 @@
 {
-  "latestSha": "3222d8d71b75de8544dda216bac65ec759c49c52",
-  "total": 867,
+  "latestSha": "68fd8acb923bf4f87abdc795fdb3266bb8a30aac",
+  "total": 869,
   "days": [
+    {
+      "date": "2026-12-17",
+      "items": [
+        {
+          "sha": "68fd8ac",
+          "type": "feat",
+          "text": "建档模板按入口归集，草稿发布后才替换线上",
+          "author": "sisi",
+          "time": "01:01",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "module": "冷丰WMS",
+              "title": "入驻审核"
+            },
+            {
+              "file": "MDM/mdm_bd_store_form.html",
+              "module": "",
+              "title": "冷丰 MDM · 添加 / 编辑门店"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "module": "冷丰WMS",
+              "title": "所有主体"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "module": "冷丰WMS",
+              "title": "主播"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "module": "冷丰WMS",
+              "title": "BD推广员"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "module": "冷丰WMS",
+              "title": "司机"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "module": "冷丰WMS",
+              "title": "采购员"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field.html",
+              "module": "冷丰WMS",
+              "title": "字段库"
+            },
+            {
+              "file": "SCM/basic_settings_archive_field_form.html",
+              "module": "冷丰WMS",
+              "title": "字段配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "module": "冷丰WMS",
+              "title": "建档模板"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "module": "冷丰WMS",
+              "title": "建档模板配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip.html",
+              "module": "冷丰WMS",
+              "title": "提示语"
+            },
+            {
+              "file": "SCM/basic_settings_archive_tip_form.html",
+              "module": "冷丰WMS",
+              "title": "提示语配置"
+            },
+            {
+              "file": "shop-h5/h5/store/register.html",
+              "module": "",
+              "title": "门店注册 · Shop H5"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "SCM/basic_settings_archive_template.html",
+              "text": "列表按所有主体、入驻审核、档案、人员归集；每个配置项后面标生效中、待生效或待配置"
+            },
+            {
+              "file": "SCM/basic_settings_archive_template_form.html",
+              "text": "保存只记草稿，发布并到生效时间才替换线上；重新进入先看线上方案，可查看草稿；看线上方案时不显示保存和发布；没有草稿时取消改为返回；列表可配数据列和筛选项，筛选项能筛列表；说明改为编辑页随模板更新、已生成审核单不变"
+            },
+            {
+              "file": "MDM/mdm_party_all.html",
+              "text": "列表列和筛选项按建档模板生效，五个主体共用一份"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_people_bd.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_people_purchaser.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_people_driver.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_people_anchor.html",
+              "text": "列表列和筛选项按建档模板生效"
+            },
+            {
+              "file": "MDM/mdm_audit_store_registration.html",
+              "text": "自己拖进模板的字段审核时由系统填入，已生成的审核单不随模板改"
+            }
+          ]
+        },
+        {
+          "sha": "3a646d6",
+          "type": "feat",
+          "text": "支付路由按环境配应用，同环境可绑多个应用",
+          "author": "sisi",
+          "time": "01:01",
+          "pages": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "module": "冷丰WMS",
+              "title": "支付路由配置"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/basic_settings_pay_route.html",
+              "text": "环境改到应用配置表里按行展示；同一环境一个产品可以绑多个应用；已用于生产的产品不能再配给 UAT、DEV；页面顶部说明去掉"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-16",
       "items": [
