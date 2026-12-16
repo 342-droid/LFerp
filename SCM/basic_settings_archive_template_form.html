@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-archive-schema.css?v=20261202-studio">
-    <link rel="stylesheet" href="../css/lf-archive-template-studio.css?v=20261211-archivelink">
+    <link rel="stylesheet" href="../css/lf-archive-template-studio.css?v=20261217-livebar">
 </head>
 <body data-as-page="template-form">
     <div id="sidebar-container"></div>
@@ -24,8 +24,9 @@
             <div class="content-tabs"><button type="button" class="active">建档模板</button></div>
             <hr class="content-divider">
             <div class="mdm-biz-tip" role="note">
-                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。中间是<strong>页面排版</strong>：先建分组并改标题，再把左侧字段或<strong>提示语</strong>拖进画布，点选后在右侧改文案。步骤名、必填也在右侧改。<span id="asSurfaceNote"></span><span id="asListHint">列表筛选同样在画布上拖拽排版，作用于<strong id="asListPageName"></strong>。</span>
+                当前入口：<strong id="asSceneName"></strong>（<span id="asSceneEntry"></span>）。<span id="asSurfaceNote"></span><span id="asListHint">列表可排<strong>数据列</strong>和<strong>筛选项</strong>，作用于<strong id="asListPageName"></strong>，筛选项可查询列表。</span>
             </div>
+            <div class="as-rolebar" id="asRolebar"></div>
             <div class="as-studio-tabs">
                 <button type="button" class="is-on" id="asTabForm">新增页排版</button>
                 <button type="button" id="asTabFilter">列表筛选排版</button>
@@ -55,13 +56,20 @@
                 </aside>
             </div>
             <div class="mdm-edit-page__footer">
-                <a class="erp-btn" href="basic_settings_archive_template.html">取消</a>
-                <button type="button" class="erp-btn erp-btn--primary" id="asSave">保存</button>
+                <span class="as-effect" id="asEffect"></span>
+                <button type="button" class="erp-btn" id="asViewLive" hidden>查看线上方案</button>
+                <button type="button" class="erp-btn" id="asBackDraft" hidden>查看草稿</button>
+                <span class="as-effect-actions" id="asEditActions">
+                    <label class="as-effect-label">发布生效时间<input class="erp-input" type="datetime-local" id="asEffectiveAt"></label>
+                    <button type="button" class="erp-btn" id="asCancel">取消</button>
+                    <button type="button" class="erp-btn" id="asSave">保存草稿</button>
+                    <button type="button" class="erp-btn erp-btn--primary" id="asPublish">发布</button>
+                </span>
             </div>
         </main>
     </div>
     <script src="../js/common.js"></script>
-    <script src="../js/archive-schema-store.js?v=20261215-audit-role2"></script>
-    <script src="../js/archive-schema-studio.js?v=20261215-audit-role"></script>
+    <script src="../js/archive-schema-store.js?v=20261217-listcols"></script>
+    <script src="../js/archive-schema-studio.js?v=20261217-back"></script>
 </body>
 </html>
