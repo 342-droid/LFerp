@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="../css/basic-settings.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-assign-dialog">
+    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-list">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -22,26 +22,51 @@
             <hr class="content-divider">
 
             <div class="mdm-biz-tip" role="note">
-                支付产品就是收单商户，挂在渠道商户号下面。通道、商户号、所属公司、支付渠道、费率都在这条产品上，本页不能改。平台只能<strong>停用 / 启用</strong>，停用后不再取这条的参数值；并指定这条产品用于哪些应用。同一应用、同一支付场景只启用一条。丰银宝app、冷丰特选app 可以指定支付宝和微信；冷丰特选小程序只指定微信。哪条产品拉起支付，钱就进这条产品所挂商户号的延迟户。
+                支付产品就是收单商户，挂在渠道商户号下面。通道、商户号、所属公司、费率都在这条产品上，本页不能改。产品只能<strong>停用 / 启用</strong>，停用后不再取这条的参数值。仍被启用中的应用配置使用时不能停用，需先停用对应的应用配置。哪个应用用哪条产品，在「应用配置」页签里<strong>配置 / 修改</strong>。未配置不能启用。停用后 C 端不展示该支付方式。哪条产品拉起支付，钱就进这条产品所挂商户号的延迟户。
             </div>
 
-            <section class="search-section">
-                <form class="search-form" id="prFilter" onsubmit="return false;"></form>
+            <div class="pr-tabbar">
+                <div class="content-tabs" role="tablist">
+                    <button type="button" class="active" data-pr-tab="product" role="tab" aria-selected="true">支付产品</button>
+                    <button type="button" data-pr-tab="app" role="tab" aria-selected="false">应用配置</button>
+                </div>
+                <button type="button" class="erp-btn" id="prLogBtn">操作日志</button>
+            </div>
+
+            <section class="pr-block" data-pr-panel="product">
+                <section class="search-section">
+                    <form class="search-form" id="prFilter" onsubmit="return false;"></form>
+                </section>
+                <section class="table-section">
+                    <div class="table-scroll-container">
+                        <table class="table">
+                            <thead id="prHead"></thead>
+                            <tbody id="prBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="pr-note" id="prCount"></p>
+                </section>
             </section>
 
-            <section class="table-section">
-                <div class="table-scroll-container">
-                    <table class="table">
-                        <thead id="prHead"></thead>
-                        <tbody id="prBody"></tbody>
-                    </table>
-                </div>
-                <p class="pr-note" id="prCount"></p>
+            <section class="pr-block" data-pr-panel="app" hidden>
+                <section class="search-section">
+                    <form class="search-form" id="prAppFilter" onsubmit="return false;"></form>
+                </section>
+                <section class="table-section">
+                    <div class="table-scroll-container">
+                        <table class="table">
+                            <thead id="prAppHead"></thead>
+                            <tbody id="prAppBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="pr-note" id="prAppCount"></p>
+                </section>
             </section>
         </main>
     </div>
     <div id="prMask"></div>
+    <div id="prLog"></div>
     <script src="../js/common.js"></script>
-    <script src="../js/basic-settings-pay-route.js?v=20261216-assign-dialog"></script>
+    <script src="../js/basic-settings-pay-route.js?v=20261216-status"></script>
 </body>
 </html>

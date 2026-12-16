@@ -241,6 +241,29 @@
     panel.style.transform = 'none';
   }
 
+  function mountPaySceneDemoPanel() {
+    if (document.getElementById('uaPaySceneDemo')) return;
+    var mini = false;
+    try { mini = localStorage.getItem('ua_client_mode') === 'mini'; } catch (err) { mini = false; }
+    var panel = document.createElement('div');
+    panel.id = 'uaPaySceneDemo';
+    panel.className = 'ua-pay-scene-demo';
+    panel.innerHTML =
+      '<div class="ua-pay-scene-demo__title">支付方式验收开关</div>' +
+      '<label class="ua-pay-scene-demo__row">当前应用' +
+      '<select id="uaPaySceneDemoApp">' +
+      '<option value="app"' + (mini ? '' : ' selected') + '>冷丰特选app</option>' +
+      '<option value="mini"' + (mini ? ' selected' : '') + '>冷丰特选小程序</option>' +
+      '</select></label>' +
+      '<button type="button" class="ua-pay-scene-demo__apply" id="uaPaySceneDemoApply">应用并刷新</button>';
+    document.body.appendChild(panel);
+    document.getElementById('uaPaySceneDemoApply').addEventListener('click', function () {
+      var sel = document.getElementById('uaPaySceneDemoApp');
+      try { localStorage.setItem('ua_client_mode', sel && sel.value === 'mini' ? 'mini' : 'app'); } catch (err) {}
+      window.location.reload();
+    });
+  }
+
   function mountMixPayDemoPanel() {
     if (document.getElementById('uaMixPayDemo')) return;
     var current = readMixPayDemo().scene;
@@ -1293,10 +1316,48 @@
       var useBalanceEl = document.getElementById('checkoutUseBalance');
       if (useBalanceEl) useBalanceEl.checked = !!payState.useBalance;
     }
-    /* 支付宝/微信始终展示；余额足够时默认不勾选 */
+    /* 场景停用，或开启但没有可用产品时，不展示该支付方式 */
     var channelCard = document.getElementById('checkoutChannelCard');
-    if (channelCard) channelCard.hidden = false;
+    if (channelCard) {
+      var anyChannel = false;
+      channelCard.querySelectorAll('[data-channel]').forEach(function (btn) {
+        var ch = btn.getAttribute('data-channel');
+        var scene = ch === 'alipay' ? '支付宝支付' : '微信支付';
+        var show = paySceneVisible(scene);
+        btn.hidden = !show;
+        if (show) anyChannel = true;
+        if (!show && payState.channel === ch) clearChannelSelection();
+      });
+      channelCard.hidden = !anyChannel;
+      var empty = document.getElementById('checkoutChannelEmpty');
+      if (!anyChannel) {
+        if (!empty) {
+          empty = document.createElement('p');
+          empty.id = 'checkoutChannelEmpty';
+          empty.className = 'ua-co-channel-empty';
+          empty.textContent = '当前没有可展示的支付方式';
+          channelCard.parentNode.insertBefore(empty, channelCard.nextSibling);
+        }
+        empty.hidden = false;
+      } else if (empty) {
+        empty.hidden = true;
+      }
+    }
     syncChannelCardUI();
+  }
+
+  function checkoutPayApp() {
+    try {
+      return localStorage.getItem('ua_client_mode') === 'mini' ? '冷丰特选小程序' : '冷丰特选app';
+    } catch (err) {
+      return '冷丰特选app';
+    }
+  }
+
+  function paySceneVisible(scene) {
+    var api = window.LfPayRoute;
+    if (!api || typeof api.showScene !== 'function') return true;
+    return api.showScene(checkoutPayApp(), scene);
   }
 
   function buildPayMethods() {
@@ -1315,22 +1376,14 @@
         card: c
       };
     });
-    return cardMethods.concat([
-      {
-        id: 'alipay',
-        type: 'alipay',
-        name: '支付宝',
-        short: '支',
-        tone: 'is-alipay'
-      },
-      {
-        id: 'wechat',
-        type: 'wechat',
-        name: '微信支付',
-        short: '微',
-        tone: 'is-wechat'
-      }
-    ]);
+    var channels = [];
+    if (paySceneVisible('支付宝支付')) {
+      channels.push({ id: 'alipay', type: 'alipay', name: '支付宝', short: '支', tone: 'is-alipay' });
+    }
+    if (paySceneVisible('微信支付')) {
+      channels.push({ id: 'wechat', type: 'wechat', name: '微信支付', short: '微', tone: 'is-wechat' });
+    }
+    return cardMethods.concat(channels);
   }
 
   function autoSelectCoupon() {
@@ -3078,6 +3131,7 @@
     });
   }
   mountMixPayDemoPanel();
+  mountPaySceneDemoPanel();
   mountFreightSchemeDemoPanel();
   if (isMixFreightDemo()) {
     openFreightSheet();

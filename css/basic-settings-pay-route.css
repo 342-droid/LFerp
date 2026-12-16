@@ -46,6 +46,17 @@
   background: #f3f4f6;
 }
 
+.pr-st.is-warn {
+  color: #d46b08;
+  background: #fff7e6;
+}
+
+.pr-op-disabled {
+  margin-left: 8px;
+  color: #c0c4cc;
+  cursor: not-allowed;
+}
+
 .pr-id {
   font-variant-numeric: tabular-nums;
   color: #333;
@@ -154,6 +165,66 @@
   color: #666;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.pr-tabbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.pr-tabbar .content-tabs {
+  margin-bottom: 0;
+}
+
+.pr-block[hidden] {
+  display: none !important;
+}
+
+.pr-log {
+  position: fixed;
+  inset: 0;
+  z-index: 4300;
+}
+
+.pr-log__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.pr-log__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  height: 100%;
+  background: #fff;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+}
+
+.pr-log__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.pr-log__header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pr-log__body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
 }
 
 @media (max-width: 560px) {
