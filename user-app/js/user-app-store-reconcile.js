@@ -481,8 +481,9 @@
   function caseInFilter(item) {
     if (!caseFilter) return true;
     if (caseFilter === 'pending') return item.status === 'pending';
+    if (caseFilter === 'negotiate') return item.status === 'negotiate';
     if (caseFilter === 'await_store') return item.status === 'await_store';
-    if (caseFilter === 'closed') return item.status === 'closed' || item.status === 'accepted';
+    if (caseFilter === 'closed') return item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected';
     return item.status === caseFilter;
   }
 
@@ -508,6 +509,7 @@
     var filters = [
       { id: '', label: '全部' },
       { id: 'pending', label: '待平台处理' },
+      { id: 'negotiate', label: '待处理' },
       { id: 'await_store', label: '待确认' },
       { id: 'closed', label: '已关闭' }
     ];
