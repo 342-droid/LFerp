@@ -6312,17 +6312,19 @@
         var pending = 0;
         bills.forEach(function (bill) {
             (api.casesOf(bill.id) || []).forEach(function (item) {
-                if (item.status === 'pending' || item.status === 'negotiate') pending += 1;
+                if (item.status === 'pending' || item.status === 'negotiate' || item.status === 'await_store') pending += 1;
             });
         });
         root.appendChild(summaryBar([
             ['已确认', String(bills.length) + ' 张'],
-            ['待处理异议', String(pending) + ' 笔']
+            ['未结案异议', String(pending) + ' 笔']
         ]));
         var rows = bills.map(function (bill) {
             var cases = api.casesOf(bill.id) || [];
-            var pendingN = cases.filter(function (item) { return item.status === 'pending' || item.status === 'negotiate'; }).length;
-            var dispute = !cases.length ? '无异议' : pendingN ? pendingN + ' 笔待处理' : '异议已处理';
+            var pendingN = cases.filter(function (item) {
+                return item.status === 'pending' || item.status === 'negotiate' || item.status === 'await_store';
+            }).length;
+            var dispute = !cases.length ? '无异议' : pendingN ? pendingN + ' 笔未结案' : '异议已处理';
             var net = Number(bill.net) || 0;
             var netText = (net < 0 ? '-' : '') + '¥' + Math.abs(net).toFixed(2);
             var cell = dispute;
