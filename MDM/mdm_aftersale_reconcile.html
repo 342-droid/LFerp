@@ -74,7 +74,7 @@
                     </div>
 
                     <div data-rc-panel="cases" hidden>
-                        <div class="mdm-biz-tip" role="note">待处理的异议由<strong>财务</strong>按平台角色处理。门店确认前可以<strong>变更处理方式</strong>，原操作和变更操作都会留下，门店也能看到。<strong>跟进</strong>只补充说明，不再打款。处理方式按<strong>项目</strong>给出：扣款项目可选手动补款、原路退回或维持原扣款；收入项目可选维持原入账、手动补差或冲减。选手动补款时，在当前页按钱包调账打款，金额不能大于本次扣款，佣金调账还不能超过 100，并可上传图片和视频。冻结要等门店<strong>确认并关闭</strong>才解开。</div>
+                        <div class="mdm-biz-tip" role="note">异议只有<strong>待平台处理</strong>、<strong>待处理</strong>、<strong>已关闭</strong>。待平台处理由<strong>财务</strong>处理。平台处理后进入待处理，门店可以<strong>确认并关闭</strong>或继续回复。给出结果后、门店关闭前可以<strong>变更处理方式</strong>，原操作和变更操作都会留下。<strong>跟进</strong>只补充说明，不再打款。处理方式按<strong>项目</strong>给出：扣款项目可选手动补款、原路退回、维持原扣款或请门店先回复；收入项目可选维持原入账、手动补差、冲减或请门店先回复。选手动补款时，在当前页按钱包调账打款，金额不能大于本次扣款，佣金调账还不能超过 100，并可上传图片和视频。冻结要等门店<strong>确认并关闭</strong>才解开。</div>
                         <section class="search-section">
                             <form class="search-form" onsubmit="return false;">
                                 <div class="form-group">
@@ -88,8 +88,8 @@
                                     <label>处理状态:</label>
                                     <select id="qStatus">
                                         <option value="">全部</option>
-                                        <option value="pending">待处理</option>
-                                        <option value="await_store">待门店确认</option>
+                                        <option value="pending">待平台处理</option>
+                                        <option value="handling">待处理</option>
                                         <option value="closed">已关闭</option>
                                     </select>
                                 </div>
@@ -143,6 +143,6 @@
 
     <script src="../js/common.js?v=20261215-finance-rc"></script>
     <script src="../js/store-wallet-demo.js?v=20261215-adjust-copy"></script>
-    <script src="../js/store-reconcile-archive.js?v=20261215-procure-status"></script>
-    <script src="../js/mdm-audit-store-reconcile.js?v=20261215-procure-status"></script>
+    <script src="../js/store-reconcile-archive.js?v=20261217-three-status"></script>
+    <script src="../js/mdm-audit-store-reconcile.js?v=20261217-three-status"></script>
 </html>

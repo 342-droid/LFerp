@@ -1257,6 +1257,7 @@
 
 .ua-wd-ntc__meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 11px;
   line-height: 1.4;
@@ -1279,6 +1280,16 @@
 .ua-wd-ntc__meta b {
   font-weight: 500;
   word-break: break-all;
+}
+
+.ua-wd-ntc__period {
+  flex: 1 0 100%;
+  white-space: nowrap;
+}
+
+.ua-wd-ntc__period b {
+  word-break: normal;
+  white-space: nowrap;
 }
 
 .ua-wd-ntc__hero {
