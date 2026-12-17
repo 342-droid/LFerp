@@ -1,10 +1,49 @@
 {
-  "latestSha": "d87c768f86131984d4853fa0d258f40e73c885c8",
-  "total": 872,
+  "latestSha": "3d13d4aea74d48c79fb05fff02a14fbd7c16eb6b",
+  "total": 873,
   "days": [
     {
       "date": "2026-12-17",
       "items": [
+        {
+          "sha": "3d13d4a",
+          "type": "feat",
+          "text": "异议处理同时保留协商沟通和资料待补充",
+          "author": "sisi",
+          "time": "18:31",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "处理方式同时保留「与门店协商沟通」和「资料待补充」，两种交互相同"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "这两种处理方式都可以确认关闭或继续回复"
+            }
+          ]
+        },
         {
           "sha": "d87c768",
           "type": "feat",
