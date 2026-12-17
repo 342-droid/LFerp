@@ -14,21 +14,24 @@
     closed: '已关闭'
   };
 
-  /** 扣款和收入能选的处理方式不同。请门店先回复不结案；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
-  var TALK_LABEL = '请门店先回复';
+  /** 扣款和收入能选的处理方式不同。与门店协商沟通、资料待补充都不结案，交互相同；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
+  var TALK_HINT = '先不结案。门店回复后，再回到这里处理。';
+  var TALK_HINT_INCOME = '先不结案。门店回复后，再回到这里处理。冻结继续保留。';
   var HANDLE_METHODS = {
     penalty: [
       { id: 'compensate', label: '手动补款', talk: false, credit: 'adjust', release: true, hint: '扣款不成立。在当前页按钱包调账打款，金额不能大于本次扣款；佣金调账还不能超过 100。门店确认关闭后结案。' },
       { id: 'refund_back', label: '资金原路退回', talk: false, credit: 'full', release: true, hint: '这笔是从余额扣出的，原路退回可提现。门店确认关闭后结案。' },
       { id: 'keep', label: '维持原扣款', talk: false, credit: 'none', release: true, hint: '扣款成立，不补钱。门店确认关闭后结案。' },
-      { id: 'negotiate', label: TALK_LABEL, talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: TALK_HINT },
+      { id: 'supplement', label: '资料待补充', talk: true, credit: 'none', release: false, hint: TALK_HINT },
       { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ],
     income: [
       { id: 'keep', label: '维持原入账', talk: false, credit: 'none', release: true, hint: '收入成立。门店确认关闭后，冻结的可提现解冻。' },
       { id: 'topup', label: '手动补差', talk: false, credit: 'input', release: true, hint: '收入少了。补差记入可提现。门店确认关闭后，原来冻住的金额一并解冻。' },
       { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '只冲这笔收入自己冻住的可提现。不够时整笔仍待核，不动货款、不动在途。门店确认关闭后，冻住的金额冲掉，不再回到可提现。' },
-      { id: 'negotiate', label: TALK_LABEL, talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: TALK_HINT_INCOME },
+      { id: 'supplement', label: '资料待补充', talk: true, credit: 'none', release: false, hint: TALK_HINT_INCOME },
       { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ]
   };
@@ -78,6 +81,10 @@
     };
   }
 
+  function isTalkMethod(id) {
+    return id === 'negotiate' || id === 'supplement';
+  }
+
   function methodOf(item, id) {
     var list = methodsFor(item);
     var found = null;
@@ -87,7 +94,7 @@
     return found;
   }
 
-  /** 对外只认三个状态：待平台处理、待处理、已关闭。请门店先回复和已给出结果都在待处理里。 */
+  /** 对外只认三个状态：待平台处理、待处理、已关闭。与门店协商沟通、资料待补充和已给出结果都在待处理里。 */
   function isStoreTurn(status) {
     return status === 'negotiate' || status === 'await_store';
   }
@@ -469,19 +476,32 @@
     return changed;
   }
 
-  /** 旧文案「与门店协商沟通」像已经谈完。已落库的处理方式改成「请门店先回复」。 */
+  /** 「请门店先回复」并进「资料待补充」。「与门店协商沟通」单独保留。样例里一笔协商、一笔资料待补充。 */
   function renameTalkLabel(parsed) {
     var changed = false;
-    function fix(row) {
-      if (!row || row.methodLabel !== '与门店协商沟通') return;
-      row.methodLabel = TALK_LABEL;
-      if (!row.method) row.method = 'negotiate';
+    function apply(row, method, label) {
+      if (!row) return;
+      if (row.method === method && row.methodLabel === label) return;
+      row.method = method;
+      row.methodLabel = label;
       changed = true;
     }
     (parsed.cases || []).forEach(function (item) {
-      if (!item) return;
-      fix(item.handle);
-      (item.thread || []).forEach(fix);
+      if (!item || !item.handle) return;
+      var label = item.handle.methodLabel;
+      if (label !== '请门店先回复' && label !== '资料待补充' && label !== '与门店协商沟通') return;
+      var method = 'supplement';
+      var next = '资料待补充';
+      if (label === '与门店协商沟通' || (item.id === 'YY-DEMO-TALK-1' && item.status === 'negotiate' && item.handle.method !== 'supplement')) {
+        method = 'negotiate';
+        next = '与门店协商沟通';
+      }
+      apply(item.handle, method, next);
+      (item.thread || []).forEach(function (row) {
+        if (!row || row.role !== 'official') return;
+        if (row.methodLabel !== '请门店先回复' && row.methodLabel !== '资料待补充' && row.methodLabel !== '与门店协商沟通') return;
+        apply(row, method, next);
+      });
     });
     return changed;
   }
@@ -563,7 +583,8 @@
     }
     var keep = { method: 'keep', methodLabel: '维持原扣款', credit: 'none', amount: 0, release: true, writtenOff: false };
     var note = { method: 'other', methodLabel: '其他', credit: 'note', amount: 0, release: false, writtenOff: false };
-    var talkHandle = { method: 'negotiate', methodLabel: TALK_LABEL, credit: 'none', amount: 0, release: false, writtenOff: false };
+    var talkHandle = { method: 'negotiate', methodLabel: '与门店协商沟通', credit: 'none', amount: 0, release: false, writtenOff: false };
+    var supplementHandle = { method: 'supplement', methodLabel: '资料待补充', credit: 'none', amount: 0, release: false, writtenOff: false };
     return [
       row({
         id: 'YY-DEMO-PENDING-1',
@@ -626,7 +647,7 @@
         createdAt: '2026-12-09 14:05:00',
         reviewedAt: '2026-12-09 16:12:00',
         method: 'negotiate',
-        methodLabel: TALK_LABEL,
+        methodLabel: '与门店协商沟通',
         handle: talkHandle
       }),
       row({
@@ -639,9 +660,9 @@
         result: '责任方还要和仓库核对，请说明当时的收货情况。',
         createdAt: '2026-12-07 16:40:00',
         reviewedAt: '2026-12-08 10:18:00',
-        method: 'negotiate',
-        methodLabel: TALK_LABEL,
-        handle: talkHandle
+        method: 'supplement',
+        methodLabel: '资料待补充',
+        handle: supplementHandle
       }),
       row({
         id: 'YY-DEMO-REJECT-1',
@@ -1673,7 +1694,7 @@
     if (!found) return { ok: false, message: '找不到这张异议' };
     if (!isStoreTurn(found.status)) return { ok: false, message: '平台处理中，还不能关闭' };
     var handle = found.handle || {};
-    var talk = found.status === 'negotiate' || handle.method === 'negotiate';
+    var talk = found.status === 'negotiate' || isTalkMethod(handle.method);
     if (talk && found.kind !== 'penalty') {
       handle.release = true;
       found.handle = handle;

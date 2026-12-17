@@ -769,7 +769,7 @@
     }
     if (item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected') {
       var done = item.status === 'closed'
-        ? ((item.handle && item.handle.method === 'negotiate')
+        ? ((item.handle && (item.handle.method === 'negotiate' || item.handle.method === 'supplement'))
           ? (item.kind !== 'penalty' ? '已确认关闭，按原来的账维持，冻结已解除。' : '已确认关闭，按原来的账维持。')
           : ((item.handle && item.handle.credit === 'note')
           ? (item.kind !== 'penalty' ? '已确认并关闭。线上资金未变动，冻结仍保留。' : '已确认并关闭。线上资金未变动。')
@@ -777,7 +777,7 @@
         : '这笔已按当时的结果处理。';
       return handleCard(item) + '<p class="ua-rc-lead">' + done + '</p>';
     }
-    var talk = item.status === 'negotiate' || (item.handle && item.handle.method === 'negotiate');
+    var talk = item.status === 'negotiate' || (item.handle && (item.handle.method === 'negotiate' || item.handle.method === 'supplement'));
     return handleCard(item) +
       '<p class="ua-rc-lead">' + (talk
         ? '可以确认关闭，或继续回复。确认关闭后按原来的账维持。继续回复后重新进入待平台处理。'
