@@ -1,10 +1,102 @@
 {
-  "latestSha": "7a4f1016f4c2c7c3d6da38afdc6acbadcd038ec7",
-  "total": 871,
+  "latestSha": "d87c768f86131984d4853fa0d258f40e73c885c8",
+  "total": 872,
   "days": [
     {
       "date": "2026-12-17",
       "items": [
+        {
+          "sha": "d87c768",
+          "type": "feat",
+          "text": "异议去掉待确认，平台处理后可关闭或继续处理",
+          "author": "sisi",
+          "time": "17:21",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "module": "冷丰结算",
+              "title": "对账单确认"
+            },
+            {
+              "file": "MDM/mdm_archive_carrier.html",
+              "module": "冷丰WMS",
+              "title": "承运商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_live_room.html",
+              "module": "冷丰WMS",
+              "title": "直播间档案"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_archive_supplier.html",
+              "module": "冷丰WMS",
+              "title": "供应商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_warehouse.html",
+              "module": "冷丰WMS",
+              "title": "仓库档案"
+            },
+            {
+              "file": "user-app/h5/store-bind-card.html",
+              "module": "",
+              "title": "绑定银行卡 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-recharge.html",
+              "module": "",
+              "title": "充值 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw-records.html",
+              "module": "",
+              "title": "提现明细 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "module": "",
+              "title": "提现 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "异议只留待平台处理、待处理、已关闭；待处理可以确认并关闭或继续回复；账期整行显示不再换行"
+            },
+            {
+              "file": "user-app/h5/store-withdraw.html",
+              "text": "对账单账期整行显示，时间不再换行"
+            },
+            {
+              "file": "MDM/mdm_aftersale_reconcile.html",
+              "text": "异议状态改为待平台处理、待处理、已关闭；处理方式改为请门店先回复"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "各门店对账确认补上已确认账单；未结案异议包含平台已处理、门店还没关闭的"
+            }
+          ]
+        },
         {
           "sha": "7a4f101",
           "type": "other",
