@@ -1,10 +1,30 @@
 {
-  "latestSha": "68fd8acb923bf4f87abdc795fdb3266bb8a30aac",
-  "total": 869,
+  "latestSha": "6591e88ceb024a4b8b970a600c70da033aeb9c83",
+  "total": 870,
   "days": [
     {
       "date": "2026-12-17",
       "items": [
+        {
+          "sha": "6591e88",
+          "type": "feat",
+          "text": "异议单补上待处理页签",
+          "author": "sisi",
+          "time": "14:10",
+          "pages": [
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "module": "",
+              "title": "对账记录 · 丰银宝"
+            }
+          ],
+          "notes": [
+            {
+              "file": "user-app/h5/store-reconcile.html",
+              "text": "异议单筛选增加「待处理」，只看平台已发起协商、等门店回复的单；已关闭同时收进原先已驳回的单"
+            }
+          ]
+        },
         {
           "sha": "68fd8ac",
           "type": "feat",
