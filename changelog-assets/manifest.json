@@ -7664,6 +7664,13 @@
     "status": "diff",
     "date": "2026-12-07"
   },
+  "7a4f101|store-app/h5/home.html": {
+    "before": "changelog-assets/7a4f101/store-app__h5__home.html.before.jpg",
+    "after": "changelog-assets/7a4f101/store-app__h5__home.html.after.jpg",
+    "regions": 14,
+    "status": "diff",
+    "date": "2026-12-17"
+  },
   "7e6fe74|store-app/h5/biz-supplier-home.html": {
     "regions": 0,
     "status": "diff",

@@ -1,10 +1,24 @@
 {
-  "latestSha": "6591e88ceb024a4b8b970a600c70da033aeb9c83",
-  "total": 870,
+  "latestSha": "7a4f1016f4c2c7c3d6da38afdc6acbadcd038ec7",
+  "total": 871,
   "days": [
     {
       "date": "2026-12-17",
       "items": [
+        {
+          "sha": "7a4f101",
+          "type": "other",
+          "text": "移除门店工作台的门店优惠券入口",
+          "author": "lanxideng1020",
+          "time": "15:47",
+          "pages": [
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            }
+          ]
+        },
         {
           "sha": "6591e88",
           "type": "feat",
