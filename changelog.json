@@ -1,7 +1,32 @@
 {
-  "latestSha": "3d13d4aea74d48c79fb05fff02a14fbd7c16eb6b",
-  "total": 873,
+  "latestSha": "9f22deaf0a4b65e258265dc122bc337430086ba7",
+  "total": 874,
   "days": [
+    {
+      "date": "2026-12-21",
+      "items": [
+        {
+          "sha": "9f22dea",
+          "type": "feat",
+          "text": "采购单增加公司主体信息",
+          "author": "342-droid",
+          "time": "14:31",
+          "pages": [
+            {
+              "file": "SCM/purchase_order.html",
+              "module": "冷丰采购",
+              "title": "采购单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "SCM/purchase_order.html",
+              "text": "查询、新增编辑、列表和详情增加公司主体，并统一展示上海冷丰至善实业有限公司模拟数据"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-17",
       "items": [

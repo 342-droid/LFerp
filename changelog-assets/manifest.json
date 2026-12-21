@@ -3111,6 +3111,13 @@
     "status": "diff",
     "date": "2026-12-09"
   },
+  "9f22dea|SCM/purchase_order.html": {
+    "before": "changelog-assets/9f22dea/SCM__purchase_order.html.before.jpg",
+    "after": "changelog-assets/9f22dea/SCM__purchase_order.html.after.jpg",
+    "regions": 6,
+    "status": "diff",
+    "date": "2026-12-21"
+  },
   "9fd5619|MDM/mdm_aftersale_reconcile.html": {
     "regions": 0,
     "status": "diff",
