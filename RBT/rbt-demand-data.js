@@ -255,6 +255,16 @@
             { code: 'SKU20009', name: '开业督导服务', salePrice: '8960.00', qty: 1 }
         ];
         return [
+            /* 线下转账演示单，用于验证平台履约中的付款凭证上传。 */
+            rowSeed(Object.assign({
+                code: 'XQ00031', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
+                pkg: fresh, plan: freshPlan, status: '平台履约中', paymentMethod: '线下转账',
+                quotaHeld: false,
+                skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
+                creator: '平台', createdAt: '2026-12-21 09:00:00', updater: '平台', updatedAt: '2026-12-21 10:30:00',
+                acceptedAt: '2026-12-21 09:20:00', paidAt: '2026-12-21 10:30:00',
+                signings: signedRows('ONS00001', '西湖中心生鲜店', '杭州鲜达贸易有限公司', '2026-12-21 10:00:00')
+            }, xianDa)),
             rowSeed({
                 code: 'XQ00022', storeCode: 'ONS00004', storeName: '五角场体验店',
                 pkg: fresh, plan: freshPlan, status: '待门店确认发布',
@@ -427,6 +437,7 @@
             installmentName: spec.plan.installmentName,
             repayCycle: '日结',
             repayMethod: '比例付',
+            paymentMethod: spec.paymentMethod || '线上支付',
             repayPeriod: spec.plan.repayPeriod,
             dailyAmount: '',
             status: spec.status,
@@ -997,6 +1008,10 @@
         var legacyRatios = legacyRatioIndex();
         var rows = current.map(function (item) {
             if (!item) return null;
+            if (!item.paymentMethod) {
+                item.paymentMethod = '线上支付';
+                changed = true;
+            }
             var next = normalizeStatus(item.status);
             if (next !== item.status) {
                 item.status = next;
@@ -2449,10 +2464,17 @@
         return { blocks: blocks, warns: warns };
     }
 
+    function missingPaymentVoucher(item) {
+        return !!(item && item.paymentMethod === '线下转账' && !(item.paymentVoucher && item.paymentVoucher.name));
+    }
+
     /* ack 为真才改状态。未确认时只返回能不能完成，以及可以忽略的提示。 */
     function finishShip(code, ack, operator) {
         var item = get(code);
         if (!item || item.status !== '平台履约中') return { ok: false, reason: '当前不是平台履约中' };
+        if (missingPaymentVoucher(item)) {
+            return { ok: false, paymentVoucherMissing: true, reason: '贸易商付款凭证还未上传，不允许进行操作！' };
+        }
         var check = finishShipChecks(item);
         if (check.blocks.length) return { ok: false, reason: check.blocks.join('；') };
         var reason = check.warns.join('；');
@@ -2461,15 +2483,18 @@
         return { ok: true, warn: reason, demand: saved };
     }
 
-    function saveSupplement(code, file, operator) {
+    function saveVoucher(code, file, operator, field, title) {
         var rows = list();
         var target = findDemand(rows, code);
         if (!target) return { ok: false, reason: '需求单不存在' };
+        if (field === 'paymentVoucher' && (target.paymentMethod !== '线下转账' || target.status !== '平台履约中')) {
+            return { ok: false, reason: '当前需求单不能上传付款凭证' };
+        }
         var name = String(file && file.name || '').trim();
-        if (!name) return { ok: false, reason: '请选择补缴凭证' };
+        if (!name) return { ok: false, reason: '请选择' + title };
         var when = nowText();
         var who = operator || '王丽';
-        target.supplementVoucher = {
+        target[field] = {
             name: name,
             type: file.type || '',
             data: file.data || '',
@@ -2478,9 +2503,21 @@
         };
         target.updater = who;
         target.updatedAt = when;
-        pushLog(target, '上传补缴凭证 ' + name, who, when);
-        write(rows);
+        pushLog(target, '上传' + title + ' ' + name, who, when);
+        try {
+            write(rows);
+        } catch (error) {
+            return { ok: false, reason: '凭证保存失败，请重新选择文件' };
+        }
         return { ok: true, demand: target };
+    }
+
+    function saveSupplement(code, file, operator) {
+        return saveVoucher(code, file, operator, 'supplementVoucher', '补缴凭证');
+    }
+
+    function savePaymentVoucher(code, file, operator) {
+        return saveVoucher(code, file, operator, 'paymentVoucher', '付款凭证');
     }
 
     function rejectAudit() {
@@ -2551,7 +2588,9 @@
         deleteShipment: deleteShipment,
         addShipSku: addShipSku,
         confirmReceipt: confirmReceipt,
+        missingPaymentVoucher: missingPaymentVoucher,
         finishShip: finishShip,
-        saveSupplement: saveSupplement
+        saveSupplement: saveSupplement,
+        savePaymentVoucher: savePaymentVoucher
     };
 })();
