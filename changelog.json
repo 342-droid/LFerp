@@ -1,10 +1,61 @@
 {
-  "latestSha": "9f22deaf0a4b65e258265dc122bc337430086ba7",
-  "total": 874,
+  "latestSha": "6bb99a774452f4cb7dfa4aa27e98c4aa65cb6a69",
+  "total": 875,
   "days": [
     {
       "date": "2026-12-21",
       "items": [
+        {
+          "sha": "6bb99a7",
+          "type": "feat",
+          "text": "需求单支持线下转账和付款凭证校验",
+          "author": "342-droid",
+          "time": "15:20",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "新建需求单增加付款方式并默认线上支付；查询、列表及详情展示付款方式；线下转账单据履约时支持上传付款凭证，新增商品及发货时提醒，发货完成时强制校验；新增演示单 XQ00031"
+            }
+          ]
+        },
         {
           "sha": "9f22dea",
           "type": "feat",
