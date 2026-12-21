@@ -304,6 +304,10 @@
         }
     ];
 
+    window.PURCHASE_ORDERS.forEach(function(order) {
+        order.companyName = '上海冷丰至善实业有限公司';
+    });
+
     // 商品条码模拟数据（EAN-13 格式），供采购单新增选品回填使用
     var mockProductBarcodes = {
         SKU001: '6901234567001',
