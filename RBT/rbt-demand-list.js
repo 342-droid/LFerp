@@ -65,6 +65,10 @@
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.installmentName); } },
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
+                { dataIndex: 'paymentMethod', title: '付款方式', minWidth: 100, search: { control: 'select', options: [
+                    { label: '线上支付', value: '线上支付' },
+                    { label: '线下转账', value: '线下转账' }
+                ], placeholder: '请选择付款方式' }, formatter: function (row) { return show(row.paymentMethod); } },
                 { dataIndex: 'repayPeriod', title: '结算比例', minWidth: 260, align: 'left' },
                 { dataIndex: 'storeConfirmedAt', title: '门店确认时间', minWidth: 170, formatter: function (row) { return show(row.storeConfirmedAt); } },
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
@@ -87,6 +91,7 @@
                     if (!includesText(row.traderName, params.traderName)) return false;
                     if (!includesText(row.providerName, params.providerName) && !includesText(row.providerId, params.providerName)) return false;
                     if (!blank(params.status) && row.status !== params.status) return false;
+                    if (!blank(params.paymentMethod) && row.paymentMethod !== params.paymentMethod) return false;
                     return true;
                 });
                 return Promise.resolve(paginate(matched, params));
@@ -482,6 +487,7 @@
             var createLines = ref([]);
             var createCycle = ref('');
             var createMethod = ref('');
+            var createPaymentMethod = ref('线上支付');
             var createPeriod = ref('');
             var createStores = ref([]);
             var createPackages = ref([]);
@@ -931,6 +937,7 @@
                 var installmentApi = window.RbtInstallmentData;
                 createPlans.value = installmentApi && typeof installmentApi.list === 'function' ? installmentApi.list() : [];
                 loadCreateStore('');
+                createPaymentMethod.value = '线上支付';
                 createOpen.value = true;
             }
 
@@ -1098,6 +1105,7 @@
                     installmentName: plan.name || plan.code,
                     repayCycle: choice.cycle,
                     repayMethod: choice.method,
+                    paymentMethod: createPaymentMethod.value,
                     repayPeriod: choice.method === '比例付' ? '' : String(choice.period),
                     settleRatios: ratios ? JSON.parse(JSON.stringify(ratios)) : [],
                     dailyAmount: '',
@@ -1174,6 +1182,7 @@
                 saveWithdrawReasonConfig: saveWithdrawReasonConfig,
                 createOpen: createOpen,
                 createView: createView,
+                createPaymentMethod: createPaymentMethod,
                 createDemand: createDemand,
                 onCreateStore: onCreateStore,
                 onCreatePackage: onCreatePackage,

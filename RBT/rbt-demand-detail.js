@@ -1022,16 +1022,11 @@
         return '<div class="supplier-detail-section-title">发货信息</div>' + skuActions(item) + table;
     }
 
-    function supplementSection(item) {
-        if (!item || (item.status !== '门店付款中' && item.status !== '已完成')) return '';
-        var shipped = shippedCents(item);
-        var total = plainCents(item.amount);
-        if (!item.shipments || !item.shipments.length || shipped <= total) return '';
-        var voucher = item.supplementVoucher;
+    function voucherUploadSection(voucher, title, pendingLabel, inputAttr, description) {
         var uploaded = !!(voucher && voucher.name);
         var isImage = uploaded && (String(voucher.type || '').indexOf('image/') === 0 || /^data:image\//.test(String(voucher.data || '')));
         var preview = isImage
-            ? '<img class="rbt-supplement__preview" src="' + esc(voucher.data) + '" alt="补缴凭证">'
+            ? '<img class="rbt-supplement__preview" src="' + esc(voucher.data) + '" alt="' + esc(title) + '">'
             : '';
         var meta = uploaded
             ? '<p class="rbt-supplement__file">' + esc(voucher.name) + '</p>' +
@@ -1040,13 +1035,27 @@
         return '<div class="rbt-supplement">' +
             preview +
             '<div class="rbt-supplement__main">' +
-            '<div class="rbt-supplement__head"><span>补缴凭证</span>' +
-            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : '待补缴') + '</em></div>' +
-            '<p class="rbt-supplement__gap">发货金额 ' + esc(money(plainYuan(shipped))) + '，超出总金额 ' + esc(money(plainYuan(shipped - total))) + '</p>' +
+            '<div class="rbt-supplement__head"><span>' + esc(title) + '</span>' +
+            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : esc(pendingLabel)) + '</em></div>' +
+            (description ? '<p class="rbt-supplement__gap">' + esc(description) + '</p>' : '') +
             meta +
             '</div>' +
             '<label class="rbt-supplement__upload">' + (uploaded ? '重新上传' : '上传凭证') +
-            '<input type="file" accept="image/*,.pdf" data-rbt-supplement hidden></label></div>';
+            '<input type="file" accept="image/*,.pdf" ' + inputAttr + ' hidden></label></div>';
+    }
+
+    function supplementSection(item) {
+        if (!item || (item.status !== '门店付款中' && item.status !== '已完成')) return '';
+        var shipped = shippedCents(item);
+        var total = plainCents(item.amount);
+        if (!item.shipments || !item.shipments.length || shipped <= total) return '';
+        return voucherUploadSection(item.supplementVoucher, '补缴凭证', '待补缴', 'data-rbt-supplement',
+            '发货金额 ' + money(plainYuan(shipped)) + '，超出总金额 ' + money(plainYuan(shipped - total)));
+    }
+
+    function paymentVoucherSection(item) {
+        if (!item || item.paymentMethod !== '线下转账' || item.status !== '平台履约中') return '';
+        return voucherUploadSection(item.paymentVoucher, '付款凭证', '待上传', 'data-rbt-payment-voucher');
     }
 
     var manageView = false;
@@ -1099,7 +1108,15 @@
         return { text: money(plain), plain: plain };
     }
 
+    function confirmShippingWithoutVoucher(item) {
+        var api = window.RbtDemandData;
+        var current = api && api.get(item.code);
+        return !api || !api.missingPaymentVoucher(current || item) ||
+            window.confirm('贸易商付款凭证还未上传，是否执行后续发货操作？');
+    }
+
     function openShipDialog(item) {
+        if (!confirmShippingWithoutVoucher(item)) return;
         var shipped = shippedBySku(item);
         var rows = (item.skus || []).map(function (sku) {
             var done = shipped[sku.code] || { qty: 0, amount: 0 };
@@ -1206,6 +1223,7 @@
     }
 
     function openAddSkuDialog(item) {
+        if (!confirmShippingWithoutVoucher(item)) return;
         var api = window.RbtDemandData;
         var catalog = api && typeof api.shipCatalog === 'function' ? api.shipCatalog() : [];
         var used = {};
@@ -1306,6 +1324,10 @@
     function openFinishDialog(item) {
         var api = window.RbtDemandData;
         var check = api && typeof api.finishShip === 'function' ? api.finishShip(item.code, false, '王丽') : null;
+        if (check && check.paymentVoucherMissing) {
+            window.alert(check.reason);
+            return;
+        }
         var blocked = !check || (!check.ok && !check.needAck);
         var lines = check && check.reason ? check.reason.split('；').filter(Boolean) : [];
         var body = blocked
@@ -1321,7 +1343,13 @@
                 return;
             }
             var done = api.finishShip(item.code, true, '王丽');
-            if (!done || !done.ok) return;
+            if (!done || !done.ok) {
+                if (done && done.paymentVoucherMissing) {
+                    closeFloat('data-rbt-finish-dialog');
+                    window.alert(done.reason);
+                }
+                return;
+            }
             closeFloat('data-rbt-finish-dialog');
             reopenDemand(item.code);
             window.dispatchEvent(new Event('focus'));
@@ -1345,6 +1373,7 @@
             textCell('商品包', show(item.packageName) + '（' + show(item.packageCode) + '）') +
             textCell('结算周期', item.repayCycle) +
             textCell('结算方式', item.repayMethod) +
+            textCell('付款方式', item.paymentMethod) +
             (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length ? '' : textCell(periodLabel(item), periodValue(item))) +
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
@@ -1363,6 +1392,7 @@
             '</div>' +
             '<div class="supplier-detail-section-title">金额信息</div>' +
             amountTable(item, performance, manage) +
+            (manage && !performance ? paymentVoucherSection(item) : '') +
             (performance ? payeeSection(item) : '') +
             '<div class="supplier-detail-section-title">商品明细</div>' +
             skuTable(item.skus) +
@@ -1440,27 +1470,35 @@
         });
         var finish = drawer.querySelector('[data-rbt-ship-finish]');
         if (finish) finish.addEventListener('click', function () { openFinishDialog(item); });
-        var supplement = drawer.querySelector('[data-rbt-supplement]');
-        if (supplement) {
-            supplement.addEventListener('change', function () {
-                var file = supplement.files && supplement.files[0];
+        function bindVoucherUpload(selector, save) {
+            var input = drawer.querySelector(selector);
+            if (!input) return;
+            input.addEventListener('change', function () {
+                var file = input.files && input.files[0];
                 if (!file) return;
                 var reader = new FileReader();
                 reader.onload = function () {
-                    var result = api && api.saveSupplement(item.code, {
+                    var result = save && save(item.code, {
                         name: file.name,
                         type: file.type,
                         data: reader.result
                     }, '王丽');
                     if (!result || !result.ok) {
                         window.alert((result && result.reason) || '上传失败');
+                        input.value = '';
                         return;
                     }
                     reopenDemand(item.code);
                 };
+                reader.onerror = function () {
+                    window.alert('读取凭证失败，请重新上传');
+                    input.value = '';
+                };
                 reader.readAsDataURL(file);
             });
         }
+        bindVoucherUpload('[data-rbt-supplement]', api && api.saveSupplement);
+        bindVoucherUpload('[data-rbt-payment-voucher]', api && api.savePaymentVoucher);
         drawer.querySelectorAll('[data-rbt-trade-open]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var code = btn.getAttribute('data-rbt-trade-open');
