@@ -1135,7 +1135,7 @@
         </div>
     </div>
 
-    <script src="../js/purchase-order-mock-data.js"></script>
+    <script src="../js/purchase-order-mock-data.js?v=20261223-rbt-po"></script>
     <script src="../js/modal-manager.js"></script>
     <script src="../js/common.js"></script>
     <script src="../js/logistics-tracking-no.js"></script>
@@ -3539,6 +3539,14 @@
 
     filteredRows = allRows.slice();
     renderTable();
+    /* 结款台账点采购单号跳过来时，直接打开这张采购单的详情弹框。 */
+    var openPoNo = '';
+    try {
+        openPoNo = String(new URLSearchParams(window.location.search).get('poNo') || '').trim();
+    } catch (e) {
+        openPoNo = '';
+    }
+    if (openPoNo) openPoDetailModal(openPoNo);
 })();
     </script>
     <script src="../js/lf-table-personal-view.js?v=20260905-sync"></script>

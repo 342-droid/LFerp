@@ -53,6 +53,13 @@
             '</div><div class="supplier-detail-cell__body">' + esc(value) + '</div></div>';
     }
 
+    function fieldLink(label, value, attr) {
+        if (blank(value)) return field(label, '—');
+        return '<div class="supplier-detail-cell"><div class="supplier-detail-cell__label">' + esc(label) +
+            '</div><div class="supplier-detail-cell__body"><button type="button" class="rbt-ledger-no-link" ' + attr +
+            '="' + escAttr(value) + '">' + esc(value) + '</button></div></div>';
+    }
+
     function voucherIsImage(voucher) {
         var type = String((voucher && voucher.type) || '');
         var name = String((voucher && voucher.name) || '');
@@ -230,6 +237,12 @@
                 });
             });
         }
+        var poLink = drawer.querySelector('[data-rbt-ledger-po-no]');
+        if (poLink) {
+            poLink.addEventListener('click', function () {
+                openPurchase(poLink.getAttribute('data-rbt-ledger-po-no'));
+            });
+        }
         var link = drawer.querySelector('[data-rbt-ledger-link-demand]');
         if (link) {
             link.addEventListener('change', function () {
@@ -311,6 +324,7 @@
             field('金额', moneyText(item.amount)) +
             field('付款方式', item.payWay) +
             field('采购来源', item.kind === 'purchase' ? item.source : '—') +
+            fieldLink('采购单号', item.kind === 'purchase' ? item.poNo : '', 'data-rbt-ledger-po-no') +
             field('需求单号', demandText) +
             field('付款单号', item.payNo) +
             field('门店', item.storeName ? ((item.storeName || '—') + '（' + (item.storeCode || '—') + '）') : '—') +
@@ -323,6 +337,24 @@
         backdrop.addEventListener('click', closeDetail);
         document.addEventListener('keydown', onDetailKey);
         bindDetail(drawer, item);
+    }
+
+    function purchaseOf(poNo) {
+        if (dataApi && typeof dataApi.onlinePurchaseOf === 'function') return dataApi.onlinePurchaseOf(poNo);
+        var api = window.RbtDemandData;
+        return api && typeof api.getOnlinePurchase === 'function' ? api.getOnlinePurchase(poNo) : null;
+    }
+
+    function openPurchase(poNo) {
+        var no = String(poNo || '').trim();
+        if (!no) return;
+        var po = purchaseOf(no);
+        if (!po) {
+            window.alert('未找到采购单');
+            return;
+        }
+        /* 采购单详情用供应链采购单页的详情弹框。 */
+        window.location.href = '../SCM/purchase_order.html?poNo=' + encodeURIComponent(no);
     }
 
     function openCreate() {
@@ -397,7 +429,7 @@
         setup: function () {
             var table = ref(null);
             tableRef = table;
-            var slots = { code: 'cell-code', demand: 'cell-demandCode', pay: 'cell-payNo', status: 'cell-status' };
+            var slots = { code: 'cell-code', demand: 'cell-demandCode', pay: 'cell-payNo', po: 'cell-poNo', status: 'cell-status' };
             var columns = [
                 { dataIndex: 'code', title: '结款单号', minWidth: 140, slot: 'cell-code', search: { control: 'input' } },
                 { dataIndex: 'time', title: '发生时间', minWidth: 170 },
@@ -448,6 +480,7 @@
                 },
                 { dataIndex: 'demandCode', title: '需求单号', minWidth: 120, slot: 'cell-demandCode', search: { control: 'input' } },
                 { dataIndex: 'payNo', title: '付款单号', minWidth: 120, slot: 'cell-payNo', search: { control: 'input' } },
+                { dataIndex: 'poNo', title: '采购单号', minWidth: 150, slot: 'cell-poNo', search: { control: 'input' } },
                 { dataIndex: 'storeName', title: '门店', minWidth: 150, align: 'left', showOverflowTooltip: true, search: { control: 'input' } }
             ];
 
@@ -464,6 +497,7 @@
                     if (!blank(params.status) && row.status !== params.status) return false;
                     if (!includesText(row.demandCode, params.demandCode)) return false;
                     if (!includesText(row.payNo, params.payNo)) return false;
+                    if (!includesText(row.poNo, params.poNo)) return false;
                     if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
                     return true;
                 });
@@ -490,6 +524,10 @@
                 }
             }
 
+            function openPo(row) {
+                openPurchase(row && row.poNo);
+            }
+
             function canUpload(row) {
                 return !!(row && row.canUpload);
             }
@@ -503,6 +541,7 @@
                 openDetail: openDetail,
                 openDemand: openDemand,
                 openPay: openPay,
+                openPo: openPo,
                 openCreate: openCreate,
                 canUpload: canUpload
             };

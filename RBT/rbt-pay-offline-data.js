@@ -271,6 +271,58 @@
         };
     }
 
+    /* 线上采购演示：采购单已确定供应商和金额，台账按采购单生成，不上传付款凭证。 */
+    var ONLINE_PURCHASE_SEEDS = [
+        {
+            poNo: 'PO202612180027',
+            demandCode: 'XQ00027',
+            supplierName: '上海鲜达供应链',
+            amount: '44800.00',
+            docStatus: '已完成',
+            payStatus: '已结款',
+            createdAt: '2026-11-02 10:18:00',
+            paidAt: '2026-11-03 10:12:00'
+        },
+        {
+            poNo: 'PO202612180026',
+            demandCode: 'XQ00026',
+            supplierName: '浙北农产品合作社',
+            amount: '12000.00',
+            docStatus: '部分收货',
+            payStatus: '待付款',
+            createdAt: '2026-12-18 11:20:00',
+            paidAt: ''
+        }
+    ];
+
+    function cloneOnline(row) {
+        return {
+            poNo: String(row && row.poNo || '').trim(),
+            demandCode: String(row && row.demandCode || '').trim(),
+            supplierName: String(row && row.supplierName || '').trim(),
+            amount: row && row.amount ? String(row.amount) : '',
+            docStatus: String(row && row.docStatus || '').trim(),
+            payStatus: row && row.payStatus === '已结款' ? '已结款' : '待付款',
+            createdAt: String(row && row.createdAt || ''),
+            paidAt: String(row && row.paidAt || '')
+        };
+    }
+
+    function listOnlinePurchases(demandCode) {
+        var code = String(demandCode || '').trim();
+        return ONLINE_PURCHASE_SEEDS.map(cloneOnline).filter(function (row) {
+            if (!row.poNo || !row.supplierName) return false;
+            if (row.docStatus === '待审核' || row.docStatus === '已驳回' || row.docStatus === '已取消') return false;
+            return !code || row.demandCode === code;
+        });
+    }
+
+    function getOnlinePurchase(poNo) {
+        var no = String(poNo || '').trim();
+        if (!no) return null;
+        return listOnlinePurchases().filter(function (row) { return row.poNo === no; })[0] || null;
+    }
+
     function readOfflinePurchases() {
         try {
             var raw = sessionStorage.getItem(OFFLINE_PURCHASE_KEY);
@@ -416,6 +468,8 @@
 
     api.purchasePaysOf = purchasePaysOfDemand;
     api.listOfflinePurchases = readOfflinePurchases;
+    api.listOnlinePurchases = listOnlinePurchases;
+    api.getOnlinePurchase = getOnlinePurchase;
     api.savePurchasePay = savePurchasePay;
     api.saveFeeVoucher = saveFeeVoucher;
     api.createOfflinePurchase = function (demandCode) {

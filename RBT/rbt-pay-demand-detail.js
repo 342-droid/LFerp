@@ -1336,9 +1336,57 @@
             '</div></div>';
     }
 
+    function onlinePurchasesOf(item) {
+        var api = window.RbtDemandData;
+        if (item && item.code && api && typeof api.listOnlinePurchases === 'function') {
+            return api.listOnlinePurchases(item.code) || [];
+        }
+        return [];
+    }
+
+    function onlinePurchaseSection(item) {
+        if (!canShowPayDetailVoucher(item)) return '';
+        var rows = onlinePurchasesOf(item);
+        if (!rows.length) return '';
+        /* 线上采购按采购单入账，付款详情只看采购单，不上传付款凭证。 */
+        return rows.map(function (po) {
+            var settled = po.payStatus === '已结款';
+            var account = payeeAccount(po.supplierName);
+            return '<div class="rbt-supplement">' +
+                '<div class="rbt-supplement__main">' +
+                '<div class="rbt-supplement__head"><span>线上采购单</span>' +
+                '<em class="rbt-supplement__tag' + (settled ? ' is-done' : '') + '">' + esc(po.payStatus || '待付款') + '</em></div>' +
+                '<p class="rbt-supplement__gap">采购单号 ' + esc(po.poNo || '—') +
+                ' · 供应商 ' + esc(po.supplierName || '—') +
+                ' · 收款账户 ' + esc(account.accountNo || '—') +
+                ' · 付款金额 ' + money(po.amount) + '</p>' +
+                '<p class="rbt-supplement__meta">' + esc(po.docStatus || '—') +
+                (po.paidAt ? ' · ' + esc(po.paidAt) : (po.createdAt ? ' · ' + esc(po.createdAt) : '')) + '</p>' +
+                '</div></div>';
+        }).join('');
+    }
+
+    function hasOfflinePurchase(item) {
+        if (namedPurchasePays(item).length) return true;
+        var api = window.RbtDemandData;
+        var list = api && typeof api.listOfflinePurchases === 'function' ? api.listOfflinePurchases() : [];
+        return (list || []).some(function (row) {
+            return row && item && row.demandCode === item.code && (row.pays || []).some(function (pay) {
+                var name = String(pay && pay.supplierName || '').trim();
+                return name && name !== '真实供应商' && pay.voucher && String(pay.voucher.name || '').trim();
+            });
+        });
+    }
+
+    function needsOfflinePurchaseVoucher(item) {
+        if (!onlinePurchasesOf(item).length) return true;
+        return hasOfflinePurchase(item);
+    }
+
     function purchaseVoucherSection(item) {
         if (!canShowPayDetailVoucher(item)) return '';
-        /* 冷丰付给供应商始终是转账。卡片上始终显示供应商名称和付款金额，未填写也可先上传凭证。确定后结款台账按一家供应商记一条。下一张操作卡片要点新增凭证才出现。 */
+        if (!needsOfflinePurchaseVoucher(item)) return '';
+        /* 线下采购才上传冷丰采购付款凭证。卡片上始终显示供应商名称和付款金额，未填写也可先上传凭证。确定后结款台账按一家供应商记一条。下一张操作卡片要点新增凭证才出现。 */
         var pays = namedPurchasePays(item);
         var draft = purchaseDraftOpen(item);
         var pending = !!purchasePendingFile(item);
@@ -1356,13 +1404,16 @@
     function offlineVoucherSection(item, performance) {
         if (!performance || !canShowPayDetailVoucher(item)) return '';
         var offline = payWayText(item) === '线下转账';
+        var onlineHtml = onlinePurchaseSection(item);
         var html = '';
         if (offline) html += payVoucherSection(item);
         html += purchaseVoucherSection(item);
         if (needsProviderVoucher(item)) html += collectVoucherCard(item, 'provider');
-        if (!html) return '';
-        /* 付款详情上传冷丰采购、冷丰付服务商付款凭证。贸易商付款凭证只读。需求单详情仍走原来的付款凭证。 */
-        return '<div class="supplier-detail-section-title">付款凭证</div>' + html;
+        var out = '';
+        if (onlineHtml) out += '<div class="supplier-detail-section-title">线上采购单</div>' + onlineHtml;
+        if (html) out += '<div class="supplier-detail-section-title">付款凭证</div>' + html;
+        /* 付款详情上传线下采购、冷丰付服务商付款凭证。线上采购单只读。贸易商付款凭证只读。需求单详情仍走原来的付款凭证。 */
+        return out;
     }
 
     function bindPayFile(root, selector, save, onSaved) {
