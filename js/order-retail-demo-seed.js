@@ -133,8 +133,8 @@
     var live = spec.scene === '直播' ? '美物甄选-近场' + ((index % 4) + 1) : '';
     var qty = 1 + (index % 3);
     var wechatChannel = spec.pay === 'wechat' && (index + 1) % 4 === 0;
-    var appName = '冷丰特选';
-    var payRoute = wechatChannel ? '微信' : '汇付';
+    var appName = wechatChannel ? '育峻贸易' : ((index % 7 === 0) ? '' : '冷丰特选');
+    var payRoute = appName === '育峻贸易' ? '微信' : (appName === '冷丰特选' ? '汇付' : '');
     var attrs =
       ' data-order-id="' + id + '"' +
       ' data-delivery-mode="' + spec.mode + '"' +
@@ -209,16 +209,16 @@
     'ORD-3212689201599001': 1
   };
 
-  /* 应用名称都是冷丰特选。切到微信直连的订单通道为微信，其余冷丰特选为汇付。 */
+  /* 付款时按应用名称记录通道，历史未归属订单保留空值。 */
   function ensureDirectAppColumn() {
     var bodyRows = document.querySelectorAll('.order-live-table tbody tr[data-order-id]');
     Array.prototype.forEach.call(bodyRows, function (row) {
       var id = row.getAttribute('data-order-id') || '';
       var wechatDirect = !!DIRECT_APP_IDS[id] || row.getAttribute('data-app-name') === '育峻贸易' || row.getAttribute('data-pay-route') === '微信';
-      var name = '冷丰特选';
-      row.setAttribute('data-app-name', name);
-      var route = wechatDirect ? '微信' : '汇付';
-      row.setAttribute('data-pay-route', route);
+      var name = wechatDirect ? '育峻贸易' : (row.getAttribute('data-app-name') || '');
+      var route = name === '育峻贸易' ? '微信' : (name === '冷丰特选' ? '汇付' : '');
+      if (name) row.setAttribute('data-app-name', name);
+      if (route) row.setAttribute('data-pay-route', route);
       var appCell = row.querySelector('.order-app-name');
       if (!appCell) {
         var payNo = row.querySelector('.order-pay-no');
@@ -230,14 +230,14 @@
         appCell.className = 'order-app-name';
         if (payCell) row.insertBefore(appCell, payCell);
       }
-      appCell.textContent = name;
+      appCell.textContent = name || '—';
       var routeCell = row.querySelector('.order-pay-route');
       if (!routeCell) {
         routeCell = document.createElement('td');
         routeCell.className = 'order-pay-route';
         if (appCell) row.insertBefore(routeCell, appCell.nextSibling);
       }
-      routeCell.textContent = route;
+      routeCell.textContent = route || '—';
     });
   }
 })();
