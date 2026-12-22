@@ -1,7 +1,140 @@
 {
-  "latestSha": "55ebd17cdcd7302dfc740afc792aa18cf0164850",
-  "total": 878,
+  "latestSha": "333bc922e721cf11b1026abcc9925a4dcd522661",
+  "total": 879,
   "days": [
+    {
+      "date": "2026-12-23",
+      "items": [
+        {
+          "sha": "333bc92",
+          "type": "feat",
+          "text": "付款支持线下转账凭证并新增结款台账",
+          "author": "sisi",
+          "time": "01:34",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表和查询增加付款方式；付款详情展示付款方式，线下转账可查看贸易商付款凭证，并可上传冷丰采购付款凭证和冷丰付服务商付款凭证"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "只保留门店还给贸易商的记录；付款明细展示收款账户和贸易商付款凭证"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "新增结款台账，按付款方和收款方记录货款与服务费，线下转账可查看付款凭证"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "当天付款增加收款账户"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开付款详情时同步付款凭证和汇付账户"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "收款资金明细在应收下展示支付方式，线下转账可查看支付凭证；充值同时列出汇付商户号和结算账户"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "收款资金明细展示结款方式，线下转账可查看冷丰付款凭证"
+            },
+            {
+              "file": null,
+              "text": "侧栏在付款上方增加结款台账"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-22",
       "items": [
@@ -241,29 +374,14 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -834,6 +952,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -1164,6 +1287,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -2042,29 +2170,14 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -2079,20 +2192,20 @@
               "text": "新建和详情的商品明细增加「尾差调整」，有正负差额时标出调整金额；XQ00016 为负尾差、XQ00017 为正尾差；新发布需求按商品包金额占用额度"
             },
             {
-              "file": "RBT/rbt_index.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "首页: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_performance.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "付款: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "每日付款: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "异常付款数据: 需求详情的商品明细增加「尾差调整」"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -2262,6 +2375,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -2365,6 +2483,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -2843,9 +2966,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -2856,6 +2989,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -3760,6 +3898,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -4135,11 +4278,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
@@ -4150,19 +4288,9 @@
               "title": "门店端"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -6228,9 +6356,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -6241,6 +6379,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -6944,6 +7087,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -7016,6 +7164,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7111,6 +7264,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7532,6 +7690,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -7644,6 +7807,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7800,6 +7968,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -8068,6 +8241,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -8849,6 +9027,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -10132,6 +10315,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -10908,6 +11096,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -10989,6 +11182,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -11118,6 +11316,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -14038,6 +14241,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -14370,9 +14578,9 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -14486,6 +14694,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -15515,6 +15728,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -16708,6 +16926,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -16946,6 +17169,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -17222,6 +17450,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -19227,6 +19460,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -19790,6 +20028,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -20085,6 +20328,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -20790,6 +21038,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -20808,6 +21061,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -21156,6 +21414,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -21307,6 +21570,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -21830,6 +22098,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -22584,6 +22857,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -22955,6 +23233,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -23029,6 +23312,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -23135,6 +23423,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -23559,6 +23852,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -23664,6 +23962,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -24100,9 +24403,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -24113,6 +24426,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -25428,6 +25746,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25541,6 +25864,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25623,6 +25951,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -25767,6 +26100,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -25924,6 +26262,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25999,6 +26342,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -26321,6 +26669,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -27053,6 +27406,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -27853,29 +28211,14 @@
               "title": "结算中心"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -28330,6 +28673,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -28448,6 +28796,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -29105,6 +29458,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -29508,6 +29866,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -30639,6 +31002,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -30878,6 +31246,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -31380,6 +31753,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -31512,6 +31890,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
@@ -31558,11 +31941,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
@@ -31573,19 +31951,9 @@
               "title": "贸易商端"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -31739,6 +32107,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -31984,6 +32357,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -32130,6 +32508,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -32267,6 +32650,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -32961,6 +33349,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -34599,6 +34992,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -35425,6 +35823,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -35552,6 +35955,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -38768,6 +39176,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -41312,6 +41725,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -42776,6 +43194,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -43196,6 +43619,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -55883,6 +56311,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
