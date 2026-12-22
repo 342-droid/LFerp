@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰RBT - 结款台账</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <link rel="stylesheet" href="../css/lf-contract.css?v=20261210-contract-no">
+    <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
+    <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
+    <style>
+        [v-cloak] { display: none; }
+        .rbt-ledger-host { min-height: 480px; margin-top: 16px; }
+        .rbt-demand-table-wrap { width: 100%; overflow-x: auto; }
+        .rbt-demand-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .rbt-demand-table th,
+        .rbt-demand-table td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; white-space: nowrap; }
+        .rbt-demand-table th { background: #f7f8fa; font-weight: 600; color: #303133; }
+        .rbt-demand-table td.is-money,
+        .rbt-demand-table th.is-money { text-align: right; }
+        .rbt-ledger-sheet { padding: 16px 20px 24px; }
+        .rbt-ledger-note { margin: 10px 0 0; color: #606266; font-size: 13px; line-height: 1.7; }
+        .rbt-ledger-ops { display: flex; align-items: center; gap: 4px; }
+        .rbt-supplement {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border: 1px solid #f3e2c8;
+            border-radius: 8px;
+            background: #fffaf3;
+        }
+        .rbt-supplement__preview-btn { padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+        .rbt-supplement__preview {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #f0e0cc;
+            background: #fff;
+            flex: 0 0 auto;
+        }
+        .rbt-supplement__main { min-width: 0; flex: 1; }
+        .rbt-supplement__head { display: flex; align-items: center; gap: 8px; color: #303133; font-size: 14px; font-weight: 600; }
+        .rbt-supplement__tag {
+            padding: 0 8px;
+            height: 22px;
+            border-radius: 11px;
+            background: #fdf6ec;
+            color: #e6a23c;
+            font-style: normal;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 22px;
+        }
+        .rbt-supplement__tag.is-done { background: #f0f9eb; color: #67c23a; }
+        .rbt-supplement__gap,
+        .rbt-supplement__file,
+        .rbt-supplement__meta { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+        .rbt-supplement__gap { color: #606266; }
+        .rbt-supplement__file { color: #303133; word-break: break-all; }
+        .rbt-supplement__meta { color: #909399; }
+        .rbt-supplement__file-link { padding: 0; border: 0; background: transparent; color: #155bd4; cursor: pointer; font: inherit; }
+        .rbt-supplement__upload {
+            flex: 0 0 auto;
+            height: 32px;
+            padding: 0 14px;
+            border: 1px solid #e6a23c;
+            border-radius: 4px;
+            background: #fff;
+            color: #e6a23c;
+            font-size: 13px;
+            line-height: 30px;
+            cursor: pointer;
+        }
+        .rbt-supplement__upload:hover { background: #fdf6ec; }
+        .rbt-supplement__actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: 0 0 auto; }
+        .rbt-supplement__add,
+        .rbt-supplement__del,
+        .rbt-supplement__save { height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; font-size: 13px; line-height: 30px; cursor: pointer; }
+        .rbt-supplement__add,
+        .rbt-supplement__save { border: 1px solid #e6a23c; color: #e6a23c; }
+        .rbt-supplement__add:hover,
+        .rbt-supplement__save:hover { background: #fdf6ec; }
+        .rbt-supplement__del { border: 1px solid #dcdfe6; color: #606266; }
+        .rbt-supplement__del:hover { background: #f5f7fa; }
+        .rbt-pay-payform,
+        .rbt-ledger-payform,
+        .rbt-ledger-link {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .rbt-ledger-payform,
+        .rbt-ledger-link {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border: 1px dashed #f3e2c8;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .rbt-pay-payform label,
+        .rbt-ledger-payform label,
+        .rbt-ledger-link label,
+        .rbt-ledger-create label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #303133;
+            font-size: 13px;
+        }
+        .rbt-pay-payform input[type="text"],
+        .rbt-ledger-payform input[type="text"],
+        .rbt-ledger-link select,
+        .rbt-ledger-create select {
+            height: 32px;
+            min-width: 180px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+        }
+        .rbt-ledger-create input[type="text"] {
+            height: 32px;
+            min-width: 180px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+        }
+        .rbt-ledger-create label {
+            margin-top: 10px;
+        }
+        .rbt-ledger-create {
+            position: fixed;
+            inset: 0;
+            z-index: 3600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.45);
+        }
+        .rbt-ledger-create__box {
+            width: 480px;
+            padding: 20px 24px;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .rbt-ledger-create__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .rbt-ledger-create__head button {
+            border: 0;
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .rbt-ledger-create__foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .rbt-ledger-create__foot button {
+            height: 32px;
+            padding: 0 14px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+        }
+        .rbt-ledger-create__foot .is-primary {
+            border-color: #155bd4;
+            background: #155bd4;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js"></script>
+    <script src="rbt-sidebar.js"></script>
+
+    <div id="header-container"></div>
+
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button type="button" class="active">结款台账</button></div>
+            <hr class="content-divider">
+            <div class="mdm-biz-tip" role="note">一笔结款记一条，同时有<strong>付款方</strong>和<strong>收款方</strong>。付款账户、收款账户是汇付商户号，提现才到银行卡。<strong>线上支付</strong>不用付款凭证，<strong>线下转账</strong>才上传。冷丰采购付款凭证、冷丰付服务商付款凭证在<strong>付款详情</strong>上传，上传后记入本台账。冷丰付给供应商时，一家供应商一条。贸易商付给冷丰的货款金额按付款详情的<strong>贸易商实付</strong>。</div>
+            <div id="rbtLedgerApp" class="rbt-ledger-host" v-cloak>
+                <vab-schema-table
+                    ref="table"
+                    :columns="columns"
+                    :request="requestRows"
+                    row-key="id"
+                    search-label-width="112px"
+                    action-column-width="88"
+                    :default-page-size="20"
+                    :auto-format-time="false">
+                    <template v-slot:[slots.code]="{row}">
+                        <doc-no-link :value="row.code" @open="openDetail(row)"></doc-no-link>
+                    </template>
+                    <template v-slot:[slots.demand]="{row}">
+                        <doc-no-link v-if="row.demandCode" :value="row.demandCode" @open="openDemand(row)"></doc-no-link>
+                        <span v-else>—</span>
+                    </template>
+                    <template v-slot:[slots.pay]="{row}">
+                        <doc-no-link v-if="row.payNo" :value="row.payNo" @open="openPay(row)"></doc-no-link>
+                        <span v-else>—</span>
+                    </template>
+                    <template v-slot:[slots.status]="{row,elSize}">
+                        <el-tag :size="elSize" effect="light" :type="statusType(row.status)">{{ row.status || '—' }}</el-tag>
+                    </template>
+                    <template #actions="{row,elSize}">
+                        <div class="rbt-ledger-ops">
+                            <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                        </div>
+                    </template>
+                </vab-schema-table>
+            </div>
+        </main>
+    </div>
+
+    <script src="rbt-fresh.js"></script>
+    <script src="../js/common.js"></script>
+    <script src="../js/contract-bodies.js?v=20261120-rbt-read"></script>
+    <script src="../js/basic-settings-contract.js?v=20261215-choose-plain"></script>
+    <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
+    <script src="rbt-store-data.js"></script>
+    <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
+    <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
+    <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
+    <script src="rbt-pay-offline-data.js?v=20261223-offline-fee-demo"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261223-voucher-save"></script>
+    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
+    <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
+    <script src="rbt-trade-docs.js"></script>
+    <script src="rbt-demand-detail.js?v=20261221-payment-voucher-check"></script>
+    <script src="rbt-trade-detail.js"></script>
+    <script src="rbt-ledger.js?v=20261223-provider-fee"></script>
+    <script src="rbt-ledger-page.js?v=20261223-pay-jump"></script>
+</body>
+</html>

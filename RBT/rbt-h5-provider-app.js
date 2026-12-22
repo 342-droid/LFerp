@@ -6,10 +6,18 @@
         { phone: '13800001003', name: '宁波海丰商业保理有限公司' },
         { phone: '13800001000', name: '冷丰' }
     ];
-    var PROVIDER_ACCOUNTS = {
-        '宁波海丰商业保理有限公司': { accountName: '宁波海丰商业保理有限公司', accountNo: '6222080210001003009' },
-        '冷丰': { accountName: '冷丰', accountNo: '6217000210001000001' }
-    };
+    function providerHuifu(name) {
+        var api = window.RbtHuifuAccount;
+        return api && typeof api.ofParty === 'function' ? api.ofParty(name) : null;
+    }
+
+    function providerBankAccount(name) {
+        var wallet = window.RbtPartyWallet;
+        var cards = wallet && typeof wallet.cardsOf === 'function' ? wallet.cardsOf(name) : [];
+        var card = cards && cards[0];
+        if (!card) return null;
+        return { accountName: name, bankName: card.bankName || '', accountNo: card.cardNo || '' };
+    }
 
     var account = null;
     var screen = 'home';
@@ -162,21 +170,41 @@
         return mineDemands().filter(collectedBid);
     }
 
-    /* 服务商服务费在贸易商划转时一次结清。结款明细只有这一条，不再按日拆。 */
+    function isOfflinePay(item) {
+        var api = window.RbtDemandData;
+        if (api && typeof api.isOfflinePay === 'function') return api.isOfflinePay(item);
+        return !!(item && item.paymentMethod === '线下转账');
+    }
+
+    function providerVoucherOf(item) {
+        var voucher = item && item.providerCollectVoucher;
+        return voucher && String(voucher.name || '').trim() ? voucher : null;
+    }
+
+    function voucherIsImage(voucher) {
+        return !!(voucher && (String(voucher.type || '').indexOf('image/') === 0 || /^data:image\//.test(String(voucher.data || ''))));
+    }
+
+    /* 线上支付时服务商服务费在贸易商划转时一次结清。线下转账要等冷丰付服务商付款凭证上传。结款明细只有这一条，不再按日拆。 */
     function providerSettled(item) {
         var api = window.RbtDemandData;
         var pack = api && typeof api.deductSettlement === 'function' ? api.deductSettlement(item) : null;
         var amount = pack && pack.provider ? String(pack.provider) : '';
         var cents = Math.round(Number(amount) * 100);
         if (!(cents > 0)) return { total: '', shares: [] };
-        var when = (item && item.paidAt) || '';
+        var offline = isOfflinePay(item);
+        var voucher = providerVoucherOf(item);
+        var arrived = offline ? !!voucher : true;
+        if (!arrived) return { total: '', shares: [] };
+        var when = (offline && voucher && voucher.uploadedAt) || (item && item.paidAt) || '';
+        var channel = offline ? '线下转账' : '放款划拨';
         return {
             total: (cents / 100).toFixed(2),
             shares: [{
                 date: String(when).slice(0, 10),
                 time: when,
                 kind: 'fee',
-                channel: '放款划拨',
+                channel: channel,
                 amount: (cents / 100).toFixed(2),
                 fundStatus: 'arrived',
                 stage: 'due'
@@ -206,7 +234,7 @@
             settled: settledText,
             pending: pending,
             shares: settled.shares,
-            account: PROVIDER_ACCOUNTS[account && account.name] || null
+            account: providerHuifu(account && account.name) || null
         };
     }
 
@@ -261,7 +289,7 @@
                 var fund = fundOf(item);
                 return '<button type="button" class="rbt-fund-card" data-collect="' + esc(item.code) + '">' +
                     '<div class="rbt-fund-card__top"><strong>' + esc(item.code) + '</strong>' +
-                    '<span class="rbt-fund-card__tag is-done">' + esc(phaseLabel(item.status)) + '</span></div>' +
+                    '<span class="rbt-fund-card__tag' + (fund.settled ? ' is-done' : '') + '">' + esc(fund.settled ? phaseLabel(item.status) : '待结款') + '</span></div>' +
                     '<p class="rbt-fund-card__store">' + esc(item.storeName || '—') + ' · ' + esc(item.traderName || '—') + '</p>' +
                     '<div class="rbt-fund-card__metrics">' +
                     '<div><span>应收</span><b>' + esc(yuan(fund.receivable)) + '</b></div>' +
@@ -286,22 +314,72 @@
             ['创建时间', item.createdAt || '—'],
             ['已结款', settled ? yuan(fund.settled) : '未产生'],
             ['结款时间', settled ? (share.time || share.date || '—') : '—'],
+            ['结款方式', item.paymentMethod || '线上支付'],
             ['结款状态', settled ? '已结款' : '未产生'],
             ['收款账户名称', payee.accountName || '—'],
             ['收款账户', payee.accountNo || '—']
         ];
         return '<section class="rbt-bill__head">' +
             '<div class="rbt-bill__top"><span class="rbt-bill__code">' + esc(item.code) + '</span><span class="rbt-bill__tag">' +
-            esc(phaseLabel(item.status)) + '</span></div>' +
+            esc(fund.settled ? phaseLabel(item.status) : '待结款') + '</span></div>' +
             '<p class="rbt-bill__label">应收</p>' +
             '<p class="rbt-bill__amt">' + esc(fund.receivable && fund.receivable !== '—' ? fund.receivable : '—') + '</p>' +
             '<div class="rbt-bill__stats">' +
             '<div><span>结算周期</span><b>一次结清</b></div>' +
             '<div><span>结算方式</span><b>' + esc(item.repayMethod || '—') + '</b></div>' +
+            '<div><span>结款方式</span><b>' + esc(item.paymentMethod || '线上支付') + '</b></div>' +
             '</div></section>' +
             '<section class="rbt-bill__sheet">' + lines.map(function (line) {
                 return '<div class="rbt-bill__line"><span>' + esc(line[0]) + '</span><b>' + esc(line[1]) + '</b></div>';
-            }).join('') + '</section>';
+            }).join('') + '</section>' +
+            providerVoucherHtml(item);
+    }
+
+    function providerVoucherHtml(item) {
+        /* 线下转账才展示冷丰付款凭证。左边标题，右边查看。服务商只看，不上传。线上支付不展示。 */
+        if (!isOfflinePay(item)) return '';
+        var voucher = providerVoucherOf(item);
+        var action = voucher
+            ? '<button type="button" class="rbt-bill__contract" data-provider-voucher-view>查看</button>'
+            : '待上传';
+        return '<section class="rbt-bill__sheet"><div class="rbt-bill__line"><span>冷丰付款凭证</span><b>' + action + '</b></div></section>';
+    }
+
+    function closeProviderVoucherPreview() {
+        document.querySelectorAll('[data-provider-voucher-lightbox]').forEach(function (node) {
+            node.remove();
+        });
+    }
+
+    function openProviderVoucherPreview(item) {
+        var voucher = providerVoucherOf(item);
+        if (!voucher) {
+            toast('还没有凭证');
+            return;
+        }
+        closeProviderVoucherPreview();
+        var phone = document.getElementById('rbtH5Phone');
+        if (!phone) return;
+        var isImage = voucherIsImage(voucher) && voucher.data;
+        var media = isImage
+            ? '<img src="' + esc(voucher.data) + '" alt="冷丰付款凭证">'
+            : (voucher.data
+                ? '<a class="rbt-provider-dialog__file" href="' + esc(voucher.data) + '" target="_blank" rel="noopener">' + esc(voucher.name) + '</a>'
+                : '<p class="rbt-provider-dialog__file">' + esc(voucher.name || '付款凭证') + '</p>');
+        var mask = document.createElement('div');
+        mask.className = 'rbt-provider-lightbox';
+        mask.setAttribute('data-provider-voucher-lightbox', '1');
+        mask.innerHTML = '<div class="rbt-provider-dialog" role="dialog" aria-modal="true" aria-label="冷丰付款凭证">' +
+            '<div class="rbt-provider-dialog__head"><strong>冷丰付款凭证</strong>' +
+            '<button type="button" data-provider-voucher-close aria-label="关闭">×</button></div>' +
+            '<div class="rbt-provider-dialog__body">' + media +
+            '<p><span>上传时间</span><b>' + esc(voucher.uploadedAt || '—') + '</b></p>' +
+            '<p><span>操作人</span><b>' + esc(voucher.uploadedBy || '—') + '</b></p>' +
+            '</div></div>';
+        phone.appendChild(mask);
+        mask.addEventListener('click', function (event) {
+            if (event.target === mask || event.target.closest('[data-provider-voucher-close]')) closeProviderVoucherPreview();
+        });
     }
 
     function signedContracts(item) {
@@ -420,7 +498,7 @@
             to: walletTo,
             timeOpen: walletTimeOpen,
             draft: walletDraft,
-            account: PROVIDER_ACCOUNTS[account && account.name] || null
+            account: providerBankAccount(account && account.name) || null
         });
     }
 
@@ -790,6 +868,12 @@
                 });
                 return;
             }
+        }
+        var voucherView = event.target.closest('[data-provider-voucher-view]');
+        if (voucherView && screen === 'bill') {
+            var voucherItem = mineDemands().filter(function (row) { return row.code === collectCode; })[0];
+            openProviderVoucherPreview(voucherItem);
+            return;
         }
         var card = event.target.closest('[data-collect]');
         if (card) {

@@ -70,7 +70,6 @@
                 if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
                 if (!includesText(row.demandCode, params.demandCode)) return false;
                 if (!blank(params.installmentName) && row.installmentName !== params.installmentName) return false;
-                if (!blank(params.payeeRole) && row.payeeRole !== params.payeeRole) return false;
                 if (!blank(params.channel) && row.channel !== params.channel) return false;
                 if (!blank(params.settleStatus) && row.settleStatus !== params.settleStatus) return false;
                 if (!includesText(row.payNo, params.payNo)) return false;
@@ -104,6 +103,7 @@
                         channel: row.channel,
                         payWay: row.payWay || row.channel,
                         payAccount: row.payAccount || '',
+                        payeeAccount: row.payeeAccount || '',
                         payNo: row.payNo || '',
                         settleStatus: row.settleStatus || '',
                         channelFlow: row.channelFlow || '',
@@ -120,7 +120,7 @@
                         dueLive: row.dueLive,
                         dueMall: row.dueMall,
                         actual: row.actual,
-                        payMethod: row.payMethod || (row.kind === 'fee' ? '放款划拨' : ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款')),
+                        payMethod: row.payMethod || ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款'),
                         settleAmount: row.settleAmount,
                         goodsPay: row.goodsPay,
                         feePay: row.feePay,
@@ -147,7 +147,6 @@
                 storeName: '',
                 demandCode: '',
                 installmentName: '',
-                payeeRole: '',
                 payeeName: '',
                 channel: '',
                 settleStatus: '',
@@ -174,7 +173,6 @@
                 query.storeName = '';
                 query.demandCode = '';
                 query.installmentName = '';
-                query.payeeRole = '';
                 query.payeeName = '';
                 query.channel = '';
                 query.settleStatus = '';
@@ -251,6 +249,7 @@
                 var detail = (source.filter(function (item) { return item.id === id; })[0]) || row || {};
                 var product = productOf(detail.demandCode);
                 return {
+                    id: detail.id || (row && row.id) || '',
                     date: detail.date || '',
                     payNo: detail.payNo || '',
                     settleStatus: detail.settleStatus || '',
@@ -258,6 +257,7 @@
                     channel: detail.channel || '',
                     payWay: detail.payWay || detail.channel || '',
                     payAccount: detail.payAccount || '',
+                    payeeAccount: detail.payeeAccount || '',
                     kind: detail.kind || '',
                     failReason: detail.failReason || '',
                     storeName: detail.storeName || '',
@@ -279,7 +279,7 @@
                     dueLive: detail.dueLive,
                     dueMall: detail.dueMall,
                     actual: detail.actual,
-                    payMethod: detail.payMethod || (detail.kind === 'fee' ? '放款划拨' : ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款')),
+                    payMethod: detail.payMethod || ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款'),
                     settleAmount: detail.settleAmount,
                     goodsPay: detail.goodsPay,
                     feePay: detail.feePay
@@ -322,12 +322,6 @@
             }
 
             function dayNote(day) {
-                if (day.payeeRole === '冷丰') {
-                    return '贸易商把货款打给冷丰供应链。采购、转给服务商之后，剩下的货款差额记在这笔货款上。不进门店每日还款。';
-                }
-                if (day.payeeRole === '服务商' || day.channel === '放款划拨') {
-                    return '冷丰供应链收到贸易商货款后，把服务商这笔转出去，记在服务费。不进门店每日还款。';
-                }
                 if (day.failReason === 'freeze-withdraw') {
                     return '当天 11:55 日切后的冻结款被门店提走：汇付商户被改成自动提现，余额转到了门店银行卡，冻结金额归零。这笔每日付款没有还款金额，记结款失败。系统已按原付款子单号末位加一另开一张子单，重新冻结可用余额，并于次日连同当日新的付款子单一起结款。';
                 }
@@ -363,11 +357,13 @@
                     field('通道流水', day.channelFlow) +
                     field('角色', day.payeeRole) +
                     field('收款方名称', day.payeeName) +
+                    field('收款账户', day.payeeAccount) +
                     field('支付方式', day.payWay || day.channel) +
                     field('付款账户', day.payAccount) +
                     field('门店', (day.storeName || '—') + '（' + (day.storeCode || '—') + '）') +
                     field('需求单号', day.demandCode) +
                     field('产品', day.installmentName) +
+                    field('贸易商付款凭证', voucherText(day)) +
                     field('营业流水', moneyText(day.turnover)) +
                     field('所得收入', moneyText(day.commission)) +
                     field('应付', moneyText(day.due)) +
@@ -376,6 +372,7 @@
                     field('货款', moneyText(day.goodsPay)) +
                     field('服务费', moneyText(day.feePay)) +
                     '</div>' +
+                    voucherBlock(day) +
                     channelBody(day) +
                     '<p class="rbt-day-note">' + esc(dayNote(day)) + '</p>' +
                     '</div></div>';
@@ -384,6 +381,37 @@
                 backdrop.addEventListener('click', closeDay);
                 drawer.querySelector('[data-rbt-day-close]').addEventListener('click', closeDay);
                 document.addEventListener('keydown', onDayKey);
+                bindDayVoucher(drawer, day);
+            }
+
+            function voucherText(day) {
+                var item = demandOf(day);
+                var api = window.RbtDemandData;
+                if (!item || !(api && typeof api.isOfflinePay === 'function' ? api.isOfflinePay(item) : item.paymentMethod === '线下转账')) return '—';
+                var voucher = item.paymentVoucher || item.payVoucher;
+                if (voucher && voucher.name) return voucher.name;
+                return '待上传';
+            }
+
+            function voucherBlock(day) {
+                var item = demandOf(day);
+                if (!item) return '';
+                if (window.RbtDemandDetail && typeof window.RbtDemandDetail.payVoucherHtml === 'function') {
+                    return window.RbtDemandDetail.payVoucherHtml(item);
+                }
+                return '';
+            }
+
+            function bindDayVoucher(drawer, day) {
+                var item = demandOf(day);
+                if (!item || !window.RbtDemandDetail || typeof window.RbtDemandDetail.bindPayVoucher !== 'function') return;
+                window.RbtDemandDetail.bindPayVoucher(drawer, item, function () {
+                    matched.value = collectRows(query);
+                    var source = dailyApi && dailyApi.partyRows ? dailyApi.partyRows() : [];
+                    var next = source.filter(function (row) { return row && row.id === day.id; })[0];
+                    if (next) openDay(next);
+                    else closeDay();
+                });
             }
 
             return {

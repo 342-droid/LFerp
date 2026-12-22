@@ -13,6 +13,7 @@
     const isTrade = currentPage === 'rbt_trade';
     const isPerformance = currentPage === 'rbt_performance';
     const isDailyFulfill = currentPage === 'rbt_daily_fulfill';
+    const isLedger = currentPage === 'rbt_ledger';
     const isRiskConfig = currentPage === 'rbt_risk_config';
     const isRiskAbnormal = currentPage === 'rbt_risk_abnormal';
 
@@ -62,6 +63,12 @@
         '<a href="' + pageHref('rbt_trade.html') + '" class="menu-link' + (isTrade ? ' active' : '') + '">' +
         '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
         '<span>交易单</span>' +
+        '</a>' +
+        '</li>' +
+        '<li class="menu-item">' +
+        '<a href="' + pageHref('rbt_ledger.html') + '" class="menu-link' + (isLedger ? ' active' : '') + '">' +
+        '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
+        '<span>结款台账</span>' +
         '</a>' +
         '</li>' +
         '<li class="menu-item">' +
