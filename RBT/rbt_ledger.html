@@ -24,6 +24,14 @@
         .rbt-ledger-sheet { padding: 16px 20px 24px; }
         .rbt-ledger-note { margin: 10px 0 0; color: #606266; font-size: 13px; line-height: 1.7; }
         .rbt-ledger-ops { display: flex; align-items: center; gap: 4px; }
+        .rbt-ledger-no-link {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #155bd4;
+            cursor: pointer;
+            font: inherit;
+        }
         .rbt-supplement {
             display: flex;
             align-items: center;
@@ -195,7 +203,7 @@
         <main class="main-content">
             <div class="content-tabs"><button type="button" class="active">结款台账</button></div>
             <hr class="content-divider">
-            <div class="mdm-biz-tip" role="note">一笔结款记一条，同时有<strong>付款方</strong>和<strong>收款方</strong>。付款账户、收款账户是汇付商户号，提现才到银行卡。<strong>线上支付</strong>不用付款凭证，<strong>线下转账</strong>才上传。冷丰采购付款凭证、冷丰付服务商付款凭证在<strong>付款详情</strong>上传，上传后记入本台账。冷丰付给供应商时，一家供应商一条。贸易商付给冷丰的货款金额按付款详情的<strong>贸易商实付</strong>。</div>
+            <div class="mdm-biz-tip" role="note">一笔结款记一条，同时有<strong>付款方</strong>和<strong>收款方</strong>。付款账户、收款账户是汇付商户号，提现才到银行卡。<strong>线上支付</strong>不用付款凭证，<strong>线下转账</strong>才上传。冷丰付给供应商可走<strong>线上采购单</strong>或<strong>线下转账</strong>：线上按采购单入账，线下在<strong>付款详情</strong>上传凭证，一家供应商一条。冷丰付服务商付款凭证也在付款详情上传。贸易商付给冷丰的货款金额按付款详情的<strong>贸易商实付</strong>。</div>
             <div id="rbtLedgerApp" class="rbt-ledger-host" v-cloak>
                 <vab-schema-table
                     ref="table"
@@ -217,6 +225,10 @@
                         <doc-no-link v-if="row.payNo" :value="row.payNo" @open="openPay(row)"></doc-no-link>
                         <span v-else>—</span>
                     </template>
+                    <template v-slot:[slots.po]="{row}">
+                        <doc-no-link v-if="row.poNo" :value="row.poNo" @open="openPo(row)"></doc-no-link>
+                        <span v-else>—</span>
+                    </template>
                     <template v-slot:[slots.status]="{row,elSize}">
                         <el-tag :size="elSize" effect="light" :type="statusType(row.status)">{{ row.status || '—' }}</el-tag>
                     </template>
@@ -236,17 +248,17 @@
     <script src="../js/basic-settings-contract.js?v=20261215-choose-plain"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="rbt-store-data.js"></script>
-    <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
+    <script src="rbt-huifu-account.js?v=20261223-supplier-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
     <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
-    <script src="rbt-pay-offline-data.js?v=20261223-offline-fee-demo"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261223-voucher-save"></script>
+    <script src="rbt-pay-offline-data.js?v=20261223-po-detail"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261223-supplier-huifu"></script>
     <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
     <script src="rbt-trade-docs.js"></script>
     <script src="rbt-demand-detail.js?v=20261221-payment-voucher-check"></script>
     <script src="rbt-trade-detail.js"></script>
-    <script src="rbt-ledger.js?v=20261223-provider-fee"></script>
-    <script src="rbt-ledger-page.js?v=20261223-pay-jump"></script>
+    <script src="rbt-ledger.js?v=20261223-po-detail"></script>
+    <script src="rbt-ledger-page.js?v=20261223-scm-po-detail"></script>
 </body>
 </html>

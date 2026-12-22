@@ -3,7 +3,8 @@
    两笔货款靠付款方、收款方区分。门店还给贸易商的付款记在付款单、每日付款，不进本台账。
    贸易商付给冷丰的货款金额按付款详情的贸易商实付。
    线上支付不用付款凭证。线下转账的货款、服务费要等对应付款凭证。
-   冷丰付给供应商时，收款方和供应商数量事先未定。确定一家供应商并上传付款凭证后，按唯一付款方、收款方记一条。 */
+   冷丰付给供应商可能走线下转账，也可能走线上采购单。
+   线下采购要上传凭证，确定供应商并保存后一家一条。线上采购按采购单生成台账，不用付款凭证。 */
 (function (global) {
     var LENGFENG = '冷丰供应链';
     var REAL_SUPPLIER = '真实供应商';
@@ -158,7 +159,8 @@
             date: time ? time.slice(0, 10) : '',
             demandCode: demandCode,
             payNo: payNoOf(demandCode),
-            source: spec.source || (demandCode ? '需求单' : '线下采购'),
+            poNo: spec.poNo || '',
+            source: spec.source || '线下采购',
             storeName: (item && item.storeName) || spec.storeName || '',
             storeCode: (item && item.storeCode) || spec.storeCode || '',
             installmentName: (item && item.installmentName) || spec.installmentName || '',
@@ -190,13 +192,14 @@
             status: '已结款',
             time: lastPayTime(pays, spec.time),
             demandCode: spec.demandCode || (item && item.code) || '',
-            source: spec.source,
+            source: spec.source || '线下采购',
             voucherTitle: '冷丰采购付款凭证',
             voucher: lastVoucher,
             vouchers: pays,
             needVoucher: true,
             canUpload: false,
             purchaseId: spec.purchaseId || '',
+            poNo: '',
             storeName: spec.storeName,
             storeCode: spec.storeCode,
             installmentName: spec.installmentName
@@ -222,7 +225,57 @@
         });
     }
 
-    /* 进入平台履约中后生成贸易商付给冷丰、冷丰付给服务商的结款。线上支付不用凭证。线下货款等贸易商付款凭证；线下服务费等冷丰付服务商付款凭证。冷丰付给供应商要等确定收款方并上传凭证后才入账。 */
+    function onlinePurchasesOf(demandCode) {
+        var api = global.RbtDemandData;
+        if (api && typeof api.listOnlinePurchases === 'function') return api.listOnlinePurchases(demandCode) || [];
+        return [];
+    }
+
+    function onlinePurchaseOf(poNo) {
+        var api = global.RbtDemandData;
+        if (api && typeof api.getOnlinePurchase === 'function') return api.getOnlinePurchase(poNo);
+        var no = String(poNo || '').trim();
+        if (!no) return null;
+        return onlinePurchasesOf().filter(function (row) { return row && row.poNo === no; })[0] || null;
+    }
+
+    function onlinePurchaseHop(item, po, index, total) {
+        var settled = po && po.payStatus === '已结款';
+        var time = settled ? (po.paidAt || po.createdAt || '') : (po.createdAt || '');
+        return hop(item, {
+            id: (item && item.code ? item.code : '') + ':online:' + (po.poNo || index),
+            code: total > 1 ? ('JK' + serialOf(item && item.code) + 'XS-' + (index + 1)) : ('JK' + serialOf(item && item.code) + 'XS'),
+            kind: 'purchase',
+            suffix: 'XS',
+            bizType: '货款',
+            payerName: LENGFENG,
+            payeeName: po.supplierName || '',
+            amount: moneyText(po.amount),
+            payWay: '线上支付',
+            status: settled ? '已结款' : '待付款',
+            time: time,
+            demandCode: (item && item.code) || po.demandCode || '',
+            source: '线上采购',
+            voucherTitle: '',
+            voucher: null,
+            vouchers: [],
+            needVoucher: false,
+            canUpload: false,
+            poNo: po.poNo || '',
+            storeName: item && item.storeName,
+            storeCode: item && item.storeCode,
+            installmentName: item && item.installmentName
+        });
+    }
+
+    function onlinePurchaseRows(item) {
+        var list = onlinePurchasesOf(item && item.code);
+        return list.map(function (po, index) {
+            return onlinePurchaseHop(item, po, index, list.length);
+        });
+    }
+
+    /* 进入平台履约中后生成贸易商付给冷丰、冷丰付给服务商的结款。线上支付不用凭证。线下货款等贸易商付款凭证；线下服务费等冷丰付服务商付款凭证。冷丰付给供应商：线上按采购单入账，线下等确定供应商并保存凭证。 */
     function hopsOf(item) {
         if (!item || !hasPayOrder(item.status)) return [];
         var pack = packOf(item) || {};
@@ -247,12 +300,12 @@
                 needVoucher: offline,
                 canUpload: false
             })
-        ].concat(purchaseRows(item, {
+        ].concat(onlinePurchaseRows(item)).concat(purchaseRows(item, {
             id: item.code + ':purchase',
             code: 'JK' + serialOf(item.code) + 'CG',
             pays: purchasePaysOf(item),
             demandCode: item.code,
-            source: '需求单',
+            source: '线下采购',
             time: stampOf(item, null)
         }));
         if (Number(pack.provider) > 0 && String(item.providerName || '').trim()) {
@@ -361,6 +414,8 @@
         list: list,
         get: get,
         settledHops: settledHops,
-        demandOptions: demandOptions
+        demandOptions: demandOptions,
+        onlinePurchasesOf: onlinePurchasesOf,
+        onlinePurchaseOf: onlinePurchaseOf
     };
 })(window);
