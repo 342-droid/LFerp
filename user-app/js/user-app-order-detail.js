@@ -2395,6 +2395,14 @@
     ) {
       window.UaOrdersStore.ensureRestockDemo(getParams().get('orderNo') || '9550747005504');
     }
+    if (!isFromRestock() && window.UaOrderSource && window.UaOrdersStore) {
+      var requestedOrder = getParams().get('orderNo');
+      if ((requestedOrder && !window.UaOrdersStore.canView(requestedOrder)) ||
+          (!requestedOrder && window.UaOrderSource.mode() !== 'app')) {
+        window.location.replace('orders.html');
+        return;
+      }
+    }
     mountPointsAftersaleDemoPanel();
     var demoOrder = applyDemoOrderSnapshot();
     var status = getStatus();

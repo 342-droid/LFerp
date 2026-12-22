@@ -1562,6 +1562,8 @@
         amount: Number(record.orderAmount) || 0,
         status: record.orderStatus || '已完成',
         source: record.orderSource || '代采',
+        appName: record.appName != null ? record.appName : (record.orderSource === '代采' ? window.LFApplicationStore.proxyApp.name : ''),
+        payRoute: record.payRoute || '',
         store: record.store || '-',
         expressNo:
           normalizeFulfillmentMode(record.fulfillment || '快递') === '快递'
@@ -1622,6 +1624,11 @@
     // 履约方式枚举仅：快递、配送（可用 query delivery 覆盖，历史值会归一化）
     var orderSource = queryParam('orderSource') || '零售';
     if (orderSource === '商城' || orderSource === '直播') orderSource = '零售';
+    var snapshot = window.LFApplicationStore.demoAftersaleOrder(id, orderSource);
+    var params = new URLSearchParams(location.search);
+    var appName = params.has('appName') ? queryParam('appName') : (snapshot.appName || (orderSource === '代采' ? window.LFApplicationStore.proxyApp.name : ''));
+    var payRoute = params.has('payRoute') ? queryParam('payRoute') : snapshot.payRoute;
+    var originalOrderNo = queryParam('orderNo') || snapshot.orderNo;
     var deliveryMode = normalizeFulfillmentMode(queryParam('delivery') || '快递');
     // 结算状态：待结算 | 待结款 | 结款中 | 已结款（可用 query settleStatus 覆盖）
     var settleStatus = queryParam('settleStatus') || '待结算';
@@ -1710,13 +1717,15 @@
         aftersaleRatio: '-'
       },
       order: {
-        orderNo: isDone ? 'ORD-2607090218032' : 'ORD-2607097723704',
+        orderNo: originalOrderNo || (isDone ? 'ORD-2607090218032' : 'ORD-2607097723704'),
         orderTime: isDone ? '2026-07-09 10:07:07' : '2026-07-09 16:13:39',
         receiver: applicant,
         phone: isDone ? '17739589272' : '15236806537',
         amount: isDone ? 17 : 0.6,
         status: isDone ? '已关闭' : orderApplyStatus,
         source: orderSource,
+        appName: appName,
+        payRoute: payRoute,
         store: '德清乾元天恩冷丰店',
         warehouseId: 'WH001',
         deliveryWarehouse: 'WH001 主仓库',
@@ -3442,6 +3451,8 @@
       '<div class="aftersale-aside-kv"><span>订单来源</span><span>' +
       escapeHtml(o.source) +
       '</span></div>' +
+      '<div class="aftersale-aside-kv"><span>应用名称</span><span>' + escapeHtml(o.appName || '—') + '</span></div>' +
+      '<div class="aftersale-aside-kv"><span>通道</span><span>' + escapeHtml(o.payRoute || '—') + '</span></div>' +
       '<div class="aftersale-aside-kv"><span>履约方式</span><span>' +
       escapeHtml(detail.deliveryMode || '-') +
       '</span></div>' +

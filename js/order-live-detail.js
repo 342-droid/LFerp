@@ -4981,7 +4981,7 @@
         upstairs: readProxyUpstairsPref()
       },
       tags: {
-        channel: 'MINI_PROGRAM',
+        channel: (row && row.getAttribute('data-order-channel')) || (isProxyOrderPage() ? 'STORE_APP' : 'MINI_PROGRAM'),
         orderScene: sceneEl ? sceneEl.textContent.trim() : '直播',
         payChannel: cells[cellIdx.payChannel] ? cells[cellIdx.payChannel].textContent.trim() : '-',
         marketing: marketingLabel || '普通售卖',

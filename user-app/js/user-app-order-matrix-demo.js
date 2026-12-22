@@ -221,7 +221,8 @@
     var delivery = row.fulfill === 'delivery';
     var pickup = row.fulfill === 'pickup';
     var paid = row.status !== 'unpaid';
-    return {
+    var source = !storeSide && global.UaOrderSource ? global.UaOrderSource.sourceForMode(['app','mini','yuJun'][Number(row.id) % 3]) : {};
+    return Object.assign({
       orderNo: orderNo,
       status: row.status,
       createdAt: '2026-09-21 10:' + row.id + ':08',
@@ -244,7 +245,7 @@
       asStage: (row.as && row.as.stage) || '',
       asFilter: (row.as && row.as.filter) || 'none',
       asLabel: (row.as && row.as.label) || ''
-    };
+    }, source);
   }
 
   function buildAftersale(row, order) {
@@ -293,7 +294,7 @@
 
   function removeMatrixOrders() {
     if (!global.UaOrdersStore || !global.UaOrdersStore.list || !global.UaOrdersStore.upsert) return;
-    var kept = (global.UaOrdersStore.list() || []).filter(function (order) {
+    var kept = ((global.UaOrdersStore.listAll || global.UaOrdersStore.list)() || []).filter(function (order) {
       return !order || !order.matrixDemo;
     });
     try {
@@ -324,6 +325,7 @@
     rows.forEach(function (row) {
       if (!global.UaOrdersStore || !global.UaOrdersStore.upsert) return;
       var order = global.UaOrdersStore.upsert(buildOrder(row, storeSide));
+      if (!order) return;
       seeded.push(order);
       var rec = buildAftersale(row, order);
       if (rec) asKept.unshift(rec);
@@ -334,7 +336,7 @@
 
   function listMatrixOrders() {
     if (!global.UaOrdersStore || !global.UaOrdersStore.list) return [];
-    return (global.UaOrdersStore.list() || []).filter(function (order) {
+    return ((global.UaOrdersStore.listAll || global.UaOrdersStore.list)() || []).filter(function (order) {
       return order && order.matrixDemo;
     });
   }
@@ -347,8 +349,14 @@
       var records = readAftersaleList();
       rows.forEach(function (row) {
         var orderNo = (storeSide ? ORDER_PREFIX_STORE : ORDER_PREFIX_USER) + row.id;
-        if (existing.some(function (order) { return order.orderNo === orderNo; })) return;
+        var old = existing.find(function (order) { return order.orderNo === orderNo; });
+        if (old && (storeSide || old.channel || old.clientMode)) return;
+        if (old && !storeSide && global.UaOrderSource) {
+          global.UaOrdersStore.upsert(Object.assign({}, old, global.UaOrderSource.sourceForMode(['app','mini','yuJun'][Number(row.id) % 3])));
+          return;
+        }
         var order = global.UaOrdersStore.upsert(buildOrder(row, storeSide));
+        if (!order) return;
         var record = buildAftersale(row, order);
         if (record && !records.some(function (item) { return item.id === record.id; })) records.unshift(record);
       });

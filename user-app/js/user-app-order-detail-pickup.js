@@ -365,6 +365,13 @@
   }
 
   function init() {
+    var orderNo = getParams().get('orderNo');
+    if (window.UaOrderSource && window.UaOrdersStore &&
+        ((orderNo && !window.UaOrdersStore.canView(orderNo)) ||
+          (!orderNo && window.UaOrderSource.mode() !== 'app'))) {
+      window.location.replace('orders.html');
+      return;
+    }
     ensureDeliveryParam();
     var api = getApi();
     if (api && typeof api.mountPointsAftersaleDemoPanel === 'function') {

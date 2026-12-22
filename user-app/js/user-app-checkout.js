@@ -243,8 +243,7 @@
 
   function mountPaySceneDemoPanel() {
     if (document.getElementById('uaPaySceneDemo')) return;
-    var mini = false;
-    try { mini = localStorage.getItem('ua_client_mode') === 'mini'; } catch (err) { mini = false; }
+    var mode = window.UaOrderSource ? window.UaOrderSource.mode() : 'app';
     var panel = document.createElement('div');
     panel.id = 'uaPaySceneDemo';
     panel.className = 'ua-pay-scene-demo';
@@ -252,14 +251,15 @@
       '<div class="ua-pay-scene-demo__title">支付方式验收开关</div>' +
       '<label class="ua-pay-scene-demo__row">当前应用' +
       '<select id="uaPaySceneDemoApp">' +
-      '<option value="app"' + (mini ? '' : ' selected') + '>冷丰特选app</option>' +
-      '<option value="mini"' + (mini ? ' selected' : '') + '>冷丰特选小程序</option>' +
+      '<option value="app"' + (mode === 'app' ? ' selected' : '') + '>冷丰app</option>' +
+      '<option value="mini"' + (mode === 'mini' ? ' selected' : '') + '>冷丰特选小程序</option>' +
+      '<option value="yuJun"' + (mode === 'yuJun' ? ' selected' : '') + '>育峻贸易小程序</option>' +
       '</select></label>' +
       '<button type="button" class="ua-pay-scene-demo__apply" id="uaPaySceneDemoApply">应用并刷新</button>';
     document.body.appendChild(panel);
     document.getElementById('uaPaySceneDemoApply').addEventListener('click', function () {
       var sel = document.getElementById('uaPaySceneDemoApp');
-      try { localStorage.setItem('ua_client_mode', sel && sel.value === 'mini' ? 'mini' : 'app'); } catch (err) {}
+      try { localStorage.setItem('ua_client_mode', sel ? sel.value : 'app'); } catch (err) {}
       window.location.reload();
     });
   }
@@ -1406,6 +1406,7 @@
   }
 
   function paySceneVisible(scene) {
+    if (window.UaOrderSource && window.UaOrderSource.mode() === 'yuJun') return scene === '微信支付';
     var api = window.LfPayRoute;
     if (!api || typeof api.showScene !== 'function') return true;
     return api.showScene(checkoutPayApp(), scene);

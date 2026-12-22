@@ -213,7 +213,7 @@
         {seq:6,id:'CF_360199301',carrier:'顺丰速运',carrierId:'SF',accountName:'顺丰速运有限公司',account:'6666000219001100',freight:'42.00',orders:2,status:'部分结款',created:'2026-09-21 09:30',cycle:'2026-09-20',posted:'',flow:'平台结算账户 → 承运商基本账户'},
         {seq:5,id:'CF_360199302',carrier:'圆通速递',carrierId:'YTO',accountName:'杭州圆通结算中心有限公司',account:'6666000219003300',freight:'28.50',orders:2,status:'待结款',created:'2026-09-19 09:30',cycle:'2026-09-18',posted:'',flow:'平台结算账户 → 承运商基本账户'},
         {seq:4,id:'CF_360199303',carrier:'中通快递',carrierId:'ZTO',accountName:'中通快递有限公司',account:'6666000219005500',freight:'18.00',orders:1,status:'已作废',created:'2026-09-17 09:30',cycle:'2026-09-16',posted:'',flow:'平台结算账户 → 承运商基本账户',reason:'结算单已作废'},
-        {seq:3,id:'CF_360177020',carrier:'韵达快递',carrierId:'YD',accountName:'韵达快递有限公司',account:'6666000219004400',freight:'64.00',orders:3,status:'待结款',created:'2026-09-20 09:30',cycle:'2026-09-19',posted:'',flow:'平台结算账户 → 承运商基本账户'},
+        {seq:3,id:'CF_360177020',app:'冷丰app',carrier:'韵达快递',carrierId:'YD',accountName:'韵达快递有限公司',account:'6666000219004400',freight:'64.00',orders:3,status:'待结款',created:'2026-09-20 09:30',cycle:'2026-09-19',posted:'',flow:'平台结算账户 → 承运商基本账户'},
         {seq:2,id:'CF_360166011',carrier:'顺丰速运',carrierId:'SF',accountName:'顺丰速运有限公司',account:'6666000219001100',freight:'96.20',orders:5,status:'已结款',created:'2026-09-18 09:30',cycle:'2026-09-17',posted:'2026-09-18 11:06',flow:'平台结算账户 → 承运商基本账户'},
         {seq:1,id:'CF_360155008',carrier:'申通快递',carrierId:'STO',accountName:'申通快递有限公司',account:'6666000219002200',freight:'54.80',orders:3,status:'结款失败',created:'2026-09-16 09:30',cycle:'2026-09-15',posted:'',flow:'平台结算账户 → 承运商基本账户',reason:'收款账户校验失败'}
     ];
@@ -233,9 +233,9 @@
         {seq:4,id:'RB_261210880101',refundNo:'RF-2612108801',orderNo:'ORD-RT1004',product:'有机上海青 500g',storeName:'斯斯门店商家2',storeId:'330159456409100288',orderPaid:'36.00',goods:'18.00',userRefund:'36.00',partyType:'供应商',party:'斯斯供应商商家',app:'育峻贸易',route:'微信',billView:'supplier',billId:'ST_DIRECT_26120902',settled:'18.00',amount:'18.00',reason:'结算后转线下退款',time:'2026-12-10 15:20'}
     ];
     /* 清分汇总含佣金分佣方与承运商运费收款；承运商行对齐承运商结算单金额口径。 */
-    /* 育峻贸易走微信直连，冷丰特选走汇付。平台份额不汇出。 */
-    /* 冷丰特选 = 冷丰特选小程序 + 冷丰特选 App，不拆成两个应用名称 */
+    /* 育峻贸易走微信直连，冷丰特选和冷丰app走汇付。平台服务费按对应通道结算。 */
     var LEGACY_APP = '冷丰特选';
+    var USER_APP = '冷丰app';
     var DIRECT_APP = '育峻贸易';
     var summaryDay = [
         {seq:133,period:'2026-12-10',app:DIRECT_APP,route:'微信',payee:'斯斯供应商商家',type:'供应商',id:'SUP-SS',total:'1280.00',refund:'80.00',settled:'0.00',pending:'1200.00',blocked:'0.00',statements:'2',lines:'18',remit:'1200.00',remitStatus:'待汇款',bankName:'小牛供应链有限公司',bank:'中国农业银行杭州分行',card:'6228480011223344'},
@@ -245,7 +245,7 @@
         {seq:129,period:'2026-12-09',app:DIRECT_APP,route:'微信',payee:'顺丰速运',type:'承运商',id:'SF',total:'96.20',refund:'0.00',settled:'96.20',pending:'0.00',blocked:'0.00',statements:'1',lines:'5',remit:'96.20',remitStatus:'已汇款',bankName:'顺丰速运有限公司',bank:'中国工商银行深圳分行',card:'6222021001888001'},
         {seq:128,period:'2026-09-24',payee:'顺丰速运',type:'承运商',id:'SF',total:'128.60',refund:'0.00',settled:'0.00',pending:'128.60',blocked:'0.00',statements:'1',lines:'6'},
         {seq:127,period:'2026-09-24',payee:'中通快递',type:'承运商',id:'ZTO',total:'86.40',refund:'0.00',settled:'0.00',pending:'0.00',blocked:'86.40',statements:'1',lines:'4'},
-        {seq:126,period:'2026-09-20',payee:'韵达快递',type:'承运商',id:'YD',total:'64.00',refund:'0.00',settled:'0.00',pending:'64.00',blocked:'0.00',statements:'1',lines:'3'},
+        {seq:126,period:'2026-09-20',app:USER_APP,payee:'韵达快递',type:'承运商',id:'YD',total:'64.00',refund:'0.00',settled:'0.00',pending:'64.00',blocked:'0.00',statements:'1',lines:'3'},
         {seq:125,period:'2026-09-18',payee:'顺丰速运',type:'承运商',id:'SF',total:'96.20',refund:'2.40',settled:'96.20',pending:'0.00',blocked:'0.00',statements:'1',lines:'5'},
         {seq:124,period:'2026-09-16',payee:'申通快递',type:'承运商',id:'STO',total:'54.80',refund:'0.00',settled:'0.00',pending:'0.00',blocked:'54.80',statements:'1',lines:'3'},
         {seq:123,period:'2026-09-17',payee:'上海冷丰科技有限公司',type:'平台',id:'1',total:'0.02',refund:'0.01',settled:'0.00',pending:'0.00',blocked:'0.02',statements:'1',lines:'2'},
@@ -260,7 +260,7 @@
         {seq:31,period:'2026-12',app:DIRECT_APP,route:'微信',payee:'冷丰直连主体',type:'平台',id:'PLT-DIRECT',total:'96.40',refund:'0.00',settled:'96.40',pending:'0.00',blocked:'0.00',statements:'6',lines:'40',remit:'96.40',remitStatus:'已汇款',bankName:'',bank:'',card:''},
         {seq:30,period:'2026-09',payee:'顺丰速运',type:'承运商',id:'SF',total:'266.80',refund:'2.40',settled:'96.20',pending:'170.60',blocked:'0.00',statements:'3',lines:'13'},
         {seq:29,period:'2026-09',payee:'中通快递',type:'承运商',id:'ZTO',total:'104.40',refund:'0.00',settled:'0.00',pending:'0.00',blocked:'104.40',statements:'2',lines:'5'},
-        {seq:28,period:'2026-09',payee:'韵达快递',type:'承运商',id:'YD',total:'64.00',refund:'0.00',settled:'0.00',pending:'64.00',blocked:'0.00',statements:'1',lines:'3'},
+        {seq:28,period:'2026-09',app:USER_APP,payee:'韵达快递',type:'承运商',id:'YD',total:'64.00',refund:'0.00',settled:'0.00',pending:'64.00',blocked:'0.00',statements:'1',lines:'3'},
         {seq:27,period:'2026-09',payee:'申通快递',type:'承运商',id:'STO',total:'54.80',refund:'0.00',settled:'0.00',pending:'0.00',blocked:'54.80',statements:'1',lines:'3'},
         {seq:26,period:'2026-09',payee:'上海冷丰科技有限公司',type:'BD扶商',id:'1',total:'0.01',refund:'0.00',settled:'0.00',pending:'0.00',blocked:'0.01',statements:'1',lines:'1'},
         {seq:25,period:'2026-09',payee:'斯斯门店商家2',type:'门店',id:'330159456409100288',total:'0.25',refund:'0.04',settled:'0.00',pending:'0.25',blocked:'0.00',statements:'1',lines:'1'},
@@ -340,7 +340,7 @@
     }
     function appSelect(id, current) {
         return '<label class="settle-field"><span>应用名称</span><select class="settle-select" id="' + h(id) + '"><option value="">全部</option>' +
-            [LEGACY_APP, DIRECT_APP].map(function (v) {
+            [LEGACY_APP, USER_APP, DIRECT_APP].map(function (v) {
                 return '<option value="' + h(v) + '"' + (current === v ? ' selected' : '') + '>' + h(v) + '</option>';
             }).join('') + '</select></label>';
     }
@@ -357,13 +357,13 @@
         return !!(row && row.route === '微信');
     }
     /* 结算状态跟着通道走。汇付是结款，微信是线下汇款。未选通道时两组都列出。 */
-    var HUIFU_BILL_STATUSES = ['待划拨', '部分划拨', '已划拨', '异常', '不汇出'];
+    var HUIFU_BILL_STATUSES = ['待结款', '部分结款', '已结款', '异常'];
     var WECHAT_BILL_STATUSES = ['待汇款', '部分汇款', '已汇款'];
     var HUIFU_DOC_STATUSES = ['待提交', '待结款', '部分结款', '待供应商结款', '已结款', '结款失败', '已作废', '异常'];
     var HUIFU_COMMISSION_STATUSES = ['待生成', '待结款', '部分结款', '已结款', '结款失败', '异常'];
     var HUIFU_LEDGER_STATUSES = ['待结算', '待结款', '部分结款', '结款中', '已结款', '结款失败', '结算关闭', '异常'];
     function statusesForRoute(route, huifuList) {
-        if (route === '微信') return huifuList === HUIFU_BILL_STATUSES ? WECHAT_BILL_STATUSES.concat('不汇出') : WECHAT_BILL_STATUSES.slice();
+        if (route === '微信') return WECHAT_BILL_STATUSES.slice();
         if (route === '汇付') return huifuList.slice();
         var all = huifuList.slice();
         WECHAT_BILL_STATUSES.forEach(function (item) {
@@ -467,27 +467,24 @@
         if (!row.app) row.app = LEGACY_APP;
         snapshotRoute(row);
         alignSummaryToBill(row);
-        if (row.type === '平台') {
-            row.remit = '';
-            row.remitStatus = '不汇出';
-            row.bankName = '';
-            row.bank = '';
-            row.card = '';
+        var settled = summaryCents(row.settled);
+        var pending = summaryCents(row.pending);
+        var blocked = summaryCents(row.blocked);
+        row.remit = summaryMoney(settled + pending);
+        if (isWechatChannel(row)) {
+            if (settled > 0 && pending > 0) row.remitStatus = '部分汇款';
+            else if (settled > 0 && pending === 0) row.remitStatus = '已汇款';
+            else row.remitStatus = '待汇款';
             return;
         }
-        if (isWechatChannel(row)) return;
         var acc = huifuAccount(row.payee);
-        var settled = Number(row.settled) || 0;
-        var pending = Number(row.pending) || 0;
-        var blocked = Number(row.blocked) || 0;
         row.bankName = acc.name;
-        row.bank = '汇付';
+        row.bank = receivingBank(row);
         row.card = acc.no;
-        row.remit = (settled + pending).toFixed(2);
         if (blocked > 0 && settled === 0 && pending === 0) row.remitStatus = '异常';
-        else if (settled > 0 && pending > 0) row.remitStatus = '部分划拨';
-        else if (settled > 0 && pending === 0) row.remitStatus = '已划拨';
-        else row.remitStatus = '待划拨';
+        else if (settled > 0 && pending > 0) row.remitStatus = '部分结款';
+        else if (settled > 0 && pending === 0) row.remitStatus = '已结款';
+        else row.remitStatus = '待结款';
     }
     summaryDay.forEach(fillLegacySummary);
     summaryMonth.forEach(fillLegacySummary);
@@ -861,7 +858,7 @@
     }
     function renderLedger() {
         if (!state.tab || ['all', 'commission', 'exception', 'non_commission'].indexOf(state.tab) < 0) state.tab = 'all';
-        var appTip = '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>按对公银行卡线下汇款，<strong>冷丰特选</strong>按汇付商户号划拨。</div>';
+        var appTip = '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>按对公银行卡线下汇款，<strong>冷丰特选、冷丰app</strong>按汇付商户号划拨。</div>';
         if (state.tab === 'exception') {
             return appTip + '<section class="settle-card settle-ledger settle-exception">' +
                 tabs([['all', '全部'], ['commission', '分佣单'], ['exception', '异常单'], ['non_commission', '非分佣单']]) +
@@ -944,7 +941,7 @@
             ledgerInput('ledger-strategy', '命中策略', state.ledgerStrategy, '请输入命中策略') +
             ledgerSelect('ledger-order-type', '订单类型', state.ledgerOrderType, LEDGER_ORDER_TYPES) +
             ledgerSelect('ledger-channel', '订单渠道', state.ledgerChannel, LEDGER_CHANNELS) +
-            ledgerSelect('ledger-app', '应用名称', state.ledgerApp, [LEGACY_APP, DIRECT_APP]) +
+            ledgerSelect('ledger-app', '应用名称', state.ledgerApp, [LEGACY_APP, USER_APP, DIRECT_APP]) +
             ledgerSelect('ledger-order-status', '订单状态', state.ledgerOrderStatus, LEDGER_ORDER_STATUSES) +
             ledgerSelect('ledger-posting-status', '入账状态', state.ledgerPostingStatus, LEDGER_POSTING_STATUSES) +
             ledgerSelect('ledger-payee-type', '收款方类型', state.ledgerPayeeType, LEDGER_PAYEE_TYPES) +
@@ -1368,13 +1365,13 @@
         var filterHtml='<div class="settle-card-body"><div class="settle-filter"><label class="settle-field"><span>统计时间</span><input type="date" class="settle-input" id="summary-from" value="'+h(state.summaryFrom||'')+'"></label><span>至</span><label class="settle-field"><span>&nbsp;</span><input type="date" class="settle-input" id="summary-to" value="'+h(state.summaryTo||'')+'"></label>'+
             appSelect('summary-app', state.summaryApp)+
             routeField('summary-route', state.summaryRoute, 'summary-remit', 'bill')+
-            statusField('summary-remit', '汇款状态', state.summaryRemit, state.summaryRoute, HUIFU_BILL_STATUSES)+
+            statusField('summary-remit', '结算状态', state.summaryRemit, state.summaryRoute, HUIFU_BILL_STATUSES)+
             '<label class="settle-field"><span>收款方类型</span><select class="settle-select" id="summary-type"><option value="">全部</option>'+['供应商','承运商','门店','BD扶商','直播运营商','商户','平台'].map(function(v){return '<option'+(state.summaryType===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
             '<label class="settle-field"><span>收款方名称</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入收款方名称"></label><div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
-        return '<div class="mdm-biz-tip" role="note">育峻贸易按应汇金额从公司银行卡线下汇出，待汇款、部分汇款可确认汇款。冷丰特选按汇付划拨。平台份额不汇出。</div>'+
+        return '<div class="mdm-biz-tip" role="note">育峻贸易按应汇金额从公司银行卡线下汇出，待汇款、部分汇款可确认汇款。冷丰特选、冷丰app按汇付划拨。平台服务费按同一通道结算。</div>'+
             tabs([['day','日汇总'],['month','月汇总']])+
             '<section class="settle-card">'+filterHtml+'<div class="settle-toolbar">'+button('导出列表','export-summary')+'</div>'+
-            table(['序号',state.tab==='month'?'统计月份':'统计日期','应用名称','通道','收款方类型','收款方名称','收款方ID','应汇金额（元）','开户名','开户行','银行卡号','汇款状态','应收金额（元）','退款金额（元）','已结款金额（元）','待处理金额（元）','异常金额（元）','单据数','明细数','操作'],tr,'共 '+rows.length+' 条')+'</section>';
+            table(['序号',state.tab==='month'?'统计月份':'统计日期','应用名称','通道','收款方类型','收款方名称','收款方ID','应汇金额（元）','收款账户名称','开户行','收款账户','结算状态','应收金额（元）','退款金额（元）','已结款金额（元）','待处理金额（元）','异常金额（元）','单据数','明细数','操作'],tr,'共 '+rows.length+' 条')+'</section>';
     }
     function renderSupplier() {
         if (!['pending','statement'].includes(state.tab)) state.tab='pending';
@@ -1413,7 +1410,7 @@
             '<button class="settle-btn" data-act="supplier-page" data-id="'+(state.supplierPage-1)+'"'+(state.supplierPage===1?' disabled':'')+'>上一页</button>'+
             Array.from({length:pages},function(_,i){return '<button class="settle-btn'+(state.supplierPage===i+1?' primary':'')+'" data-act="supplier-page" data-id="'+(i+1)+'" aria-label="第 '+(i+1)+' 页">'+(i+1)+'</button>';}).join('')+
             '<button class="settle-btn" data-act="supplier-page" data-id="'+(state.supplierPage+1)+'"'+(state.supplierPage===pages?' disabled':'')+'>下一页</button>';
-        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选</strong>从汇付商户号划出。</div>'+
+        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选、冷丰app</strong>从汇付商户号划出。</div>'+
             tabs([['pending','待处理单据'],['statement','结款单据']])+
             '<section class="settle-card">'+search+(pending?'<div class="settle-toolbar"><button type="button" class="settle-btn primary" data-act="batch-submit"'+(selected.some(function(id){return canJoinSettlement(supplierPending.find(function(x){return x.id===id;}));})?'':' disabled')+'>批量加入结款单</button></div>':'')+
             table(head,tr,footer).replace('<th>□</th>','<th><input type="checkbox" aria-label="选择所有行" data-select-supplier-all></th>')+'</section>';
@@ -1450,7 +1447,7 @@
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
         var head=(pending?['□']:[]).concat(['序号','应用名称','结算单号','承运商','承运商编码','应付运费','运单数','收款账户名称','开户行','收款账户','结算状态','创建时间','结算周期','操作']);
         var footer='<span>共 '+rows.length+' 条</span>';
-        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选</strong>从汇付商户号划出。</div>'+
+        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选、冷丰app</strong>从汇付商户号划出。</div>'+
             tabs([['pending','待处理单据'],['statement','结款单据']])+
             '<section class="settle-card">'+search+(pending?'<div class="settle-toolbar"><button type="button" class="settle-btn primary" data-act="carrier-batch"'+(selected.some(function(id){return canJoinSettlement(carrierPending.find(function(x){return x.id===id;}));})?'':' disabled')+'>批量加入结款单</button></div>':'')+
             table(head,tr,footer).replace('<th>□</th>','<th><input type="checkbox" aria-label="选择所有行" data-select-carrier-all></th>')+'</section>';
@@ -1479,13 +1476,13 @@
             statusField('settle-status', '清算状态', state.status, state.commissionRoute, HUIFU_COMMISSION_STATUSES, '请选择')+
             '<label class="settle-field"><span>关联供应商结款单</span><input class="settle-input" id="commission-related" value="'+h(state.commissionRelated||'')+'" placeholder="请输入关联供应商结款单"></label>'+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
-        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选</strong>从汇付商户号划出。出账前被拦住是异常，打款没成功是结款失败。</div>'+
+        return '<div class="mdm-biz-tip" role="note"><strong>育峻贸易</strong>从公司银行卡线下汇款，<strong>冷丰特选、冷丰app</strong>从汇付商户号划出。出账前被拦住是异常，打款没成功是结款失败。</div>'+
             '<section class="settle-card">'+filters+table(['序号','应用名称','结款单号','供应商名称','收款方名称','收款方类型','付款账户名称','付款账户','收款账户名称','开户行','收款账户','应收佣金（元）','子订单数量','清算状态','入账状态','关联供应商结款单','创建时间','操作'],tr,'共 '+rows.length+' 条')+'</section>';
     }
     function renderCompensation() {
         var rows=compensations.filter(function(x){
             var an=(state.compensationAccountName||'').trim(), ao=(state.compensationAccountNo||'').trim(), fn=(state.compensationFlowNo||'').trim();
-            return (x.app || LEGACY_APP) === LEGACY_APP && (!state.query||x.id.includes(state.query))&&(!state.compensationRelated||x.related.includes(state.compensationRelated))&&(!state.compensationPayee||x.payee.includes(state.compensationPayee))&&(!state.compensationType||x.payeeType===state.compensationType)&&(!state.compensationPayMethod||x.payMethod===state.compensationPayMethod)&&(!state.status||x.status===state.status)&&
+            return (x.route || '汇付') === '汇付' && (!state.query||x.id.includes(state.query))&&(!state.compensationRelated||x.related.includes(state.compensationRelated))&&(!state.compensationPayee||x.payee.includes(state.compensationPayee))&&(!state.compensationType||x.payeeType===state.compensationType)&&(!state.compensationPayMethod||x.payMethod===state.compensationPayMethod)&&(!state.status||x.status===state.status)&&
                 (!state.compensationApp||(x.app||LEGACY_APP)===state.compensationApp)&&
                 (!an||String(x.payeeAccountName||'').indexOf(an)>=0)&&(!ao||String(x.payeeAccount||'').indexOf(ao)>=0)&&billMatchesFlow(x,fn);
         });
@@ -1504,7 +1501,7 @@
             '<label class="settle-field"><span>结款方式</span><select class="settle-select" id="compensation-pay-method"><option value="">全部</option>'+['系统打款','人工结款'].map(function(v){return '<option'+(state.compensationPayMethod===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label>'+
             (state.compensationExpanded?'<label class="settle-field"><span>结款状态</span><select class="settle-select" id="settle-status"><option value="">全部</option>'+['待结款','结款中','已结款','结款失败'].map(function(v){return '<option'+(state.status===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select></label><label class="settle-field"><span>创建时间</span><input type="date" class="settle-input" id="compensation-from"></label>':'')+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+button(state.compensationExpanded?'收起':'展开','expand-compensation')+'</div></div></div>';
-        return '<div class="mdm-biz-tip" role="note">只记<strong>冷丰特选</strong>汇付划拨失败后的代收待转。</div>'+
+        return '<div class="mdm-biz-tip" role="note">只记汇付划拨失败后的代收待转。</div>'+
             '<section class="settle-card">'+filters+'<div class="settle-toolbar">'+button('导出列表','export-compensation')+'</div>'+
             table(['序号','应用名称','结款单号','补偿类型','关联异常单号','补偿金额（元）','付款方名称','付款账户名称','付款账户','收款方名称','收款方类型','收款账户名称','收款账户','创建时间','结款方式','结款状态','完成时间','操作'],tr,'共 '+rows.length+' 条')+'</section>';
     }
@@ -2084,9 +2081,9 @@
         lines += policyField('本次汇款', '<b>' + cash(amount) + '</b>');
         lines += policyField('收款对象', h(found.type || '—') + ' · ' + h(found.payee || '—'));
         lines += policyField('收款方ID', h(found.id || '—'));
-        lines += policyField('开户名', dash(found.bankName));
+        lines += policyField('收款账户名称', dash(found.bankName));
         lines += policyField('开户行', dash(found.bank));
-        lines += policyField('银行卡号', dash(found.card));
+        lines += policyField('收款账户', dash(found.card));
         lines += policyField('应用 / 周期', dash(found.app) + ' · ' + h(found.period || '—') + ' · ' + h(found.remitStatus));
         openModal('确认汇款', '<div class="settle-policy-form">' + lines + '</div>' + note('确认后记为已汇款，待处理清零。系统不发起付款。'), false, button('取消', 'close') + button('确认汇款', 'confirm-remit-ok', id, 'primary'));
     }
@@ -2267,7 +2264,7 @@
     }
     function exportSummary() {
         var rows=summaryRows();
-        var data=[['统计日期/月份','应用名称','通道','收款方类型','收款方名称','收款方ID','应汇金额（元）','开户名','开户行','银行卡号','汇款状态','应收金额（元）','退款金额（元）','已结款金额（元）','待处理金额（元）','异常金额（元）','单据数','明细数']].concat(rows.map(function(x){return [x.period,x.app||'',x.route||'',x.type,x.payee,x.id,x.remit||'',x.bankName||'',x.bank||'',x.card||'',x.remitStatus||'',x.total,x.refund||'0.00',x.settled,x.pending,x.blocked,x.statements,x.lines];}));
+        var data=[['统计日期/月份','应用名称','通道','收款方类型','收款方名称','收款方ID','应汇金额（元）','收款账户名称','开户行','收款账户','结算状态','应收金额（元）','退款金额（元）','已结款金额（元）','待处理金额（元）','异常金额（元）','单据数','明细数']].concat(rows.map(function(x){return [x.period,x.app||'',x.route||'',x.type,x.payee,x.id,x.remit||'',x.bankName||'',x.bank||'',x.card||'',x.remitStatus||'',x.total,x.refund||'0.00',x.settled,x.pending,x.blocked,x.statements,x.lines];}));
         var csv='\uFEFF'+data.map(function(row){return row.join(',');}).join('\r\n');
         var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='分佣汇总-'+(state.tab==='month'?'MONTHLY':'DAILY')+'-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
     }
@@ -2625,7 +2622,7 @@
                 var manualBill=compensations.filter(function(c){return c.id===cstManual;})[0];
                 if(!manualBill){
                     compensations.unshift({
-                        seq:compensations.length+1,id:cstManual,app:LEGACY_APP,route:'汇付',type:'入账异常补偿',related:rowM.id,
+                        seq:compensations.length+1,id:cstManual,app:rowM.app || LEGACY_APP,route:'汇付',type:'入账异常补偿',related:rowM.id,
                         amount:rowM.amount,payer:'平台二帐户',payerAccount:PLATFORM_PAYER_NO,
                         payee:rowM.payee,payeeType:rowM.payeeType,payeeAccount:rowM.accountNo||'',
                         created:nowM,status:'已结款',time:nowM,payMethod:'人工结款'
@@ -2652,7 +2649,7 @@
                 rowB.relatedDoc=cstId;
                 rowB.remark='已转补偿结款，待出账';
                 compensations.unshift({
-                    seq:compensations.length+1,id:cstId,app:LEGACY_APP,route:'汇付',type:'入账异常补偿',related:rowB.id,
+                    seq:compensations.length+1,id:cstId,app:rowB.app || LEGACY_APP,route:'汇付',type:'入账异常补偿',related:rowB.id,
                     amount:rowB.amount,payer:'平台二帐户',payerAccount:PLATFORM_PAYER_NO,
                     payee:rowB.payee,payeeType:rowB.payeeType,payeeAccount:rowB.accountNo||'',
                     created:nowB,status:'待结款',time:'—',payMethod:'系统打款'

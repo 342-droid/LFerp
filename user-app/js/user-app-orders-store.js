@@ -179,6 +179,11 @@
       : [];
     return {
       orderNo: String(order.orderNo || ''),
+      memberId: order.memberId || 'U10001',
+      appName: (order.channel === 'USER-APP' || order.channel === 'APP' || order.clientMode === 'app') && order.appName === '冷丰特选' ? '冷丰app' : (order.appName || ''),
+      clientMode: order.clientMode || (['APP', 'USER-APP'].includes(order.channel) ? 'app' : ''),
+      channel: order.channel === 'APP' || (!order.channel && order.clientMode === 'app') ? 'USER-APP' : (order.channel || ''),
+      appId: order.appId || '',
       status: status,
       createdAt: order.createdAt || nowText(),
       paidAt: order.paidAt || '',
@@ -245,6 +250,7 @@
       var list = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(list)) list = [];
       var rec = {
+        appName: order.appName, sourceChannel: order.channel, appId: order.appId, memberId: order.memberId,
         channel: order.from === 'restock.html' ? 'proxy' : 'retail',
         orderNo: order.orderNo,
         createdAt: order.createdAt,
@@ -283,6 +289,17 @@
   }
 
   function upsert(order) {
+    if (!isStoreAppShell() && global.UaOrderSource) {
+      var previous = readAll().find(function (item) { return item.orderNo === order.orderNo; });
+      if (previous) {
+        if (String(previous.memberId || 'U10001') !== global.UaOrderSource.memberId()) return null;
+        order = Object.assign({}, order, { memberId: previous.memberId || 'U10001',
+          appName: previous.appName || order.appName, clientMode: previous.clientMode || order.clientMode,
+          channel: previous.channel || order.channel, appId: previous.appId || order.appId });
+      } else {
+        order = Object.assign({ memberId: global.UaOrderSource.memberId() }, global.UaOrderSource.current(), order);
+      }
+    }
     var next = normalizeOrder(order);
     if (!next.orderNo) next.orderNo = genOrderNo();
     var list = readAll().filter(function (o) {
@@ -338,18 +355,23 @@
     return next;
   }
 
+  function visible(order) {
+    return isStoreAppShell() || !global.UaOrderSource || global.UaOrderSource.visible(order);
+  }
+  function listVisible() { return listNormalized().filter(visible); }
+
   function getByNo(orderNo) {
     var no = String(orderNo || '');
     if (!no) return null;
     var list = listNormalized();
     for (var i = 0; i < list.length; i++) {
-      if (list[i].orderNo === no) return list[i];
+      if (list[i].orderNo === no) return visible(list[i]) ? list[i] : null;
     }
     try {
       var raw = global.sessionStorage.getItem(LAST_KEY());
       if (!raw) return null;
       var last = JSON.parse(raw);
-      if (last && last.orderNo === no) return normalizeOrder(last);
+      if (last && last.orderNo === no && visible(last)) return normalizeOrder(last);
     } catch (e) { /* ignore */ }
     return null;
   }
@@ -474,11 +496,12 @@
   }
 
   function getLatest() {
-    var list = readAll();
-    if (list.length) return normalizeOrder(list[0]);
+    var list = listVisible();
+    if (list.length) return list[0];
     try {
       var raw = global.sessionStorage.getItem(LAST_KEY());
-      return raw ? normalizeOrder(JSON.parse(raw)) : null;
+      var last = raw ? normalizeOrder(JSON.parse(raw)) : null;
+      return last && visible(last) ? last : null;
     } catch (e) {
       return null;
     }
@@ -539,7 +562,9 @@
     getByNo: getByNo,
     getLatest: getLatest,
     updateStatus: updateStatus,
-    list: listNormalized,
+    list: listVisible,
+    listAll: listNormalized,
+    canView: function (orderNo) { return !!getByNo(orderNo); },
     buildDetailHref: buildDetailHref,
     isRestockOrder: isRestockOrder,
     ensureRestockDemo: ensureRestockDemo,

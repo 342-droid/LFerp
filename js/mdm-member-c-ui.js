@@ -102,7 +102,7 @@
         return out.slice(0, 28);
     }
 
-    /* 育峻贸易的 OpenID 另记一列，原 OpenID 不改。偶数会员表示已用新小程序登录。不记 UnionID。 */
+    /* 偶数会员演示已使用育峻贸易登录，其 OpenID 属于该应用的 AppID。 */
     function demoOpenIdNew(id) {
         var digits = String(id || '').replace(/\D/g, '');
         var n = digits ? Number(digits.slice(-1)) : 0;
@@ -120,6 +120,25 @@
         return out.slice(0, 28);
     }
 
+    function memberOpenIds(member) {
+        var store = window.LFApplicationStore;
+        if (Array.isArray(member.openIds)) {
+            return member.openIds.filter(function (identity) {
+                return identity && identity.appId && identity.openId && identity.openId !== '—';
+            });
+        }
+        var legacyOpenId = member.openId != null ? member.openId : demoOpenId(member.id);
+        var directOpenId = member.openIdNew != null ? member.openIdNew : demoOpenIdNew(member.id);
+        return [
+            { appId: store.legacyApp.appId, appName: store.legacyApp.name, openId: legacyOpenId,
+                firstObtainedAt: '2026-01-12 09:20:11', lastVisitedAt: '2026-12-10 14:35:20' },
+            { appId: store.directApp.appId, appName: store.directApp.name, openId: directOpenId,
+                firstObtainedAt: '2026-12-11 09:18:35', lastVisitedAt: '2026-12-21 16:28:44' }
+        ].filter(function (identity) {
+            return identity.openId && identity.openId !== '—';
+        });
+    }
+
     function enrichMemberRecord(m) {
         function z(v, def) {
             return v == null || v === '' ? def : v;
@@ -133,8 +152,7 @@
                     : (m.nickname && m.nickname[0]) || '—'
             ),
             phone: String(z(m.phone, '—')),
-            openId: String(z(m.openId, demoOpenId(m.id))),
-            openIdNew: String(m.openIdNew != null ? (m.openIdNew || '—') : (demoOpenIdNew(m.id) || '—')),
+            openIds: memberOpenIds(m),
             wxPayAuthStatus: String(z(m.wxPayAuthStatus, wxPayAuthLabel(m.id))),
             gender: String(z(m.gender, '—')),
             isMember: String(z(m.isMember, '—')),
@@ -242,7 +260,9 @@
                             if (list[i].birthday) base.birthday = list[i].birthday;
                             if (list[i].district) base.district = list[i].district;
                             if (list[i].phone) base.phone = list[i].phone;
-                            if (list[i].openId) base.openId = list[i].openId;
+                            if (list[i].openId != null) base.openId = list[i].openId;
+                            if (list[i].openIdNew != null) base.openIdNew = list[i].openIdNew;
+                            if (Array.isArray(list[i].openIds)) base.openIds = list[i].openIds;
                             if (list[i].wxPayAuthStatus) base.wxPayAuthStatus = list[i].wxPayAuthStatus;
                             if (list[i].growthTotal) base.growthTotal = list[i].growthTotal;
                             break;
@@ -510,18 +530,56 @@
         return panel;
     }
 
+    function openIdDetails(rec, dialog) {
+        var form = el('div', 'spec-manage-dialog');
+        var header = el('header', 'spec-manage-dialog__header');
+        var heading = el('h2', 'spec-manage-dialog__title', 'OpenID详情');
+        heading.id = 'memberOpenIdTitle';
+        var closeButton = el('button', 'spec-manage-dialog__close', '×');
+        closeButton.type = 'button';
+        closeButton.setAttribute('aria-label', '关闭');
+        closeButton.addEventListener('click', function () { dialog.close(); });
+        header.append(heading, closeButton);
+
+        var body = el('div', 'spec-manage-dialog__body');
+        var rows = rec.openIds.map(function (identity) {
+            return [
+                window.LFApplicationStore.nameFor(identity.appId, identity.appName),
+                identity.appId,
+                identity.openId,
+                identity.firstObtainedAt || '—',
+                identity.lastVisitedAt || '—'
+            ];
+        });
+        if (rows.length) {
+            body.appendChild(wrapTable(['应用名称', '应用AppID', 'OpenID', '首次获取时间', '最新访问时间'], rows, 'member-openid-table'));
+        } else {
+            body.appendChild(el('p', 'member-openid-empty', '该会员暂无OpenID记录'));
+        }
+        var footer = el('footer', 'spec-manage-dialog__footer');
+        var finish = el('button', 'spec-manage-dialog__btn', '关闭');
+        finish.type = 'button';
+        finish.addEventListener('click', function () { dialog.close(); });
+        footer.appendChild(finish);
+
+        form.append(header, body, footer);
+        dialog.replaceChildren(form);
+        dialog.showModal();
+    }
+
     function panelMemberDetail(rec) {
         var root = el('div', 'member-drawer-panel');
         root.appendChild(el('div', 'supplier-detail-section-title', '基础信息'));
         var basicHead = el('div', 'member-detail-basic-head');
         var grid = el('div', 'supplier-detail-grid');
+        var openIdDialog = el('dialog', 'member-address-dialog member-openid-dialog');
+        openIdDialog.setAttribute('aria-labelledby', 'memberOpenIdTitle');
         var cells = [
             ['会员ID', rec.id],
             ['会员昵称', rec.nickname],
             ['会员性别', rec.gender],
             ['手机号码', rec.phone],
-            ['OpenID', rec.openId],
-            ['OpenID新', rec.openIdNew || '—'],
+            ['OpenID', ''],
             ['微信支付收款授权状态', rec.wxPayAuthStatus],
             ['是否会员', rec.isMember],
             ['会员状态', rec.status],
@@ -555,7 +613,14 @@
             var mod = row[2];
             var cell = el('div', 'supplier-detail-cell');
             cell.appendChild(el('div', 'supplier-detail-cell__label', label));
-            var body = el('div', 'supplier-detail-cell__body', value || '—');
+            var body = el('div', 'supplier-detail-cell__body', label === 'OpenID' ? '' : (value || '—'));
+            if (label === 'OpenID') {
+                var viewOpenIds = el('button', 'member-openid-link', '查看详情（' + rec.openIds.length + '）');
+                viewOpenIds.type = 'button';
+                viewOpenIds.setAttribute('aria-label', '查看OpenID详情（' + rec.openIds.length + '）');
+                viewOpenIds.addEventListener('click', function () { openIdDetails(rec, openIdDialog); });
+                body.appendChild(viewOpenIds);
+            }
             if (mod) body.classList.add(mod);
             cell.appendChild(body);
             grid.appendChild(cell);
@@ -563,6 +628,7 @@
         basicHead.appendChild(grid);
         basicHead.appendChild(el('div', 'member-detail-avatar-lg', rec.avatarText));
         root.appendChild(basicHead);
+        root.appendChild(openIdDialog);
 
         root.appendChild(el('div', 'supplier-detail-section-title', '结算信息'));
         var settleNote = el('p');

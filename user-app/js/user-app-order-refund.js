@@ -262,7 +262,7 @@
   }
 
   function upsertAftersaleRecord(rec) {
-    if (!rec || !rec.id) return;
+    if (!rec || !rec.id || !refundOrderVisible(rec.orderNo)) return;
     var list = loadAftersaleRecords();
     var idx = -1;
     for (var i = 0; i < list.length; i++) {
@@ -2795,6 +2795,7 @@
   }
 
   function saveApplication(data) {
+    if (!refundOrderVisible(data && data.orderNo || getCurrentOrderNo())) return;
     try {
       sessionStorage.setItem(refundApplicationKey(), JSON.stringify(data));
     } catch (e) {
@@ -10694,6 +10695,7 @@
     function getVisible() {
       var all = loadAftersaleRecords();
       return all.filter(function (rec) {
+        if (!refundOrderVisible(rec.orderNo)) return false;
         if (asIdSet && !asIdSet[rec.id]) return false;
         if (itemFilter != null && itemFilter !== '' && String(rec.itemIndex) !== String(itemFilter)) {
           return false;
@@ -10835,6 +10837,21 @@
     renderList();
   }
 
+  function refundOrderVisible(orderNo) {
+    if (isStoreAppShell() || !global.UaOrderSource || !global.UaOrdersStore) return true;
+    if (!orderNo) return global.UaOrderSource.mode() === 'app';
+    if (global.UaOrdersStore.canView(orderNo)) return true;
+    return orderNo === DEMO_ORDER_NO && global.UaOrderSource.mode() === 'app' && global.UaOrderSource.memberId() === 'U10001';
+  }
+  function guardRefundPage(init) {
+    return function () {
+      if (!refundOrderVisible(getCurrentOrderNo())) {
+        global.location.replace('orders.html');
+        return;
+      }
+      return init.apply(this, arguments);
+    };
+  }
   global.UAOrderRefund = {
     DEMO_ITEMS: DEMO_ITEMS,
     getParams: getParams,
@@ -10848,16 +10865,16 @@
     buildReturnHref: buildReturnHref,
     buildRestockHref: buildRestockHref,
     buildExchangeHref: buildExchangeHref,
-    initSelectPage: initSelectPage,
-    initFormPage: initFormPage,
-    initPreShipPage: initPreShipPage,
-    initRestockPage: initRestockPage,
-    initExchangePage: initExchangePage,
-    initDetailPage: initDetailPage,
-    initPickupEditPage: initPickupEditPage,
-    initPickupOrderPage: initPickupOrderPage,
-    initReturnGoodsPage: initReturnGoodsPage,
-    initReturnShipPage: initReturnShipPage,
+    initSelectPage: guardRefundPage(initSelectPage),
+    initFormPage: guardRefundPage(initFormPage),
+    initPreShipPage: guardRefundPage(initPreShipPage),
+    initRestockPage: guardRefundPage(initRestockPage),
+    initExchangePage: guardRefundPage(initExchangePage),
+    initDetailPage: guardRefundPage(initDetailPage),
+    initPickupEditPage: guardRefundPage(initPickupEditPage),
+    initPickupOrderPage: guardRefundPage(initPickupOrderPage),
+    initReturnGoodsPage: guardRefundPage(initReturnGoodsPage),
+    initReturnShipPage: guardRefundPage(initReturnShipPage),
     initAddressBookPage: initAddressBookPage,
     initAddressCreatePage: initAddressCreatePage,
     loadAddressBookGroups: loadAddressBookGroups,

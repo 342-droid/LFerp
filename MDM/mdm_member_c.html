@@ -27,6 +27,35 @@
             background: rgba(0, 0, 0, .45);
         }
 
+        .member-openid-link {
+            border: 0;
+            padding: 0;
+            background: transparent;
+            font: inherit;
+            color: #1677ff;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .member-openid-link:hover { text-decoration: underline; }
+
+        .member-openid-dialog {
+            width: min(1050px, calc(100% - 32px));
+        }
+
+        .member-openid-table { overflow-x: auto; }
+        .member-openid-table .erp-table { min-width: 680px; table-layout: fixed; }
+        .member-openid-table .erp-table th,
+        .member-openid-table .erp-table td {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+        .member-openid-table .erp-table th:nth-child(1) { width: 14%; }
+        .member-openid-table .erp-table th:nth-child(2) { width: 21%; }
+        .member-openid-table .erp-table th:nth-child(3) { width: 23%; }
+        .member-openid-empty { color: #909399; text-align: center; padding: 16px 0; }
+
         .member-address-dialog .store-region__panel {
             min-width: 0;
             width: 100%;
@@ -924,7 +953,8 @@
     <script src="../js/mdm-member-c-oplog.js?v=20261105-phone-full"></script>
     <script src="../js/member-address-book.js?v=20261106-single-default"></script>
     <script src="../js/mdm-store-region-cascader.js"></script>
-    <script src="../js/mdm-member-c-ui.js?v=20261222-openid-new"></script>
+    <script src="../js/lf-application-store.js?v=20261222-app-naming"></script>
+    <script src="../js/mdm-member-c-ui.js?v=20261222-openid-time"></script>
     <script src="../js/mdm-member-blacklist.js?v=20261030-member-oplog"></script>
     <script src="../js/mdm-member-cancel.js"></script>
     <script src="../js/vendor/xlsx.full.min.js"></script>

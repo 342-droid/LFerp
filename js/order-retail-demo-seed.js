@@ -133,13 +133,15 @@
     var live = spec.scene === '直播' ? '美物甄选-近场' + ((index % 4) + 1) : '';
     var qty = 1 + (index % 3);
     var wechatChannel = spec.pay === 'wechat' && (index + 1) % 4 === 0;
-    var appName = wechatChannel ? '育峻贸易' : ((index % 7 === 0) ? '' : '冷丰特选');
-    var payRoute = appName === '育峻贸易' ? '微信' : (appName === '冷丰特选' ? '汇付' : '');
+    var registry = window.LFApplicationStore;
+    var source = wechatChannel ? registry.directApp : (index % 7 === 0 ? null : (index % 3 === 0 ? registry.legacyMobileApp : registry.legacyApp));
+    var appName = source ? source.name : '';
+    var payRoute = wechatChannel ? '微信' : (source ? '汇付' : '');
     var attrs =
       ' data-order-id="' + id + '"' +
       ' data-delivery-mode="' + spec.mode + '"' +
       ' data-pay-channel="' + spec.pay + '"' +
-      (appName ? ' data-app-name="' + appName + '"' : '') +
+      (source ? ' data-app-name="' + esc(source.name) + '" data-app-type="' + esc(source.type) + '"' + (source.type === '小程序' ? ' data-app-id="' + esc(source.appId) + '" data-order-channel="MINI_PROGRAM"' : ' data-order-channel="USER-APP"') : '') +
       (payRoute ? ' data-pay-route="' + payRoute + '"' : '') +
       ' data-store="' + esc(store.name) + '"' +
       ' data-store-id="' + esc(store.storeId) + '"' +
@@ -172,7 +174,7 @@
       '<td>¥' + paid + '</td>' +
       '<td><span class="order-scene">' + spec.scene + '</span></td>' +
       '<td><span class="order-tag order-tag--scene order-delivery-mode">' + modeLabel + '</span></td>' +
-      '<td class="order-app-name">' + (appName || '—') + '</td>' +
+      '<td class="order-app-name">' + esc(appName || '—') + '</td>' +
       '<td class="order-pay-route">' + (payRoute || '—') + '</td>' +
       '<td>' + spec.payLabel + '</td>' +
       '<td>' + esc(store.name) + '</td>' +
@@ -200,6 +202,8 @@
       tbody.insertAdjacentHTML('beforeend', html);
     }
     ensureDirectAppColumn();
+    updateApplicationFilter();
+    window.addEventListener('storage', updateApplicationFilter);
   });
 
   var DIRECT_APP_IDS = {
@@ -209,15 +213,40 @@
     'ORD-3212689201599001': 1
   };
 
-  /* 付款时按应用名称记录通道，历史未归属订单保留空值。 */
+  function updateApplicationFilter() {
+    var select = document.getElementById('qAppName');
+    if (!select) return;
+    var selected = select.value;
+    var names = new Set(window.LFApplicationStore.list().map(function (app) { return app.name; }));
+    document.querySelectorAll('.order-live-table tbody tr[data-app-name]').forEach(function (row) {
+      names.add(row.getAttribute('data-app-name'));
+    });
+    select.replaceChildren(new Option('全部', ''));
+    names.forEach(function (name) { if (name) select.add(new Option(name, name)); });
+    if (names.has(selected)) select.value = selected;
+  }
+
+  /* 订单保存下单应用的 AppID、名称和类型快照；历史订单保留其原始来源。 */
   function ensureDirectAppColumn() {
     var bodyRows = document.querySelectorAll('.order-live-table tbody tr[data-order-id]');
     Array.prototype.forEach.call(bodyRows, function (row) {
       var id = row.getAttribute('data-order-id') || '';
       var wechatDirect = !!DIRECT_APP_IDS[id] || row.getAttribute('data-app-name') === '育峻贸易' || row.getAttribute('data-pay-route') === '微信';
-      var name = wechatDirect ? '育峻贸易' : (row.getAttribute('data-app-name') || '');
-      var route = name === '育峻贸易' ? '微信' : (name === '冷丰特选' ? '汇付' : '');
-      if (name) row.setAttribute('data-app-name', name);
+      var registry = window.LFApplicationStore;
+      var source = wechatDirect ? registry.directApp : (row.getAttribute('data-order-channel') === 'USER-APP' ? registry.legacyMobileApp : (row.getAttribute('data-app-name') === '冷丰特选' ? registry.legacyApp : null));
+      var name = row.getAttribute('data-app-name') || (source ? source.name : '');
+      var route = row.getAttribute('data-pay-route') || (wechatDirect ? '微信' : (source ? '汇付' : ''));
+      if (source) {
+        row.setAttribute('data-app-name', name);
+        if (row.getAttribute('data-app-type') === 'APP') {
+          row.removeAttribute('data-app-id');
+          row.removeAttribute('data-app-package');
+        } else if (!row.hasAttribute('data-app-id')) row.setAttribute('data-app-id', source.appId);
+        if (!row.hasAttribute('data-app-type')) row.setAttribute('data-app-type', source.type);
+        if (!row.hasAttribute('data-order-channel')) {
+          row.setAttribute('data-order-channel', row.getAttribute('data-app-type') === 'APP' ? 'USER-APP' : 'MINI_PROGRAM');
+        }
+      }
       if (route) row.setAttribute('data-pay-route', route);
       var appCell = row.querySelector('.order-app-name');
       if (!appCell) {

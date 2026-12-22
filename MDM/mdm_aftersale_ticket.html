@@ -52,6 +52,12 @@
                                     </select>
                                 </div>
                                 <div class="aftersale-filter-field">
+                                    <label class="aftersale-filter-field__label" for="asAppName">应用名称</label>
+                                    <select class="aftersale-filter-field__select" id="asAppName">
+                                        <option value="">全部</option>
+                                    </select>
+                                </div>
+                                <div class="aftersale-filter-field">
                                     <label class="aftersale-filter-field__label" for="asUserPhone">用户手机号</label>
                                     <input class="aftersale-filter-field__input" id="asUserPhone" type="text" placeholder="请输入用户手机号" autocomplete="off">
                                 </div>
@@ -214,6 +220,7 @@
                                         <th data-preference-key="afterSaleType">售后类型</th>
                                         <th data-preference-key="afterSaleStatus">售后状态</th>
                                         <th data-preference-key="orderSource">订单来源</th>
+                                        <th data-preference-key="appName">应用名称</th>
                                         <th data-preference-key="liveSession">直播场次</th>
                                         <th data-preference-key="fulfillmentMethod">履约方式</th>
                                         <th data-preference-key="userInfo">用户信息</th>
@@ -269,7 +276,8 @@
     <script src="../js/mdm-aftersale-demo-tracking.js"></script>
     <script src="../js/mdm-store-site-slot.js?v=20261215-edit-short-name"></script>
     <script src="../js/mdm-store-export.js?v=20261215-store-fields"></script>
-    <script src="../js/mdm-aftersale-ticket.js?v=20261215-store-number"></script>
+    <script src="../js/lf-application-store.js?v=20261222-app-naming"></script>
+    <script src="../js/mdm-aftersale-ticket.js?v=20261222-app-filter"></script>
     <script src="../js/member-tag-projection.js?v=20260905-member-tag-projection"></script>
     <script src="../js/business-tag-prototype-store.js?v=20260905-product-tag-sync"></script>
     <script src="../js/business-tag-prototype-ui.js?v=20260905-product-tag-sync"></script>

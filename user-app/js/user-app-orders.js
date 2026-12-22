@@ -280,6 +280,12 @@
       );
       return;
     }
+    if (!isFromRestock() && window.UaOrderSource) {
+      window.UaOrderSource.mountSelector();
+      if (window.UaOrderSource.mode() !== 'app') {
+        document.querySelectorAll('.ua-order-card:not([data-demo-order="1"])').forEach(function (card) { card.remove(); });
+      }
+    }
     injectDemoOrders();
     applyRestockOrdersMode();
     if (!isFromRestock()) applyOrderCardTitles();

@@ -254,8 +254,11 @@
     var applyAt = '2026-07-14 ' + hour + ':' + minute + ':' + pad(Math.max(0, parseInt(second, 10) - 1), 2);
     var idPrefix = opts.idPrefix || 'AS-335';
     var ticketId = idPrefix + String(300000000000000 + i * 117 + day).slice(0, 15);
+    var snapshot = window.LFApplicationStore.demoAftersaleOrder(ticketId, orderSource);
     return {
       id: ticketId,
+      appName: snapshot.appName,
+      payRoute: snapshot.payRoute,
       source: SOURCES[i % SOURCES.length],
       type: type,
       status: status,
@@ -351,6 +354,17 @@
       ? window.FreightRefundAftersaleStore.read()
       : [];
   var ALL_ROWS = persistedFreightRows.concat(buildMockRows());
+  persistedFreightRows.forEach(function (row) {
+    if (row.appName == null) row.appName = row.orderSource === '代采' ? window.LFApplicationStore.proxyApp.name : '';
+    if (row.payRoute == null) row.payRoute = '';
+  });
+
+  var appFilter = document.getElementById('asAppName');
+  if (appFilter) {
+    var appNames = new Set(window.LFApplicationStore.list().map(function (app) { return app.name; }));
+    ALL_ROWS.forEach(function (row) { if (row.appName) appNames.add(row.appName); });
+    appNames.forEach(function (name) { appFilter.add(new Option(name, name)); });
+  }
 
   var state = {
     page: 1,
@@ -449,6 +463,9 @@
       escapeHtml(row.type) +
       '" data-order-source="' +
       escapeHtml(row.orderSource) +
+      '" data-app-name="' + escapeHtml(row.appName || '') +
+      '" data-pay-route="' + escapeHtml(row.payRoute || '') +
+      '" data-order-no="' + escapeHtml(row.orderNo || '') +
       '" data-delivery="' +
       escapeHtml(row.fulfillment) +
       '" data-settle-status="' +
@@ -504,6 +521,7 @@
       orderQueryType: ($('asOrderQueryType') || {}).value || 'orderNo',
       orderQuery: (($('asOrderNo') || {}).value || '').trim(),
       orderSource: ($('asOrderSource') || {}).value || '',
+      appName: ($('asAppName') || {}).value || '',
       phone: (($('asUserPhone') || {}).value || '').trim(),
       productName: (($('asProductName') || {}).value || '').trim(),
       type: ($('asType') || {}).value || '',
@@ -556,6 +574,7 @@
       } else if (String(row.orderNo).indexOf(f.orderQuery) < 0) return false;
     }
     if (f.orderSource && row.orderSource !== f.orderSource) return false;
+    if (f.appName && row.appName !== f.appName) return false;
     if (f.phone && row.phone.indexOf(f.phone) < 0) return false;
     if (
       f.productName &&
@@ -624,6 +643,8 @@
           escapeHtml(row.status) +
           '" data-order-source="' +
           escapeHtml(row.orderSource) +
+          '" data-app-name="' + escapeHtml(row.appName || '') +
+          '" data-pay-route="' + escapeHtml(row.payRoute || '') +
           '" data-apply-amount="' +
           escapeHtml(row.applyAmount) +
           '" data-refund-exec="' +
@@ -648,6 +669,7 @@
           '<td>' +
           escapeHtml(row.orderSource) +
           '</td>' +
+          '<td>' + escapeHtml(row.appName || '—') + '</td>' +
           '<td>' +
           escapeHtml(row.liveSession) +
           '</td>' +
@@ -947,6 +969,9 @@
           encodeURIComponent(type) +
           '&orderSource=' +
           encodeURIComponent(orderSource) +
+          '&appName=' + encodeURIComponent(link.getAttribute('data-app-name') || '') +
+          '&payRoute=' + encodeURIComponent(link.getAttribute('data-pay-route') || '') +
+          '&orderNo=' + encodeURIComponent(link.getAttribute('data-order-no') || '') +
           '&delivery=' +
           encodeURIComponent(delivery) +
           '&settleStatus=' +
@@ -1035,6 +1060,7 @@
     { key: 'type', label: '售后类型' },
     { key: 'status', label: '售后状态' },
     { key: 'orderSource', label: '订单来源' },
+    { key: 'appName', label: '应用名称' },
     { key: 'liveSession', label: '直播场次' },
     { key: 'fulfillment', label: '履约方式' },
     { key: 'nickname', label: '用户昵称' },
