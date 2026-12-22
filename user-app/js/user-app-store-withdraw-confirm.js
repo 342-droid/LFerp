@@ -989,12 +989,12 @@
           '<div>' +
             '<p><span>对账单号</span><b>' + esc(session.billNo) + '</b></p>' +
             '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
-            '<p><span>账期</span><b>' + esc(periodLabel()) + '</b></p>' +
           '</div>' +
           '<div>' +
             '<p><span>门店编码</span><b>' + esc(meta.code || '—') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(meta.name) + '</b></p>' +
           '</div>' +
+          '<p class="ua-wd-ntc__period"><span>账期</span><b>' + esc(periodLabel()) + '</b></p>' +
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(net) + '</span></div>' +
         disputeBox +

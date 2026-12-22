@@ -41,8 +41,8 @@
     if (!tpl) return;
     var body = api.contractBodyOf(tpl);
     if (filled && party) body = api.fillContractParty(body, party);
-    var no = task && task.storeCode && api.contractNo
-      ? api.contractNo(task.storeCode, { name: tpl.name || '', key: task.scene === 'demand' && tpl.name === '采购合同' ? 'purchase' : (task.scene === 'demand' ? 'sale' : '') })
+    var no = task && api.contractNoOf
+      ? api.contractNoOf(task, { id: tpl.id || '', name: tpl.name || '' })
       : '';
     docs.push({ name: tpl.name || tpl.id, body: body, tplId: tpl.id || '', contractNo: no });
   }

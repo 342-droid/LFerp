@@ -114,6 +114,19 @@
             { id: 'qEnabled', label: '状态' }
         ]
     };
+    /* 各列表当前的数据列，不含序号和操作。操作列固定留在最后。 */
+    var LIST_COLUMNS = {
+        subject: ['商家ID', '商家名称', '绑定BD名称', '商家类型', '商家联系人', '商家手机号码', '商家登录账号', '创建时间', '最后操作人', '商家状态'],
+        'archive.store': ['门店编码', '主体名称', '门店名称', '门店合作类型', '门店类型', '绑定BD', '联系人', '手机号码', '配送仓库', '运营状态', '营业时间', '进件状态', '余额支付', '结算类型', '门店状态', '创建时间'],
+        'archive.supplier': ['供应商ID', '主体名称', '供应商名称', '供应商别名', '供应商地址', '供应商详细地址', '供应商类型', '负责人姓名', '手机号码', '创建时间', '供应商商品数量', '结算信息', '可提现手机号', '配送方式', '进件状态', '余额支付', '供应商状态'],
+        'archive.warehouse': ['仓库编号', '主体名称', '仓库名称', '仓库类型', '仓库级别', '仓库管理员', '手机号码', '可提现手机号', '仓库位置', '仓库面积', '创建时间', '状态'],
+        'archive.trader': ['贸易商名称', '贸易商简称', '贸易商地址', '贸易商详细地址', '绑定服务商', '联系人姓名', '手机号码', '进件渠道', '进件状态', '余额支付', '贸易商状态', '创建人', '创建时间', '更新人', '更新时间'],
+        'archive.provider': ['服务商名称', '服务商简称', '服务商地址', '服务商详细地址', '服务商类型', '联系人姓名', '手机号码', '进件渠道', '进件状态', '余额支付', '服务商状态', '创建人', '创建时间', '更新人', '更新时间'],
+        'people.bd': ['BD推广员ID', 'BD姓名', '手机号码', 'BD分类', 'BD身份', 'BD上级', '推广门店数量', '总分佣金额', '总提现金额', '结算信息', '可提现手机号', '创建时间', '状态'],
+        'people.purchaser': ['采购员ID', '采购员姓名', '手机号码', '关联组织', '创建时间', '状态'],
+        'people.driver': ['司机ID', '姓名', '手机号码', '所属车队', '岗位状态', '绑定组织', '可提现手机号', '最近更新', '状态'],
+        'people.anchor': ['主播ID', '姓名', '手机号码', '所属组别', '岗位状态', '绑定组织', '可提现手机号', '最近更新', '状态']
+    };
     /* 请求参数是接口自己的固定清单。required 缺省时第一项必填，其余可选。页面按清单逐行带出。 */
     var APIS = [
         {
@@ -486,7 +499,8 @@
                 placements: placements,
                 notices: defaultNotices(scene.id),
                 metrics: [],
-                filters: defaultFilters(scene.id)
+                filters: defaultFilters(scene.id),
+                columns: defaultColumns(scene.id)
             };
         });
     }
@@ -581,6 +595,38 @@
         });
     }
 
+    function sysColumnsOf(sceneId) {
+        return (LIST_COLUMNS[listKeyOf(sceneId)] || []).map(function (label) {
+            return { id: 'col:' + label, label: label, kind: 'sys' };
+        });
+    }
+
+    function defaultColumns(sceneId) {
+        return sysColumnsOf(sceneId).map(function (item) {
+            return { id: item.id, kind: 'sys' };
+        });
+    }
+
+    function columnsOf(sceneId) {
+        var tpl = templateOf(sceneId);
+        if (tpl && Array.isArray(tpl.columns)) return tpl.columns;
+        return defaultColumns(sceneId);
+    }
+
+    function columnLabel(sceneId, row) {
+        if (!row) return '';
+        if (row.kind === 'field') {
+            var field = fieldOf(row.id);
+            return field ? field.label : row.id;
+        }
+        var list = sysColumnsOf(sceneId);
+        var i;
+        for (i = 0; i < list.length; i++) {
+            if (list[i].id === row.id) return list[i].label;
+        }
+        return String(row.id || '').replace(/^col:/, '');
+    }
+
     function listPageLabel(sceneId) {
         if (listKeyOf(sceneId) === 'subject') return '所有主体列表（五个主体入口共用）';
         var scene = sceneOf(sceneId);
@@ -593,10 +639,20 @@
         (data.templates || []).forEach(function (tpl) {
             if (tpl.id === preferId && Array.isArray(tpl.filters)) shared = tpl.filters;
         });
-        if (!shared) return;
-        var copy = JSON.parse(JSON.stringify(shared));
+        if (shared) {
+            var copy = JSON.parse(JSON.stringify(shared));
+            (data.templates || []).forEach(function (tpl) {
+                if (String(tpl.id).indexOf('subject.') === 0) tpl.filters = JSON.parse(JSON.stringify(copy));
+            });
+        }
+        var sharedCols = null;
         (data.templates || []).forEach(function (tpl) {
-            if (String(tpl.id).indexOf('subject.') === 0) tpl.filters = JSON.parse(JSON.stringify(copy));
+            if (tpl.id === preferId && Array.isArray(tpl.columns)) sharedCols = tpl.columns;
+        });
+        if (!sharedCols) return;
+        var colCopy = JSON.parse(JSON.stringify(sharedCols));
+        (data.templates || []).forEach(function (tpl) {
+            if (String(tpl.id).indexOf('subject.') === 0) tpl.columns = JSON.parse(JSON.stringify(colCopy));
         });
     }
 
@@ -755,6 +811,7 @@
             if (!raw) {
                 var fresh = decorateSeed(seed());
                 ensureSubjectArchiveLinks(fresh.templates);
+                ensureAuditSourceLinks(fresh);
                 write(fresh);
                 return fresh;
             }
@@ -852,14 +909,21 @@
                 var before = JSON.stringify(tpl.filters || []);
                 repairSubjectFilters(tpl);
                 if (JSON.stringify(tpl.filters || []) !== before) repaired = true;
+                if (!Array.isArray(tpl.columns)) {
+                    tpl.columns = defaultColumns(tpl.id);
+                    repaired = true;
+                }
             });
             if (ensureSubjectArchiveLinks(data.templates)) repaired = true;
             if (fillAuditSeed(data)) repaired = true;
+            if (ensureAuditSourceLinks(data)) repaired = true;
+            if (promoteDue(data)) repaired = true;
             if (repaired) write(data);
             return data;
         } catch (e) {
             var again = decorateSeed(seed());
             ensureSubjectArchiveLinks(again.templates);
+            ensureAuditSourceLinks(again);
             write(again);
             return again;
         }
@@ -982,20 +1046,209 @@
         return '';
     }
 
-    function saveTemplate(tpl) {
-        var data = read();
+    var MENUS = ['业务伙伴', '商品', '审核中心', '合同'];
+
+    var ENTRIES = [
+        {
+            id: 'subject',
+            name: '所有主体',
+            menu: '业务伙伴',
+            page: '所有主体',
+            roles: [
+                { id: 'subject.store', name: '新增门店主体' },
+                { id: 'subject.supplier', name: '新增供应商主体' },
+                { id: 'subject.warehouse', name: '新增仓库主体' },
+                { id: 'subject.trader', name: '新增贸易商主体' },
+                { id: 'subject.provider', name: '新增服务商主体' }
+            ]
+        },
+        {
+            id: 'audit',
+            name: '入驻审核',
+            menu: '审核中心',
+            page: '审核中心 · 入驻审核',
+            roles: [
+                { id: 'audit.store', name: '门店' },
+                { id: 'audit.supplier', name: '供应商' },
+                { id: 'audit.trader', name: '贸易商' },
+                { id: 'audit.provider', name: '服务商' }
+            ]
+        },
+        {
+            id: 'archive',
+            name: '档案',
+            menu: '业务伙伴',
+            page: '商家列表',
+            roles: [
+                { id: 'archive.store', name: '门店档案' },
+                { id: 'archive.supplier', name: '供应商档案' },
+                { id: 'archive.warehouse', name: '仓库档案' },
+                { id: 'archive.trader', name: '贸易商档案' },
+                { id: 'archive.provider', name: '服务商档案' }
+            ]
+        },
+        {
+            id: 'people',
+            name: '人员',
+            menu: '业务伙伴',
+            page: '人员中心',
+            roles: [
+                { id: 'people.bd', name: 'BD' },
+                { id: 'people.purchaser', name: '采购员' },
+                { id: 'people.driver', name: '司机' },
+                { id: 'people.anchor', name: '主播' }
+            ]
+        }
+    ];
+
+    function entryOf(id) {
+        var key = String(id || '');
         var i;
-        for (i = 0; i < data.templates.length; i++) {
-            if (data.templates[i].id === tpl.id) {
-                if (!Array.isArray(tpl.notices)) tpl.notices = data.templates[i].notices || [];
-                if (!Array.isArray(tpl.filters)) tpl.filters = data.templates[i].filters || defaultFilters(tpl.id);
-                if (!Array.isArray(tpl.groups)) tpl.groups = data.templates[i].groups || [];
-                data.templates[i] = tpl;
-                shareSubjectFilters(data, tpl.id);
-                write(data);
-                return;
+        var j;
+        for (i = 0; i < ENTRIES.length; i++) {
+            if (ENTRIES[i].id === key) return ENTRIES[i];
+            for (j = 0; j < ENTRIES[i].roles.length; j++) {
+                if (ENTRIES[i].roles[j].id === key) return ENTRIES[i];
             }
         }
+        return null;
+    }
+
+    function bodyOf(tpl) {
+        return {
+            steps: tpl.steps || [],
+            groups: tpl.groups || [],
+            placements: tpl.placements || [],
+            notices: tpl.notices || [],
+            filters: tpl.filters || [],
+            columns: tpl.columns || [],
+            metrics: tpl.metrics || []
+        };
+    }
+
+    function applyBody(tpl, body) {
+        tpl.steps = body.steps || [];
+        tpl.groups = body.groups || [];
+        tpl.placements = body.placements || [];
+        tpl.notices = body.notices || [];
+        tpl.filters = body.filters || [];
+        if (Array.isArray(body.columns)) tpl.columns = body.columns;
+        if (body.metrics) tpl.metrics = body.metrics;
+    }
+
+    /* 到了生效时间，待生效方案换成线上正在用的那一版。 */
+    function promoteDue(data) {
+        var now = Date.now();
+        var changed = false;
+        (data.templates || []).forEach(function (tpl) {
+            if (!tpl || !tpl.pending || !tpl.pending.effectiveAt) return;
+            var at = Date.parse(tpl.pending.effectiveAt);
+            if (!isFinite(at) || at > now) return;
+            applyBody(tpl, tpl.pending);
+            tpl.pending = null;
+            if (String(tpl.id).indexOf('subject.') === 0) shareSubjectFilters(data, tpl.id);
+            changed = true;
+        });
+        return changed;
+    }
+
+    function templateForEdit(id) {
+        var data = read();
+        var live = findTemplate(data, id);
+        if (!live) return null;
+        var copy = JSON.parse(JSON.stringify(live));
+        if (live.draft) {
+            applyBody(copy, live.draft);
+            return copy;
+        }
+        if (String(id).indexOf('subject.') !== 0) return copy;
+        var shared = null;
+        var sharedCols = null;
+        (data.templates || []).forEach(function (item) {
+            if (item.id === id || String(item.id).indexOf('subject.') !== 0 || !item.draft) return;
+            if (item.draft.filters) shared = item.draft.filters;
+            if (item.draft.columns) sharedCols = item.draft.columns;
+        });
+        if (shared) copy.filters = JSON.parse(JSON.stringify(shared));
+        if (sharedCols) copy.columns = JSON.parse(JSON.stringify(sharedCols));
+        return copy;
+    }
+
+    /* 正在生效的那一版，不带草稿、不带待生效。 */
+    function templateLive(id) {
+        var data = read();
+        var live = findTemplate(data, id);
+        if (!live) return null;
+        var copy = JSON.parse(JSON.stringify(live));
+        copy.draft = null;
+        copy.pending = null;
+        return copy;
+    }
+
+    /* 删掉这一角色的草稿和待生效，正在生效的方案不动。 */
+    function discardScheme(id) {
+        var data = read();
+        var cur = findTemplate(data, id);
+        if (!cur) return;
+        cur.draft = null;
+        cur.pending = null;
+        write(data);
+    }
+
+    function findTemplate(data, id) {
+        var i;
+        for (i = 0; i < (data.templates || []).length; i++) {
+            if (data.templates[i].id === id) return data.templates[i];
+        }
+        return null;
+    }
+
+    function shareDraftFilters(data, sourceId, filters, columns) {
+        if (String(sourceId).indexOf('subject.') !== 0) return;
+        var copy = JSON.parse(JSON.stringify(filters || []));
+        var colCopy = JSON.parse(JSON.stringify(columns || []));
+        (data.templates || []).forEach(function (item) {
+            if (String(item.id).indexOf('subject.') !== 0 || item.id === sourceId) return;
+            if (!item.draft) return;
+            item.draft.filters = JSON.parse(JSON.stringify(copy));
+            item.draft.columns = JSON.parse(JSON.stringify(colCopy));
+        });
+    }
+
+    /* 保存只写草稿，不替换线上正在用的方案。 */
+    function saveTemplate(tpl) {
+        var data = read();
+        var cur = findTemplate(data, tpl && tpl.id);
+        if (!cur) return;
+        cur.draft = bodyOf(tpl);
+        if (!Array.isArray(cur.draft.notices)) cur.draft.notices = cur.notices || [];
+        if (!Array.isArray(cur.draft.filters)) cur.draft.filters = cur.filters || defaultFilters(cur.id);
+        if (!Array.isArray(cur.draft.columns)) cur.draft.columns = cur.columns || defaultColumns(cur.id);
+        cur.draft.savedAt = nowText();
+        shareDraftFilters(data, cur.id, cur.draft.filters, cur.draft.columns);
+        write(data);
+    }
+
+    /* 同一角色同时只留一版待生效。到点之前线上仍用生效中的方案。 */
+    function publishTemplate(id, effectiveAt) {
+        var data = read();
+        var cur = findTemplate(data, id);
+        if (!cur) return '模板不存在';
+        var at = Date.parse(effectiveAt);
+        if (!effectiveAt || !isFinite(at)) return '请填写生效时间';
+        var body = JSON.parse(JSON.stringify(cur.draft || bodyOf(cur)));
+        body.effectiveAt = effectiveAt;
+        if (at <= Date.now()) {
+            applyBody(cur, body);
+            cur.pending = null;
+            cur.draft = null;
+            shareSubjectFilters(data, id);
+            write(data);
+            return '';
+        }
+        cur.pending = body;
+        write(data);
+        return '';
     }
 
     function fieldsForScene(sceneId) {
@@ -1542,6 +1795,10 @@
     /* 入驻审核模板第一次补齐预置字段。之后用户移出的字段不再自动加回。 */
     function fillAuditSeed(data) {
         if (!data || data.auditSeed) return false;
+        if (data.auditSourceLink === 1) {
+            data.auditSeed = 1;
+            return true;
+        }
         var blanks = {};
         blankTemplates().forEach(function (tpl) {
             if (tpl && String(tpl.id).indexOf('audit.') === 0) blanks[tpl.id] = tpl;
@@ -1566,6 +1823,40 @@
         var id = String(subjectId || '');
         if (id.indexOf('subject.') !== 0) return '';
         return 'archive.' + id.slice('subject.'.length);
+    }
+
+    /* 主体只挂档案分组。入驻审核挂本角色的主体分组和档案分组，审核页只读带出已填内容。 */
+    function linkSourcesOf(sceneId) {
+        var id = String(sceneId || '');
+        if (id.indexOf('subject.') === 0) {
+            var archiveId = archiveSceneOf(id);
+            return archiveId ? [{ id: archiveId, kind: '档案' }] : [];
+        }
+        if (id.indexOf('audit.') === 0) {
+            var role = id.slice('audit.'.length);
+            return [
+                { id: 'subject.' + role, kind: '主体' },
+                { id: 'archive.' + role, kind: '档案' }
+            ];
+        }
+        return [];
+    }
+
+    function ownGroupNames(tpl) {
+        var names = [];
+        var seen = {};
+        var groups = tpl && tpl.groups;
+        if (Array.isArray(groups) && groups.some(function (g) { return g && !g.link; })) {
+            groups.forEach(function (g) {
+                if (!g || g.link) return;
+                var name = String(g.name || '').trim();
+                if (!name || seen[name]) return;
+                seen[name] = true;
+                names.push(name);
+            });
+            return names;
+        }
+        return sectionNamesOf(tpl);
     }
 
     function sectionNamesOf(tpl) {
@@ -1638,6 +1929,38 @@
             }
         });
         return changed;
+    }
+
+    /* 入驻审核第一次改成关联主体、档案分组。之后运营自己取消或再挂，不再覆盖。 */
+    function ensureAuditSourceLinks(data) {
+        if (!data || data.auditSourceLink === 1) return false;
+        var byId = {};
+        (data.templates || []).forEach(function (tpl) { if (tpl && tpl.id) byId[tpl.id] = tpl; });
+        (data.templates || []).forEach(function (tpl) {
+            if (!tpl || String(tpl.id).indexOf('audit.') !== 0) return;
+            var role = tpl.id.slice('audit.'.length);
+            var steps = [];
+            var groups = [];
+            function take(sourceId, title) {
+                var source = byId[sourceId];
+                var names = ownGroupNames(source);
+                if (!names.length) return;
+                var step = steps.length;
+                steps.push({ title: title });
+                names.forEach(function (name) {
+                    groups.push({ step: step, name: name, link: sourceId, own: false });
+                });
+            }
+            take('subject.' + role, '主体资料');
+            take('archive.' + role, '档案资料');
+            if (!groups.length) return;
+            tpl.steps = steps;
+            tpl.groups = groups;
+            tpl.placements = [];
+        });
+        data.auditSourceLink = 1;
+        data.auditSeed = 1;
+        return true;
     }
 
     function groupFields(sceneId, name) {
@@ -2484,6 +2807,65 @@
         lab.appendChild(global.document.createTextNode(text));
     }
 
+    function paramLabels(field) {
+        var rule = field && field.rule;
+        if (!rule) return [];
+        var ids = [];
+        if (rule.type === 'math') {
+            (rule.math || []).forEach(function (step) {
+                if (step && step.fieldId) ids.push(step.fieldId);
+            });
+        } else if (rule.type === 'map' && rule.sourceId) {
+            ids.push(rule.sourceId);
+        } else if (rule.type === 'api') {
+            apiBindings(rule).forEach(function (item) { ids.push(item.fieldId); });
+        } else if (rule.fieldId) {
+            ids.push(rule.fieldId);
+        }
+        var labels = [];
+        ids.forEach(function (id) {
+            var src = fieldOf(id);
+            var label = src ? src.label : '';
+            if (label && labels.indexOf(label) < 0) labels.push(label);
+        });
+        return labels;
+    }
+
+    function auditFilledValue(record, field) {
+        if (!record || !field) return '';
+        var extra = record.archiveExtra || {};
+        if (extra[field.id]) return String(extra[field.id]);
+        var key = {
+            '主体名称': 'subjectName',
+            '主体类型': 'subjectType',
+            '联系人': 'contact',
+            '联系人姓名': 'contact',
+            '手机号码': 'phone',
+            '绑定BD': 'bd',
+            '门店名称': 'storeName',
+            '门店简称': 'shortName',
+            '供应商名称': 'storeName',
+            '贸易商名称': 'storeName',
+            '服务商名称': 'storeName',
+            '详细地址': 'address',
+            '配送仓库': 'warehouse',
+            '门店合作类型': 'partnerDivision',
+            '门店类型': 'storeType'
+        }[field.label];
+        if (!key || record[key] == null || record[key] === '—') return '';
+        return String(record[key]);
+    }
+
+    function shownFieldLabel(root, label) {
+        var want = canonLabel(label);
+        var nodes = root.querySelectorAll('.audit-detail-row__label, .h5-lab');
+        var i;
+        for (i = 0; i < nodes.length; i++) {
+            if (canonLabel(nodes[i].textContent) === want) return true;
+        }
+        return false;
+    }
+
     function syncSurface(root, sceneId, opts) {
         if (!root) return;
         var tpl = templateOf(sceneId);
@@ -2524,9 +2906,29 @@
             root.insertBefore(tipBox, root.firstChild);
         }
         var extraHtml = '';
+        var lastReadSection = '';
         surfaceRows.forEach(function (place) {
             var field = fieldOf(place.fieldId);
             if (!field || field.formType === 'widget') return;
+            if (String(sceneId).indexOf('audit.') === 0) {
+                if (root.querySelector('[data-as-field="' + field.id + '"]') || shownFieldLabel(root, field.label)) return;
+                if (place.section && place.section !== lastReadSection) {
+                    extraHtml += '<div class="supplier-detail-section-title">' + esc(place.section) + '</div>';
+                    lastReadSection = place.section;
+                }
+                var params = paramLabels(field);
+                var fromSystem = !place.linked;
+                var shown = fromSystem ? (auditFilledValue(opts.record, field) || '系统填入') : (auditFilledValue(opts.record, field) || '—');
+                var note = '';
+                if (fromSystem && shown !== '系统填入') note = '系统填入';
+                if (params.length) note = note ? (note + '；参数：' + params.join('、')) : ('参数：' + params.join('、'));
+                extraHtml += '<div class="audit-detail-row" data-as-field="' + esc(field.id) + '" data-as-readonly="1">' +
+                    '<span class="audit-detail-row__label">' + esc(field.label) + '</span>' +
+                    '<span class="audit-detail-row__value">' + esc(shown) +
+                    (note ? '<div>' + esc(note) + '</div>' : '') +
+                    '</span></div>';
+                return;
+            }
             if (field.origin === 'system') {
                 if (!place.linked || root.querySelector('[data-as-field="' + field.id + '"]')) return;
             }
@@ -2654,37 +3056,223 @@
         });
     }
 
+    function queryText(input) {
+        if (!input || !String(input.value || '').trim()) return '';
+        if (input.tagName === 'SELECT') {
+            var opt = input.options[input.selectedIndex];
+            return String((opt && opt.text) || input.value || '').trim();
+        }
+        return String(input.value || '').trim();
+    }
+
+    function rowExtra(tr) {
+        try { return JSON.parse(tr.getAttribute('data-archive-extra') || '{}'); } catch (e) { return {}; }
+    }
+
+    function writeRowExtra(tr, extra) {
+        tr.setAttribute('data-archive-extra', JSON.stringify(extra || {}));
+    }
+
+    function cellTextByBiz(tr, index) {
+        var cell = tr.querySelector('[data-as-biz-index="' + index + '"]');
+        return cell ? String(cell.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    }
+
+    function fieldFilterValue(tr, field) {
+        if (!field) return '';
+        var table = tr.closest('table');
+        var head = table ? table.querySelector('[data-as-sys-col="col:' + field.label + '"]') : null;
+        if (head) {
+            var fromCol = cellTextByBiz(tr, head.getAttribute('data-as-biz-index'));
+            if (fromCol) return fromCol;
+        }
+        var own = tr.querySelector('[data-as-field="' + field.id + '"]');
+        if (own && String(own.textContent || '').trim()) return String(own.textContent || '').replace(/\s+/g, ' ').trim();
+        var extra = rowExtra(tr);
+        return String(extra[field.id] || extra[field.code] || '').trim();
+    }
+
     function rowMatchesExtraFilters(tr) {
         var groups = global.document.querySelectorAll('[data-as-list-extra]');
         var i;
         for (i = 0; i < groups.length; i++) {
-            var fid = groups[i].getAttribute('data-as-list-extra');
             var input = groups[i].querySelector('input, select');
-            var q = input ? String(input.value || '').trim() : '';
+            var q = queryText(input);
             if (!q) continue;
-            var field = fieldOf(fid);
-            var extra = {};
-            try { extra = JSON.parse(tr.getAttribute('data-archive-extra') || '{}'); } catch (e) { extra = {}; }
-            var val = extra[fid] || (field && extra[field.code]) || '';
-            if (!val && field) {
-                var table = tr.closest('table');
-                var heads = table ? table.querySelectorAll('thead th') : [];
-                var cells = tr.children;
-                var h;
-                for (h = 0; h < heads.length; h++) {
-                    if (String(heads[h].textContent || '').replace(/[:：]/g, '').trim() === field.label) {
-                        val = cells[h] ? cells[h].textContent.trim() : '';
-                        break;
-                    }
-                }
-            }
-            var blob = String(val || '') + ' ' + String(tr.textContent || '');
-            if (blob.indexOf(q) < 0) return false;
+            var field = fieldOf(groups[i].getAttribute('data-as-list-extra'));
+            var val = fieldFilterValue(tr, field);
+            if (!val || (val !== q && val.indexOf(q) < 0)) return false;
         }
         return true;
     }
 
+    function domCells(row) {
+        var out = [];
+        var child = row.firstElementChild;
+        while (child) {
+            if (child.tagName === 'TD' || child.tagName === 'TH') out.push(child);
+            child = child.nextElementSibling;
+        }
+        return out;
+    }
+
+    function isSerialCell(cell) {
+        return cell.classList.contains('lf-row-no-td') || cell.classList.contains('lf-row-no-th');
+    }
+
+    function isExtraCell(cell) {
+        return cell.classList.contains('as-list-extra-td') || cell.classList.contains('as-list-extra-th');
+    }
+
+    function headerPlain(cell) {
+        return String(cell.textContent || '').replace(/\s+/g, '').replace(/[:：*]/g, '');
+    }
+
+    function fieldKind(field) {
+        return field ? (field.formType || field.dataType || '') : '';
+    }
+
+    function demoFieldValue(field, index) {
+        var opts = (field && field.options) || [];
+        if (opts.length) {
+            var opt = opts[index % opts.length];
+            return typeof opt === 'string' ? opt : String(opt.label || opt.value || '');
+        }
+        var kind = fieldKind(field);
+        var n = (index % 3) + 1;
+        if (kind === 'date') return '2026-03-0' + n;
+        if (kind === 'datetime') return '2026-03-0' + n + 'T09:00';
+        if (kind === 'time') return ['09:00', '12:00', '18:00'][index % 3];
+        return '示例' + n;
+    }
+
+    function keepFieldValue(field, val) {
+        if (!val) return false;
+        var kind = fieldKind(field);
+        if (kind === 'date' || kind === 'datetime') return /^\d{4}-\d{2}-\d{2}/.test(val);
+        if (kind === 'time') return /^\d{2}:\d{2}/.test(val);
+        return true;
+    }
+
+    function stampListTable(table) {
+        var header = table.tHead && table.tHead.rows[0];
+        if (!header) return;
+        if (header.getAttribute('data-as-stamped') !== '1') {
+            var biz = 0;
+            domCells(header).forEach(function (cell) {
+                if (isSerialCell(cell) || isExtraCell(cell)) return;
+                cell.setAttribute('data-as-biz-index', String(biz));
+                if (headerPlain(cell) === '操作') cell.setAttribute('data-as-op', '1');
+                else cell.setAttribute('data-as-sys-col', 'col:' + headerPlain(cell));
+                biz += 1;
+            });
+            header.setAttribute('data-as-stamped', '1');
+        }
+        var headByIndex = {};
+        domCells(header).forEach(function (cell) {
+            if (isSerialCell(cell) || isExtraCell(cell)) return;
+            headByIndex[cell.getAttribute('data-as-biz-index')] = cell;
+        });
+        Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+            if (tr.getAttribute('data-as-stamped') === '1') return;
+            if (tr.querySelector('td[colspan]')) return;
+            var cells = domCells(tr).filter(function (cell) { return !isSerialCell(cell) && !isExtraCell(cell); });
+            if (!cells.length) return;
+            cells.forEach(function (cell, index) {
+                var head = headByIndex[String(index)];
+                if (!head) return;
+                cell.setAttribute('data-as-biz-index', head.getAttribute('data-as-biz-index'));
+                if (head.getAttribute('data-as-op') === '1') cell.setAttribute('data-as-op', '1');
+                else cell.setAttribute('data-as-sys-col', head.getAttribute('data-as-sys-col') || '');
+            });
+            tr.setAttribute('data-as-stamped', '1');
+        });
+    }
+
+    function layoutListRow(row, columns, sceneId, rowIndex) {
+        var serial = null;
+        var op = null;
+        var byCol = {};
+        domCells(row).forEach(function (cell) {
+            if (isSerialCell(cell)) { serial = cell; return; }
+            if (isExtraCell(cell)) { cell.remove(); return; }
+            if (cell.getAttribute('data-as-op') === '1') op = cell;
+            var id = cell.getAttribute('data-as-sys-col');
+            if (id) byCol[id] = cell;
+        });
+        var visible = {};
+        (columns || []).forEach(function (col) {
+            if (col.kind !== 'field') visible[col.id] = true;
+        });
+        Object.keys(byCol).forEach(function (id) {
+            byCol[id].style.display = visible[id] ? '' : 'none';
+        });
+        var isHeader = row.tagName === 'TR' && row.parentElement && row.parentElement.tagName === 'THEAD';
+        (columns || []).forEach(function (col) {
+            if (col.kind !== 'field') {
+                if (byCol[col.id]) row.appendChild(byCol[col.id]);
+                return;
+            }
+            var field = fieldOf(col.id);
+            var cell = global.document.createElement(isHeader ? 'th' : 'td');
+            cell.className = isHeader ? 'as-list-extra-th' : 'as-list-extra-td';
+            cell.setAttribute('data-as-field', col.id);
+            if (isHeader) cell.textContent = columnLabel(sceneId, col);
+            else {
+                var extra = rowExtra(row);
+                var val = keepFieldValue(field, extra[col.id]) ? extra[col.id] : demoFieldValue(field, rowIndex);
+                if (extra[col.id] !== val) {
+                    extra[col.id] = val;
+                    writeRowExtra(row, extra);
+                }
+                cell.textContent = val;
+            }
+            row.appendChild(cell);
+        });
+        Object.keys(byCol).forEach(function (id) {
+            if (!visible[id]) row.appendChild(byCol[id]);
+        });
+        if (op) row.appendChild(op);
+        if (serial && row.firstElementChild !== serial) row.insertBefore(serial, row.firstElementChild);
+    }
+
+    function seedFilterOnlyValues(sceneId, table) {
+        var configured = filtersOf(sceneId);
+        var rows = table.tBodies[0] ? table.tBodies[0].rows : [];
+        configured.forEach(function (item) {
+            if (item.kind !== 'field') return;
+            var field = fieldOf(item.id);
+            if (!field) return;
+            var head = table.querySelector('[data-as-sys-col="col:' + field.label + '"]');
+            if (head) return;
+            Array.prototype.forEach.call(rows, function (tr, index) {
+                if (tr.querySelector('td[colspan]')) return;
+                var extra = rowExtra(tr);
+                if (keepFieldValue(field, extra[item.id])) return;
+                extra[item.id] = demoFieldValue(field, index);
+                writeRowExtra(tr, extra);
+            });
+        });
+    }
+
+    function dressListColumns(sceneId) {
+        var table = global.document.querySelector('.table-section table');
+        if (!table || !table.tHead || !table.tBodies[0] || !sceneId) return;
+        stampListTable(table);
+        var columns = columnsOf(sceneId);
+        layoutListRow(table.tHead.rows[0], columns, sceneId, 0);
+        Array.prototype.forEach.call(table.tBodies[0].rows, function (tr, index) {
+            if (!tr.getAttribute('data-as-stamped')) return;
+            layoutListRow(tr, columns, sceneId, index);
+        });
+        seedFilterOnlyValues(sceneId, table);
+        table.setAttribute('data-as-col-layout', '1');
+    }
+
     function applyExtraListFilters(pm) {
+        var file = String(global.location && global.location.pathname || '').split('/').pop() || '';
+        var sceneId = LIST_PAGES[file.replace(/\.html$/i, '')];
+        if (sceneId) dressListColumns(sceneId);
         var tbody = global.document.getElementById((pm && pm.config && pm.config.tableBodyId) || 'tableBody');
         if (!tbody) return;
         tbody.querySelectorAll('tr').forEach(function (tr) {
@@ -2705,7 +3293,14 @@
         var file = String(global.location && global.location.pathname || '').split('/').pop() || '';
         var page = file.replace(/\.html$/i, '');
         var sceneId = LIST_PAGES[page];
-        if (sceneId) dressListFilters(sceneId);
+        if (!sceneId) return;
+        function run() {
+            dressListColumns(sceneId);
+            dressListFilters(sceneId);
+        }
+        run();
+        global.setTimeout(run, 0);
+        global.setTimeout(run, 500);
     }
 
     if (global.document) {
@@ -2729,10 +3324,19 @@
         fieldIsRequired: fieldIsRequired,
         metricOf: metricOf,
         templateOf: templateOf,
+        templateForEdit: templateForEdit,
+        templateLive: templateLive,
+        discardScheme: discardScheme,
+        menus: MENUS,
+        entries: ENTRIES,
+        entryOf: entryOf,
+        saveTemplate: saveTemplate,
+        publishTemplate: publishTemplate,
         archiveSceneOf: archiveSceneOf,
+        linkSourcesOf: linkSourcesOf,
         groupNamesOf: function (sceneId) {
             var tpl = templateOf(sceneId);
-            return tpl ? sectionNamesOf(tpl) : [];
+            return tpl ? ownGroupNames(tpl) : [];
         },
         groupFields: groupFields,
         placementsFor: placementsFor,
@@ -2747,11 +3351,14 @@
         removeField: removeField,
         saveMetric: saveMetric,
         removeMetric: removeMetric,
-        saveTemplate: saveTemplate,
         sysFiltersOf: sysFiltersOf,
         defaultFilters: defaultFilters,
         filtersOf: filtersOf,
         filterLabel: filterLabel,
+        sysColumnsOf: sysColumnsOf,
+        defaultColumns: defaultColumns,
+        columnsOf: columnsOf,
+        columnLabel: columnLabel,
         listPageLabel: listPageLabel,
         dressListFilters: dressListFilters,
         applyExtraListFilters: applyExtraListFilters,

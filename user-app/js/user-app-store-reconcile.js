@@ -223,12 +223,10 @@
   function caseSummary(bill) {
     var cases = api.casesOf(bill.id);
     if (!cases.length) return '<span class="ua-rc-tag is-none">无异议</span>';
-    var wait = cases.filter(function (item) { return item.status === 'await_store'; }).length;
     var platform = cases.filter(function (item) { return item.status === 'pending'; }).length;
-    var talk = cases.filter(function (item) { return item.status === 'negotiate'; }).length;
-    if (wait) return '<span class="ua-rc-tag is-pending">' + wait + ' 笔待确认</span>';
+    var turn = cases.filter(function (item) { return item.status === 'negotiate' || item.status === 'await_store'; }).length;
+    if (turn) return '<span class="ua-rc-tag is-pending">' + turn + ' 笔待处理</span>';
     if (platform) return '<span class="ua-rc-tag is-pending">' + platform + ' 笔待平台处理</span>';
-    if (talk) return '<span class="ua-rc-tag is-pending">' + talk + ' 笔待处理</span>';
     return '<span class="ua-rc-tag is-accepted">异议已处理</span>';
   }
 
@@ -462,8 +460,7 @@
   function storeStatusText(status) {
     if (!status) return '';
     if (status === 'pending') return '待平台处理';
-    if (status === 'await_store') return '待确认';
-    if (status === 'negotiate') return '待处理';
+    if (status === 'await_store' || status === 'negotiate') return '待处理';
     if (status === 'closed' || status === 'accepted' || status === 'rejected') return '已关闭';
     return api && api.statusLabel ? api.statusLabel(status) : status;
   }
@@ -475,14 +472,17 @@
 
   function storeCases() {
     if (api.h5Demo && api.h5Demo() === 'empty') return [];
+    if (api.visibleCases) return api.visibleCases();
     return api.listCases ? api.listCases() : [];
   }
 
   function caseInFilter(item) {
     if (!caseFilter) return true;
     if (caseFilter === 'pending') return item.status === 'pending';
-    if (caseFilter === 'await_store') return item.status === 'await_store';
-    if (caseFilter === 'closed') return item.status === 'closed' || item.status === 'accepted';
+    if (caseFilter === 'handling' || caseFilter === 'negotiate' || caseFilter === 'await_store') {
+      return item.status === 'negotiate' || item.status === 'await_store';
+    }
+    if (caseFilter === 'closed') return item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected';
     return item.status === caseFilter;
   }
 
@@ -508,7 +508,7 @@
     var filters = [
       { id: '', label: '全部' },
       { id: 'pending', label: '待平台处理' },
-      { id: 'await_store', label: '待确认' },
+      { id: 'handling', label: '待处理' },
       { id: 'closed', label: '已关闭' }
     ];
     var chips = filters.map(function (row) {
@@ -633,12 +633,12 @@
           '<div>' +
             '<p><span>对账单号</span><b>' + esc(bill.billNo) + '</b></p>' +
             '<p><span>生成日期</span><b>' + esc(day) + '</b></p>' +
-            '<p><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
           '</div>' +
           '<div>' +
             '<p><span>门店编码</span><b>' + esc(bill.merchantNo || 'LF-QT-26080001') + '</b></p>' +
             '<p><span>门店名称</span><b>' + esc(bill.storeName) + '</b></p>' +
           '</div>' +
+          '<p class="ua-wd-ntc__period"><span>账期</span><b>' + esc(view.period || periodLabel(bill)) + '</b></p>' +
         '</div>' +
         '<div class="ua-wd-ntc__hero">本次确认金额<span>' + moneyDoc(view.confirmNet) + '</span></div>' +
         disputeBox +
@@ -765,25 +765,26 @@
       var answered = (item.thread || []).some(function (msg) { return msg.role === 'official'; });
       return '<p class="ua-rc-lead">' + (answered
         ? '已回复，等待平台再次处理。冻结继续保留。'
-        : '平台处理中。给出结果后，在这里确认并关闭，冻结的提现才会解开。') + '</p>';
+        : '平台处理中。平台处理后，可以确认并关闭或继续回复。冻结要等确认并关闭才解开。') + '</p>';
     }
     if (item.status === 'closed' || item.status === 'accepted' || item.status === 'rejected') {
       var done = item.status === 'closed'
-        ? ((item.handle && item.handle.credit === 'note')
+        ? ((item.handle && (item.handle.method === 'negotiate' || item.handle.method === 'supplement'))
+          ? (item.kind !== 'penalty' ? '已确认关闭，按原来的账维持，冻结已解除。' : '已确认关闭，按原来的账维持。')
+          : ((item.handle && item.handle.credit === 'note')
           ? (item.kind !== 'penalty' ? '已确认并关闭。线上资金未变动，冻结仍保留。' : '已确认并关闭。线上资金未变动。')
-          : ((item.handle && item.handle.release && item.kind !== 'penalty') ? '已确认并关闭，冻结已解除。' : '已确认并关闭。'))
+          : ((item.handle && item.handle.release && item.kind !== 'penalty') ? '已确认并关闭，冻结已解除。' : '已确认并关闭。')))
         : '这笔已按当时的结果处理。';
       return handleCard(item) + '<p class="ua-rc-lead">' + done + '</p>';
     }
-    if (item.status === 'await_store') {
-      return handleCard(item) +
-        '<p class="ua-rc-reply__err" data-rc-reply-err="' + esc(item.id) + '" hidden></p>' +
-        '<button type="button" class="ua-rc-close" data-rc-close-case="' + esc(item.id) + '">确认并关闭</button>' +
-        replyFields(item, '对结果还有异议', '可以继续回复。回复后重新交给平台，冻结继续保留');
-    }
+    var talk = item.status === 'negotiate' || (item.handle && (item.handle.method === 'negotiate' || item.handle.method === 'supplement'));
     return handleCard(item) +
-      '<p class="ua-rc-lead">平台希望先沟通。回复后重新进入待平台处理，冻结继续保留。</p>' +
-      replyFields(item, '回复平台', '把你的说明发给平台');
+      '<p class="ua-rc-lead">' + (talk
+        ? '可以确认关闭，或继续回复。确认关闭后按原来的账维持。继续回复后重新进入待平台处理。'
+        : '平台已给出结果。可以确认关闭，或继续回复。继续回复后重新进入待平台处理。') + '</p>' +
+      '<p class="ua-rc-reply__err" data-rc-reply-err="' + esc(item.id) + '" hidden></p>' +
+      '<button type="button" class="ua-rc-close" data-rc-close-case="' + esc(item.id) + '">确认并关闭</button>' +
+      replyFields(item, '继续处理', '回复后重新交给平台');
   }
 
   function caseTalk(item) {

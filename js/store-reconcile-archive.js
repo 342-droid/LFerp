@@ -9,25 +9,29 @@
   var H5_DEMO_KEY = 'lf_store_reconcile_h5_demo_v1';
 
   var STATUS_TEXT = {
-    pending: '待处理',
-    await_store: '待门店确认',
+    pending: '待平台处理',
+    handling: '待处理',
     closed: '已关闭'
   };
 
-  /** 扣款和收入能选的处理方式不同。协商不结案；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
+  /** 扣款和收入能选的处理方式不同。与门店协商沟通、资料待补充都不结案，交互相同；其他只留图文，不动线上资金。其余给出结果，等门店确认关闭。 */
+  var TALK_HINT = '先不结案。门店回复后，再回到这里处理。';
+  var TALK_HINT_INCOME = '先不结案。门店回复后，再回到这里处理。冻结继续保留。';
   var HANDLE_METHODS = {
     penalty: [
       { id: 'compensate', label: '手动补款', talk: false, credit: 'adjust', release: true, hint: '扣款不成立。在当前页按钱包调账打款，金额不能大于本次扣款；佣金调账还不能超过 100。门店确认关闭后结案。' },
       { id: 'refund_back', label: '资金原路退回', talk: false, credit: 'full', release: true, hint: '这笔是从余额扣出的，原路退回可提现。门店确认关闭后结案。' },
       { id: 'keep', label: '维持原扣款', talk: false, credit: 'none', release: true, hint: '扣款成立，不补钱。门店确认关闭后结案。' },
-      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: TALK_HINT },
+      { id: 'supplement', label: '资料待补充', talk: true, credit: 'none', release: false, hint: TALK_HINT },
       { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ],
     income: [
       { id: 'keep', label: '维持原入账', talk: false, credit: 'none', release: true, hint: '收入成立。门店确认关闭后，冻结的可提现解冻。' },
       { id: 'topup', label: '手动补差', talk: false, credit: 'input', release: true, hint: '收入少了。补差记入可提现。门店确认关闭后，原来冻住的金额一并解冻。' },
       { id: 'writeoff', label: '冲减这笔收入', talk: false, credit: 'writeoff', release: false, hint: '只冲这笔收入自己冻住的可提现。不够时整笔仍待核，不动货款、不动在途。门店确认关闭后，冻住的金额冲掉，不再回到可提现。' },
-      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: '先不结案。门店回复后，再回到这里处理。冻结继续保留。' },
+      { id: 'negotiate', label: '与门店协商沟通', talk: true, credit: 'none', release: false, hint: TALK_HINT_INCOME },
+      { id: 'supplement', label: '资料待补充', talk: true, credit: 'none', release: false, hint: TALK_HINT_INCOME },
       { id: 'other', label: '其他', talk: false, credit: 'note', release: false, hint: '只留图文说明，不补款、不冲减、不解冻。线上资金保持原样。' }
     ]
   };
@@ -77,6 +81,10 @@
     };
   }
 
+  function isTalkMethod(id) {
+    return id === 'negotiate' || id === 'supplement';
+  }
+
   function methodOf(item, id) {
     var list = methodsFor(item);
     var found = null;
@@ -86,17 +94,22 @@
     return found;
   }
 
-  /** 对外只认三个状态。协商仍记在待处理里，旧的已采纳、已驳回并进已关闭。 */
+  /** 对外只认三个状态：待平台处理、待处理、已关闭。与门店协商沟通、资料待补充和已给出结果都在待处理里。 */
+  function isStoreTurn(status) {
+    return status === 'negotiate' || status === 'await_store';
+  }
+
   function statusLabel(status) {
     if (!status) return '';
-    if (status === 'negotiate') return STATUS_TEXT.pending;
+    if (isStoreTurn(status)) return STATUS_TEXT.handling;
     if (status === 'accepted' || status === 'rejected') return STATUS_TEXT.closed;
     return STATUS_TEXT[status] || status;
   }
 
   function statusMatches(status, filter) {
     if (!filter) return true;
-    if (filter === 'pending') return status === 'pending' || status === 'negotiate';
+    if (filter === 'pending') return status === 'pending';
+    if (filter === 'handling' || filter === 'negotiate' || filter === 'await_store') return isStoreTurn(status);
     if (filter === 'closed') return status === 'closed' || status === 'accepted' || status === 'rejected';
     return status === filter;
   }
@@ -463,6 +476,36 @@
     return changed;
   }
 
+  /** 「请门店先回复」并进「资料待补充」。「与门店协商沟通」单独保留。样例里一笔协商、一笔资料待补充。 */
+  function renameTalkLabel(parsed) {
+    var changed = false;
+    function apply(row, method, label) {
+      if (!row) return;
+      if (row.method === method && row.methodLabel === label) return;
+      row.method = method;
+      row.methodLabel = label;
+      changed = true;
+    }
+    (parsed.cases || []).forEach(function (item) {
+      if (!item || !item.handle) return;
+      var label = item.handle.methodLabel;
+      if (label !== '请门店先回复' && label !== '资料待补充' && label !== '与门店协商沟通') return;
+      var method = 'supplement';
+      var next = '资料待补充';
+      if (label === '与门店协商沟通' || (item.id === 'YY-DEMO-TALK-1' && item.status === 'negotiate' && item.handle.method !== 'supplement')) {
+        method = 'negotiate';
+        next = '与门店协商沟通';
+      }
+      apply(item.handle, method, next);
+      (item.thread || []).forEach(function (row) {
+        if (!row || row.role !== 'official') return;
+        if (row.methodLabel !== '请门店先回复' && row.methodLabel !== '资料待补充' && row.methodLabel !== '与门店协商沟通') return;
+        apply(row, method, next);
+      });
+    });
+    return changed;
+  }
+
   function ensureConfirmSubjects(bill) {
     if (!bill || !bill.lines || !bill.lines.length) return false;
     var salt = 1;
@@ -489,7 +532,7 @@
   }
 
   /**
-   * 异议单样例覆盖门店能看到的状态：待平台处理、待确认、待处理（协商）、已关闭。
+   * 异议单样例覆盖门店能看到的状态：待平台处理、待处理、已关闭。
    * 都挂在扣款明细上，不额外冻结可提现。已有同号的不覆盖，避免把门店处理过的结果改回去。
    */
   function demoStatusCases() {
@@ -541,6 +584,7 @@
     var keep = { method: 'keep', methodLabel: '维持原扣款', credit: 'none', amount: 0, release: true, writtenOff: false };
     var note = { method: 'other', methodLabel: '其他', credit: 'note', amount: 0, release: false, writtenOff: false };
     var talkHandle = { method: 'negotiate', methodLabel: '与门店协商沟通', credit: 'none', amount: 0, release: false, writtenOff: false };
+    var supplementHandle = { method: 'supplement', methodLabel: '资料待补充', credit: 'none', amount: 0, release: false, writtenOff: false };
     return [
       row({
         id: 'YY-DEMO-PENDING-1',
@@ -616,9 +660,9 @@
         result: '责任方还要和仓库核对，请说明当时的收货情况。',
         createdAt: '2026-12-07 16:40:00',
         reviewedAt: '2026-12-08 10:18:00',
-        method: 'negotiate',
-        methodLabel: '与门店协商沟通',
-        handle: talkHandle
+        method: 'supplement',
+        methodLabel: '资料待补充',
+        handle: supplementHandle
       }),
       row({
         id: 'YY-DEMO-REJECT-1',
@@ -838,6 +882,82 @@
     return !same;
   }
 
+  /**
+   * 门店档案列表里除悠悠生鲜外的店，各补两张已确认对账单。
+   * 用门店编码对上档案，已有同号的不覆盖。
+   */
+  function ensureArchiveStoreBills(parsed) {
+    if (!parsed || !Array.isArray(parsed.bills) || !Array.isArray(parsed.cases)) return false;
+    var haveBill = {};
+    var haveCase = {};
+    parsed.bills.forEach(function (bill) {
+      if (bill && bill.id) haveBill[bill.id] = true;
+    });
+    parsed.cases.forEach(function (item) {
+      if (item && item.id) haveCase[item.id] = true;
+    });
+    var changed = false;
+    [
+      { id: 'BILL-ARCH-01-A', billNo: 'RC20261215101500', storeName: '中心店01', merchantNo: 'LF-LFGT-26080001', cutoff: '2026-12-15 10:15:00', confirmedAt: '2026-12-15 10:16:08', salt: 4 },
+      { id: 'BILL-ARCH-01-B', billNo: 'RC20261208142000', storeName: '中心店01', merchantNo: 'LF-LFGT-26080001', cutoff: '2026-12-08 14:20:00', confirmedAt: '2026-12-08 14:21:33', salt: 5 },
+      { id: 'BILL-ARCH-02-A', billNo: 'RC20261214113000', storeName: '鲜丰水果文一西路店', merchantNo: 'LF-LFGT-26080002', cutoff: '2026-12-14 11:30:00', confirmedAt: '2026-12-14 11:31:20', salt: 6 },
+      { id: 'BILL-ARCH-02-B', billNo: 'RC20261205160000', storeName: '鲜丰水果文一西路店', merchantNo: 'LF-LFGT-26080002', cutoff: '2026-12-05 16:00:00', confirmedAt: '2026-12-05 16:02:11', salt: 7 },
+      { id: 'BILL-ARCH-03-A', billNo: 'RC20261212183000', storeName: '测试通知', merchantNo: 'LF-HY-26040001', cutoff: '2026-12-12 18:30:00', confirmedAt: '2026-12-12 18:31:40', salt: 8 },
+      { id: 'BILL-ARCH-03-B', billNo: 'RC20261130110000', storeName: '测试通知', merchantNo: 'LF-HY-26040001', cutoff: '2026-11-30 11:00:00', confirmedAt: '2026-11-30 11:01:18', salt: 4 },
+      { id: 'BILL-ARCH-04-A', billNo: 'RC20261211100000', storeName: '111', merchantNo: 'LF-LFTX-26040001', cutoff: '2026-12-11 10:00:00', confirmedAt: '2026-12-11 10:01:05', salt: 5 },
+      { id: 'BILL-ARCH-04-B', billNo: 'RC20261202150000', storeName: '111', merchantNo: 'LF-LFTX-26040001', cutoff: '2026-12-02 15:00:00', confirmedAt: '2026-12-02 15:02:44', salt: 6 },
+      { id: 'BILL-ARCH-05-A', billNo: 'RC20261209164000', storeName: 'DDD', merchantNo: 'LF-LFST-26040001', cutoff: '2026-12-09 16:40:00', confirmedAt: '2026-12-09 16:41:27', salt: 7 },
+      { id: 'BILL-ARCH-05-B', billNo: 'RC20261126113000', storeName: 'DDD', merchantNo: 'LF-LFST-26040001', cutoff: '2026-11-26 11:30:00', confirmedAt: '2026-11-26 11:31:09', salt: 8 },
+      { id: 'BILL-ARCH-06-A', billNo: 'RC20261207120000', storeName: '张三', merchantNo: 'LF-LFYX-26040001', cutoff: '2026-12-07 12:00:00', confirmedAt: '2026-12-07 12:01:36', salt: 4 },
+      { id: 'BILL-ARCH-06-B', billNo: 'RC20261122100000', storeName: '张三', merchantNo: 'LF-LFYX-26040001', cutoff: '2026-11-22 10:00:00', confirmedAt: '2026-11-22 10:02:15', salt: 5 }
+    ].forEach(function (spec) {
+      if (haveBill[spec.id]) return;
+      parsed.bills.push(fillSnapshot({
+        id: spec.id,
+        billNo: spec.billNo,
+        storeName: spec.storeName,
+        merchantNo: spec.merchantNo,
+        cutoff: spec.cutoff,
+        confirmedAt: spec.confirmedAt
+      }, spec.salt));
+      changed = true;
+    });
+    [
+      { id: 'YY-ARCH-01', billId: 'BILL-ARCH-01-A', billNo: 'RC20261215101500', storeName: '中心店01', merchantNo: 'LF-LFGT-26080001', subject: '佣金回退', status: 'pending', text: '这笔佣金回退和退款单金额对不上，请财务核对。', createdAt: '2026-12-15 10:18:00' },
+      { id: 'YY-ARCH-02', billId: 'BILL-ARCH-02-A', billNo: 'RC20261214113000', storeName: '鲜丰水果文一西路店', merchantNo: 'LF-LFGT-26080002', subject: '门店承担', status: 'closed', text: '顾客退货原因不是门店造成的，这笔不该由门店承担。', result: '已核对售后单，扣款与退款一致，异议不成立。', createdAt: '2026-12-14 11:36:00', reviewedAt: '2026-12-14 15:20:00' },
+      { id: 'YY-ARCH-03', billId: 'BILL-ARCH-03-A', billNo: 'RC20261212183000', storeName: '测试通知', merchantNo: 'LF-HY-26040001', subject: '门店承担', status: 'pending', text: '这笔门店承担不是我店责任，短少发生在仓配环节。', createdAt: '2026-12-12 18:40:00' },
+      { id: 'YY-ARCH-04', billId: 'BILL-ARCH-04-A', billNo: 'RC20261211100000', storeName: '111', merchantNo: 'LF-LFTX-26040001', subject: '佣金回退', status: 'closed', text: '顾客只退了一件，回退佣金却按整单计算。', result: '已按退货件数核对，回退金额无误。', createdAt: '2026-12-11 10:12:00', reviewedAt: '2026-12-11 16:05:00' },
+      { id: 'YY-ARCH-05', billId: 'BILL-ARCH-05-A', billNo: 'RC20261209164000', storeName: 'DDD', merchantNo: 'LF-LFST-26040001', subject: '佣金回退', status: 'pending', text: '退款完成后佣金没有按比例退回。', createdAt: '2026-12-09 16:48:00' },
+      { id: 'YY-ARCH-06', billId: 'BILL-ARCH-06-A', billNo: 'RC20261207120000', storeName: '张三', merchantNo: 'LF-LFYX-26040001', subject: '门店承担', status: 'closed', text: '这笔承担金额和售后单不一致。', result: '已核对售后单，维持原扣款。', createdAt: '2026-12-07 12:10:00', reviewedAt: '2026-12-07 17:22:00' },
+      { id: 'YY-ARCH-06B', billId: 'BILL-ARCH-06-B', billNo: 'RC20261122100000', storeName: '张三', merchantNo: 'LF-LFYX-26040001', subject: '佣金回退', status: 'pending', text: '实收重量和处罚单不一致，请重新核对。', createdAt: '2026-11-22 10:20:00' }
+    ].forEach(function (spec) {
+      if (haveCase[spec.id]) return;
+      parsed.cases.push({
+        id: spec.id,
+        billId: spec.billId,
+        billNo: spec.billNo,
+        storeName: spec.storeName,
+        merchantNo: spec.merchantNo,
+        subject: spec.subject,
+        title: spec.subject,
+        kind: 'penalty',
+        amount: 20,
+        orderNo: '',
+        lineNo: '',
+        text: spec.text,
+        images: [],
+        status: spec.status,
+        result: spec.result || '',
+        resultImages: [],
+        reviewer: spec.result ? '财务 / caiwu' : '',
+        reviewedAt: spec.reviewedAt || '',
+        createdAt: spec.createdAt
+      });
+      changed = true;
+    });
+    return changed;
+  }
+
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
@@ -848,6 +968,7 @@
       }
       var changed = false;
       if (renameProcureSubject(parsed)) changed = true;
+      if (renameTalkLabel(parsed)) changed = true;
       parsed.bills.forEach(function (bill) {
         if (isModernBill(bill)) return;
         var salt = 1;
@@ -868,6 +989,7 @@
         }
       });
       if (ensureDemoCases(parsed)) changed = true;
+      if (ensureArchiveStoreBills(parsed)) changed = true;
       parsed.cases.forEach(function (item) {
         if (retargetCase(parsed, item)) changed = true;
         if (attachDemoOfficialImage(item)) changed = true;
@@ -1161,7 +1283,7 @@
 
   /**
    * 收入异议在门店确认关闭前一直冻着。
-   * 待处理（含已发给门店沟通、还没回复的）、待门店确认都冻。门店关闭后，除「其他」外才解冻。「其他」只做图文说明，冻结继续留着。扣款异议不冻。已关闭不冻。
+   * 待平台处理、待处理都冻。门店关闭后，除「其他」外才解冻。「其他」只做图文说明，冻结继续留着。扣款异议不冻。已关闭不冻。
    */
   function pendingIncomeDisputeAmount() {
     var data = load();
@@ -1570,9 +1692,14 @@
       if (item.id === id) found = item;
     });
     if (!found) return { ok: false, message: '找不到这张异议' };
-    if (found.status !== 'await_store') return { ok: false, message: '平台还没给出可确认的处理结果' };
+    if (!isStoreTurn(found.status)) return { ok: false, message: '平台处理中，还不能关闭' };
     var handle = found.handle || {};
-    if (handle.credit === 'writeoff' && !handle.writtenOff) {
+    var talk = found.status === 'negotiate' || isTalkMethod(handle.method);
+    if (talk && found.kind !== 'penalty') {
+      handle.release = true;
+      found.handle = handle;
+    }
+    if (!talk && handle.credit === 'writeoff' && !handle.writtenOff) {
       var pay = adjustBalance('减少', handle.amount, found, { id: 'writeoff', label: '冲减这笔收入' });
       if (!pay || !pay.ok) return { ok: false, message: (pay && pay.message) || '冲减失败' };
       handle.writtenOff = true;
@@ -1582,11 +1709,14 @@
     var now = formatNow();
     var unfreeze = !!handle.release && found.kind !== 'penalty';
     var noteOnly = handle.credit === 'note';
+    var closeText = talk
+      ? (unfreeze ? '已确认关闭，按原来的账维持，冻结金额解冻' : '已确认关闭，按原来的账维持')
+      : (unfreeze
+        ? '已确认处理结果并关闭，冻结金额解冻'
+        : (noteOnly ? '已确认处理结果并关闭。线上资金未变动。' : '已确认处理结果并关闭'));
     found.thread.push({
       role: 'store',
-      text: unfreeze
-        ? '已确认处理结果并关闭，冻结金额解冻'
-        : (noteOnly ? '已确认处理结果并关闭。线上资金未变动。' : '已确认处理结果并关闭'),
+      text: closeText,
       at: now
     });
     found.status = 'closed';
@@ -1639,9 +1769,26 @@
     localStorage.setItem(H5_DEMO_KEY, mode === 'empty' ? 'empty' : 'show');
   }
 
+  /** 丰银宝只看当前这家店。门店档案里其他店的对账单留在后台。 */
+  function appStore() {
+    var wallet = global.StoreWalletDemo;
+    var snap = wallet && typeof wallet.snapshot === 'function' ? wallet.snapshot() : null;
+    return {
+      storeName: (snap && snap.storeName) || '悠悠生鲜超市',
+      merchantNo: (snap && snap.merchantNo) || ''
+    };
+  }
+
   function visibleBills() {
     if (h5Demo() === 'empty') return [];
-    return listBills();
+    var mine = appStore();
+    return listBills().filter(function (bill) { return sameStore(bill, mine); });
+  }
+
+  function visibleCases() {
+    if (h5Demo() === 'empty') return [];
+    var mine = appStore();
+    return listCases().filter(function (item) { return sameStore(item, mine); });
   }
 
   global.StoreReconcileArchive = {
@@ -1655,6 +1802,7 @@
     },
     listBills: listBills,
     listCases: listCases,
+    visibleCases: visibleCases,
     casesOf: casesOf,
     getBill: getBill,
     getCase: getCase,

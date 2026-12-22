@@ -412,7 +412,7 @@
     var lines = [];
     if (handle.methodLabel) lines.push('处理方式：' + handle.methodLabel);
     if (item.result) lines.push('处理说明：' + item.result);
-    if (item.status === 'negotiate') lines.push('已发给门店沟通。门店回复后，再回到这里处理。');
+    if (item.status === 'negotiate') lines.push('还没结案。门店回复后，再回到这里处理。');
     else if (item.status === 'await_store') {
       if (handle.credit === 'note') {
         lines.push('仅图文说明，线上资金未变动。');

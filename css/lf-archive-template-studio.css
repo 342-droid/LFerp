@@ -216,6 +216,54 @@
 .as-canvas-field.is-locked {
   cursor: default;
 }
+.as-rolebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.as-rolebar a {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+  color: #606266;
+  font-size: 13px;
+  line-height: 30px;
+  text-decoration: none;
+}
+.as-rolebar a.is-on {
+  border-color: #ff7019;
+  background: #fff7f0;
+  color: #ff7019;
+}
+.as-effect {
+  color: #606266;
+  font-size: 13px;
+}
+.as-effect-actions {
+  display: contents;
+}
+.as-effect-actions[hidden] {
+  display: none;
+}
+.as-studio.is-live {
+  opacity: 0.72;
+  pointer-events: none;
+}
+.as-effect-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #606266;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.as-effect-label .erp-input {
+  width: 190px;
+  height: 36px;
+}
 .as-link-list {
   display: flex;
   flex-wrap: wrap;
@@ -324,6 +372,23 @@
   font-size: 12px;
   line-height: 1.5;
   cursor: pointer;
+}
+.as-palette__sec,
+.as-canvas-sec,
+.as-struct__sec {
+  margin: 12px 0 6px;
+  color: #606266;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.as-palette__sec:first-child,
+.as-canvas-sec:first-child {
+  margin-top: 0;
+}
+.as-struct__sec {
+  padding-left: 4px;
+  cursor: default;
 }
 .as-canvas-filters {
   display: flex;

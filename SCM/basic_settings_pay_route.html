@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/basic-settings.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
-    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261215-pay-route">
+    <link rel="stylesheet" href="../css/basic-settings-pay-route.css?v=20261216-envspan">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -20,38 +21,48 @@
             <div class="content-title">基础设置 / 支付路由配置</div>
             <hr class="content-divider">
 
-            <div class="mdm-biz-tip" role="note">
-                通道只有<strong>汇付</strong>和<strong>微信</strong>。商户号挂在通道下，支付产品挂在商户号下，系统里的支付渠道是微信或支付宝，费率写在支付产品上。同一商户号可以有多条支付产品，每条有自己的产品编号。同一条支付产品可以配给多个应用。同一个应用里，同一个支付渠道同时只启用一条，切换后原来的停用。
+            <div class="pr-tabbar">
+                <div class="content-tabs" role="tablist">
+                    <button type="button" class="active" data-pr-tab="product" role="tab" aria-selected="true">支付产品</button>
+                    <button type="button" data-pr-tab="app" role="tab" aria-selected="false">应用配置</button>
+                </div>
+                <button type="button" class="erp-btn" id="prLogBtn">操作日志</button>
             </div>
 
-            <div class="pr-tabs" role="tablist">
-                <button type="button" class="is-active" data-pr-tab="products">支付产品</button>
-                <button type="button" data-pr-tab="routes">应用路由</button>
-                <button type="button" data-pr-tab="merchants">商户号</button>
-                <button type="button" data-pr-tab="channels">通道</button>
-            </div>
-
-            <section class="search-section">
-                <form class="search-form" id="prFilter" onsubmit="return false;"></form>
+            <section class="pr-block" data-pr-panel="product">
+                <section class="search-section">
+                    <form class="search-form" id="prFilter" onsubmit="return false;"></form>
+                </section>
+                <section class="table-section">
+                    <div class="table-scroll-container">
+                        <table class="table">
+                            <thead id="prHead"></thead>
+                            <tbody id="prBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="pr-note" id="prCount"></p>
+                </section>
             </section>
 
-            <div class="pr-toolbar">
-                <button type="button" class="btn btn-primary" id="prCreate">新增支付产品</button>
-            </div>
-
-            <section class="table-section">
-                <div class="table-scroll-container">
-                    <table class="table">
-                        <thead id="prHead"></thead>
-                        <tbody id="prBody"></tbody>
-                    </table>
-                </div>
-                <p class="pr-note" id="prCount"></p>
+            <section class="pr-block" data-pr-panel="app" hidden>
+                <section class="search-section">
+                    <form class="search-form" id="prAppFilter" onsubmit="return false;"></form>
+                </section>
+                <section class="table-section">
+                    <div class="table-scroll-container">
+                        <table class="table">
+                            <thead id="prAppHead"></thead>
+                            <tbody id="prAppBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="pr-note" id="prAppCount"></p>
+                </section>
             </section>
         </main>
     </div>
     <div id="prMask"></div>
+    <div id="prLog"></div>
     <script src="../js/common.js"></script>
-    <script src="../js/basic-settings-pay-route.js?v=20261215-pay-route"></script>
+    <script src="../js/basic-settings-pay-route.js?v=20261216-multiapp"></script>
 </body>
 </html>

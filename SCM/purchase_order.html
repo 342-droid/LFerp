@@ -674,6 +674,15 @@
                         </div>
                     </div>
                     <div class="form-group custom-select-wrapper">
+                        <label>公司主体:</label>
+                        <div class="custom-select">
+                            <input type="text" id="searchCompany" placeholder="请选择" readonly>
+                            <span class="select-arrow">▼</span>
+                            <span class="clear-btn">×</span>
+                            <div class="select-dropdown" id="searchCompanyDropdown"></div>
+                        </div>
+                    </div>
+                    <div class="form-group custom-select-wrapper">
                         <label>供应商:</label>
                         <div class="custom-select">
                             <input type="text" id="searchSupplier" placeholder="请选择" readonly>
@@ -755,6 +764,7 @@
                             <tr>
                                 <th><input type="checkbox" class="table-checkbox checkbox-all"></th>
                                 <th data-preference-key="purchaseOrderNo">采购单号</th>
+                                <th data-preference-key="companyName">公司主体</th>
                                 <th data-preference-key="sourceOrderNo">来源单号</th>
                                 <th data-preference-key="relatedOrderNo">关联单号</th>
                                 <th data-preference-key="supplier">供应商</th>
@@ -846,6 +856,15 @@
                     <div class="detail-section-title">采购单信息</div>
                     <div class="add-po-form-grid">
                         <div class="add-po-form-item">
+                            <span class="label">公司主体:</span>
+                            <div class="custom-select">
+                                <input type="text" id="addPoCompany" placeholder="请选择" readonly>
+                                <span class="select-arrow">▼</span>
+                                <span class="clear-btn">×</span>
+                                <div class="select-dropdown" id="addPoCompanyDropdown"></div>
+                            </div>
+                        </div>
+                        <div class="add-po-form-item">
                             <span class="label">收货地名称:</span>
                             <div class="custom-select">
                                 <input type="text" id="addPoWarehouse" placeholder="请选择" readonly>
@@ -863,7 +882,7 @@
                                 <div class="select-dropdown" id="addPoSupplierDropdown"></div>
                             </div>
                         </div>
-                        <div class="add-po-form-item" style="grid-column: span 2;">
+                        <div class="add-po-form-item">
                             <span class="label">备注:</span>
                             <input type="text" id="addPoRemark" placeholder="请输入备注">
                         </div>
@@ -1589,7 +1608,7 @@
     }
 
     function setAddPoSelectLocked(locked) {
-        ['addPoWarehouse', 'addPoSupplier'].forEach(function(inputId) {
+        ['addPoCompany', 'addPoWarehouse', 'addPoSupplier'].forEach(function(inputId) {
             var input = document.getElementById(inputId);
             if (!input) return;
             var wrap = input.closest('.custom-select');
@@ -1738,10 +1757,13 @@
         currentAddPoNo = generatePurchaseOrderNo();
         addPoLines = [newAddLine()];
         addPoBuyerOptions = uniqueBuyerValues(allRows);
+        var companies = uniqueValues(allRows.map(function(r) { return r.companyName; }));
         var suppliers = uniqueValues(allRows.map(function(r) { return r.supplier; }));
         var warehouses = uniqueValues(allRows.map(function(r) { return r.warehouse; }));
+        renderSelectOptions('addPoCompany', 'addPoCompanyDropdown', companies);
         renderSelectOptions('addPoWarehouse', 'addPoWarehouseDropdown', warehouses);
         renderSelectOptions('addPoSupplier', 'addPoSupplierDropdown', suppliers);
+        setCustomSelectValue('addPoCompany', '');
         renderProductNameDatalist();
         var remarkEl = document.getElementById('addPoRemark');
         if (remarkEl) remarkEl.value = '';
@@ -1792,13 +1814,16 @@
         currentAddPoNo = row.poNo;
         setAddPoHeaderTitle();
 
+        var companies = uniqueValues(allRows.map(function(r) { return r.companyName; }));
         var suppliers = uniqueValues(allRows.map(function(r) { return r.supplier; }));
         addPoBuyerOptions = uniqueBuyerValues(allRows);
         var warehouses = uniqueValues(allRows.map(function(r) { return r.warehouse; }));
+        renderSelectOptions('addPoCompany', 'addPoCompanyDropdown', companies);
         renderSelectOptions('addPoWarehouse', 'addPoWarehouseDropdown', warehouses);
         renderSelectOptions('addPoSupplier', 'addPoSupplierDropdown', suppliers);
         renderProductNameDatalist();
 
+        setCustomSelectValue('addPoCompany', row.companyName || '');
         setCustomSelectValue('addPoWarehouse', row.warehouse || '');
         setCustomSelectValue('addPoSupplier', row.supplier || '');
         setAddPoSelectLocked(true);
@@ -2280,9 +2305,11 @@
     }
 
     function isAddFormValid() {
+        var company = document.getElementById('addPoCompany');
         var wh = document.getElementById('addPoWarehouse');
         var sp = document.getElementById('addPoSupplier');
-        if (!wh || !sp) return false;
+        if (!company || !wh || !sp) return false;
+        if (!getCustomSelectValue('addPoCompany')) return false;
         if (!getCustomSelectValue('addPoWarehouse')) return false;
         if (!getCustomSelectValue('addPoSupplier')) return false;
         if (!addPoLines.length) return false;
@@ -2301,6 +2328,7 @@
             }
             return;
         }
+        var companyName = getCustomSelectValue('addPoCompany');
         var wh = getCustomSelectValue('addPoWarehouse');
         var sp = getCustomSelectValue('addPoSupplier');
         var remark = (document.getElementById('addPoRemark').value || '').trim();
@@ -2344,6 +2372,7 @@
                 }
                 return;
             }
+            row.companyName = companyName;
             row.remark = remark;
             row.lines = lines;
             row.docStatus = '待审核';
@@ -2356,6 +2385,7 @@
             var operator = getLineBuyer(lines[0]) || '系统';
             allRows.unshift({
                 poNo: currentAddPoNo || generatePurchaseOrderNo(),
+                companyName: companyName,
                 orderSource: '零售订单',
                 fulfillmentMethod: '平台配送',
                 warehouse: wh,
@@ -2556,6 +2586,7 @@
         if (infoBox) {
             infoBox.innerHTML = [
                 detailInfoItemHtml('采购单号', row.poNo),
+                detailInfoItemHtml('公司主体', row.companyName),
                 sourceOrderNoDetailItemHtml(resolvePoSourceOrderNos(row)),
                 detailInfoItemHtml('关联单号', resolvePoRelatedOrderNo(row)),
                 detailInfoItemHtml('供应商', row.supplier),
@@ -2691,6 +2722,7 @@
     }
 
     function applyFilters() {
+        var company = getCustomSelectValue('searchCompany');
         var wh = getCustomSelectValue('searchWarehouse');
         var po = getTextFilter('searchPoNo');
         var sourceOrderNo = getTextFilter('searchSourceOrderNo');
@@ -2705,6 +2737,7 @@
         var crR = getDateRangeFilter('searchCreatedAtStart', 'searchCreatedAtEnd');
         var hasCr = !!(crR.start || crR.end);
         return allRows.filter(function(r) {
+            if (company && r.companyName !== company) return false;
             if (wh && r.warehouse !== wh) return false;
             if (po && String(r.poNo || '').indexOf(po) === -1) return false;
             if (!matchesSourceOrderNoFilter(r, sourceOrderNo)) return false;
@@ -2968,13 +3001,14 @@
         var pageRows = filteredRows.slice(start, start + pageSize);
 
         if (pageRows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="19" style="text-align:center;color:#999;">暂无数据</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="20" style="text-align:center;color:#999;">暂无数据</td></tr>';
         } else {
             tbody.innerHTML = pageRows.map(function(r) {
                 return (
                     '<tr data-po-no="' + escapeHtml(r.poNo) + '">' +
                     '<td><input type="checkbox" class="table-checkbox checkbox-row"></td>' +
                     '<td><a href="#" class="order-no-link js-open-po-detail" data-po-no="' + escapeHtml(r.poNo) + '">' + escapeHtml(r.poNo) + '</a></td>' +
+                    '<td>' + escapeHtml(r.companyName || '—') + '</td>' +
                     sourceOrderNoCellHtml(resolvePoSourceOrderNos(r)) +
                     '<td>' + escapeHtml(displayCellText(resolvePoRelatedOrderNo(r))) + '</td>' +
                     '<td>' + escapeHtml(r.supplier) + '</td>' +
@@ -3477,6 +3511,11 @@
 
     if (typeof initCustomSelect === 'function') {
         renderSelectOptions(
+            'searchCompany',
+            'searchCompanyDropdown',
+            uniqueValues(allRows.map(function(r) { return r.companyName; }))
+        );
+        renderSelectOptions(
             'searchOrderSource',
             'searchOrderSourceDropdown',
             (CommonOptions.orderSource || []).map(function(o) { return o.value; })
@@ -3486,12 +3525,14 @@
             'searchFulfillmentMethodDropdown',
             (CommonOptions.fulfillmentMethod || []).map(function(o) { return o.value; })
         );
+        initCustomSelect('searchCompany', 'searchCompanyDropdown');
         initCustomSelect('searchWarehouse', 'searchWarehouseDropdown');
         initCustomSelect('searchOrderSource', 'searchOrderSourceDropdown');
         initCustomSelect('searchFulfillmentMethod', 'searchFulfillmentMethodDropdown');
         initCustomSelect('searchSupplier', 'searchSupplierDropdown');
         initCustomSelect('searchDocStatus', 'searchDocStatusDropdown');
         initCustomSelect('searchDocSource', 'searchDocSourceDropdown');
+        initCustomSelect('addPoCompany', 'addPoCompanyDropdown');
         initCustomSelect('addPoWarehouse', 'addPoWarehouseDropdown');
         initCustomSelect('addPoSupplier', 'addPoSupplierDropdown');
     }

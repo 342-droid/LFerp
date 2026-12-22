@@ -333,22 +333,68 @@
       return String(sel || '').replace(/\s+/g, '') === 'td';
     }
 
-    /* 序号列不计入业务列序号 */
-    var businessTd = 'td:not(.lf-row-no-td)';
+    /* 序号列、建档模板追加的列表字段不计入业务列序号。排过列的表按原列号取回。 */
+    var businessTd = 'td:not(.lf-row-no-td):not(.as-list-extra-td)';
+
+    function bizCells(row) {
+      var list = nativeQSA.call(row, businessTd);
+      var table = row.closest('table');
+      if (!table || table.getAttribute('data-as-col-layout') !== '1') return list;
+      var arr = Array.prototype.filter.call(list, function (td) {
+        return td.getAttribute('data-as-biz-index') != null;
+      });
+      arr.sort(function (a, b) {
+        return Number(a.getAttribute('data-as-biz-index')) - Number(b.getAttribute('data-as-biz-index'));
+      });
+      arr.item = function (index) { return arr[index] || null; };
+      return arr;
+    }
 
     Element.prototype.querySelectorAll = function (selectors) {
       if (inRowNoTable(this) && isBareTdSelector(selectors)) {
-        return nativeQSA.call(this, businessTd);
+        return bizCells(this);
       }
       return nativeQSA.apply(this, arguments);
     };
 
     Element.prototype.querySelector = function (selectors) {
       if (inRowNoTable(this) && isBareTdSelector(selectors)) {
-        return nativeQS.call(this, businessTd);
+        var cells = bizCells(this);
+        return cells[0] || null;
       }
       return nativeQS.apply(this, arguments);
     };
+
+    var cellDesc = Object.getOwnPropertyDescriptor(HTMLTableRowElement.prototype, 'cells');
+    if (cellDesc && cellDesc.get) {
+      Object.defineProperty(HTMLTableRowElement.prototype, 'cells', {
+        configurable: true,
+        get: function () {
+          var raw = cellDesc.get.call(this);
+          var table = this.closest && this.closest('table');
+          if (!table || table.getAttribute('data-as-col-layout') !== '1') return raw;
+          var serial = null;
+          var biz = [];
+          var i;
+          for (i = 0; i < raw.length; i++) {
+            var cell = raw[i];
+            if (cell.classList.contains('lf-row-no-td') || cell.classList.contains('lf-row-no-th')) {
+              serial = cell;
+              continue;
+            }
+            if (cell.classList.contains('as-list-extra-td') || cell.classList.contains('as-list-extra-th')) continue;
+            if (cell.getAttribute('data-as-biz-index') == null) continue;
+            biz.push(cell);
+          }
+          biz.sort(function (a, b) {
+            return Number(a.getAttribute('data-as-biz-index')) - Number(b.getAttribute('data-as-biz-index'));
+          });
+          var out = serial ? [serial].concat(biz) : biz;
+          out.item = function (index) { return out[index] || null; };
+          return out;
+        }
+      });
+    }
   }
 
   var scheduled = false;
