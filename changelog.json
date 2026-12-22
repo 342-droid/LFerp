@@ -1,10 +1,73 @@
 {
-  "latestSha": "333bc922e721cf11b1026abcc9925a4dcd522661",
-  "total": 879,
+  "latestSha": "02118bf5e86b697223ac0c167b2ff7b09b6ec7f9",
+  "total": 880,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "02118bf",
+          "type": "feat",
+          "text": "冷丰付给供应商支持线上采购单入账",
+          "author": "sisi",
+          "time": "01:52",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "SCM/purchase_order.html",
+              "module": "冷丰采购",
+              "title": "采购单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "线上采购按采购单生成货款记录，展示采购单号和供应商汇付商户号；点采购单号跳转采购单详情弹框"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情展示线上采购单及供应商收款账户；仅线下采购才上传冷丰采购付款凭证"
+            },
+            {
+              "file": "SCM/purchase_order.html",
+              "text": "增加两张关联需求单的线上采购演示单，带采购单号打开时可直接弹出详情"
+            }
+          ]
+        },
         {
           "sha": "333bc92",
           "type": "feat",
