@@ -100,7 +100,7 @@
                     <thead>
                         <tr>
                             <th>付款子单号</th><th>结款状态</th><th>门店</th><th>需求单号</th>
-                            <th>角色</th><th>收款方名称</th><th>支付方式</th><th>付款账户</th>
+                            <th>角色</th><th>收款方名称</th><th>收款账户</th><th>支付方式</th><th>付款账户</th>
                             <th>应付</th><th>实际付款</th>
                         </tr>
                     </thead>
@@ -116,10 +116,13 @@
     <script src="../js/contract-bodies.js?v=20261120-rbt-read"></script>
     <script src="../js/basic-settings-contract.js?v=20261215-choose-plain"></script>
     <script src="rbt-store-data.js"></script>
+    <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
-    <script src="rbt-demand-data.js?v=20261215-suffix-manual"></script>
-    <script src="rbt-demand-detail.js?v=20261210-contract-no"></script>
-    <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
+    <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
+    <script src="rbt-pay-offline-data.js?v=20261223-offline-fee-demo"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261223-voucher-save"></script>
+    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
+    <script src="rbt-ledger.js?v=20261223-provider-fee"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
     <script>
         (function () {
@@ -192,8 +195,8 @@
                 return row && row.date === today;
             });
             document.getElementById('rbtRiskToday').innerHTML = todayRows.length ? todayRows.map(function (row) {
-                return '<tr><td>' + esc(row.payNo || '—') + '</td><td>' + esc(row.settleStatus || '—') + '</td><td>' + esc(row.storeName || '—') + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + esc(row.payeeRole || '—') + '</td><td>' + esc(row.payeeName || '—') + '</td><td>' + esc(row.payWay || row.channel || '—') + '</td><td>' + esc(row.payAccount || '—') + '</td><td class="is-money">' + moneyText(row.due) + '</td><td class="is-money">' + moneyText(row.actual) + '</td></tr>';
-            }).join('') : emptyRow(10, '当天暂无付款');
+                return '<tr><td>' + esc(row.payNo || '—') + '</td><td>' + esc(row.settleStatus || '—') + '</td><td>' + esc(row.storeName || '—') + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + esc(row.payeeRole || '—') + '</td><td>' + esc(row.payeeName || '—') + '</td><td>' + esc(row.payeeAccount || '—') + '</td><td>' + esc(row.payWay || row.channel || '—') + '</td><td>' + esc(row.payAccount || '—') + '</td><td class="is-money">' + moneyText(row.due) + '</td><td class="is-money">' + moneyText(row.actual) + '</td></tr>';
+            }).join('') : emptyRow(11, '当天暂无付款');
             var todayWrap = document.getElementById('rbtRiskTodayWrap');
             if (todayRows.length > 3) {
                 var head = todayWrap.querySelector('thead');

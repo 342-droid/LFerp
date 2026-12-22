@@ -550,10 +550,23 @@
         });
     }
 
-    var TRADER_ACCOUNTS = {
-        '杭州鲜达贸易有限公司': { accountName: '杭州鲜达贸易有限公司', bankName: '杭州银行', accountNo: '6230610210001001007' },
-        '上海冷链融资租赁有限公司': { accountName: '上海冷链融资租赁有限公司', bankName: '浦发银行', accountNo: '6217920210001002008' }
-    };
+    function traderHuifu(name) {
+        var api = window.RbtHuifuAccount;
+        return api && typeof api.ofParty === 'function' ? api.ofParty(name) : null;
+    }
+
+    function traderSettle(name) {
+        var api = window.RbtHuifuAccount;
+        return api && typeof api.settleOf === 'function' ? api.settleOf(name) : null;
+    }
+
+    function traderBankAccount(name) {
+        var wallet = window.RbtPartyWallet;
+        var cards = wallet && typeof wallet.cardsOf === 'function' ? wallet.cardsOf(name) : [];
+        var card = cards && cards[0];
+        if (!card) return null;
+        return { accountName: name, bankName: card.bankName || '', accountNo: card.cardNo || '' };
+    }
 
     /* 跟进中：待结款 = 应收 − 已结款。还没有已结款时按 0 减。没有应收时不计算。 */
     function pendingOf(receivable, settled) {
@@ -577,7 +590,7 @@
             settled: settledText,
             pending: pending,
             shares: settled.shares,
-            account: TRADER_ACCOUNTS[item && item.traderName] || TRADER_ACCOUNTS[traderName()] || null
+            account: traderHuifu(item && item.traderName) || traderHuifu(traderName()) || null
         };
     }
 
@@ -1435,6 +1448,69 @@
         return '<div class="rbt-bill__line' + (extra ? ' ' + extra : '') + '"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
     }
 
+    function payWayText(item) {
+        var api = window.RbtDemandData;
+        if (api && typeof api.payWayOf === 'function') return api.payWayOf(item);
+        return item && item.paymentMethod === '线下转账' ? '线下转账' : '线上支付';
+    }
+
+    function traderVoucherOf(item) {
+        if (item && item.paymentVoucher && String(item.paymentVoucher.name || '').trim()) return item.paymentVoucher;
+        if (item && item.payVoucher && String(item.payVoucher.name || '').trim()) return item.payVoucher;
+        return null;
+    }
+
+    function voucherIsImage(voucher) {
+        return !!(voucher && (String(voucher.type || '').indexOf('image/') === 0 || /^data:image\//.test(String(voucher.data || ''))));
+    }
+
+    function traderVoucherLine(item) {
+        /* 线下转账才在基础信息展示支付凭证。贸易商只看，不上传。 */
+        if (payWayText(item) !== '线下转账') return '';
+        var voucher = traderVoucherOf(item);
+        var action = voucher
+            ? '<button type="button" class="rbt-trader-voucher-view" data-trader-voucher-view>查看</button>'
+            : '待上传';
+        return '<div class="rbt-bill__line"><span>支付凭证</span><b>' + action + '</b></div>';
+    }
+
+    function closeTraderVoucherPreview() {
+        document.querySelectorAll('[data-trader-voucher-lightbox]').forEach(function (node) {
+            node.remove();
+        });
+    }
+
+    function openTraderVoucherPreview(item) {
+        var voucher = traderVoucherOf(item);
+        if (!voucher) {
+            toast('还没有凭证');
+            return;
+        }
+        closeTraderVoucherPreview();
+        var phone = document.getElementById('rbtH5Phone');
+        if (!phone) return;
+        var isImage = voucherIsImage(voucher) && voucher.data;
+        var media = isImage
+            ? '<img src="' + esc(voucher.data) + '" alt="支付凭证">'
+            : (voucher.data
+                ? '<a class="rbt-trader-dialog__file" href="' + esc(voucher.data) + '" target="_blank" rel="noopener">' + esc(voucher.name) + '</a>'
+                : '<p class="rbt-trader-dialog__file">' + esc(voucher.name || '支付凭证') + '</p>');
+        var mask = document.createElement('div');
+        mask.className = 'rbt-trader-lightbox';
+        mask.setAttribute('data-trader-voucher-lightbox', '1');
+        mask.innerHTML = '<div class="rbt-trader-dialog" role="dialog" aria-modal="true" aria-label="支付凭证">' +
+            '<div class="rbt-trader-dialog__head"><strong>支付凭证</strong>' +
+            '<button type="button" data-trader-voucher-close aria-label="关闭">×</button></div>' +
+            '<div class="rbt-trader-dialog__body">' + media +
+            '<p><span>上传时间</span><b>' + esc(voucher.uploadedAt || '—') + '</b></p>' +
+            '<p><span>操作人</span><b>' + esc(voucher.uploadedBy || '—') + '</b></p>' +
+            '</div></div>';
+        phone.appendChild(mask);
+        mask.addEventListener('click', function (event) {
+            if (event.target === mask || event.target.closest('[data-trader-voucher-close]')) closeTraderVoucherPreview();
+        });
+    }
+
     function renderCollectBill(item) {
         var fund = fundOf(item);
         var payee = fund.account || { accountName: '—', accountNo: '—' };
@@ -1443,13 +1519,14 @@
             billLine('门店', item.storeName || '—') +
             billLine('商品金额（原价）', yuan(fund.goods)) +
             billLine('应收', fund.receivable && fund.receivable !== '—' ? yuan(fund.receivable) : '—') +
+            billLine('支付方式', payWayText(item)) +
+            traderVoucherLine(item) +
             billLine('接单时间', item.acceptedAt || '—') +
             billLine('支付时间', payTimeOf(item) || '—') +
             billLine('签署时间', effectTimeOf(item) || '—') +
             billLine('已结款', fund.settled ? yuan(fund.settled) : '未产生') +
             billLine('待结款', fund.pending ? yuan(fund.pending) : (item.status === '已完成' ? '无' : '未产生')) +
             billLine('收款账户名称', payee.accountName || '—') +
-            billLine('开户银行', payee.bankName || '—') +
             billLine('收款账户', payee.accountNo || '—');
         if (fundTab === 'overview') fundTab = 'share';
         var shares = fund.shares.slice().reverse();
@@ -1470,6 +1547,7 @@
             '<div class="rbt-bill__stats">' +
             '<div><span>结算周期</span><b>' + esc(item.repayCycle || '—') + '</b></div>' +
             '<div><span>结算方式</span><b>' + esc(item.repayMethod || '—') + '</b></div>' +
+            '<div><span>支付方式</span><b>' + esc(payWayText(item)) + '</b></div>' +
             '</div>' +
             '</section>' +
             '<div class="rbt-bill-tabs" role="tablist">' +
@@ -1540,18 +1618,21 @@
         });
     }
 
-    /* 贸易商不在线充值。点充值只提示线下对公转到自己的结算账户，并列出贸易商结算账户。 */
+    /* 贸易商不在线充值。点充值列出汇付商户号，下面同时列出结算账户。 */
     function openRechargeTip() {
         var phone = document.getElementById('rbtH5Phone');
         if (!phone) return;
         closeRechargeTip();
         var mine = traderName();
-        var rows = Object.keys(TRADER_ACCOUNTS).map(function (name) {
-            var row = TRADER_ACCOUNTS[name] || {};
+        var names = ['杭州鲜达贸易有限公司', '上海冷链融资租赁有限公司'];
+        var rows = names.map(function (name) {
+            var row = traderHuifu(name) || {};
+            var settle = traderSettle(name) || {};
             var current = name === mine ? '<em class="rbt-recharge-tip__mine">当前</em>' : '';
             return '<div class="rbt-recharge-tip__item"><strong>' + esc(row.accountName || name) + current + '</strong>' +
-                '<span>账号 ' + esc(row.accountNo || '—') + '</span>' +
-                '<span>开户银行 ' + esc(row.bankName || '—') + '</span></div>';
+                '<span>汇付商户号 ' + esc(row.accountNo || '—') + '</span>' +
+                '<span>结算账户 ' + esc(settle.accountNo || '—') + '</span>' +
+                '<span>开户银行 ' + esc(settle.bankName || '—') + '</span></div>';
         }).join('');
         var mask = document.createElement('div');
         mask.className = 'rbt-h5-pay-mask';
@@ -1559,8 +1640,8 @@
         mask.innerHTML =
             '<div class="rbt-accept-dialog" role="dialog" aria-modal="true" aria-labelledby="rbtRechargeTipTitle">' +
             '<h2 id="rbtRechargeTipTitle">对公转账</h2>' +
-            '<p>请线下对公转账到自己的结算账户。</p>' +
-            '<div class="rbt-recharge-tip__list">' + (rows || '<p>暂无结算账户</p>') + '</div>' +
+            '<p>请线下对公转账到自己的汇付商户号，到账后再提现到银行卡。</p>' +
+            '<div class="rbt-recharge-tip__list">' + (rows || '<p>暂无账户</p>') + '</div>' +
             '<div class="rbt-accept-dialog__actions">' +
             '<button type="button" class="is-go" data-recharge-tip-ok>知道了</button>' +
             '</div></div>';
@@ -1589,7 +1670,7 @@
             from: walletFrom,
             to: walletTo,
             timeOpen: walletTimeOpen,
-            account: TRADER_ACCOUNTS[traderName()] || null,
+            account: traderBankAccount(traderName()) || null,
             draft: walletDraft
         });
     }
@@ -2286,6 +2367,12 @@
     });
 
     document.getElementById('rbtH5App').addEventListener('click', function (event) {
+        var voucherView = event.target.closest('[data-trader-voucher-view]');
+        if (voucherView && screen === 'collect-bill') {
+            var voucherItem = acceptedDemands().filter(function (item) { return item.code === collectCode; })[0];
+            openTraderVoucherPreview(voucherItem);
+            return;
+        }
         var contractClose = event.target.closest('[data-contract-close]');
         var contractOpen = event.target.closest('[data-contract-open]');
         if (contractClose) {

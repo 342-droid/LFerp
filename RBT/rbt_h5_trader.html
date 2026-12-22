@@ -1280,6 +1280,62 @@
         .rbt-bill__line span { flex: none; color: #888; white-space: nowrap; }
         .rbt-bill__line b { flex: 1; min-width: 0; color: #222; font-weight: 600; text-align: right; overflow-wrap: break-word; }
         .rbt-bill__line b:has(.rbt-bill__contract) { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .rbt-bill__line b:has(.rbt-trader-voucher-view) { display: flex; justify-content: flex-end; }
+        .rbt-trader-voucher-view { border: 0; padding: 0; background: transparent; color: #1677ff; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .rbt-trader-lightbox {
+            position: absolute;
+            inset: 0;
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: rgba(0, 0, 0, .45);
+        }
+        .rbt-trader-dialog {
+            width: 100%;
+            max-width: 320px;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #fff;
+        }
+        .rbt-trader-dialog__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .rbt-trader-dialog__head strong { color: #222; font-size: 15px; }
+        .rbt-trader-dialog__head button {
+            width: 28px;
+            height: 28px;
+            border: 0;
+            background: transparent;
+            color: #999;
+            font-size: 22px;
+            line-height: 28px;
+            cursor: pointer;
+        }
+        .rbt-trader-dialog__body { padding: 12px 14px 16px; }
+        .rbt-trader-dialog__body img {
+            display: block;
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f7f7f7;
+        }
+        .rbt-trader-dialog__file { display: block; margin: 0; color: #1677ff; font-size: 13px; }
+        .rbt-trader-dialog__body p {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 10px 0 0;
+            font-size: 13px;
+        }
+        .rbt-trader-dialog__body p span { color: #888; }
+        .rbt-trader-dialog__body p b { color: #222; font-weight: 600; text-align: right; }
         .rbt-bill__contract {
             border: 0;
             padding: 0;
@@ -1543,15 +1599,18 @@
     <script src="../js/basic-settings-contract.js?v=20261215-choose-plain"></script>
     <script src="../js/mdm-provider-archive-store.js?v=20261117-provider"></script>
     <script src="../js/mdm-trader-archive-store.js?v=20261117-provider"></script>
+    <script src="rbt-store-data.js"></script>
+    <script src="rbt-huifu-account.js?v=20261222-settle"></script>
     <script src="rbt-settle-ratio.js"></script>
-    <script src="rbt-demand-data.js?v=20261215-suffix-manual"></script>
+    <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
+    <script src="rbt-pay-offline-data.js?v=20261223-offline-fee-demo"></script>
     <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
     <script src="../js/store-pay-password.js"></script>
-    <script src="rbt-party-wallet.js?v=20261128-wallet-out"></script>
+    <script src="rbt-party-wallet.js?v=20261222-huifu"></script>
     <script src="rbt-trader-store-biz.js?v=20261127-no-preset"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
     <script src="../js/contract-bodies.js?v=20261123-trader-read"></script>
-    <script src="rbt-h5-trader-app.js?v=20261215-bank-order"></script>
+    <script src="rbt-h5-trader-app.js?v=20261223-trader-pay-way"></script>
     <script src="rbt-h5-trader-login.js"></script>
 </body>
 </html>

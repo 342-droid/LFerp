@@ -935,6 +935,7 @@
         dateInRange: inRange,
         balanceOf: balanceOf,
         snapshot: snapshot,
+        cardsOf: cardsOf,
         editAmount: editAmount,
         rechargeMethod: rechargeMethod,
         rechargeIssue: rechargeIssue,

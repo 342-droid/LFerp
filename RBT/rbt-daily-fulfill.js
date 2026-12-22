@@ -518,11 +518,6 @@
         return any ? (total / 100).toFixed(2) : '';
     }
 
-    function feeStamp(item) {
-        var text = String((item && (item.paidAt || item.acceptedAt || item.updatedAt)) || '');
-        return { date: text.slice(0, 10), time: text };
-    }
-
     function channelsOf(item) {
         var channels = ((item && item.settleRatios) || []).map(function (row) {
             return row && row.channel;
@@ -546,7 +541,7 @@
         return isFinite(num) ? num.toFixed(2) + '%' : String(found);
     }
 
-    /* 自动扣款才按渠道拆所得、比例、应付。手动付款和放款划拨没有渠道营业。 */
+    /* 自动扣款才按渠道拆所得、比例、应付。手动付款没有渠道营业。 */
     function channelFields(item, list, daily) {
         var income = {};
         var due = {};
@@ -586,49 +581,6 @@
             dueLive: due['直播'] || '',
             dueMall: due['商城'] || ''
         };
-    }
-
-    /* 放款各一条：冷丰记货款差额，服务商记转出金额。时间用贸易商打给冷丰供应链的时间。 */
-    function upfrontFeeRows(item) {
-        var api = global.RbtDemandData;
-        var pack = api && typeof api.deductSettlement === 'function' ? api.deductSettlement(item) : null;
-        var stamp = feeStamp(item);
-        if (!pack || !stamp.date) return [];
-        var rows = [];
-        function push(role, amountText) {
-            var amount = Number(amountText);
-            if (!(amount > 0)) return;
-            var lengfeng = role === 'lengfeng';
-            rows.push({
-                id: item.code + ':fee:' + role,
-                date: stamp.date,
-                time: stamp.time,
-                storeCode: item.storeCode || '',
-                storeName: item.storeName || '',
-                demandCode: item.code,
-                channel: '放款划拨',
-                kind: 'fee',
-                turnover: '',
-                commission: '',
-                ratio: '',
-                due: amount.toFixed(2),
-                actual: amount.toFixed(2),
-                payMethod: '放款划拨',
-                source: '放款划拨',
-                fundStatus: 'arrived',
-                traderName: item.traderName || '',
-                traderPay: '',
-                goodsPay: '',
-                feePay: '',
-                lengfengPay: lengfeng ? amount.toFixed(2) : '',
-                providerName: item.providerName || '',
-                providerPay: lengfeng ? '' : amount.toFixed(2)
-            });
-            Object.assign(rows[rows.length - 1], channelFields(item, [], false));
-        }
-        push('lengfeng', pack.lengfeng);
-        push('provider', pack.provider);
-        return rows;
     }
 
     /* 同一天的 POS、直播、商城合成一条，次日只按这一条结款，一条通道流水。手动付款、重新冻结各单独成行。 */
@@ -836,13 +788,20 @@
         return code.slice(-5);
     }
 
-    /* 自动扣款从门店钱包余额扣。手动付款才是支付宝、微信或钱包。放款划拨不记付款账户。 */
-    function payAccountText(channel, payMethod) {
-        if (channel === '自动扣款') return '钱包余额';
-        var tool = String(payMethod || '').trim();
-        if (tool === '余额账户') return '钱包';
-        if (tool === '支付宝' || tool === '微信' || tool === '钱包') return tool;
-        return '';
+    /* 门店收入比例从门店汇付商户号转到贸易商汇付商户号。支付方式仍区分自动扣款、手动付款。 */
+    function storeAccountOf(storeCode) {
+        var api = global.RbtHuifuAccount;
+        return api && typeof api.ofStore === 'function' ? api.ofStore(storeCode) : { accountName: '', accountNo: '' };
+    }
+
+    function partyAccountOf(name) {
+        var api = global.RbtHuifuAccount;
+        return api && typeof api.ofParty === 'function' ? api.ofParty(name) : { accountName: '', accountNo: '' };
+    }
+
+    function payAccountText(channel, payMethod, storeCode) {
+        var account = storeAccountOf(storeCode);
+        return account.accountNo || '';
     }
 
     function ledgerNo(item) {
@@ -873,44 +832,26 @@
         var short = day.length >= 8 ? day.slice(2, 8) : day;
         return {
             payNo: serial && short ? ('FK' + serial + short + subIndex(row, rows)) : '',
-            channelFlow: paidRow(row) ? ('003100TOP3B' + hashDigits(row.id + ':flow', 18)) : ''
+            channelFlow: paidRow(row) && row.channel !== '线下转账' ? ('003100TOP3B' + hashDigits(row.id + ':flow', 18)) : ''
         };
     }
 
-    /* 列表按结款方拆开：贸易商、冷丰、服务商各一条，不再把三方结款并在同一行。 */
+    /* 每日付款只记门店还给贸易商。货款、采购、服务费进结款台账。 */
     function partyRows() {
         var rows = detailRows();
         var mapped = rows.map(function (row) {
-            var role = '贸易商';
-            var name = row.traderName || '';
-            var amount = row.traderPay || '';
-            var goods = row.goodsPay || '';
-            var fee = row.feePay || '';
-            if (row.kind === 'fee' && row.lengfengPay) {
-                role = '冷丰';
-                name = '上海冷丰科技有限公司';
-                amount = row.lengfengPay;
-                /* 冷丰放款划拨整笔记货款。已结仍是这笔金额，服务费留空。 */
-                goods = amount;
-                fee = '';
-            } else if (row.kind === 'fee') {
-                role = '服务商';
-                name = row.providerName || '';
-                amount = row.providerPay || '';
-                goods = '';
-                fee = amount;
-            }
             var doc = payDoc(row, rows);
             return Object.assign({}, row, {
-                payeeRole: role,
-                payeeName: name,
-                settleAmount: amount,
-                goodsPay: goods,
-                feePay: fee,
+                payeeRole: '贸易商',
+                payeeName: row.traderName || '',
+                settleAmount: row.traderPay || '',
+                goodsPay: row.goodsPay || '',
+                feePay: row.feePay || '',
                 payNo: doc.payNo,
                 channelFlow: doc.channelFlow,
                 payWay: row.channel || '',
-                payAccount: payAccountText(row.channel, row.payMethod),
+                payAccount: payAccountText(row.channel, row.payMethod, row.storeCode),
+                payeeAccount: partyAccountOf(row.traderName).accountNo || '',
                 settleStatus: settleStatus(row)
             });
         });
@@ -953,14 +894,14 @@
         });
     }
 
-    /* 付款明细：贸易商按日一条；冷丰、服务商各一条放款划拨，不按日重复。 */
+    /* 付款明细：贸易商按日一条。冷丰货款、采购、服务商服务费不进每日付款。 */
     function detailRows() {
         var api = global.RbtDemandData;
         var list = api && typeof api.list === 'function' ? api.list() : [];
         var out = [];
         list.forEach(function (item) {
             if (!item || !inPerformance(item.status)) return;
-            out = out.concat(upfrontFeeRows(item), traderDayRows(item));
+            out = out.concat(traderDayRows(item));
         });
         out.sort(function (a, b) {
             if (a.date !== b.date) return a.date < b.date ? 1 : -1;
