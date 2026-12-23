@@ -87,12 +87,15 @@
             pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
     }
 
-    function seedSku(code, salePrice, qty, canEdit, canDelete) {
+    var FULFILLMENT_METHODS = ['线下发货', '仓库发货', '供应商直发'];
+
+    function seedSku(code, salePrice, qty, canEdit, canDelete, fulfillmentMethod) {
         return {
             code: code,
             qty: qty,
             salePrice: salePrice,
             saleAmount: lineAmount(qty, salePrice),
+            fulfillmentMethod: fulfillmentMethod,
             canEdit: canEdit,
             canDelete: canDelete
         };
@@ -108,10 +111,10 @@
                 tagIds: ['rbt-open-stock'],
                 storeCodes: [],
                 skus: [
-                    seedSku('SKU20001', '22000.00', 1, '否', '否'),
-                    seedSku('SKU20002', '16000.00', 1, '否', '否'),
+                    seedSku('SKU20001', '22000.00', 1, '否', '否', '仓库发货'),
+                    seedSku('SKU20002', '16000.00', 1, '否', '否', '供应商直发'),
                     /* 发布需求时至少留一行可改、可删 */
-                    seedSku('SKU20003', '12000.00', 1, '是', '是')
+                    seedSku('SKU20003', '12000.00', 1, '是', '是', '线下发货')
                 ],
                 creator: '王丽',
                 createdAt: '2026-08-02 10:12:00',
@@ -125,9 +128,9 @@
                 tagIds: ['rbt-store-image'],
                 storeCodes: [],
                 skus: [
-                    seedSku('SKU20004', '30.00', 300, '否', '否'),
-                    seedSku('SKU20005', '18000.00', 1, '否', '否'),
-                    seedSku('SKU20006', '13000.00', 1, '是', '是')
+                    seedSku('SKU20004', '30.00', 300, '否', '否', '仓库发货'),
+                    seedSku('SKU20005', '18000.00', 1, '否', '否', '供应商直发'),
+                    seedSku('SKU20006', '13000.00', 1, '是', '是', '线下发货')
                 ],
                 creator: '张宁',
                 createdAt: '2026-08-04 14:30:00',
@@ -141,9 +144,9 @@
                 tagIds: [],
                 storeCodes: ['ONS00003'],
                 skus: [
-                    seedSku('SKU20007', '12000.00', 1, '否', '否'),
-                    seedSku('SKU20008', '10000.00', 1, '否', '否'),
-                    seedSku('SKU20009', '8000.00', 1, '是', '是')
+                    seedSku('SKU20007', '12000.00', 1, '否', '否', '仓库发货'),
+                    seedSku('SKU20008', '10000.00', 1, '否', '否', '供应商直发'),
+                    seedSku('SKU20009', '8000.00', 1, '是', '是', '线下发货')
                 ],
                 creator: '李萌',
                 createdAt: '2026-08-06 11:08:00',
@@ -239,6 +242,7 @@
                 qty: 1,
                 salePrice: legacyPrice,
                 saleAmount: lineAmount(1, legacyPrice),
+                fulfillmentMethod: '',
                 canEdit: '是',
                 canDelete: '是'
             };
@@ -252,6 +256,7 @@
             qty: qtyValue,
             salePrice: salePrice,
             saleAmount: lineAmount(qtyValue, salePrice),
+            fulfillmentMethod: item && item.fulfillmentMethod || '',
             canEdit: flagText(item && item.canEdit, '是'),
             canDelete: flagText(item && item.canDelete, '是')
         };
@@ -298,6 +303,7 @@
                 var old = list[index];
                 var oldPrice = old && typeof old === 'object' && old.salePrice != null && old.salePrice !== '' ? String(old.salePrice) : line.salePrice;
                 var copy = Object.assign({}, line, { salePrice: oldPrice });
+                if (old && typeof old === 'object' && old.fulfillmentMethod) copy.fulfillmentMethod = old.fulfillmentMethod;
                 copy.saleAmount = lineAmount(copy.qty, copy.salePrice);
                 return copy;
             });
@@ -351,6 +357,7 @@
             qty: validQty(line && line.qty) ? String(Math.floor(Number(line.qty))) : '—',
             salePrice: validSale(sale) ? money(sale) : '—',
             saleAmount: amount || '—',
+            fulfillmentMethod: line && line.fulfillmentMethod || '—',
             canEdit: flagText(line && line.canEdit, '—'),
             canDelete: flagText(line && line.canDelete, '—'),
             image: found && typeof getWmsSkuImage === 'function' ? getWmsSkuImage(found.code) : ''
@@ -548,7 +555,7 @@
             var price = validSale(line.salePrice) ? Number(line.salePrice).toFixed(2) : '无标准售卖单价';
             var amount = lineAmount(line.qty, line.salePrice) || '无标准售卖金额';
             return line.code + ' ' + (found ? found.name : line.code) + ' ×' + qty + ' 单价¥' + price + ' 金额¥' + amount +
-                ' 可修改' + flagText(line.canEdit, '否') + ' 可删除' + flagText(line.canDelete, '否');
+                ' 履约方式 ' + (line.fulfillmentMethod || '—') + ' 可修改' + flagText(line.canEdit, '否') + ' 可删除' + flagText(line.canDelete, '否');
         }).join('、');
     }
 
@@ -823,6 +830,7 @@
                         code: item.code,
                         qty: 1,
                         salePrice: '',
+                        fulfillmentMethod: '',
                         canEdit: locked ? '否' : '是',
                         canDelete: locked ? '否' : '是'
                     });
@@ -963,6 +971,10 @@
                     ElMessage.error('请填写标准售卖单价');
                     return false;
                 }
+                if (lines.some(function (line) { return FULFILLMENT_METHODS.indexOf(line.fulfillmentMethod) === -1; })) {
+                    ElMessage.error('请选择商品履约方式');
+                    return false;
+                }
                 if (lines.some(function (line) { return line.canEdit !== '是' && line.canEdit !== '否'; })) {
                     ElMessage.error('请选择是否可修改');
                     return false;
@@ -979,6 +991,7 @@
                         qty: qty,
                         salePrice: salePrice,
                         saleAmount: lineAmount(qty, salePrice),
+                        fulfillmentMethod: line.fulfillmentMethod,
                         canEdit: line.canEdit,
                         canDelete: line.canDelete
                     };
@@ -1133,6 +1146,7 @@
                 pickerQuery: pickerQuery,
                 pickerRows: pickerRows,
                 categoryOptions: CATEGORIES,
+                fulfillmentMethods: FULFILLMENT_METHODS,
                 columns: columns,
                 addFields: addFields,
                 storeChoices: storeOptions,

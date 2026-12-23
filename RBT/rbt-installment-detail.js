@@ -148,11 +148,10 @@
 
     function ratioSection(item) {
         var api = window.RbtSettleRatio;
-        var html = api && item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length && typeof api.renderHtml === 'function'
-            ? api.renderHtml({ repayMethod: '比例付', settleRatios: item.settleRatios, skus: [], hideCategories: true })
-            : '';
-        if (!html) return '';
-        return '<div class="supplier-detail-section-title">渠道结算比例</div>' + html;
+        if (!api || item.repayMethod !== '比例付') return '';
+        var html = api.configTable(item.settleRatios, item.settleRatioTiers);
+        return html ? '<div class="supplier-detail-section-title">结算比例</div>' +
+            '<div class="rbt-installment-ratio">' + html + '</div>' : '';
     }
 
     function bindPackageLinks(root) {

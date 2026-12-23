@@ -41,6 +41,25 @@
         .rbt-channel-block__title { margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #303133; }
         .rbt-channel-block .el-select { width: 180px; flex: 0 0 180px; }
         .rbt-channel-block .rbt-period-rate-row { margin-top: 8px; }
+        .rbt-ratio-tiers { display: grid; justify-items: start; gap: 12px; width: 100%; margin-top: 8px; }
+        .rbt-ratio-tier { box-sizing: border-box; width: 100%; border: 1px solid #e4e7ed; border-radius: 8px; }
+        .rbt-ratio-tier__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; background: #f7f8fa; border-radius: 8px 8px 0 0; }
+        .rbt-ratio-tier__range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .rbt-ratio-tier__range .el-input { width: 128px; }
+        .rbt-ratio-tier__body { padding: 12px 14px; }
+        .rbt-ratio-tier__body .rbt-channel-block + .rbt-channel-block { margin-top: 8px; }
+        .rbt-ratio-tier__subs { min-inline-size: 0; margin: 12px 0 0; padding: 4px 0 0 12px; border: 0; border-left: 2px solid #ebeef5; }
+        .rbt-ratio-tier__subs legend { padding-right: 8px; color: #606266; font-weight: 600; }
+        .rbt-ratio-tier__subs .el-select { width: 180px; }
+        .rbt-ratio-tier__subs .rbt-period-rate-row + .rbt-period-rate-row { margin-top: 8px; }
+        .rbt-ratio-tier .el-input-group__append { padding: 0 10px; }
+        .rbt-installment-ratio .rbt-ratio-rule { padding: 10px; border: 1px solid #ebeef5; border-radius: 8px; background: #fafafa; }
+        .rbt-installment-ratio .rbt-ratio-rule + .rbt-ratio-rule { margin-top: 8px; }
+        .rbt-installment-ratio .rbt-ratio-rule__title { margin-bottom: 6px; color: #303133; font-weight: 600; }
+        .rbt-ratio-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+        .rbt-ratio-summary__chip { padding: 2px 7px; border-radius: 4px; background: #f4f6f9; color: #606266; font-size: 12px; line-height: 20px; white-space: nowrap; }
+        .rbt-ratio-summary__chip b { color: #303133; font-weight: 600; }
+        .rbt-ratio-summary .el-button { padding: 0 4px; margin: 0; }
         .rbt-store-log { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rbt-store-log th,
         .rbt-store-log td {
@@ -113,6 +132,22 @@
                     <template v-slot:[slots.status]="{row,elSize}">
                         <el-tag :size="elSize" effect="light" :type="row.enabled === false ? 'danger' : 'success'">{{ row.enabled === false ? '禁用' : '启用' }}</el-tag>
                     </template>
+                    <template v-slot:[slots.ratios]="{row,elSize}">
+                        <template v-if="row.repayMethod === '比例付'">
+                            <div v-if="row.settleRatioTiers && row.settleRatioTiers.length" class="rbt-ratio-summary">
+                                <span class="rbt-ratio-summary__chip">{{ row.settleRatioTiers.length }} 个金额阶梯</span>
+                                <el-button text type="primary" :size="elSize" @click="openDetail(row)">查看比例</el-button>
+                            </div>
+                            <div v-else-if="row.settleRatios && row.settleRatios.length" class="rbt-ratio-summary">
+                                <span v-for="ratio in row.settleRatios" :key="ratio.channel" class="rbt-ratio-summary__chip">
+                                    {{ ratio.channel }} <b>{{ ratio.fallback }}%</b>
+                                </span>
+                                <el-button v-if="row.settleRatios.some(ratio => ratio.subs && ratio.subs.length)" text type="primary" :size="elSize" @click="openDetail(row)">查看比例</el-button>
+                            </div>
+                            <span v-else>—</span>
+                        </template>
+                        <span v-else>—</span>
+                    </template>
                     <template #actions="{row,elSize}">
                         <el-button :size="elSize" text type="primary" @click="openEdit(row)">编辑</el-button>
                         <el-button :size="elSize" text type="primary" @click="toggleEnabled(row)">{{ row.enabled === false ? '启用' : '禁用' }}</el-button>
@@ -154,33 +189,81 @@
                         <p class="rbt-rate-tip"><template v-for="(part, index) in tipParts(ratePreview(form))" :key="index"><span v-if="part.warn" class="rbt-rate-warn">{{ part.text }}</span><template v-else>{{ part.text }}</template></template></p>
                     </template>
                     <template #form-channelratio="{form}">
-                        <div class="rbt-channel-ratio">
-                            <div class="rbt-channel-block" v-for="channel in channelNames" :key="channel">
-                                <div class="rbt-channel-block__title">{{ channel }}</div>
-                                <div class="rbt-period-rate-row">
-                                    <span class="rbt-range__label">默认比例</span>
-                                    <el-input :model-value="channelFallback(form, channel)" placeholder="请输入" @input="onChannelFallback(form, channel, $event)"></el-input>
-                                    <span class="rbt-range__unit">%</span>
+                        <el-radio-group v-model="form.settleRatioMode" aria-label="结算比例方式" @change="onSettleRatioModeChange(form, $event)">
+                            <el-radio label="渠道比例">渠道比例</el-radio>
+                            <el-radio label="金额阶梯">金额阶梯</el-radio>
+                        </el-radio-group>
+                        <div v-if="form.settleRatioMode === '金额阶梯'" class="rbt-ratio-tiers">
+                            <section v-for="(tier, index) in form.ratioTierDrafts" :key="index" class="rbt-ratio-tier">
+                                <div class="rbt-ratio-tier__header">
+                                    <div class="rbt-ratio-tier__range">
+                                        <strong>金额区间</strong>
+                                        <el-input :model-value="index === 0 ? '0' : form.ratioTierDrafts[index - 1].max" aria-label="金额下限" readonly></el-input>
+                                        <span>至</span>
+                                        <el-input v-if="index === form.ratioTierDrafts.length - 1" model-value="∞" aria-label="金额上限" readonly><template #append>元</template></el-input>
+                                        <el-input v-else v-model="tier.max" aria-label="金额上限" placeholder="请输入"><template #append>元</template></el-input>
+                                    </div>
+                                    <el-button text type="danger" @click="form.ratioTierDrafts.splice(index, 1)">删除阶梯</el-button>
                                 </div>
-                                <template v-if="channel === 'POS'">
+                                <div class="rbt-ratio-tier__body">
+                                    <div v-for="ratio in tier.ratios" :key="ratio.channel" class="rbt-channel-block">
+                                        <div class="rbt-channel-block__title">{{ ratio.channel }}</div>
+                                        <label class="rbt-period-rate-row">
+                                            <span class="rbt-range__label">默认比例</span>
+                                            <el-input v-model="ratio.fallback" :aria-label="ratio.channel + '默认比例'" placeholder="请输入"></el-input>
+                                            <span class="rbt-range__unit">%</span>
+                                        </label>
+                                        <fieldset v-if="ratio.channel === 'POS'" class="rbt-ratio-tier__subs">
+                                            <legend>二级渠道（选填）</legend>
+                                            <div class="rbt-period-rate-row">
+                                                <el-select v-model="tier.posSubPick" aria-label="POS 二级渠道" placeholder="请选择" clearable>
+                                                    <el-option v-for="name in availablePosSubs(tier.posSubs)" :key="name" :label="name" :value="name"></el-option>
+                                                </el-select>
+                                                <el-input :model-value="tier.posSubRatio" aria-label="二级渠道比例" placeholder="请输入" @input="tier.posSubRatio = decimalText($event)"></el-input>
+                                                <span class="rbt-range__unit">%</span>
+                                                <el-button @click="addTierPosSub(tier)">添加</el-button>
+                                            </div>
+                                            <div v-for="(sub, subIndex) in tier.posSubs" :key="sub.name" class="rbt-period-rate-row">
+                                                <span class="rbt-range__label">{{ sub.name }}</span>
+                                                <el-input :model-value="sub.ratio" :aria-label="sub.name + '比例'" placeholder="请输入" @input="sub.ratio = decimalText($event)"></el-input>
+                                                <span class="rbt-range__unit">%</span>
+                                                <el-button text type="danger" @click="tier.posSubs.splice(subIndex, 1)">删除</el-button>
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                </div>
+                            </section>
+                            <el-button plain type="primary" @click="addRatioTier(form)">添加金额阶梯</el-button>
+                        </div>
+                        <div v-else class="rbt-ratio-tiers">
+                            <section class="rbt-ratio-tier rbt-ratio-tier__body">
+                                <div class="rbt-channel-block" v-for="channel in channelNames" :key="channel">
+                                    <div class="rbt-channel-block__title">{{ channel }}</div>
                                     <div class="rbt-period-rate-row">
-                                        <span class="rbt-range__label">二级渠道</span>
-                                        <el-select :model-value="posSubPick" placeholder="请选择" clearable @change="onPosSubPick">
-                                            <el-option v-for="name in posSubChoices(form)" :key="name" :label="name" :value="name"></el-option>
-                                        </el-select>
-                                        <el-input :model-value="posSubRatio" placeholder="请输入" @input="onPosSubRatio"></el-input>
+                                        <span class="rbt-range__label">默认比例</span>
+                                        <el-input :model-value="channelFallback(form, channel)" placeholder="请输入" @input="onChannelFallback(form, channel, $event)"></el-input>
                                         <span class="rbt-range__unit">%</span>
-                                        <el-button @click="addPosSub(form)">添加</el-button>
                                     </div>
-                                    <div class="rbt-period-rate-row" v-for="(row, index) in posSubs(form)" :key="row.name">
-                                        <span class="rbt-range__label">{{ row.name }}</span>
-                                        <el-input :model-value="row.ratio" placeholder="请输入" @input="onPosSubRow(form, index, $event)"></el-input>
-                                        <span class="rbt-range__unit">%</span>
-                                        <el-button text type="danger" @click="removePosSub(form, index)">删除</el-button>
-                                    </div>
-                                    <p class="rbt-rate-tip">堂食、外卖、团购需要单独比例时再添加。已配置的实际到账按该二级渠道比例结算，没单独配置的金额用 POS 默认比例。同一二级渠道只加一条。</p>
-                                </template>
-                            </div>
+                                    <fieldset v-if="channel === 'POS'" class="rbt-ratio-tier__subs">
+                                        <legend>二级渠道（选填）</legend>
+                                        <div class="rbt-period-rate-row">
+                                            <el-select :model-value="posSubPick" placeholder="请选择" clearable @change="onPosSubPick">
+                                                <el-option v-for="name in posSubChoices(form)" :key="name" :label="name" :value="name"></el-option>
+                                            </el-select>
+                                            <el-input :model-value="posSubRatio" placeholder="请输入" @input="onPosSubRatio"></el-input>
+                                            <span class="rbt-range__unit">%</span>
+                                            <el-button @click="addPosSub(form)">添加</el-button>
+                                        </div>
+                                        <div class="rbt-period-rate-row" v-for="(row, index) in posSubs(form)" :key="row.name">
+                                            <span class="rbt-range__label">{{ row.name }}</span>
+                                            <el-input :model-value="row.ratio" placeholder="请输入" @input="onPosSubRow(form, index, $event)"></el-input>
+                                            <span class="rbt-range__unit">%</span>
+                                            <el-button text type="danger" @click="removePosSub(form, index)">删除</el-button>
+                                        </div>
+                                        <p class="rbt-rate-tip">堂食、外卖、团购需要单独比例时再添加。已配置的实际到账按该二级渠道比例结算，没单独配置的金额用 POS 默认比例。同一二级渠道只加一条。</p>
+                                    </fieldset>
+                                </div>
+                            </section>
                         </div>
                     </template>
                     <template #form-amountpair="{form}">
@@ -281,11 +364,11 @@
     <script src="../js/business-tag-prototype-store.js"></script>
     <script src="../js/business-tag-prototype-ui.js"></script>
     <script src="rbt-store-data.js"></script>
-    <script src="rbt-settle-ratio.js"></script>
+    <script src="rbt-settle-ratio.js?v=shared-ratio-table"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="rbt-product-package-detail.js"></script>
     <script src="rbt-product-package.js"></script>
-    <script src="rbt-installment-detail.js?v=20261128-pkg-table"></script>
-    <script src="rbt-installment.js?v=20261204-rate-tip2"></script>
+    <script src="rbt-installment-detail.js?v=shared-ratio-table"></script>
+    <script src="rbt-installment.js?v=ratio-summary"></script>
 </body>
 </html>

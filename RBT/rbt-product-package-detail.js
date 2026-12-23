@@ -31,15 +31,15 @@
     }
 
     function skuTable(items) {
-        var head = '<tr><th>商品图片</th><th>商品编码</th><th>商品名称</th><th>商品条码</th><th>商品单位</th><th>商品规格</th><th class="is-money">采购价</th><th>商品数量</th><th class="is-money">标准售卖单价</th><th class="is-money">标准售卖金额</th><th>是否可修改</th><th>是否可删除</th></tr>';
+        var head = '<tr><th>商品图片</th><th>商品编码</th><th>商品名称</th><th>商品条码</th><th>商品单位</th><th>商品规格</th><th class="is-money">采购价</th><th>商品数量</th><th class="is-money">标准售卖单价</th><th class="is-money">标准售卖金额</th><th>履约方式<span class="rbt-package-sku__help" tabindex="0" title="无需管理库存的商品，请选择线下发货（如：拉新人力费用），需要管理库存的商品，请根据发货方式认真填写（如：驼奶粉）" aria-label="履约方式填写说明">?</span></th><th>是否可修改<span class="rbt-package-sku__help" tabindex="0" title="如选择是，则在发布需求单时可修改商品明细行的数量及金额" aria-label="是否可修改填写说明">?</span></th><th>是否可删除<span class="rbt-package-sku__help" tabindex="0" title="如选择是，则在发布需求单可删除对应商品明细行" aria-label="是否可删除填写说明">?</span></th></tr>';
         var body = !items || !items.length
-            ? '<tr><td class="is-empty" colspan="12">暂无商品</td></tr>'
+            ? '<tr><td class="is-empty" colspan="13">暂无商品</td></tr>'
             : items.map(function (item) {
                 return '<tr><td>' + skuImage(item) + '</td><td>' + esc(item.code) + '</td><td>' + esc(item.name) +
                     '</td><td>' + esc(item.barcode) + '</td><td>' + esc(item.unit) + '</td><td>' + esc(item.spec) +
                     '</td><td class="is-money">' + esc(item.purchasePrice) + '</td><td>' + esc(item.qty) +
                     '</td><td class="is-money">' + esc(item.salePrice) + '</td><td class="is-money">' + esc(item.saleAmount) +
-                    '</td><td>' + esc(item.canEdit) + '</td><td>' + esc(item.canDelete) + '</td></tr>';
+                    '</td><td>' + esc(item.fulfillmentMethod) + '</td><td>' + esc(item.canEdit) + '</td><td>' + esc(item.canDelete) + '</td></tr>';
             }).join('');
         return '<div class="rbt-package-sku-table-wrap"><table class="rbt-package-sku-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
     }

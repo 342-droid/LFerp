@@ -923,6 +923,10 @@
 
     function renderDemandDetail(item) {
         setHead('需求详情');
+        var tagStore = window.BusinessTagPrototypeStore;
+        var tags = tagStore && item.storeCode ? tagStore.tagsFor('RBT_STORE', item.storeCode) : [];
+        var requiresGuarantor = tags.some(function (tag) { return tag.name === '需担保门店'; });
+        var guarantor = [item.guarantorStoreName, item.guarantorStoreCode].filter(Boolean).join(' · ');
         var statusClass = item.status === '已完成'
             ? ' is-done'
             : (CLOSED_DEMAND_STATUSES.indexOf(item.status) >= 0 ? ' is-off' : '');
@@ -938,6 +942,7 @@
             '<p class="rbt-demand__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
             (item.acceptedAt ? '<p class="rbt-demand__meta">接单时间 ' + esc(item.acceptedAt) + '</p>' : '') +
             renderStorePublishActions(item) + '</article>' +
+            (requiresGuarantor ? '<section class="rbt-demand-sheet rbt-demand-sheet--guarantor">' + '<h3>担保门店</h3><span>' + esc(guarantor || '—') + '</span></section>' : '') +
             '<section class="rbt-demand-sheet"><h3>商品</h3>' + renderDemandSkus(item) + '</section>' +
             renderDemandContracts(item) +
             renderShipDetail(item) +

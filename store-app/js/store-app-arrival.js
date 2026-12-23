@@ -76,7 +76,7 @@
     const image = canvas.toDataURL('image/png');
     element('qrImage').src = image;
     element('downloadCode').href = image;
-    element('downloadCode').download = store.name + '-到店服务码.png';
+    element('downloadCode').download = store.name + '-年卡服务码.png';
     element('codeDialog').showModal();
   });
 

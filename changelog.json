@@ -1,10 +1,698 @@
 {
-  "latestSha": "2c34ae0ce00f95ab593912d2c010f8d6348df733",
-  "total": 881,
+  "latestSha": "d689acb8d1f2a0fc529f4d5641c4c3a78ce7f984",
+  "total": 888,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "d689acb",
+          "type": "feat",
+          "text": "结算后回退和供应商结算补上应用名称与通道",
+          "author": "sisi",
+          "time": "22:33",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            }
+          ],
+          "notes": [
+            {
+              "file": null,
+              "text": "结算后回退: 回退明细在通道左侧增加应用名称，导出字段同步排在通道前面"
+            },
+            {
+              "file": null,
+              "text": "供应商结算: 应用名称移到供应商名称右侧，列表新增通道"
+            },
+            {
+              "file": null,
+              "text": "筛选改为结算单号、供应商名称、应用名称、通道"
+            }
+          ]
+        },
+        {
+          "sha": "4b03815",
+          "type": "feat",
+          "text": "需求单支持担保门店和金额阶梯配置",
+          "author": "342-droid",
+          "time": "19:28",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "新增担保门店和需担保门店标签及五家演示门店。"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需担保门店发布时必选担保门店，详情展示担保信息，结算比例可切换配置方式并记录金额阶梯。"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "结算比例支持分金额阶梯配置渠道及 POS 二级渠道比例，优化列表和详情展示。"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需担保门店的需求详情在商品信息上方展示担保门店名称和编码，并提供演示单。"
+            }
+          ]
+        },
+        {
+          "sha": "a1bc882",
+          "type": "feat",
+          "text": "商品包明细新增履约方式和填写提示",
+          "author": "342-droid",
+          "time": "17:42",
+          "pages": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_product_package.html",
+              "text": "新增和编辑时每行商品必选履约方式，详情展示已选方式，三处均提供履约方式、是否可修改和是否可删除的填写提示。"
+            }
+          ]
+        },
+        {
+          "sha": "2231e5b",
+          "type": "fix",
+          "text": "统一年卡服务原型命名",
+          "author": "u ｌ",
+          "time": "17:32",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ]
+        },
+        {
+          "sha": "5d92e92",
+          "type": "feat",
+          "text": "更新权益卡到店服务原型",
+          "author": "u ｌ",
+          "time": "17:04",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_order_config.html",
+              "module": "冷丰订单",
+              "title": "包邮配置"
+            },
+            {
+              "file": "MDM/mdm_order_express_cutoff.html",
+              "module": "冷丰订单",
+              "title": "订单截单"
+            },
+            {
+              "file": "MDM/mdm_order_freight_config.html",
+              "module": "冷丰订单",
+              "title": "运费配置"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_queue.html",
+              "module": "冷丰WMS",
+              "title": "排队记录"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_order_sales.html",
+              "module": "冷丰WMS",
+              "title": "销售订单"
+            },
+            {
+              "file": "MDM/mdm_order_supplier.html",
+              "module": "冷丰订单",
+              "title": "供应商订单"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "arrival-admin/index.html",
+              "module": "",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ],
+          "global": true
+        },
+        {
+          "sha": "764d671",
+          "type": "feat",
+          "text": "将权益卡运营台账移至独立页面",
+          "author": "u ｌ",
+          "time": "14:21",
+          "pages": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_order_config.html",
+              "module": "冷丰订单",
+              "title": "包邮配置"
+            },
+            {
+              "file": "MDM/mdm_order_express_cutoff.html",
+              "module": "冷丰订单",
+              "title": "订单截单"
+            },
+            {
+              "file": "MDM/mdm_order_freight_config.html",
+              "module": "冷丰订单",
+              "title": "运费配置"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_queue.html",
+              "module": "冷丰WMS",
+              "title": "排队记录"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_order_sales.html",
+              "module": "冷丰WMS",
+              "title": "销售订单"
+            },
+            {
+              "file": "MDM/mdm_order_supplier.html",
+              "module": "冷丰订单",
+              "title": "供应商订单"
+            },
+            {
+              "file": "arrival-admin/index.html",
+              "module": "",
+              "title": "权益卡运营台账"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "text": "按购卡订单查看持卡与核销明细；支持演示订单同步、异常核对、退款处理和核销导出"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "权益卡业务改由独立台账承接，原入口地址跳转到新页面"
+            },
+            {
+              "file": null,
+              "text": "(cherry picked from commit dc6aab15b662a0370a2ceef73144b77121bba17f)"
+            }
+          ]
+        },
+        {
+          "sha": "b6a70b8",
+          "type": "feat",
+          "text": "新增到店权益卡核销原型",
+          "author": "u ｌ",
+          "time": "11:51",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_order_config.html",
+              "module": "冷丰订单",
+              "title": "包邮配置"
+            },
+            {
+              "file": "MDM/mdm_order_express_cutoff.html",
+              "module": "冷丰订单",
+              "title": "订单截单"
+            },
+            {
+              "file": "MDM/mdm_order_freight_config.html",
+              "module": "冷丰订单",
+              "title": "运费配置"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_queue.html",
+              "module": "冷丰WMS",
+              "title": "排队记录"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_order_sales.html",
+              "module": "冷丰WMS",
+              "title": "销售订单"
+            },
+            {
+              "file": "MDM/mdm_order_supplier.html",
+              "module": "冷丰订单",
+              "title": "供应商订单"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "到店核销: 用户扫码验证手机号后可选择时段、权益卡和服务，并查看提交记录"
+            },
+            {
+              "file": null,
+              "text": "平台订单侧栏提供独立入口，支持核销查询、导出、撤销及食亨数据导入"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "为带有「到店核销」标签的门店在基础工具中提供到店核销入口"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "到店核销 · 丰银宝: 查看本店各状态的核销记录，支持查看和下载门店码"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "核销详情 · 丰银宝: 店员可调整权益卡和服务，现场核验信息随确认核销同步至平台，也可填写原因取消待处理服务"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "增加「到店核销」门店标签，用于指定开放门店"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "订单侧栏可进入同级到店核销页面"
+            }
+          ]
+        },
         {
           "sha": "2c34ae0",
           "type": "feat",
@@ -2844,6 +3532,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -2969,6 +3667,16 @@
           "author": "u ｌ",
           "time": "14:37",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
             {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
@@ -3325,6 +4033,16 @@
           "author": "u ｌ",
           "time": "14:37",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
             {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
@@ -3801,6 +4519,16 @@
               "title": "门店状态 · Shop H5"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -3923,6 +4651,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -4095,6 +4828,16 @@
               "title": "门店注册 · Shop H5"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
               "title": "BD经营 · BD"
@@ -4163,6 +4906,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -6438,6 +7186,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -6521,6 +7274,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -6676,6 +7449,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -6684,6 +7462,16 @@
               "file": "SCM/warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -6714,6 +7502,11 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -6907,6 +7700,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -6940,6 +7738,26 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -7467,6 +8285,31 @@
           "author": "u ｌ",
           "time": "11:58",
           "pages": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            },
             {
               "file": "user-app/h5/cart.html",
               "module": "",
@@ -8634,6 +9477,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -8642,6 +9490,16 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -8707,6 +9565,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -9443,6 +10306,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -9481,6 +10349,16 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -9546,6 +10424,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -9863,6 +10746,16 @@
               "file": "MDM/mdm_bd_workbench.html",
               "module": "",
               "title": "冷丰 MDM · BD 工作台"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -10297,6 +11190,11 @@
               "title": "成长值规则"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_freight_config.html",
               "module": "冷丰订单",
               "title": "运费配置"
@@ -10515,6 +11413,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -10755,6 +11663,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -11681,6 +12594,16 @@
               "title": "冷丰 MDM · BD 工作台"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -11832,6 +12755,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -11890,6 +12818,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -12130,6 +13068,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -12679,6 +13622,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -12737,6 +13685,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -12977,6 +13935,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -13374,6 +14337,16 @@
               "title": "贸易商端"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -13612,6 +14585,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14028,6 +15006,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -14071,6 +15054,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -14191,6 +15184,11 @@
               "file": "store-app/h5/supplier-settle.html",
               "module": "",
               "title": "结款中心 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14748,6 +15746,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -14836,6 +15839,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -16257,6 +17280,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -16295,6 +17323,16 @@
               "file": "prototype-prd/view.html",
               "module": "",
               "title": "PRD"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -16395,6 +17433,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25003,6 +26046,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -25038,6 +26086,16 @@
               "title": "门店配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
               "title": "结算账单 · 丰银宝"
@@ -25061,6 +26119,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25593,6 +26656,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -25628,6 +26696,16 @@
               "title": "门店配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
               "title": "结算账单 · 丰银宝"
@@ -25651,6 +26729,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25798,6 +26881,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -25886,6 +26974,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -31250,6 +32358,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -31440,6 +32553,21 @@
               "title": "合同模板配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/invoice-apply.html",
               "module": "",
               "title": "申请开票 · 丰银宝"
@@ -31463,6 +32591,11 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -32709,6 +33842,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -32792,6 +33930,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -33520,9 +34678,34 @@
           "time": "17:06",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33645,9 +34828,34 @@
           "time": "16:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33766,9 +34974,34 @@
           "time": "17:06",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33891,9 +35124,34 @@
           "time": "16:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -34572,6 +35830,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -34605,6 +35868,16 @@
               "file": "SCM/warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -34765,6 +36038,11 @@
               "file": "store-app/index.html",
               "module": "",
               "title": "丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -35875,6 +37153,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -35963,6 +37246,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -36027,6 +37330,11 @@
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -36107,6 +37415,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -40722,6 +42050,16 @@
               "title": "合同模板"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
               "title": "数据中心 · 供应商"
@@ -41247,6 +42585,16 @@
               "title": "移动端"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -41535,6 +42883,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -41602,6 +42955,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -42322,6 +43680,11 @@
           "time": "23:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -42467,6 +43830,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -43149,6 +44517,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -43364,6 +44737,11 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contract-sign.html",
@@ -47025,6 +48403,11 @@
               "title": "编辑秒杀商品"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -48527,6 +49910,16 @@
               "title": "选品库"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -48555,6 +49948,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/checkout.html",
@@ -48824,6 +50222,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -48875,6 +50278,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_config.html",
@@ -49105,6 +50513,11 @@
           "author": "sisi",
           "time": "23:30",
           "pages": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
             {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
@@ -49550,6 +50963,11 @@
               "title": "直播排品编辑"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -49777,6 +51195,11 @@
               "title": "编辑秒杀商品"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
               "title": "订单截单"
@@ -49857,6 +51280,16 @@
               "title": "路由规则"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-order-goods.html",
               "module": "",
               "title": "订单商品明细 · 丰银宝"
@@ -49910,6 +51343,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -50343,6 +51781,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -50479,6 +51922,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -50551,6 +51999,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -50750,6 +52203,11 @@
               "file": "MDM/mdm_marketing_seckill_form.html",
               "module": "冷丰WMS",
               "title": "秒杀活动"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -50989,6 +52447,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -51277,6 +52740,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -51365,6 +52833,26 @@
               "file": "SCM/basic_settings_file_center.html",
               "module": "冷丰WMS",
               "title": "文件中心"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -52593,6 +54081,16 @@
               "title": "推荐位配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -52754,6 +54252,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -53369,6 +54872,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
               "title": "订单截单"
@@ -53437,6 +54945,26 @@
               "file": "SCM/purchase_store_order_sheet.html",
               "module": "冷丰采购",
               "title": "门店订货单"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -54138,6 +55666,21 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -54171,6 +55714,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -55095,6 +56643,11 @@
           "time": "22:01",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -55291,6 +56844,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -55524,6 +57082,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -55576,6 +57139,11 @@
               "file": "MDM/mdm_marketing_seckill_product.html",
               "module": "冷丰WMS",
               "title": "编辑秒杀商品"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -56365,6 +57933,11 @@
               "title": "会员分群"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -56475,6 +58048,16 @@
               "title": "原型生成 · 版本清单"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -56503,6 +58086,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -56930,6 +58518,16 @@
           "time": "10:30",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/order-detail.html",
               "module": "",
               "title": "核销详情 · 丰银宝"
@@ -56943,6 +58541,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -56959,6 +58562,16 @@
           "author": "sisi",
           "time": "09:32",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
             {
               "file": "store-app/h5/home.html",
               "module": "",
@@ -56988,6 +58601,11 @@
               "file": "store-app/h5/supplier-aftersale-logistics.html",
               "module": "",
               "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -57013,6 +58631,16 @@
           "time": "00:40",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/order-detail.html",
               "module": "",
               "title": "核销详情 · 丰银宝"
@@ -57026,6 +58654,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -57072,6 +58705,16 @@
           "time": "23:47",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -57095,6 +58738,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -57120,6 +58768,16 @@
           "time": "23:20",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -57143,6 +58801,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -57167,6 +58830,16 @@
           "author": "sisi",
           "time": "22:19",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
             {
               "file": "store-app/h5/home.html",
               "module": "",
@@ -57216,6 +58889,11 @@
               "file": "store-app/h5/supplier-orders.html",
               "module": "",
               "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -57708,6 +59386,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -57750,6 +59433,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -57810,6 +59498,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -57842,6 +59535,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -58730,6 +60428,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -58954,6 +60657,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -59051,6 +60759,11 @@
               "file": "MDM/mdm_member_tag.html",
               "module": "冷丰WMS",
               "title": "会员标签"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_freight_config.html",
@@ -59543,6 +61256,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -60032,6 +61750,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -63475,6 +65198,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -63845,6 +65573,11 @@
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -64651,6 +66384,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -65001,6 +66739,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -66478,6 +68221,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -66974,6 +68722,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -67021,6 +68774,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -67091,6 +68849,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -67800,6 +69563,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_express_cutoff.html",
@@ -72454,6 +74222,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -73864,6 +75637,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74252,6 +76030,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74309,6 +76092,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -74618,6 +76406,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74663,6 +76456,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74701,6 +76499,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_config.html",
@@ -75007,6 +76810,11 @@
               "file": "MDM/mdm_marketing_seckill_form.html",
               "module": "冷丰WMS",
               "title": "秒杀活动"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -77069,6 +78877,11 @@
           "time": "18:41",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -77151,6 +78964,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
             },
             {
               "file": "MDM/mdm_order_config.html",

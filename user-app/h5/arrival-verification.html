@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>到店服务</title>
+  <title>年卡服务</title>
   <link rel="stylesheet" href="../../store-app/css/store-app.css?v=20261223-arrival-tools">
   <link rel="stylesheet" href="../../store-app/css/store-app-orders.css?v=20260917-as-stack">
   <link rel="stylesheet" href="../../store-app/css/store-app-arrival.css?v=20261223-app-style">
   <link rel="stylesheet" href="../css/user-app-arrival-verification.css?v=20261223-card-days">
   <script defer src="../js/user-app-store-switch.js"></script>
-  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-card-days"></script>
-  <script defer src="../../js/lf-arrival-verified.js?v=20261223-business-hours"></script>
-  <script defer src="../js/user-app-arrival-verification.js?v=20261223-business-hours"></script>
+  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-year-service"></script>
+  <script defer src="../../js/lf-arrival-verified.js?v=20261223-year-service"></script>
+  <script defer src="../js/user-app-arrival-verification.js?v=20261223-year-service"></script>
   <script defer src="../../js/app-demo-panels.js?v=20261204-sides"></script>
 </head>
 <body class="store-app-body arrival-app-body arrival-client-body">
   <div class="sa-shell sa-orders-shell">
     <div class="sa-orders">
       <header class="sa-orders-nav">
-        <h1 class="sa-orders-nav__title">到店服务</h1>
+        <h1 class="sa-orders-nav__title">年卡服务</h1>
       </header>
       <main class="sa-orders-scroll arrival-page">
 
@@ -32,7 +32,7 @@
         <p class="arrival-panel" id="invalidStore" hidden>无法识别门店，请重新扫描店内的到店码。</p>
 
         <form class="arrival-panel" id="serviceForm" hidden>
-          <h2>提交到店服务</h2>
+          <h2>提交年卡服务</h2>
           <label class="arrival-field" for="purchasePhone">购卡手机号</label>
           <div class="arrival-phone-row">
             <input id="purchasePhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="1[0-9]{10}" required>
@@ -61,7 +61,7 @@
   </div>
 
   <form class="sa-verify-demo" id="arrivalDemo" hidden>
-    <h2 class="sa-verify-demo__title">到店服务验收开关</h2>
+    <h2 class="sa-verify-demo__title">年卡服务验收开关</h2>
     <label class="sa-verify-demo__row" for="demoScene">场景
       <select id="demoScene">
         <option value="">正常流程</option>
