@@ -460,7 +460,8 @@
                         placeholder: '请选择',
                         options: [
                             { label: '线上支付', value: '线上支付' },
-                            { label: '线下转账', value: '线下转账' }
+                            { label: '线下转账', value: '线下转账' },
+                            { label: '线下支付', value: '线下支付' }
                         ]
                     }
                 },
