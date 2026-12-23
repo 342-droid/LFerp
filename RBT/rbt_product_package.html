@@ -18,6 +18,19 @@
         .rbt-package-sku__bar { margin-bottom: 8px; }
         .rbt-package-sku .el-button.is-text { padding-left: 0; padding-right: 0; }
         .rbt-package-sku__required::before { content: '*'; color: #f56c6c; margin-right: 4px; }
+        .rbt-package-sku__help {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            margin-left: 4px;
+            border: 1px solid #909399;
+            border-radius: 50%;
+            color: #909399;
+            font-size: 11px;
+            cursor: help;
+        }
         .rbt-package-sku__price,
         .rbt-package-sku__qty,
         .rbt-package-sku .el-select { width: 100%; }
@@ -179,7 +192,26 @@
                                 <el-table-column label="标准售卖金额" width="140" align="right">
                                     <template #default="{row}"><span class="rbt-package-sku__amount">{{ saleAmount(row) }}</span></template>
                                 </el-table-column>
-                                <el-table-column label="是否可修改" width="150">
+                                <el-table-column width="150">
+                                    <template #header>
+                                        <span class="rbt-package-sku__required">履约方式</span>
+                                        <el-tooltip placement="top" content="无需管理库存的商品，请选择线下发货（如：拉新人力费用），需要管理库存的商品，请根据发货方式认真填写（如：驼奶粉）">
+                                            <span class="rbt-package-sku__help" tabindex="0" aria-label="履约方式填写说明">?</span>
+                                        </el-tooltip>
+                                    </template>
+                                    <template #default="{row}">
+                                        <el-select v-model="row.fulfillmentMethod" placeholder="请选择">
+                                            <el-option v-for="method in fulfillmentMethods" :key="method" :label="method" :value="method"></el-option>
+                                        </el-select>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column width="150">
+                                    <template #header>
+                                        <span>是否可修改</span>
+                                        <el-tooltip placement="top" content="如选择是，则在发布需求单时可修改商品明细行的数量及金额">
+                                            <span class="rbt-package-sku__help" tabindex="0" aria-label="是否可修改填写说明">?</span>
+                                        </el-tooltip>
+                                    </template>
                                     <template #default="{row}">
                                         <el-radio-group v-model="row.canEdit">
                                             <el-radio label="是">是</el-radio>
@@ -187,7 +219,13 @@
                                         </el-radio-group>
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="是否可删除" width="150">
+                                <el-table-column width="150">
+                                    <template #header>
+                                        <span>是否可删除</span>
+                                        <el-tooltip placement="top" content="如选择是，则在发布需求单可删除对应商品明细行">
+                                            <span class="rbt-package-sku__help" tabindex="0" aria-label="是否可删除填写说明">?</span>
+                                        </el-tooltip>
+                                    </template>
                                     <template #default="{row}">
                                         <el-radio-group v-model="row.canDelete">
                                             <el-radio label="是">是</el-radio>
