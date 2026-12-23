@@ -1,10 +1,171 @@
 {
-  "latestSha": "2c34ae0ce00f95ab593912d2c010f8d6348df733",
-  "total": 881,
+  "latestSha": "b6a70b85569c6801bb8cbb87277f8fb7c7cfd422",
+  "total": 882,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "b6a70b8",
+          "type": "feat",
+          "text": "新增到店权益卡核销原型",
+          "author": "u ｌ",
+          "time": "11:51",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "MDM/mdm_order_config.html",
+              "module": "冷丰订单",
+              "title": "包邮配置"
+            },
+            {
+              "file": "MDM/mdm_order_express_cutoff.html",
+              "module": "冷丰订单",
+              "title": "订单截单"
+            },
+            {
+              "file": "MDM/mdm_order_freight_config.html",
+              "module": "冷丰订单",
+              "title": "运费配置"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_queue.html",
+              "module": "冷丰WMS",
+              "title": "排队记录"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_order_sales.html",
+              "module": "冷丰WMS",
+              "title": "销售订单"
+            },
+            {
+              "file": "MDM/mdm_order_supplier.html",
+              "module": "冷丰订单",
+              "title": "供应商订单"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "text": "用户扫码验证手机号后可选择时段、权益卡和服务，并查看提交记录；平台订单侧栏提供独立入口，支持核销查询、导出、撤销及食亨数据导入"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "text": "为带有「到店核销」标签的门店在基础工具中提供到店核销入口"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "text": "查看本店各状态的核销记录，支持查看和下载门店码"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "text": "店员可调整权益卡和服务，现场核验信息随确认核销同步至平台，也可填写原因取消待处理服务"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "text": "增加「到店核销」门店标签，用于指定开放门店"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "订单侧栏可进入同级到店核销页面"
+            }
+          ]
+        },
         {
           "sha": "2c34ae0",
           "type": "feat",
@@ -2844,6 +3005,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -2969,6 +3140,16 @@
           "author": "u ｌ",
           "time": "14:37",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
             {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
@@ -3325,6 +3506,16 @@
           "author": "u ｌ",
           "time": "14:37",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
             {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
@@ -3801,6 +3992,16 @@
               "title": "门店状态 · Shop H5"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -3923,6 +4124,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_party_all.html",
@@ -4095,6 +4301,16 @@
               "title": "门店注册 · Shop H5"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-bd-center.html",
               "module": "",
               "title": "BD经营 · BD"
@@ -4163,6 +4379,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -6438,6 +6659,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -6521,6 +6747,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -6676,6 +6922,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -6684,6 +6935,16 @@
               "file": "SCM/warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -6714,6 +6975,11 @@
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -6907,6 +7173,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -6940,6 +7211,26 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -7467,6 +7758,31 @@
           "author": "u ｌ",
           "time": "11:58",
           "pages": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
+            },
             {
               "file": "user-app/h5/cart.html",
               "module": "",
@@ -8634,6 +8950,11 @@
               "title": "冷丰 MDM · BD 门店模块"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -8642,6 +8963,16 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -8707,6 +9038,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -9443,6 +9779,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -9481,6 +9822,16 @@
               "file": "SCM/basic_settings_order.html",
               "module": "冷丰WMS",
               "title": "门店配置"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -9546,6 +9897,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -9863,6 +10219,16 @@
               "file": "MDM/mdm_bd_workbench.html",
               "module": "",
               "title": "冷丰 MDM · BD 工作台"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -10297,6 +10663,11 @@
               "title": "成长值规则"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_freight_config.html",
               "module": "冷丰订单",
               "title": "运费配置"
@@ -10515,6 +10886,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -10755,6 +11136,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -11681,6 +12067,16 @@
               "title": "冷丰 MDM · BD 工作台"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -11832,6 +12228,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -11890,6 +12291,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -12130,6 +12541,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -12679,6 +13095,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -12737,6 +13158,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -12977,6 +13408,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -13374,6 +13810,16 @@
               "title": "贸易商端"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -13612,6 +14058,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14028,6 +14479,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -14071,6 +14527,16 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -14191,6 +14657,11 @@
               "file": "store-app/h5/supplier-settle.html",
               "module": "",
               "title": "结款中心 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14748,6 +15219,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -14836,6 +15312,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -16257,6 +16753,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -16295,6 +16796,16 @@
               "file": "prototype-prd/view.html",
               "module": "",
               "title": "PRD"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -16395,6 +16906,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25003,6 +25519,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -25038,6 +25559,16 @@
               "title": "门店配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
               "title": "结算账单 · 丰银宝"
@@ -25061,6 +25592,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25593,6 +26129,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_people_anchor.html",
               "module": "冷丰WMS",
               "title": "主播"
@@ -25628,6 +26169,16 @@
               "title": "门店配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-commission.html",
               "module": "",
               "title": "结算账单 · 丰银宝"
@@ -25651,6 +26202,11 @@
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25798,6 +26354,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -25886,6 +26447,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -31250,6 +31831,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -31440,6 +32026,21 @@
               "title": "合同模板配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/invoice-apply.html",
               "module": "",
               "title": "申请开票 · 丰银宝"
@@ -31463,6 +32064,11 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -32709,6 +33315,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -32792,6 +33403,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -33520,9 +34151,34 @@
           "time": "17:06",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33645,9 +34301,34 @@
           "time": "16:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33766,9 +34447,34 @@
           "time": "17:06",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -33891,9 +34597,34 @@
           "time": "16:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
               "file": "store-app/h5/live-promo.html",
               "module": "",
               "title": "直播推广 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -34572,6 +35303,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -34605,6 +35341,16 @@
               "file": "SCM/warehouse.html",
               "module": "冷丰WMS",
               "title": "仓库管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -34765,6 +35511,11 @@
               "file": "store-app/index.html",
               "module": "",
               "title": "丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -35875,6 +36626,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_product_selection.html",
               "module": "冷丰WMS",
               "title": "选品库"
@@ -35963,6 +36719,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -36027,6 +36803,11 @@
               "file": "MDM/mdm_audit_rbt_demand.html",
               "module": "冷丰WMS",
               "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_product_selection.html",
@@ -36107,6 +36888,26 @@
               "file": "SCM/basic_settings_business_tags.html",
               "module": "冷丰WMS",
               "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -40722,6 +41523,16 @@
               "title": "合同模板"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-supplier-home.html",
               "module": "",
               "title": "数据中心 · 供应商"
@@ -41247,6 +42058,16 @@
               "title": "移动端"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/bank-cards.html",
               "module": "",
               "title": "银行卡 · 丰银宝"
@@ -41535,6 +42356,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -41602,6 +42428,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -42322,6 +43153,11 @@
           "time": "23:40",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -42467,6 +43303,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -43149,6 +43990,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -43364,6 +44210,11 @@
               "file": "shop-h5/h5/store/register.html",
               "module": "",
               "title": "门店注册 · Shop H5"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
             },
             {
               "file": "store-app/h5/contract-sign.html",
@@ -47025,6 +47876,11 @@
               "title": "编辑秒杀商品"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -48527,6 +49383,16 @@
               "title": "选品库"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -48555,6 +49421,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/checkout.html",
@@ -48588,6 +49459,10 @@
             {
               "file": null,
               "text": "右下角售后信息验收开关叠在核销验收开关上面，可筛选三类售后"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "text": "核销详情 · 门店APP: 商品行同步展示补货、退货退款信息"
             },
             {
               "file": "store-app/h5/order-detail.html",
@@ -48824,6 +49699,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -48875,6 +49755,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_config.html",
@@ -49105,6 +49990,11 @@
           "author": "sisi",
           "time": "23:30",
           "pages": [
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
             {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
@@ -49550,6 +50440,11 @@
               "title": "直播排品编辑"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -49777,6 +50672,11 @@
               "title": "编辑秒杀商品"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
               "title": "订单截单"
@@ -49857,6 +50757,16 @@
               "title": "路由规则"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/biz-order-goods.html",
               "module": "",
               "title": "订单商品明细 · 丰银宝"
@@ -49910,6 +50820,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -50052,6 +50967,10 @@
             {
               "file": null,
               "text": "拆单显示关联单号"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "text": "核销详情 · 门店APP: 现货直核行标与待核销核销口径对齐"
             },
             {
               "file": "store-app/h5/order-detail.html",
@@ -50343,6 +51262,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -50479,6 +51403,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -50551,6 +51480,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -50750,6 +51684,11 @@
               "file": "MDM/mdm_marketing_seckill_form.html",
               "module": "冷丰WMS",
               "title": "秒杀活动"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -50989,6 +51928,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -51277,6 +52221,11 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -51365,6 +52314,26 @@
               "file": "SCM/basic_settings_file_center.html",
               "module": "冷丰WMS",
               "title": "文件中心"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "global": true,
@@ -52593,6 +53562,16 @@
               "title": "推荐位配置"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/contracts.html",
               "module": "",
               "title": "合同签署 · 丰银宝"
@@ -52754,6 +53733,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -53369,6 +54353,11 @@
               "title": "需求单审核"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_express_cutoff.html",
               "module": "冷丰订单",
               "title": "订单截单"
@@ -53437,6 +54426,26 @@
               "file": "SCM/purchase_store_order_sheet.html",
               "module": "冷丰采购",
               "title": "门店订货单"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -54138,6 +55147,21 @@
               "title": "会员管理"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -54171,6 +55195,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -55095,6 +56124,11 @@
           "time": "22:01",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -55291,6 +56325,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -55524,6 +56563,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -55576,6 +56620,11 @@
               "file": "MDM/mdm_marketing_seckill_product.html",
               "module": "冷丰WMS",
               "title": "编辑秒杀商品"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -56365,6 +57414,11 @@
               "title": "会员分群"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_party_all.html",
               "module": "冷丰WMS",
               "title": "所有主体"
@@ -56475,6 +57529,16 @@
               "title": "原型生成 · 版本清单"
             },
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -56503,6 +57567,11 @@
               "file": "user-app/h5/account-cancel.html",
               "module": "",
               "title": "账号注销 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -56930,6 +57999,16 @@
           "time": "10:30",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/order-detail.html",
               "module": "",
               "title": "核销详情 · 丰银宝"
@@ -56943,6 +58022,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -56959,6 +58043,16 @@
           "author": "sisi",
           "time": "09:32",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
             {
               "file": "store-app/h5/home.html",
               "module": "",
@@ -56988,6 +58082,11 @@
               "file": "store-app/h5/supplier-aftersale-logistics.html",
               "module": "",
               "title": "物流跟踪 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -57013,6 +58112,16 @@
           "time": "00:40",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/order-detail.html",
               "module": "",
               "title": "核销详情 · 丰银宝"
@@ -57026,6 +58135,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -57034,7 +58148,7 @@
               "text": "售后已过审商品置灰不可勾选，不再弹出无法核销提示"
             },
             {
-              "file": "store-app/h5/order-detail.html",
+              "file": "store-app/h5/arrival-verification-detail.html",
               "text": "已过审商品置灰且不显示核销按钮"
             }
           ]
@@ -57072,6 +58186,16 @@
           "time": "23:47",
           "pages": [
             {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
+            {
               "file": "store-app/h5/home.html",
               "module": "",
               "title": "丰银宝 · 工作台"
@@ -57095,6 +58219,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -57107,7 +58236,7 @@
               "text": "平台和门店「待发货订单核销」同时开启且已截单时，待发货/待收货/待提货均可核销；售后商品仍标「退款中」；验收开关可切换截单场景和两处配置"
             },
             {
-              "file": "store-app/h5/order-detail.html",
+              "file": "store-app/h5/arrival-verification-detail.html",
               "text": "扫码结果按同一套截单与开关规则过滤"
             }
           ]
@@ -57119,6 +58248,16 @@
           "author": "sisi",
           "time": "23:20",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
             {
               "file": "store-app/h5/home.html",
               "module": "",
@@ -57143,6 +58282,11 @@
               "file": "store-app/h5/store-orders.html",
               "module": "",
               "title": "门店订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
@@ -57155,7 +58299,7 @@
               "text": "批量勾选商品后本页确定核销，不再跳转；列表展示商品图和规格，支持按商品名搜索；售后已过审弹出无法核销，待审批需确认后关闭退款；右下角验收开关可切换场景并复原"
             },
             {
-              "file": "store-app/h5/order-detail.html",
+              "file": "store-app/h5/arrival-verification-detail.html",
               "text": "与门店订单同一套核销规则，售后已过审无法核销、待审批需确认"
             }
           ]
@@ -57167,6 +58311,16 @@
           "author": "sisi",
           "time": "22:19",
           "pages": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "核销详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销 · 丰银宝"
+            },
             {
               "file": "store-app/h5/home.html",
               "module": "",
@@ -57216,9 +58370,18 @@
               "file": "store-app/h5/supplier-orders.html",
               "module": "",
               "title": "客户订单 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "到店核销"
             }
           ],
           "notes": [
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "text": "门店APP · 工作台: 扫码核销打开扫码弹层并跳转核销详情"
+            },
             {
               "file": "store-app/h5/order-detail.html",
               "text": "门店APP · 工作台: 扫码核销打开扫码弹层并跳转核销详情"
@@ -57230,6 +58393,10 @@
             {
               "file": "store-app/h5/store-orders.html",
               "text": "门店订单 · 门店APP: 新增订单列表与排队中管理，支持过号、叫号、标记完成及头像跳转核销"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "text": "核销详情 · 门店APP: 新增一码多订单勾选核销、部分提货数量确认与退款关闭确认弹窗"
             },
             {
               "file": "store-app/h5/order-detail.html",
@@ -57708,6 +58875,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -57750,6 +58922,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -57810,6 +58987,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -57842,6 +59024,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -58730,6 +59917,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -58954,6 +60146,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -59051,6 +60248,11 @@
               "file": "MDM/mdm_member_tag.html",
               "module": "冷丰WMS",
               "title": "会员标签"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_freight_config.html",
@@ -59543,6 +60745,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -60032,6 +61239,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -63475,6 +64687,11 @@
               "title": "仓库档案"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -63845,6 +65062,11 @@
               "file": "MDM/mdm_archive_store.html",
               "module": "冷丰WMS",
               "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -64651,6 +65873,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -65001,6 +66228,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -66478,6 +67710,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -66974,6 +68211,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -67021,6 +68263,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -67091,6 +68338,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -67800,6 +69052,11 @@
               "file": "MDM/mdm_member_c.html",
               "module": "冷丰WMS",
               "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_express_cutoff.html",
@@ -72454,6 +73711,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -73864,6 +75126,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74252,6 +75519,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74309,6 +75581,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -74618,6 +75895,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74663,6 +75945,11 @@
               "title": "售后详情"
             },
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_live.html",
               "module": "冷丰WMS",
               "title": "直播订单"
@@ -74701,6 +75988,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_config.html",
@@ -75007,6 +76299,11 @@
               "file": "MDM/mdm_marketing_seckill_form.html",
               "module": "冷丰WMS",
               "title": "秒杀活动"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_live.html",
@@ -77069,6 +78366,11 @@
           "time": "18:41",
           "pages": [
             {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
+            },
+            {
               "file": "MDM/mdm_order_config.html",
               "module": "冷丰订单",
               "title": "包邮配置"
@@ -77151,6 +78453,11 @@
               "file": "MDM/mdm_aftersale_ticket_detail.html",
               "module": "冷丰售后",
               "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "到店核销"
             },
             {
               "file": "MDM/mdm_order_config.html",
