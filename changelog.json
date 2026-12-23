@@ -1,10 +1,54 @@
 {
-  "latestSha": "02118bf5e86b697223ac0c167b2ff7b09b6ec7f9",
-  "total": 880,
+  "latestSha": "2c34ae0ce00f95ab593912d2c010f8d6348df733",
+  "total": 881,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "2c34ae0",
+          "type": "feat",
+          "text": "冷丰线下付给供应商的付款方式改为线下支付",
+          "author": "sisi",
+          "time": "09:07",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "线下采购货款的付款方式改为线下支付；查询可按线下支付筛选；页面说明同步区分线下转账与线下支付"
+            },
+            {
+              "file": null,
+              "text": "同步结款台账脚本缓存，保证首页、每日付款、异常付款数据和付款页读到线下支付"
+            }
+          ]
+        },
         {
           "sha": "02118bf",
           "type": "feat",

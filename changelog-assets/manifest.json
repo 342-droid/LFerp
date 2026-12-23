@@ -409,6 +409,33 @@
     "status": "diff",
     "date": "2026-12-11"
   },
+  "2c34ae0|RBT/rbt_daily_fulfill.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2c34ae0|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2c34ae0|RBT/rbt_ledger.html": {
+    "before": "changelog-assets/2c34ae0/RBT__rbt_ledger.html.before.jpg",
+    "after": "changelog-assets/2c34ae0/RBT__rbt_ledger.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2c34ae0|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2c34ae0|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
   "2f205cb|MDM/mdm_aftersale_ticket.html": {
     "regions": 0,
     "status": "diff",
