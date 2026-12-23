@@ -3,7 +3,7 @@
    两笔货款靠付款方、收款方区分。门店还给贸易商的付款记在付款单、每日付款，不进本台账。
    贸易商付给冷丰的货款金额按付款详情的贸易商实付。
    线上支付不用付款凭证。线下转账的货款、服务费要等对应付款凭证。
-   冷丰付给供应商可能走线下转账，也可能走线上采购单。
+   冷丰付给供应商可能走线下支付，也可能走线上采购单。
    线下采购要上传凭证，确定供应商并保存后一家一条。线上采购按采购单生成台账，不用付款凭证。 */
 (function (global) {
     var LENGFENG = '冷丰供应链';
@@ -188,7 +188,7 @@
             payerName: LENGFENG,
             payeeName: payeeOfPays(pays),
             amount: payAmountSum(pays),
-            payWay: '线下转账',
+            payWay: '线下支付',
             status: '已结款',
             time: lastPayTime(pays, spec.time),
             demandCode: spec.demandCode || (item && item.code) || '',
