@@ -1,10 +1,99 @@
 {
-  "latestSha": "5d92e9282eb34f548354868604d562a0484cb256",
-  "total": 884,
+  "latestSha": "2231e5b337dcfa5d6769c97328243699ed32c2a2",
+  "total": 885,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "2231e5b",
+          "type": "fix",
+          "text": "统一年卡服务原型命名",
+          "author": "u ｌ",
+          "time": "17:32",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ]
+        },
         {
           "sha": "5d92e92",
           "type": "feat",
@@ -125,12 +214,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -140,7 +229,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true
@@ -338,12 +427,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -353,7 +442,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -3229,12 +3318,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -3365,12 +3454,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -3731,12 +3820,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -4216,12 +4305,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -4525,12 +4614,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -4605,7 +4694,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -6973,12 +7062,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -6988,7 +7077,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -7161,12 +7250,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -7201,7 +7290,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -7437,12 +7526,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -7452,7 +7541,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -7988,12 +8077,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -8003,7 +8092,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -9189,12 +9278,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -9264,7 +9353,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -10048,12 +10137,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-center.html",
@@ -10123,7 +10212,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -10445,12 +10534,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -11112,12 +11201,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -11362,7 +11451,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -12291,12 +12380,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -12517,12 +12606,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -12767,7 +12856,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -13384,12 +13473,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -13634,7 +13723,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14034,12 +14123,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -14284,7 +14373,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -14753,12 +14842,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -14883,7 +14972,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -15538,12 +15627,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -15553,7 +15642,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -17022,12 +17111,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-bd-alerts.html",
@@ -17132,7 +17221,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -25783,12 +25872,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
@@ -25818,7 +25907,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -26393,12 +26482,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-commission.html",
@@ -26428,7 +26517,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -26673,12 +26762,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -26688,7 +26777,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -32250,12 +32339,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -32290,7 +32379,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -33629,12 +33718,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -33644,7 +33733,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -34380,12 +34469,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -34400,7 +34489,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -34530,12 +34619,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -34550,7 +34639,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -34676,12 +34765,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -34696,7 +34785,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -34826,12 +34915,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -34846,7 +34935,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -35567,12 +35656,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -35737,7 +35826,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -36945,12 +37034,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -36960,7 +37049,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -37114,12 +37203,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -37129,7 +37218,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -41747,12 +41836,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-supplier-home.html",
@@ -42282,12 +42371,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/bank-cards.html",
@@ -44436,7 +44525,7 @@
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contract-sign.html",
@@ -49607,12 +49696,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -49647,7 +49736,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/checkout.html",
@@ -50977,12 +51066,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/biz-order-goods.html",
@@ -51042,7 +51131,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -52532,12 +52621,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -52547,7 +52636,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "global": true,
@@ -53778,12 +53867,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/contracts.html",
@@ -54644,12 +54733,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -54659,7 +54748,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -55368,12 +55457,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -55413,7 +55502,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -57745,12 +57834,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -57785,7 +57874,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -58215,12 +58304,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/order-detail.html",
@@ -58240,7 +58329,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -58260,12 +58349,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -58300,7 +58389,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -58328,12 +58417,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/order-detail.html",
@@ -58353,7 +58442,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -58402,12 +58491,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -58437,7 +58526,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -58465,12 +58554,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -58500,7 +58589,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [
@@ -58528,12 +58617,12 @@
             {
               "file": "store-app/h5/arrival-verification-detail.html",
               "module": "",
-              "title": "服务详情 · 丰银宝"
+              "title": "年卡服务详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务 · 丰银宝"
+              "title": "年卡服务 · 丰银宝"
             },
             {
               "file": "store-app/h5/home.html",
@@ -58588,7 +58677,7 @@
             {
               "file": "user-app/h5/arrival-verification.html",
               "module": "",
-              "title": "到店服务"
+              "title": "年卡服务"
             }
           ],
           "notes": [

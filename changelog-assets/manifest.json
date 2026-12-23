@@ -409,6 +409,96 @@
     "status": "diff",
     "date": "2026-12-11"
   },
+  "2231e5b|MDM/mdm_aftersale_ticket.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|MDM/mdm_aftersale_ticket_detail.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|MDM/mdm_archive_store.html": {
+    "before": "changelog-assets/2231e5b/MDM__mdm_archive_store.html.before.jpg",
+    "after": "changelog-assets/2231e5b/MDM__mdm_archive_store.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|MDM/mdm_audit_rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|MDM/mdm_order_arrival.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|MDM/mdm_product_selection.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|RBT/rbt_admit_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|RBT/rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|RBT/rbt_h5_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|RBT/rbt_installment.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|RBT/rbt_product_package.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|SCM/basic_settings_business_tags.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|store-app/h5/arrival-verification-detail.html": {
+    "before": "changelog-assets/2231e5b/store-app__h5__arrival-verification-detail.html.before.jpg",
+    "after": "changelog-assets/2231e5b/store-app__h5__arrival-verification-detail.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|store-app/h5/arrival-verification.html": {
+    "before": "changelog-assets/2231e5b/store-app__h5__arrival-verification.html.before.jpg",
+    "after": "changelog-assets/2231e5b/store-app__h5__arrival-verification.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|store-app/h5/home.html": {
+    "before": "changelog-assets/2231e5b/store-app__h5__home.html.before.jpg",
+    "after": "changelog-assets/2231e5b/store-app__h5__home.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
+  "2231e5b|user-app/h5/arrival-verification.html": {
+    "before": "changelog-assets/2231e5b/user-app__h5__arrival-verification.html.before.jpg",
+    "after": "changelog-assets/2231e5b/user-app__h5__arrival-verification.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
   "2c34ae0|RBT/rbt_daily_fulfill.html": {
     "regions": 0,
     "status": "diff",
