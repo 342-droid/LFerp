@@ -255,6 +255,13 @@
             { code: 'SKU20009', name: '开业督导服务', salePrice: '8960.00', qty: 1 }
         ];
         return [
+            rowSeed({
+                code: 'XQ00032', storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
+                guarantorStoreCode: 'ONS00006', guarantorStoreName: '滨江星光生鲜店',
+                pkg: fresh, plan: freshPlan, status: '待门店确认发布', quotaHeld: false,
+                skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
+                creator: '平台', createdAt: '2026-12-23 09:00:00', updater: '平台', updatedAt: '2026-12-23 09:00:00'
+            }),
             /* 线下转账演示单，用于验证平台履约中的付款凭证上传。 */
             rowSeed(Object.assign({
                 code: 'XQ00031', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
@@ -446,6 +453,8 @@
             updater: spec.updater,
             updatedAt: spec.updatedAt
         };
+        if (spec.guarantorStoreCode) row.guarantorStoreCode = spec.guarantorStoreCode;
+        if (spec.guarantorStoreName) row.guarantorStoreName = spec.guarantorStoreName;
         if (spec.packageAmount != null) row.packageAmount = spec.packageAmount;
         if (spec.goodsAmount != null) row.goodsAmount = spec.goodsAmount;
         if (spec.serviceFee != null) row.serviceFee = spec.serviceFee;
@@ -1088,7 +1097,7 @@
                     changed = true;
                 }
             }
-            if (item.repayMethod === '比例付' && !(item.settleRatios && item.settleRatios.length)) {
+            if (item.repayMethod === '比例付' && !(item.settleRatioTiers || []).length && !(item.settleRatios && item.settleRatios.length)) {
                 var fromProduct = ratiosFromProduct(item);
                 if (!fromProduct && passedFirstAudit(item.status)) {
                     var legacy = legacyAuditedRatio(item, legacyRatios);
@@ -1101,7 +1110,7 @@
                     changed = true;
                 }
             }
-            if (item.repayMethod === '比例付' && !(item.settleRatios && item.settleRatios.length) && item.repayPeriod) {
+            if (item.repayMethod === '比例付' && !(item.settleRatioTiers || []).length && !(item.settleRatios && item.settleRatios.length) && item.repayPeriod) {
                 item.repayPeriod = '';
                 changed = true;
             }
@@ -2023,12 +2032,6 @@
         return !!(item && ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待各方签署', '平台履约中', '门店付款中'].indexOf(item.status) >= 0);
     }
 
-    function settleRatioLogText(list) {
-        var ratioApi = window.RbtSettleRatio;
-        var text = ratioApi && typeof ratioApi.summary === 'function' ? ratioApi.summary(list) : '';
-        return text || '无';
-    }
-
     function copyRatios(list) {
         return JSON.parse(JSON.stringify(list || []));
     }
@@ -2091,7 +2094,7 @@
         var kept = [];
         var pending = null;
         versions.forEach(function (version) {
-            if (!version || !version.ratios || !version.ratios.length) return;
+            if (!ratioApi.hasConfig(version)) return;
             var from = String(version.effectiveFrom || '');
             if (from && from > today) pending = version;
             else kept.push(version);
@@ -2100,9 +2103,10 @@
         var changed = JSON.stringify(nextVersions) !== JSON.stringify(versions);
         if (changed) item.settleRatioVersions = nextVersions;
         var rules = ratioApi.rulesOf(item);
-        if (!rules.effectiveRatios || !rules.effectiveRatios.length) return changed;
-        if (settleRatioLogText(rules.effectiveRatios) === settleRatioLogText(item.settleRatios)) return changed;
+        if (!rules.effectiveRatios.length && !rules.effectiveTiers.length) return changed;
+        if (settleRatioLogText(rules.effectiveRatios, rules.effectiveTiers) === settleRatioLogText(item.settleRatios, item.settleRatioTiers)) return changed;
         item.settleRatios = copyRatios(rules.effectiveRatios);
+        item.settleRatioTiers = copyRatios(rules.effectiveTiers);
         if (rules.effectiveFrom) {
             ensureLogs(item);
             pushLog(item, '结算比例已按生效日期 ' + rules.effectiveFrom + ' 切换', '系统', nowText());
@@ -2121,43 +2125,54 @@
         return pending;
     }
 
-    function settleRatioLogText(list) {
+    function settleRatioLogText(list, tiers) {
         var ratioApi = window.RbtSettleRatio;
-        var text = ratioApi && typeof ratioApi.summary === 'function' ? ratioApi.summary(list) : '';
+        var text = ratioApi && typeof ratioApi.configSummary === 'function' ? ratioApi.configSummary(list, tiers) : '';
         return text || '无';
     }
 
-    function updateSettleRatios(code, ratioList, operator, reason, effectiveFrom) {
+    function updateSettleRatios(code, ratioList, operator, reason, effectiveFrom, tiers) {
         var why = String(reason == null ? '' : reason).trim();
         if (!why || why.length > 100) return null;
         var ratioApi = window.RbtSettleRatio;
         var date = String(effectiveFrom == null ? '' : effectiveFrom).trim();
         if (!ratioApi || typeof ratioApi.isAllowedEffectiveDate !== 'function' || !ratioApi.isAllowedEffectiveDate(date)) return null;
         var settleRatios = ratioApi && typeof ratioApi.normalize === 'function' ? ratioApi.normalize(ratioList) : null;
-        if (!settleRatios) return null;
+        if ((!tiers || !tiers.length) && !settleRatios) return null;
         var rows = list();
         var target = findDemand(rows, code);
         if (!target || !canEditSettleRatios(target)) return null;
-        var afterText = settleRatioLogText(settleRatios);
-        var effectiveText = settleRatioLogText(target.settleRatios);
+        if (tiers && tiers.length) {
+            var checked = ratioApi.collectTiers(tiers.map(function (tier) {
+                return { min: (tier.min / 100).toFixed(2), max: tier.max === null ? '∞' : (tier.max / 100).toFixed(2), ratios: tier.ratios };
+            }));
+            if (!checked.tiers) return null;
+            tiers = checked.tiers;
+            settleRatios = [];
+        } else if (!Array.isArray(tiers) && target.settleRatioTiers && target.settleRatioTiers.length) {
+            return null;
+        }
+        var afterText = settleRatioLogText(settleRatios, tiers);
+        var effectiveText = settleRatioLogText(target.settleRatios, target.settleRatioTiers);
         var pending = futureRatioVersion(target);
         if (afterText === effectiveText) return null;
-        if (pending && settleRatioLogText(pending.ratios) === afterText && pending.effectiveFrom === date && String(pending.reason || '') === why) return null;
+        if (pending && settleRatioLogText(pending.ratios, pending.tiers) === afterText && pending.effectiveFrom === date && String(pending.reason || '') === why) return null;
         if (!Array.isArray(target.settleRatioVersions) || !target.settleRatioVersions.length) {
-            target.settleRatioVersions = [{ effectiveFrom: '', ratios: copyRatios(target.settleRatios), reason: '', operator: '', createdAt: target.createdAt || '' }];
+            target.settleRatioVersions = [{ effectiveFrom: '', ratios: copyRatios(target.settleRatios), tiers: copyRatios(target.settleRatioTiers), reason: '', operator: '', createdAt: target.createdAt || '' }];
         }
         var today = ratioApi.todayText();
         var kept = [];
         target.settleRatioVersions.forEach(function (version) {
             var from = version && String(version.effectiveFrom || '');
             if (from && from > today) return;
-            if (version && version.ratios && version.ratios.length) kept.push(version);
+            if (ratioApi.hasConfig(version)) kept.push(version);
         });
-        var beforeText = pending ? settleRatioLogText(pending.ratios) : effectiveText;
+        var beforeText = pending ? settleRatioLogText(pending.ratios, pending.tiers) : effectiveText;
         var beforeDate = pending ? pending.effectiveFrom : '';
         kept.push({
             effectiveFrom: date,
             ratios: copyRatios(settleRatios),
+            tiers: copyRatios(tiers),
             reason: why,
             operator: operator || '王丽',
             createdAt: nowText()
@@ -2190,7 +2205,7 @@
         });
         touchAudit(target, operator || '王丽');
         ensureLogs(target);
-        pushLog(target, '撤销待生效结算比例，原定生效日期 ' + pending.effectiveFrom + '。待生效比例：' + settleRatioLogText(pending.ratios), target.updater, target.updatedAt);
+        pushLog(target, '撤销待生效结算比例，原定生效日期 ' + pending.effectiveFrom + '。待生效比例：' + settleRatioLogText(pending.ratios, pending.tiers), target.updater, target.updatedAt);
         write(rows);
         return target;
     }

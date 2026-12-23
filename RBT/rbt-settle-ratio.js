@@ -98,6 +98,117 @@
         return '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
     }
 
+    function amountCents(value) {
+        var text = String(value == null ? '' : value).trim();
+        if (!/^\d+(\.\d{1,2})?$/.test(text)) return NaN;
+        var cents = Math.round(Number(text) * 100);
+        return Number.isSafeInteger(cents) ? cents : NaN;
+    }
+
+    function collectTiers(drafts) {
+        if (!drafts || !drafts.length) return { error: '请至少添加一个金额阶梯' };
+        var tiers = [];
+        for (var draft of drafts) {
+            var min = amountCents(draft.min);
+            var max = String(draft.max).trim() === '∞' ? Infinity : amountCents(draft.max);
+            if (!Number.isFinite(min) || Number.isNaN(max) || min >= max) {
+                return { error: '请输入有效的金额区间，金额最多两位小数，上限须大于下限' };
+            }
+            var ratios = normalize(draft.ratios);
+            if (!ratios) return { error: '每个金额阶梯都要填写各渠道的比例，比例须大于 0 且不超过 100' };
+            if (draft.posSubs) {
+                var subs = takenSubs('POS', draft.posSubs);
+                if (subs.length !== draft.posSubs.length) return { error: 'POS 二级渠道比例须大于 0 且不超过 100' };
+                ratios.find(function (ratio) { return ratio.channel === 'POS'; }).subs = subs;
+            }
+            tiers.push({ min: min, max: max === Infinity ? null : max, ratios: ratios });
+        }
+        if (tiers[0].min !== 0 || tiers[tiers.length - 1].max !== null || tiers.some(function (tier, index) {
+            return index > 0 && tiers[index - 1].max !== tier.min;
+        })) {
+            return { error: '金额阶梯须从 0 开始、连续衔接，且最后一阶无上限' };
+        }
+        return { tiers: tiers };
+    }
+
+    function tierLabel(tier) {
+        return (tier.min / 100).toFixed(2) + '–' + (tier.max === null ? '∞' : (tier.max / 100).toFixed(2)) + ' 元';
+    }
+
+    function ratiosForAmount(tiers, cents) {
+        var tier = (tiers || []).find(function (item, index, list) {
+            var next = list[index + 1];
+            return cents >= item.min && (item.max === null || cents <= item.max) && !(next && cents === next.min);
+        });
+        return tier ? normalize(tier.ratios) : null;
+    }
+
+    function configSummary(ratios, tiers) {
+        return tiers && tiers.length ? tiers.map(function (tier) {
+            return tierLabel(tier) + ' ' + summary(tier.ratios);
+        }).join('；') : summary(ratios);
+    }
+
+    function configTable(ratios, tiers) {
+        if (!tiers || !tiers.length) return tableHtml({ repayMethod: '比例付', settleRatios: ratios });
+        return tiers.map(function (tier) {
+            return '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">' + esc(tierLabel(tier)) + '</div>' +
+                tableHtml({ repayMethod: '比例付', settleRatios: tier.ratios }) + '</section>';
+        }).join('');
+    }
+
+    function bindTierEditor(host, tiers) {
+        var rows = tiers.map(function (tier) {
+            return { max: tier.max === null ? '' : (tier.max / 100).toFixed(2), draft: draftFrom({ settleRatios: tier.ratios }) };
+        });
+        function sync() {
+            host.querySelectorAll('[data-tier-channels]').forEach(function (node, index) {
+                syncEditor(node, rows[index].draft);
+            });
+        }
+        function render() {
+            host.innerHTML = rows.map(function (row, index) {
+                var last = index === rows.length - 1;
+                return '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">金额区间</div>' +
+                    '<div class="rbt-ratio-tier-range"><input aria-label="金额下限" data-tier-min readonly value="' + esc(index ? rows[index - 1].max : '0') + '"> 至 ' +
+                    '<input aria-label="金额上限" data-tier-max value="' + esc(last ? '∞' : row.max) + '"' + (last ? ' readonly' : '') + '> 元' +
+                    (rows.length > 1 ? ' <button type="button" class="rbt-demand-contract-link" data-tier-remove="' + index + '">删除阶梯</button>' : '') +
+                    '</div><div data-tier-channels></div></section>';
+            }).join('') + '<button type="button" class="btn btn-secondary" data-tier-add>添加金额阶梯</button>';
+            host.querySelectorAll('[data-tier-channels]').forEach(function (node, index) {
+                renderEditor(node, rows[index].draft);
+                bindEditor(node, function () { return rows[index].draft; }, toast);
+            });
+        }
+        host.addEventListener('input', function (event) {
+            if (!event.target.matches('[data-tier-max]')) return;
+            var ends = Array.from(host.querySelectorAll('[data-tier-max]'));
+            var index = ends.indexOf(event.target);
+            if (index < 0 || index === rows.length - 1) return;
+            rows[index].max = event.target.value;
+            host.querySelectorAll('[data-tier-min]')[index + 1].value = event.target.value;
+        });
+        host.addEventListener('click', function (event) {
+            var remove = event.target.closest('[data-tier-remove]');
+            var add = event.target.closest('[data-tier-add]');
+            if (!remove && !add) return;
+            sync();
+            if (remove) rows.splice(Number(remove.getAttribute('data-tier-remove')), 1);
+            else {
+                rows[rows.length - 1].max = '';
+                rows.push({ max: '', draft: emptyDraft() });
+            }
+            render();
+        });
+        render();
+        return function () {
+            sync();
+            return collectTiers(rows.map(function (row, index) {
+                return { min: index ? rows[index - 1].max : '0', max: index === rows.length - 1 ? '∞' : row.max, ratios: collectDraft(row.draft) };
+            }));
+        };
+    }
+
     function renderHtml(item) {
         if (!item || item.repayMethod !== '比例付' || !item.settleRatios || !item.settleRatios.length) return '';
         ensureStyle();
@@ -205,13 +316,17 @@
     }
 
     /* 已生效：生效日为空，或生效日早于、等于今天，取最后一条。待生效：生效日晚于今天，同时只认最后一条。 */
+    function hasConfig(version) {
+        return !!(version && ((version.ratios || []).length || (version.tiers || []).length));
+    }
+
     function rulesOf(item) {
         var today = todayText();
         var versions = item && Array.isArray(item.settleRatioVersions) ? item.settleRatioVersions : [];
         var effectiveVersion = null;
         var pendingVersion = null;
         versions.forEach(function (version) {
-            if (!version || !version.ratios || !version.ratios.length) return;
+            if (!hasConfig(version)) return;
             var from = String(version.effectiveFrom || '');
             if (!from || from <= today) effectiveVersion = version;
             else pendingVersion = version;
@@ -219,7 +334,8 @@
         return {
             today: today,
             effectiveVersion: effectiveVersion,
-            effectiveRatios: effectiveVersion ? effectiveVersion.ratios : ((item && item.settleRatios) || []),
+            effectiveRatios: effectiveVersion ? effectiveVersion.ratios || [] : ((item && item.settleRatios) || []),
+            effectiveTiers: effectiveVersion ? effectiveVersion.tiers || [] : ((item && item.settleRatioTiers) || []),
             effectiveFrom: effectiveVersion ? String(effectiveVersion.effectiveFrom || '') : '',
             pendingVersion: pendingVersion
         };
@@ -242,13 +358,13 @@
 
     function rulesHtml(item) {
         var rules = rulesOf(item);
-        if (!rules.effectiveRatios || !rules.effectiveRatios.length) return '';
+        if (!rules.effectiveRatios.length && !rules.effectiveTiers.length) return '';
         var effectiveMeta = rules.effectiveFrom ? ('生效日期 ' + rules.effectiveFrom) : '自本单起';
         var html = '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">已生效<span>' + esc(effectiveMeta) + '</span></div>' +
-            tableHtml({ repayMethod: '比例付', settleRatios: rules.effectiveRatios }) + '</section>';
+            configTable(rules.effectiveRatios, rules.effectiveTiers) + '</section>';
         if (rules.pendingVersion) {
             html += '<section class="rbt-ratio-rule is-pending"><div class="rbt-ratio-rule__title">待生效<span>' + esc(versionMeta(rules.pendingVersion)) + '</span></div>' +
-                tableHtml({ repayMethod: '比例付', settleRatios: rules.pendingVersion.ratios }) + '</section>';
+                configTable(rules.pendingVersion.ratios, rules.pendingVersion.tiers) + '</section>';
         } else {
             html += '<section class="rbt-ratio-rule is-empty"><div class="rbt-ratio-rule__title">待生效<span>暂无待生效规则</span></div></section>';
         }
@@ -270,7 +386,7 @@
         var versions = item && Array.isArray(item.settleRatioVersions) ? item.settleRatioVersions : [];
         var past = [];
         versions.forEach(function (version) {
-            if (!version || !version.ratios || !version.ratios.length) return;
+            if (!hasConfig(version)) return;
             if (version === rules.effectiveVersion || version === rules.pendingVersion) return;
             var from = String(version.effectiveFrom || '');
             if (from && from > rules.today) return;
@@ -318,7 +434,7 @@
                 if (row.version.reason) extra.push('原因：' + row.version.reason);
                 var meta = historyRange(row) + (extra.length ? ' · ' + extra.join(' · ') : '');
                 return '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">已过期<span>' + esc(meta) + '</span></div>' +
-                    tableHtml({ repayMethod: '比例付', settleRatios: row.version.ratios }) + '</section>';
+                    configTable(row.version.ratios, row.version.tiers) + '</section>';
             }).join('');
     }
 
@@ -528,7 +644,9 @@
         closeEditor();
         var rules = rulesOf(demand);
         var pending = rules.pendingVersion;
-        var draft = draftFrom(pending ? { repayMethod: '比例付', settleRatios: pending.ratios } : demand);
+        var ratios = pending ? pending.ratios || [] : rules.effectiveRatios;
+        var tiers = pending ? pending.tiers || [] : rules.effectiveTiers;
+        var draft = draftFrom({ settleRatios: tiers.length ? [] : ratios });
         var dateValue = pending && isAllowedEffectiveDate(pending.effectiveFrom) ? pending.effectiveFrom : '';
         var mask = document.createElement('div');
         mask.className = 'rbt-demand-contract-mask';
@@ -544,7 +662,11 @@
             '<div data-rbt-ratio-edit-pane>' +
             rulesHtml(demand) +
             '<p class="rbt-review-note">下方保存的是待生效规则。已生效比例到生效日当天再切换。同一张单同时只保留一条待生效。</p>' +
-            '<div data-rbt-ratio-edit-form></div>' +
+            '<div class="rbt-ratio-mode" role="group" aria-label="配置方式" data-rbt-ratio-mode>' +
+            '<span>配置方式</span>' +
+            '<label><input type="radio" name="rbt-settle-ratio-mode" value="channel"' + (tiers.length ? '' : ' checked') + '>渠道比例</label>' +
+            '<label><input type="radio" name="rbt-settle-ratio-mode" value="tiers"' + (tiers.length ? ' checked' : '') + '>金额阶梯</label></div>' +
+            '<div data-rbt-ratio-edit-form></div><div data-rbt-ratio-tier-form></div>' +
             '<label class="rbt-ratio-date"><span class="rbt-ratio-reason__label"><i>*</i>生效日期</span>' +
             '<span class="rbt-ratio-date__box">' +
             '<input type="date" class="' + (dateValue ? '' : 'is-empty') + '" data-rbt-ratio-date min="' + esc(minEffectiveDate()) + '" value="' + esc(dateValue) + '">' +
@@ -561,8 +683,20 @@
             '<button type="button" class="btn btn-primary" data-rbt-ratio-edit-save>保存</button></div></div></div>';
         document.body.appendChild(mask);
         var host = mask.querySelector('[data-rbt-ratio-edit-form]');
+        var tierHost = mask.querySelector('[data-rbt-ratio-tier-form]');
+        var modeInput = mask.querySelector('[data-rbt-ratio-mode]');
+        function usesTiers() {
+            return modeInput.querySelector('input:checked').value === 'tiers';
+        }
         renderEditor(host, draft);
         bindEditor(host, function () { return draft; }, toast);
+        var collectTierEditor = bindTierEditor(tierHost, tiers.length ? tiers : [{ min: 0, max: null, ratios: [] }]);
+        function paintMode() {
+            host.hidden = usesTiers();
+            tierHost.hidden = !host.hidden;
+        }
+        modeInput.addEventListener('change', paintMode);
+        paintMode();
         var dateInput = mask.querySelector('[data-rbt-ratio-date]');
         function paintDate() {
             if (!dateInput) return;
@@ -620,7 +754,13 @@
             }
             var save = event.target.closest('[data-rbt-ratio-edit-save]');
             if (!save) return;
-            var settleRatios = collectEditor(host, draft);
+            var tierResult = usesTiers() ? collectTierEditor() : null;
+            if (tierResult && tierResult.error) {
+                toast(tierResult.error, 'error');
+                return;
+            }
+            var nextTiers = tierResult ? tierResult.tiers : [];
+            var settleRatios = tierResult ? [] : collectEditor(host, draft);
             if (!settleRatios) {
                 toast('每个渠道都要填写默认比例；已填的二级渠道比例须大于 0 且不超过 100', 'error');
                 return;
@@ -651,18 +791,18 @@
             var fresh = dataApi && typeof dataApi.get === 'function' ? dataApi.get(demand.code) : demand;
             var currentRules = rulesOf(fresh || demand);
             var currentPending = currentRules.pendingVersion;
-            var nextText = summary(settleRatios);
-            var effectiveText = summary(currentRules.effectiveRatios);
+            var nextText = configSummary(settleRatios, nextTiers);
+            var effectiveText = configSummary(currentRules.effectiveRatios, currentRules.effectiveTiers);
             if (nextText === effectiveText) {
                 toast(currentPending ? '与已生效比例相同，请撤销待生效规则' : '结算比例没有变化', 'error');
                 return;
             }
-            if (currentPending && summary(currentPending.ratios) === nextText && currentPending.effectiveFrom === effectiveFrom && String(currentPending.reason || '') === reason) {
+            if (currentPending && configSummary(currentPending.ratios, currentPending.tiers) === nextText && currentPending.effectiveFrom === effectiveFrom && String(currentPending.reason || '') === reason) {
                 toast('待生效规则没有变化', 'error');
                 return;
             }
             var saved = dataApi && typeof dataApi.updateSettleRatios === 'function'
-                ? dataApi.updateSettleRatios(demand.code, settleRatios, '王丽', reason, effectiveFrom)
+                ? dataApi.updateSettleRatios(demand.code, settleRatios, '王丽', reason, effectiveFrom, nextTiers)
                 : null;
             if (!saved) {
                 toast('保存失败', 'error');
@@ -712,6 +852,13 @@
             '.supplier-detail-section-title .rbt-demand-contract-link{margin-left:12px;font-weight:400;font-size:13px;}',
             '.rbt-ratio-rule{padding:12px;border:1px solid #ebeef5;border-radius:8px;background:#fafafa;}',
             '.rbt-ratio-rule+.rbt-ratio-rule{margin-top:12px;}',
+            '.rbt-ratio-mode{display:flex;align-items:center;gap:10px;margin:12px 0;font-weight:600;}',
+            '.rbt-ratio-mode label{display:inline-flex;align-items:center;gap:6px;color:#606266;font-weight:400;cursor:pointer;}',
+            '.rbt-ratio-mode input{margin:0;accent-color:#409eff;}',
+            '.rbt-ratio-tier-range{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;}',
+            '.rbt-ratio-tier-range input{box-sizing:border-box;width:110px;padding:6px 8px;border:1px solid #dcdfe6;border-radius:4px;}',
+            '.rbt-ratio-tier-range input[readonly]{background:#f4f6f9;color:#606266;}',
+            '[data-tier-add]{margin-top:8px;}',
             '.rbt-ratio-rule__title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:14px;font-weight:600;color:#303133;}',
             '.rbt-ratio-rule__title span{font-weight:400;font-size:12px;color:#909399;}',
             '.rbt-ratio-rule.is-pending{border-color:#ffe7ba;background:#fffbe6;}',
@@ -774,6 +921,12 @@
         categoryOfSku: categoryOfSku,
         categoriesOfDemand: categoriesOfDemand,
         normalize: normalize,
+        collectTiers: collectTiers,
+        configSummary: configSummary,
+        configTable: configTable,
+        amountCents: amountCents,
+        tierLabel: tierLabel,
+        ratiosForAmount: ratiosForAmount,
         summary: summary,
         textOf: textOf,
         viewOf: viewOf,
@@ -784,6 +937,7 @@
         minEffectiveDate: minEffectiveDate,
         isAllowedEffectiveDate: isAllowedEffectiveDate,
         rulesOf: rulesOf,
+        hasConfig: hasConfig,
         rulesHtml: rulesHtml,
         historyHtml: historyHtml,
         pendingText: pendingText,

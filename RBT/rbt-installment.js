@@ -121,6 +121,18 @@
         });
     }
 
+    function demoTier(min, max, pos, live, shop, subs) {
+        return {
+            min: min,
+            max: max,
+            ratios: [
+                { channel: 'POS', fallback: pos, rows: [], subs: subs },
+                { channel: '直播', fallback: live, rows: [] },
+                { channel: '商城', fallback: shop, rows: [] }
+            ]
+        };
+    }
+
     function seed() {
         return [
             {
@@ -182,6 +194,31 @@
                 createdAt: '2026-08-03 11:20:00',
                 updater: '王丽',
                 updatedAt: '2026-08-13 11:20:00'
+            },
+            {
+                code: 'FQ00006',
+                name: '金额阶梯日结示例',
+                repayCycle: '日结',
+                repayMethod: '比例付',
+                periodRatio: '10.00',
+                storeRate: '1.20',
+                traderRate: '1.08',
+                providerRate: '1.02',
+                periods: [],
+                periodRates: {},
+                settleRatios: [],
+                settleRatioTiers: [
+                    demoTier(0, 1000000, '8.00', '10.00', '9.00', [{ name: '堂食', ratio: '7.00' }]),
+                    demoTier(1000000, 2000000, '10.00', '12.00', '11.00', [{ name: '外卖', ratio: '11.00' }]),
+                    demoTier(2000000, null, '12.00', '15.00', '13.00', [{ name: '团购', ratio: '10.00' }])
+                ],
+                amountMin: '0.00',
+                amountMax: '100000',
+                packages: [],
+                creator: '王丽',
+                createdAt: '2026-08-20 09:00:00',
+                updater: '王丽',
+                updatedAt: '2026-08-20 09:00:00'
             },
             {
                 code: 'FQ00002',
@@ -460,7 +497,7 @@
                         changed = true;
                     }
                     if (migrateRateSum(item)) changed = true;
-                    if (!(item.settleRatios && item.settleRatios.length)) {
+                    if (!(item.settleRatioTiers && item.settleRatioTiers.length) && !(item.settleRatios && item.settleRatios.length)) {
                         item.settleRatios = defaultSettleRatios(item.periodRatio || '10.00');
                         changed = true;
                     }
@@ -634,6 +671,11 @@
     function channelRatioText(row) {
         if (!row || row.repayMethod !== '比例付') return '—';
         var api = window.RbtSettleRatio;
+        if (api && row.settleRatioTiers && row.settleRatioTiers.length) {
+            return row.settleRatioTiers.map(function (tier) {
+                return api.tierLabel(tier) + ' ' + api.summary(tier.ratios);
+            }).join('；');
+        }
         var text = api && typeof api.summary === 'function' ? api.summary(row.settleRatios) : '';
         return text || '—';
     }
@@ -727,7 +769,7 @@
             var posSubRatio = ref('');
             var posSubNames = (window.RbtSettleRatio && window.RbtSettleRatio.POS_SUBS) || ['堂食', '外卖', '团购'];
             var afterSave = 'add';
-            var slots = { code: 'cell-code', status: 'cell-enabled' };
+            var slots = { code: 'cell-code', status: 'cell-enabled', ratios: 'cell-settleRatios' };
             var cycleOptions = REPAY_CYCLES.map(function (name) { return { label: name, value: name }; });
             var repayOptions = REPAY_METHODS.map(function (name) { return { label: name, value: name }; });
             var statusOptions = [{ label: '启用', value: '启用' }, { label: '禁用', value: '禁用' }];
@@ -768,7 +810,7 @@
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 110, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 120, formatter: function (row) { return show(row.repayMethod); } },
                 { dataIndex: 'periodRates', title: '结算系数', minWidth: 460, align: 'left', showOverflowTooltip: true, formatter: rateText },
-                { dataIndex: 'settleRatios', title: '渠道结算比例', minWidth: 280, align: 'left', showOverflowTooltip: true, formatter: channelRatioText },
+                { dataIndex: 'settleRatios', title: '结算比例', minWidth: 250, align: 'left' },
                 { dataIndex: 'amountRange', title: '货款区间', minWidth: 220, formatter: amountText },
                 { dataIndex: 'packages', title: '适用商品包', minWidth: 200, align: 'left', showOverflowTooltip: true, formatter: packageText },
                 { dataIndex: 'creator', title: '创建人', minWidth: 100 },
@@ -791,7 +833,7 @@
                         placeholder: '请选择结算方式'
                     },
                     { field: 'ratepair', label: '结算系数', control: 'slot', requiredMark: true },
-                    { field: 'channelratio', label: '渠道结算比例', control: 'slot', requiredMark: true },
+                    { field: 'channelratio', label: '结算比例', control: 'slot', requiredMark: true },
                     { field: 'amountpair', label: '货款区间', control: 'slot', requiredMark: true },
                     { field: 'packages', label: '适用商品包', control: 'select', multiple: true, required: true, defaultValue: [], options: packageOptions, placeholder: '请选择适用商品包' }
                 ];
@@ -863,9 +905,13 @@
             }
 
             function posSubChoices(form) {
-                var used = {};
-                posSubs(form).forEach(function (row) { if (row && row.name) used[row.name] = true; });
-                return posSubNames.filter(function (name) { return !used[name]; });
+                return availablePosSubs(posSubs(form));
+            }
+
+            function availablePosSubs(subs) {
+                return posSubNames.filter(function (name) {
+                    return !subs.some(function (row) { return row.name === name; });
+                });
             }
 
             function onPosSubPick(value) {
@@ -881,14 +927,13 @@
                 writeChannel(form, 'POS', { fallback: pack.current.fallback, rows: [], subs: subs });
             }
 
-            function addPosSub(form) {
-                var name = posSubPick.value;
-                var ratio = window.RbtSettleRatio ? window.RbtSettleRatio.parseRatio(posSubRatio.value) : '';
+            function newPosSub(name, value, subs) {
+                var ratio = window.RbtSettleRatio ? window.RbtSettleRatio.parseRatio(value) : '';
                 if (!name) {
                     ElMessage.error('请选择二级渠道');
                     return;
                 }
-                if (posSubs(form).some(function (row) { return row.name === name; })) {
+                if (!availablePosSubs(subs).includes(name)) {
                     ElMessage.error('该二级渠道已添加');
                     return;
                 }
@@ -896,7 +941,14 @@
                     ElMessage.error('二级渠道比例须大于 0 且不超过 100');
                     return;
                 }
-                writePosSubs(form, posSubs(form).concat([{ name: name, ratio: ratio }]));
+                return { name: name, ratio: ratio };
+            }
+
+            function addPosSub(form) {
+                var subs = posSubs(form);
+                var row = newPosSub(posSubPick.value, posSubRatio.value, subs);
+                if (!row) return;
+                writePosSubs(form, subs.concat(row));
                 posSubPick.value = '';
                 posSubRatio.value = '';
             }
@@ -962,6 +1014,7 @@
                     repayMethod: show(current.repayMethod),
                     rateRange: rateText(current),
                     settleRatios: current.settleRatios || [],
+                    settleRatioTiers: current.settleRatioTiers || [],
                     amountRange: amountText(current),
                     packageNames: Array.isArray(current.packages) ? current.packages.filter(Boolean) : [],
                     creator: show(current.creator),
@@ -984,11 +1037,27 @@
                     storeRate: '',
                     traderRate: '',
                     providerRate: '',
+                    settleRatioMode: '渠道比例',
+                    ratioTierDrafts: [],
                     channelratio: window.RbtSettleRatio ? window.RbtSettleRatio.emptyDraft() : {},
                     periodsText: '',
                     periods: [],
                     periodRates: {}
                 });
+            }
+
+            function ratioTierDraft(tier) {
+                var ratios = tier ? tier.ratios : calcChannels.map(function (channel) {
+                    return { channel: channel, fallback: '' };
+                });
+                var pos = ratios.find(function (ratio) { return ratio.channel === 'POS'; });
+                return {
+                    max: tier && tier.max !== null ? (tier.max / 100).toFixed(2) : '',
+                    ratios: ratios,
+                    posSubs: (pos && pos.subs || []).map(function (sub) { return Object.assign({}, sub); }),
+                    posSubPick: '',
+                    posSubRatio: ''
+                };
             }
 
             function openEdit(row) {
@@ -1007,6 +1076,8 @@
                     storeRate: current.storeRate || '',
                     traderRate: current.traderRate || '',
                     providerRate: current.providerRate || '',
+                    settleRatioMode: current.settleRatioTiers && current.settleRatioTiers.length ? '金额阶梯' : '渠道比例',
+                    ratioTierDrafts: (current.settleRatioTiers || []).map(ratioTierDraft),
                     channelratio: window.RbtSettleRatio ? window.RbtSettleRatio.draftFrom({ settleRatios: current.settleRatios }) : {},
                     periodsText: periodsDisplay(periods),
                     periods: periods,
@@ -1079,26 +1150,43 @@
                         return false;
                     }
                     var ratioApi = window.RbtSettleRatio;
-                    var channelDraft = values.channelratio || {};
-                    Object.keys(channelDraft).forEach(function (name) {
-                        if (!channelDraft[name]) return;
-                        channelDraft[name] = {
-                            fallback: channelDraft[name].fallback || '',
-                            rows: [],
-                            subs: name === 'POS' ? (channelDraft[name].subs || []) : []
-                        };
-                    });
-                    var settleRatios = ratioApi && typeof ratioApi.collectDraft === 'function'
-                        ? ratioApi.collectDraft(channelDraft)
-                        : null;
-                    if (!settleRatios) {
-                        var badSub = !!(ratioApi && (channelDraft.POS && channelDraft.POS.subs || []).some(function (row) {
-                            return !row || posSubNames.indexOf(row.name) < 0 || !ratioApi.parseRatio(row.ratio);
+                    if (values.settleRatioMode === '金额阶梯') {
+                        var drafts = values.ratioTierDrafts || [];
+                        var result = ratioApi.collectTiers(drafts.map(function (draft, index) {
+                            return Object.assign({}, draft, {
+                                min: index === 0 ? '0' : drafts[index - 1].max,
+                                max: index === drafts.length - 1 ? '∞' : draft.max
+                            });
                         }));
-                        ElMessage.error(badSub ? '二级渠道比例须大于 0 且不超过 100' : '每个渠道都要填写默认比例');
-                        return false;
+                        if (result.error) {
+                            ElMessage.error(result.error);
+                            return false;
+                        }
+                        values.settleRatioTiers = result.tiers;
+                        values.settleRatios = [];
+                    } else {
+                        var channelDraft = values.channelratio || {};
+                        Object.keys(channelDraft).forEach(function (name) {
+                            if (!channelDraft[name]) return;
+                            channelDraft[name] = {
+                                fallback: channelDraft[name].fallback || '',
+                                rows: [],
+                                subs: name === 'POS' ? (channelDraft[name].subs || []) : []
+                            };
+                        });
+                        var settleRatios = ratioApi && typeof ratioApi.collectDraft === 'function'
+                            ? ratioApi.collectDraft(channelDraft)
+                            : null;
+                        if (!settleRatios) {
+                            var badSub = !!(ratioApi && (channelDraft.POS && channelDraft.POS.subs || []).some(function (row) {
+                                return !row || posSubNames.indexOf(row.name) < 0 || !ratioApi.parseRatio(row.ratio);
+                            }));
+                            ElMessage.error(badSub ? '二级渠道比例须大于 0 且不超过 100' : '每个渠道都要填写默认比例');
+                            return false;
+                        }
+                        values.settleRatios = settleRatios;
+                        values.settleRatioTiers = [];
                     }
-                    values.settleRatios = settleRatios;
                 }
                 var amountError = pairError(values.amountMin, values.amountMax, '请输入货款区间', '金额仅支持数字，最多两位小数', '金额下限不能大于上限');
                 if (amountError) {
@@ -1144,6 +1232,7 @@
                     traderRate: values.traderRate || '',
                     providerRate: values.providerRate || '',
                     settleRatios: values.settleRatios || [],
+                    settleRatioTiers: values.settleRatioTiers || [],
                     periods: values.periods || [],
                     periodRates: cloneRates(values.periodRates),
                     amountMin: values.amountMin,
@@ -1196,11 +1285,16 @@
                     target.traderRate = nextTraderRate;
                     target.providerRate = nextProviderRate;
                 }
-                var nextRatios = values.settleRatios || [];
-                if (channelRatioText(target) !== channelRatioText({ repayMethod: target.repayMethod, settleRatios: nextRatios })) {
-                    changes.push('渠道结算比例：' + channelRatioText(target) + ' → ' + channelRatioText({ repayMethod: '比例付', settleRatios: nextRatios }));
-                    target.settleRatios = nextRatios;
+                var nextRatioConfig = {
+                    repayMethod: target.repayMethod,
+                    settleRatios: values.settleRatios || [],
+                    settleRatioTiers: values.settleRatioTiers || []
+                };
+                if (channelRatioText(target) !== channelRatioText(nextRatioConfig)) {
+                    changes.push('结算比例：' + channelRatioText(target) + ' → ' + channelRatioText(nextRatioConfig));
                 }
+                target.settleRatios = nextRatioConfig.settleRatios;
+                target.settleRatioTiers = nextRatioConfig.settleRatioTiers;
                 target.periods = values.periods || [];
                 target.periodRates = cloneRates(values.periodRates);
                 delete target.feeRule;
@@ -1475,6 +1569,26 @@
                 periodsDisplay: periodsDisplay,
                 onDecimal: onDecimal,
                 channelNames: (window.RbtSettleRatio && window.RbtSettleRatio.CHANNELS) || ['POS', '直播', '商城'],
+                onSettleRatioModeChange: function (form, mode) {
+                    if (mode === '金额阶梯' && !(form.ratioTierDrafts && form.ratioTierDrafts.length)) {
+                        form.ratioTierDrafts = [ratioTierDraft()];
+                    }
+                },
+                addRatioTier: function (form) {
+                    if (!form.ratioTierDrafts) form.ratioTierDrafts = [];
+                    var last = form.ratioTierDrafts[form.ratioTierDrafts.length - 1];
+                    if (last) last.max = '';
+                    form.ratioTierDrafts.push(ratioTierDraft());
+                },
+                availablePosSubs: availablePosSubs,
+                decimalText: decimalText,
+                addTierPosSub: function (tier) {
+                    var row = newPosSub(tier.posSubPick, tier.posSubRatio, tier.posSubs);
+                    if (!row) return;
+                    tier.posSubs.push(row);
+                    tier.posSubPick = '';
+                    tier.posSubRatio = '';
+                },
                 channelFallback: channelFallback,
                 onChannelFallback: onChannelFallback,
                 posSubPick: posSubPick,

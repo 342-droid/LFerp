@@ -138,21 +138,28 @@
     return next;
   }
 
-  /* 准入门店的演示标签：开业铺货、门店形象、开业运营。
+  /* 补齐准入门店演示标签。
      已有打标不覆盖；本地残留的空打标只在首次补演示时写入，之后手动清空保留。 */
   function ensureRbtStoreDemo(next) {
     var SEED_VERSION = 2;
     var demoTags = [
       tag('rbt-open-stock', '开业铺货', '#ff7019', 0),
       tag('rbt-store-image', '门店形象', '#1677ff', 0),
-      tag('rbt-open-ops', '开业运营', '#52c41a', 0)
+      tag('rbt-open-ops', '开业运营', '#52c41a', 0),
+      tag('rbt-guarantor-store', '担保门店', '#722ed1', 0),
+      tag('rbt-guarantee-required-store', '需担保门店', '#eb2f96', 0)
     ];
     var demoBind = {
       ONS00001: ['rbt-open-stock'],
       ONS00004: ['rbt-open-stock'],
       ONS00005: ['rbt-open-stock'],
       ONS00002: ['rbt-store-image'],
-      ONS00003: ['rbt-open-ops']
+      ONS00003: ['rbt-open-ops'],
+      ONS00006: ['rbt-guarantor-store'],
+      ONS00007: ['rbt-guarantee-required-store'],
+      ONS00008: ['rbt-guarantee-required-store'],
+      ONS00009: ['rbt-guarantee-required-store'],
+      ONS00010: ['rbt-guarantee-required-store']
     };
     var catalog = next.catalogs.RBT_STORE || [];
     var ids = {};
@@ -193,7 +200,7 @@
     if (changed) next.__rbtStoreDemoEnsured = true;
   }
 
-  /* 准入门店不再预置「担保门店 / 需求门店」。本地已写入的示例标签和打标一并去掉，手动新增的标签保留。 */
+  /* 清除早期演示使用的标签 ID 和打标，保留手动新增的标签。 */
   function clearRbtStoreDemo(next) {
     var demoIds = { 'rbt-store-guarantee': true, 'rbt-store-demand': true };
     var catalog = next.catalogs.RBT_STORE || [];

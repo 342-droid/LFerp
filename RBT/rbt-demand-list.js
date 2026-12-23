@@ -108,7 +108,7 @@
                 var ratioApi = window.RbtSettleRatio;
                 if (!row || row.repayMethod !== '比例付' || !ratioApi || typeof ratioApi.viewOf !== 'function') return false;
                 var view = ratioApi.viewOf(row);
-                return !!(view && view.length);
+                return !!(row.settleRatioTiers && row.settleRatioTiers.length || view && view.length);
             }
 
             function closeRatio() {
@@ -483,6 +483,8 @@
             /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后等待门店确认。 */
             var createOpen = ref(false);
             var createStoreCode = ref('');
+            var createGuarantorStoreCode = ref('');
+            var createGuarantorStores = ref([]);
             var createPackageCode = ref('');
             var createLines = ref([]);
             var createCycle = ref('');
@@ -715,6 +717,7 @@
 
             function loadCreateStore(code) {
                 createStoreCode.value = code || '';
+                createGuarantorStoreCode.value = '';
                 createPackageCode.value = '';
                 createLines.value = [];
                 createCycle.value = '';
@@ -802,6 +805,7 @@
             function channelRatiosOf(plan) {
                 var api = window.RbtSettleRatio;
                 if (!api || !plan || plan.repayMethod !== '比例付' || typeof api.normalize !== 'function') return null;
+                if (plan.settleRatioTiers && plan.settleRatioTiers.length) return null;
                 if (plan.settleRatios && plan.settleRatios.length) return api.normalize(plan.settleRatios);
                 var fallback = typeof api.parseRatio === 'function' ? api.parseRatio(plan.periodRatio) : '';
                 if (!fallback || !api.CHANNELS) return null;
@@ -890,11 +894,14 @@
                 else if (pkg && choice.plan && !multPts) settleTip = '门店系数与贸易商系数无法算出售价';
                 else if (pkg && pending) settleTip = '请把商品数量和标准售卖单价填完整';
                 else if (pkg && quota && packageCents > moneyCents(quota.available)) settleTip = '商品包金额须小于等于可用额度';
-                else if (choice.plan && choice.plan.repayMethod === '比例付' && !channelRatiosOf(choice.plan)) settleTip = '请先在产品配置中维护各渠道结算比例';
+                else if (choice.plan && choice.plan.repayMethod === '比例付' && !(choice.plan.settleRatioTiers || []).length && !channelRatiosOf(choice.plan)) {
+                    settleTip = '请先在产品配置中维护各渠道结算比例';
+                }
                 else if (quote.tail && !quote.carrierFound) settleTip = '尾差无法分配到商品明细';
                 return {
                     storeCode: code,
                     stores: createStores.value,
+                    requiresGuarantor: !!code && hasStoreTag(code, '需担保门店'),
                     quota: store && quota ? {
                         total: centsText(moneyCents(quota.total)),
                         occupied: centsText(moneyCents(quota.occupied)),
@@ -926,14 +933,24 @@
                 };
             });
 
+            function hasStoreTag(code, name) {
+                var tagStore = window.BusinessTagPrototypeStore;
+                var tags = tagStore ? tagStore.tagsFor('RBT_STORE', code) : [];
+                return tags.some(function (tag) { return tag.name === name; });
+            }
+
             function createDemand() {
                 var storeApi = window.RbtStoreData;
                 var stores = storeApi && typeof storeApi.list === 'function' ? storeApi.list() : [];
-                createStores.value = stores.filter(function (item) {
-                    return item && item.code && item.enabled !== false;
-                }).map(function (item) {
-                    return { code: item.code, label: (item.name || item.code) + '（' + item.code + '）' };
+                var demandStores = [];
+                var guarantorStores = [];
+                stores.forEach(function (item) {
+                    if (!item || !item.code || item.enabled === false) return;
+                    var options = hasStoreTag(item.code, '担保门店') ? guarantorStores : demandStores;
+                    options.push({ code: item.code, label: (item.name || item.code) + '（' + item.code + '）' });
                 });
+                createStores.value = demandStores;
+                createGuarantorStores.value = guarantorStores;
                 var installmentApi = window.RbtInstallmentData;
                 createPlans.value = installmentApi && typeof installmentApi.list === 'function' ? installmentApi.list() : [];
                 loadCreateStore('');
@@ -1030,6 +1047,17 @@
                     if (ElMessage) ElMessage.error('请选择门店');
                     return;
                 }
+                var storeApi = window.RbtStoreData;
+                var guarantor = null;
+                if (hasStoreTag(createStoreCode.value, '需担保门店')) {
+                    if (createGuarantorStoreCode.value && storeApi && typeof storeApi.get === 'function') {
+                        guarantor = storeApi.get(createGuarantorStoreCode.value);
+                    }
+                    if (!guarantor || guarantor.enabled === false || guarantor.code === createStoreCode.value || !hasStoreTag(guarantor.code, '担保门店')) {
+                        if (ElMessage) ElMessage.error('请选择有效的担保门店');
+                        return;
+                    }
+                }
                 if (view.block) {
                     if (ElMessage) ElMessage.error(view.block);
                     return;
@@ -1081,7 +1109,6 @@
                     };
                 });
                 var ratios = plan && plan.repayMethod === '比例付' ? channelRatiosOf(plan) : null;
-                var storeApi = window.RbtStoreData;
                 var store = storeApi && typeof storeApi.get === 'function' ? storeApi.get(createStoreCode.value) : null;
                 if (!store || !plan) {
                     if (ElMessage) ElMessage.error('发布信息不完整');
@@ -1108,6 +1135,7 @@
                     paymentMethod: createPaymentMethod.value,
                     repayPeriod: choice.method === '比例付' ? '' : String(choice.period),
                     settleRatios: ratios ? JSON.parse(JSON.stringify(ratios)) : [],
+                    settleRatioTiers: JSON.parse(JSON.stringify(plan.settleRatioTiers || [])),
                     dailyAmount: '',
                     status: '待门店确认发布',
                     quotaHeld: false,
@@ -1117,6 +1145,10 @@
                     updatedAt: when,
                     logs: [{ time: when, operator: '平台', content: '平台代门店发布需求，等待门店确认发布' }]
                 };
+                if (guarantor) {
+                    created.guarantorStoreCode = guarantor.code;
+                    created.guarantorStoreName = guarantor.name || guarantor.code;
+                }
                 if (typeof dataApi.occupyDemandQuota === 'function') dataApi.occupyDemandQuota(created);
                 rows.unshift(created);
                 dataApi.save(rows);
@@ -1182,6 +1214,8 @@
                 saveWithdrawReasonConfig: saveWithdrawReasonConfig,
                 createOpen: createOpen,
                 createView: createView,
+                createGuarantorStoreCode: createGuarantorStoreCode,
+                createGuarantorStores: createGuarantorStores,
                 createPaymentMethod: createPaymentMethod,
                 createDemand: createDemand,
                 onCreateStore: onCreateStore,
