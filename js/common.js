@@ -334,6 +334,7 @@ function resolveOrgSwitchNavigation(prev, next) {
         /* 供应商进配置类页时回零售；同构零售/代采页刷新即可切换数据范围 */
         var platformOnly = {
             'mdm_order_queue.html': 1,
+            'mdm_order_arrival.html': 1,
             'mdm_order_freight_config.html': 1,
             'mdm_order_config.html': 1,
             'mdm_order_express_cutoff.html': 1,

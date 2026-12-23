@@ -23,7 +23,7 @@
   }
 
   function renderList() {
-    const orders = arrival.read().orders.filter((order) => order.storeId === store.id);
+    const orders = arrival.serviceOrders(arrival.read()).filter((order) => order.storeId === store.id);
     const shown = orders.filter((order) => tab === 'all' || order.status === tab);
     const list = element('orderList');
     for (const button of orderTabs.querySelectorAll('button')) {
@@ -40,12 +40,11 @@
       const open = addText(item, 'a', '', 'arrival-card arrival-record');
       open.href = 'arrival-verification-detail.html?' + new URLSearchParams({ orderId: order.id, tab });
       const row = addText(open, 'span', '', 'arrival-row');
-      addText(row, 'strong', order.name + ' · ' + arrival.maskPhone(order.phone));
+      addText(row, 'strong', [order.name, order.phone].filter(Boolean).join(' · '));
       const status = addText(row, 'span', arrival.statuses[order.status], 'arrival-status');
       status.dataset.status = order.status;
-      addText(open, 'span', arrival.orderServices(order).join('、') || '请店员协助确认服务');
-      addText(open, 'span', order.date + ' ' + order.slot + ' · ' + order.id, 'arrival-meta');
-      if (order.manual) addText(open, 'span', '未匹配持卡数据', 'arrival-flag');
+      addText(open, 'span', order.cardName || '—');
+      addText(open, 'span', arrival.appointmentTime(order) + ' · ' + order.id, 'arrival-meta');
       list.append(item);
     }
   }
@@ -77,7 +76,7 @@
     const image = canvas.toDataURL('image/png');
     element('qrImage').src = image;
     element('downloadCode').href = image;
-    element('downloadCode').download = store.name + '-到店核销码.png';
+    element('downloadCode').download = store.name + '-到店服务码.png';
     element('codeDialog').showModal();
   });
 

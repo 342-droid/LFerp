@@ -11,8 +11,8 @@
 #storeAddress { color: var(--sa-muted); font-size: 13px; }
 .arrival-panel { margin-top: 12px; font-size: 14px; }
 .arrival-panel > p { margin-top: 8px; }
-.arrival-account { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
-.arrival-date, .arrival-note, .arrival-account { color: var(--sa-muted); font-size: 13px; }
+.arrival-date, .arrival-note { color: var(--sa-muted); font-size: 13px; }
+.arrival-date { margin-top: 14px; }
 .arrival-date time { margin-left: 10px; color: var(--sa-text); }
 .arrival-field { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
 .arrival-page input, .arrival-page select, .arrival-page button { font: inherit; }
@@ -20,22 +20,10 @@
   width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #e4e4e4; border-radius: 8px;
   background: #fff; color: var(--sa-text);
 }
-.arrival-page .arrival-code { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0; }
+.arrival-phone-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0; }
 .arrival-secondary { min-height: 42px; padding-inline: 10px; border: 0; border-radius: 8px; color: #b5460e; background: #fff2e6; cursor: pointer; }
-.arrival-account .arrival-secondary { background: transparent; }
 .arrival-page .arrival-primary { width: 100%; margin-top: 16px; font-weight: 600; }
 .arrival-note:empty { display: none; }
-.arrival-history-tabs { border-radius: 8px 8px 0 0; }
-.arrival-services { border: 0; padding: 0; min-width: 0; }
-.arrival-services legend { padding: 0; }
-.arrival-service-option { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 14px; }
-.arrival-service-option input { width: 18px; min-height: 18px; accent-color: var(--sa-orange-deep); }
-.arrival-history { list-style: none; }
-.arrival-history li + li { border-top: 1px solid var(--color-border); margin-top: 12px; padding-top: 12px; }
-.arrival-history li { display: grid; gap: 5px; overflow-wrap: anywhere; }
-.arrival-history__head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
-.arrival-history__head span { color: #b5460e; font-size: 13px; }
-.arrival-history__times { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; color: var(--sa-muted); font-size: 12px; }
 #arrivalDemo .sa-verify-demo__row select { max-width: 100%; }
 #arrivalDemo .sa-verify-demo__apply { min-height: 32px; font-size: 12px; }
 
@@ -53,3 +41,16 @@
     grid-template-columns: minmax(0, 1fr) !important; margin-top: 12px;
   }
 }
+
+.arrival-matched-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border: 1px solid #ffe0c4;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff9f3;
+}
+.arrival-matched-card span { font-size: 13px; color: var(--sa-muted); }

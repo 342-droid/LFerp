@@ -17,7 +17,6 @@
 .arrival-status { color: var(--sa-muted); font-size: 13px; }
 .arrival-status[data-status="pending"] { color: var(--sa-orange-deep); font-weight: 600; }
 .arrival-status[data-status="verified"] { color: #3a7953; }
-.arrival-flag { width: fit-content; padding: 4px 8px; border-radius: 6px; background: #fff2e6; color: #a34a14; font-size: 12px; }
 .arrival-meta { color: var(--sa-muted); font-size: 12px; }
 .arrival-empty { padding: 22px 14px; color: var(--sa-muted); font-size: 14px; text-align: center; }
 
