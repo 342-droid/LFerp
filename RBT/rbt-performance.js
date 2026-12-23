@@ -129,6 +129,20 @@
                 { dataIndex: 'repayCycle', title: '结算周期', minWidth: 100, formatter: function (row) { return show(row.repayCycle); } },
                 { dataIndex: 'repayMethod', title: '结算方式', minWidth: 100, formatter: function (row) { return show(row.repayMethod); } },
                 {
+                    dataIndex: 'paymentMethod',
+                    title: '付款方式',
+                    minWidth: 110,
+                    search: {
+                        control: 'select',
+                        options: [
+                            { label: '线上支付', value: '线上支付' },
+                            { label: '线下转账', value: '线下转账' }
+                        ],
+                        placeholder: '请选择'
+                    },
+                    formatter: function (row) { return show(row.paymentMethod || '线上支付'); }
+                },
+                {
                     dataIndex: 'status',
                     title: '付款阶段',
                     minWidth: 110,
@@ -164,6 +178,7 @@
                     if (!includesText(row.providerName, params.providerName)) return false;
                     if (!payeeHit(row, 'accountName', params.accountNameQuery)) return false;
                     if (!payeeHit(row, 'accountNo', params.accountNoQuery)) return false;
+                    if (!blank(params.paymentMethod) && (row.paymentMethod || '线上支付') !== params.paymentMethod) return false;
                     return true;
                 }).map(withRisk).filter(function (row) {
                     if (!blank(params.status)) {

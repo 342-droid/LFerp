@@ -1,7 +1,470 @@
 {
-  "latestSha": "6bb99a774452f4cb7dfa4aa27e98c4aa65cb6a69",
-  "total": 875,
+  "latestSha": "2c34ae0ce00f95ab593912d2c010f8d6348df733",
+  "total": 881,
   "days": [
+    {
+      "date": "2026-12-23",
+      "items": [
+        {
+          "sha": "2c34ae0",
+          "type": "feat",
+          "text": "冷丰线下付给供应商的付款方式改为线下支付",
+          "author": "sisi",
+          "time": "09:07",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "线下采购货款的付款方式改为线下支付；查询可按线下支付筛选；页面说明同步区分线下转账与线下支付"
+            },
+            {
+              "file": null,
+              "text": "同步结款台账脚本缓存，保证首页、每日付款、异常付款数据和付款页读到线下支付"
+            }
+          ]
+        },
+        {
+          "sha": "02118bf",
+          "type": "feat",
+          "text": "冷丰付给供应商支持线上采购单入账",
+          "author": "sisi",
+          "time": "01:52",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "SCM/purchase_order.html",
+              "module": "冷丰采购",
+              "title": "采购单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "线上采购按采购单生成货款记录，展示采购单号和供应商汇付商户号；点采购单号跳转采购单详情弹框"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情展示线上采购单及供应商收款账户；仅线下采购才上传冷丰采购付款凭证"
+            },
+            {
+              "file": "SCM/purchase_order.html",
+              "text": "增加两张关联需求单的线上采购演示单，带采购单号打开时可直接弹出详情"
+            }
+          ]
+        },
+        {
+          "sha": "333bc92",
+          "type": "feat",
+          "text": "付款支持线下转账凭证并新增结款台账",
+          "author": "sisi",
+          "time": "01:34",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表和查询增加付款方式；付款详情展示付款方式，线下转账可查看贸易商付款凭证，并可上传冷丰采购付款凭证和冷丰付服务商付款凭证"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "只保留门店还给贸易商的记录；付款明细展示收款账户和贸易商付款凭证"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "新增结款台账，按付款方和收款方记录货款与服务费，线下转账可查看付款凭证"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "当天付款增加收款账户"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "打开付款详情时同步付款凭证和汇付账户"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "收款资金明细在应收下展示支付方式，线下转账可查看支付凭证；充值同时列出汇付商户号和结算账户"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "收款资金明细展示结款方式，线下转账可查看冷丰付款凭证"
+            },
+            {
+              "file": null,
+              "text": "侧栏在付款上方增加结款台账"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "items": [
+        {
+          "sha": "55ebd17",
+          "type": "feat",
+          "text": "完善微信直连 v1.2 多应用业务原型",
+          "author": "u ｌ",
+          "time": "17:00",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            },
+            {
+              "file": "store-app/h5/restock-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-order-detail.html",
+              "module": "",
+              "title": "订单详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-orders.html",
+              "module": "",
+              "title": "进货订单 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/restock-refund-detail.html",
+              "module": "",
+              "title": "售后详情 · 丰银宝"
+            },
+            {
+              "file": "user-app/h5/checkout.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/live-room.html",
+              "module": "",
+              "title": "黑灯直播间 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/newcomer-zone.html",
+              "module": "",
+              "title": "新人专区 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-aftersale-list.html",
+              "module": "",
+              "title": "退款/售后 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-confirm.html",
+              "module": "",
+              "title": "确认订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail-pickup.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-detail.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-edit-address.html",
+              "module": "",
+              "title": "修改地址 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-address-book.html",
+              "module": "",
+              "title": "地址簿 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-address-create.html",
+              "module": "",
+              "title": "新建寄件人地址 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-detail.html",
+              "module": "",
+              "title": "退款详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-exchange.html",
+              "module": "",
+              "title": "换货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-only.html",
+              "module": "",
+              "title": "仅退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pickup-edit.html",
+              "module": "",
+              "title": "修改上门取件信息 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pickup-order.html",
+              "module": "",
+              "title": "订单详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-pre-ship.html",
+              "module": "",
+              "title": "仅退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-restock.html",
+              "module": "",
+              "title": "补货 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return-goods.html",
+              "module": "",
+              "title": "退货商品详情 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return-ship.html",
+              "module": "",
+              "title": "预约寄件 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-return.html",
+              "module": "",
+              "title": "退货退款 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/order-refund-select.html",
+              "module": "",
+              "title": "选择服务类型 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/orders.html",
+              "module": "",
+              "title": "我的订单 · 用户 APP"
+            },
+            {
+              "file": "user-app/h5/points-order-confirm.html",
+              "module": "",
+              "title": "确认兑换 · 用户 APP"
+            }
+          ],
+          "global": true
+        },
+        {
+          "sha": "13594cb",
+          "type": "feat",
+          "text": "按微信直连 v1.0 补齐双应用结算原型",
+          "author": "u ｌ",
+          "time": "14:31",
+          "pages": [
+            {
+              "file": "MDM/mdm_member_c.html",
+              "module": "冷丰WMS",
+              "title": "会员管理"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "区分冷丰特选汇付和育峻贸易微信通道，保留未归属订单的空值。"
+            },
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "text": "清分汇总恢复汇款状态和开户信息，平台份额不汇出，供应商、承运商、佣金、补偿结款及结算后回退对齐双应用。"
+            },
+            {
+              "file": null,
+              "text": "C端会员: 详情恢复 OpenID新，保留原 OpenID"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-21",
       "items": [
@@ -18,29 +481,14 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -209,6 +657,20 @@
             {
               "file": "MDM/mdm_archive_store.html",
               "text": "各门店对账确认补上已确认账单；未结案异议包含平台已处理、门店还没关闭的"
+            }
+          ]
+        },
+        {
+          "sha": "5785efa",
+          "type": "other",
+          "text": "移除门店工作台的门店优惠券入口",
+          "author": "lanxideng1020",
+          "time": "15:48",
+          "pages": [
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
             }
           ]
         },
@@ -597,6 +1059,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -927,6 +1394,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -1805,29 +2277,14 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -1842,20 +2299,20 @@
               "text": "新建和详情的商品明细增加「尾差调整」，有正负差额时标出调整金额；XQ00016 为负尾差、XQ00017 为正尾差；新发布需求按商品包金额占用额度"
             },
             {
-              "file": "RBT/rbt_index.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "首页: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_performance.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "付款: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "每日付款: 需求详情的商品明细增加「尾差调整」"
             },
             {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "text": "需求详情的商品明细增加「尾差调整」"
+              "file": null,
+              "text": "异常付款数据: 需求详情的商品明细增加「尾差调整」"
             },
             {
               "file": "MDM/mdm_audit_rbt_demand.html",
@@ -1921,24 +2378,9 @@
               "title": "确认订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -1951,21 +2393,12 @@
               "title": "订单详情 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
-          ]
+          ],
+          "global": true
         },
         {
           "sha": "43be0c5",
@@ -2047,6 +2480,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -2152,6 +2590,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -2630,9 +3073,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -2643,6 +3096,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -3547,6 +4005,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -3922,11 +4385,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
@@ -3937,19 +4395,9 @@
               "title": "门店端"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -4452,11 +4900,6 @@
               "title": "开票资料 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -4467,61 +4910,12 @@
               "title": "进货订单 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
               "file": "user-app/h5/checkout.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "MDM/mdm_settle_purchase_invoice.html",
@@ -4576,11 +4970,6 @@
               "title": "开票资料 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -4591,59 +4980,9 @@
               "title": "进货订单 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
               "file": "user-app/h5/checkout.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/restock.html",
@@ -4651,6 +4990,7 @@
               "title": "进货 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "store-app/h5/invoice-manage.html",
@@ -6123,9 +6463,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -6136,6 +6486,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -6839,6 +7194,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -6911,6 +7271,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7006,6 +7371,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7427,6 +7797,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -7539,6 +7914,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7695,6 +8075,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -7963,6 +8348,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -8744,6 +9134,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -10027,6 +10422,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -10803,6 +11203,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -10884,6 +11289,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -11013,6 +11423,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -13933,6 +14348,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -14265,9 +14685,9 @@
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -14381,6 +14801,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -15410,6 +15835,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -16603,6 +17033,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -16841,6 +17276,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -17117,6 +17557,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -19122,6 +19567,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -19685,6 +20135,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -19980,6 +20435,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -20685,6 +21145,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -20703,6 +21168,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -21051,6 +21521,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -21202,6 +21677,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -21725,6 +22205,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -22479,6 +22964,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -22850,6 +23340,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -22924,6 +23419,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -23030,6 +23530,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -23454,6 +23959,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -23559,6 +24069,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -23995,9 +24510,19 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -24008,6 +24533,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -24518,26 +25048,6 @@
               "title": "丰银宝 · 工作台"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -24593,24 +25103,9 @@
               "title": "商城 · 用户 APP"
             },
             {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -24626,11 +25121,6 @@
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/profile.html",
@@ -25148,26 +25638,6 @@
               "title": "丰银宝 · 工作台"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -25223,24 +25693,9 @@
               "title": "商城 · 用户 APP"
             },
             {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail.html",
@@ -25256,11 +25711,6 @@
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/profile.html",
@@ -25403,6 +25853,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25516,6 +25971,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25598,6 +26058,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -25742,6 +26207,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -25899,6 +26369,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -25974,6 +26449,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -26296,6 +26776,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -27028,6 +27513,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -27828,29 +28318,14 @@
               "title": "结算中心"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -28305,6 +28780,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -28423,6 +28903,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -29080,6 +29565,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -29483,6 +29973,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -30614,6 +31109,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -30853,6 +31353,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -31355,6 +31860,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -31487,6 +31997,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_trade.html",
               "module": "冷丰RBT",
               "title": "交易单"
@@ -31533,11 +32048,6 @@
               "title": "需求单审核"
             },
             {
-              "file": "RBT/rbt_daily_fulfill.html",
-              "module": "冷丰RBT",
-              "title": "每日付款"
-            },
-            {
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
@@ -31548,19 +32058,9 @@
               "title": "贸易商端"
             },
             {
-              "file": "RBT/rbt_index.html",
+              "file": "RBT/rbt_ledger.html",
               "module": "冷丰RBT",
-              "title": "首页"
-            },
-            {
-              "file": "RBT/rbt_performance.html",
-              "module": "冷丰RBT",
-              "title": "付款"
-            },
-            {
-              "file": "RBT/rbt_risk_abnormal.html",
-              "module": "冷丰RBT",
-              "title": "异常付款数据"
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -31714,6 +32214,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_trade.html",
@@ -31959,6 +32464,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -32105,6 +32615,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -32242,6 +32757,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -32936,6 +33456,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -34574,6 +35099,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -35400,6 +35930,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -35527,6 +36062,11 @@
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -38743,6 +39283,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -38803,11 +39348,6 @@
               "title": "发票管理 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -38818,39 +39358,9 @@
               "title": "进货订单 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/supplier-settle.html",
               "module": "",
               "title": "结款中心 · 丰银宝"
-            },
-            {
-              "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -38861,21 +39371,6 @@
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
           "global": true,
@@ -39303,39 +39798,9 @@
               "title": "所有主体"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -39373,44 +39838,14 @@
               "title": "商城 · 用户 APP"
             },
             {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/profile.html",
@@ -39433,7 +39868,7 @@
               "text": "供应商标题优先显示别名"
             },
             {
-              "file": "user-app/h5/order-detail-pickup.html",
+              "file": "user-app/h5/order-detail.html",
               "text": "快递单供应商标题优先显示别名"
             }
           ]
@@ -41397,6 +41832,11 @@
               "title": "产品配置"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -42861,6 +43301,11 @@
               "title": "首页"
             },
             {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
               "file": "RBT/rbt_performance.html",
               "module": "冷丰RBT",
               "title": "付款"
@@ -43281,6 +43726,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -46985,21 +47435,6 @@
           "time": "18:02",
           "pages": [
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -47020,29 +47455,9 @@
               "title": "售后详情 · 丰银宝"
             },
             {
-              "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -47128,11 +47543,6 @@
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
           "global": true,
@@ -47609,21 +48019,6 @@
               "title": "零售订单"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -47634,39 +48029,14 @@
               "title": "订单详情 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-refund-detail.html",
               "module": "",
               "title": "售后详情 · 丰银宝"
             },
             {
-              "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -47747,18 +48117,9 @@
               "file": "user-app/h5/order-refund-select.html",
               "module": "",
               "title": "选择服务类型 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "user-app/h5/order-refund-only.html",
@@ -48007,21 +48368,6 @@
           "time": "18:53",
           "pages": [
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -48042,29 +48388,9 @@
               "title": "售后详情 · 丰银宝"
             },
             {
-              "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -48155,11 +48481,6 @@
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
           "global": true,
@@ -48322,21 +48643,6 @@
               "title": "代采商品列表"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -48345,11 +48651,6 @@
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
             },
             {
               "file": "store-app/h5/restock-refund-detail.html",
@@ -48362,24 +48663,9 @@
               "title": "确认订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -48460,16 +48746,6 @@
               "file": "user-app/h5/order-refund-select.html",
               "module": "",
               "title": "选择服务类型 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/restock.html",
@@ -48661,39 +48937,9 @@
               "title": "代采商品列表"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
             },
             {
               "file": "user-app/h5/checkout.html",
@@ -48701,49 +48947,9 @@
               "title": "确认订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/restock.html",
@@ -48788,26 +48994,6 @@
               "title": "丰银宝 · 工作台"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -48816,11 +49002,6 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/store-orders.html",
@@ -48838,26 +49019,6 @@
               "title": "首页 · 用户 APP"
             },
             {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-detail-pickup.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
@@ -48868,19 +49029,9 @@
               "title": "订单详情 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/product-detail.html",
@@ -49454,11 +49605,6 @@
               "title": "发票管理 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -49467,11 +49613,6 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
             },
             {
               "file": "user-app/h5/cart.html",
@@ -49509,16 +49650,6 @@
               "title": "商城 · 用户 APP"
             },
             {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
@@ -49534,19 +49665,9 @@
               "title": "订单详情 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/profile.html",
@@ -49559,6 +49680,7 @@
               "title": "进货 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "user-app/h5/checkout.html",
@@ -49775,11 +49897,6 @@
               "title": "订单跟踪 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -49788,11 +49905,6 @@
               "file": "store-app/h5/restock-orders.html",
               "module": "",
               "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
             },
             {
               "file": "store-app/h5/store-orders.html",
@@ -49835,16 +49947,6 @@
               "title": "商城 · 用户 APP"
             },
             {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
@@ -49860,19 +49962,9 @@
               "title": "订单详情 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/product-detail.html",
@@ -55221,26 +55313,6 @@
               "title": "零售订单"
             },
             {
-              "file": "store-app/h5/invoice-apply.html",
-              "module": "",
-              "title": "申请开票 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-detail.html",
-              "module": "",
-              "title": "开票详情 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/invoice-manage.html",
-              "module": "",
-              "title": "发票管理 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
@@ -55251,59 +55323,14 @@
               "title": "进货订单 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
-              "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-detail-pickup.html",
-              "module": "",
-              "title": "订单详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
             },
             {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/orders.html",
               "module": "",
               "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             },
             {
               "file": "user-app/h5/profile.html",
@@ -55330,7 +55357,7 @@
               "text": "页签和演示卡增加「待接单」"
             },
             {
-              "file": "user-app/h5/order-detail-pickup.html",
+              "file": "user-app/h5/order-detail.html",
               "text": "待接单展示标题并可取消，不补进度条"
             },
             {
@@ -55448,47 +55475,12 @@
               "title": "发票管理 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
               "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
             },
@@ -55501,23 +55493,9 @@
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -56440,6 +56418,11 @@
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
             },
             {
               "file": "RBT/rbt_performance.html",
@@ -63939,24 +63922,9 @@
               "title": "确认订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/order-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-detail-pickup.html",
@@ -64044,11 +64012,6 @@
               "title": "我的订单 · 用户 APP"
             },
             {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
-            },
-            {
               "file": "user-app/h5/restock.html",
               "module": "",
               "title": "进货 · 用户 APP"
@@ -64084,6 +64047,7 @@
               "title": "提现 · 丰银宝"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "user-app/h5/store-wallet.html",
@@ -64779,47 +64743,12 @@
               "title": "发票管理 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 丰银宝"
-            },
-            {
               "file": "store-app/h5/restock-order-detail.html",
               "module": "",
               "title": "订单详情 · 丰银宝"
             },
             {
-              "file": "store-app/h5/restock-orders.html",
-              "module": "",
-              "title": "进货订单 · 丰银宝"
-            },
-            {
-              "file": "store-app/h5/restock-refund-detail.html",
-              "module": "",
-              "title": "售后详情 · 丰银宝"
-            },
-            {
               "file": "user-app/h5/checkout.html",
-              "module": "",
-              "title": "确认订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/live-room.html",
-              "module": "",
-              "title": "黑灯直播间 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-aftersale-list.html",
-              "module": "",
-              "title": "退款/售后 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-confirm.html",
               "module": "",
               "title": "确认订单 · 用户 APP"
             },
@@ -64832,23 +64761,9 @@
               "file": "user-app/h5/order-detail.html",
               "module": "",
               "title": "订单详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/order-refund-detail.html",
-              "module": "",
-              "title": "退款详情 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/orders.html",
-              "module": "",
-              "title": "我的订单 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/points-order-confirm.html",
-              "module": "",
-              "title": "确认兑换 · 用户 APP"
             }
           ],
+          "global": true,
           "notes": [
             {
               "file": "user-app/h5/checkout.html",
@@ -68554,11 +68469,6 @@
               "file": "user-app/h5/member-center.html",
               "module": "",
               "title": "会员中心 · 用户 APP"
-            },
-            {
-              "file": "user-app/h5/newcomer-zone.html",
-              "module": "",
-              "title": "新人专区 · 用户 APP"
             },
             {
               "file": "user-app/h5/order-aftersale-list.html",

@@ -301,6 +301,53 @@
                 { skuCode: 'SKU006', skuName: '精品黄瓜', spec: '2kg/袋', skuCategory: '生鲜 / 蔬菜 / 叶菜类', qtyUnit: '斤', buyer: '王华', purchaseQty: 200, receivedQty: 0, suggestedUnitPrice: 2.2, actualUnitPrice: 2.1, saleUnitPrice: 2.0, purchaseAmount: 420, saleAmount: 400, prepaidAmount: 0, lineRemark: '' },
                 { skuCode: 'SKU001', skuName: '红富士苹果', spec: '5kg/箱', skuCategory: '生鲜 / 水果 / 仁果类', qtyUnit: '件', buyer: '王华', purchaseQty: 40, receivedQty: 0, suggestedUnitPrice: 5.2, actualUnitPrice: 5.0, saleUnitPrice: 4.8, purchaseAmount: 200, saleAmount: 192, prepaidAmount: 50, lineRemark: '' }
             ]
+        },
+        /* RBT 结款台账线上采购演示：来源单号挂需求单，采购总价与台账金额一致。 */
+        {
+            poNo: 'PO202612180027',
+            sourceOrderNo: 'XQ00027',
+            relatedOrderNo: 'IBD202612180027',
+            orderSource: '代采订单',
+            fulfillmentMethod: '平台配送',
+            warehouse: 'W003 上海仓',
+            supplier: '上海鲜达供应链',
+            docStatus: '已完成',
+            docSource: '采购需求汇总',
+            deliveryDate: '2026-11-03',
+            remark: '关联需求单 XQ00027',
+            auditBy: '王主管',
+            auditAt: '2026-11-02 10:40:00',
+            auditReason: '数量与单价核对无误，审核通过',
+            createdAt: '2026-11-02 10:18:00',
+            createdBy: '王丽',
+            updatedAt: '2026-11-03 10:12:00',
+            updatedBy: '王丽',
+            lines: [
+                { skuCode: 'SKU005', skuName: '精品番茄', spec: '500g/袋', skuCategory: '生鲜 / 蔬菜 / 茄果类', qtyUnit: '件', buyer: '王丽', purchaseQty: 5600, receivedQty: 5600, suggestedUnitPrice: 8.0, actualUnitPrice: 8.0, saleUnitPrice: 7.2, purchaseAmount: 44800, saleAmount: 40320, prepaidAmount: 0, lineRemark: '' }
+            ]
+        },
+        {
+            poNo: 'PO202612180026',
+            sourceOrderNo: 'XQ00026',
+            relatedOrderNo: 'IBD202612180026',
+            orderSource: '代采订单',
+            fulfillmentMethod: '平台配送',
+            warehouse: 'W002 嘉兴仓',
+            supplier: '浙北农产品合作社',
+            docStatus: '部分收货',
+            docSource: '采购需求汇总',
+            deliveryDate: '2026-12-20',
+            remark: '关联需求单 XQ00026',
+            auditBy: '王主管',
+            auditAt: '2026-12-18 11:40:00',
+            auditReason: '数量与单价核对无误，审核通过',
+            createdAt: '2026-12-18 11:20:00',
+            createdBy: '王丽',
+            updatedAt: '2026-12-18 16:05:00',
+            updatedBy: '王丽',
+            lines: [
+                { skuCode: 'SKU001', skuName: '红富士苹果', spec: '5kg/箱', skuCategory: '生鲜 / 水果 / 仁果类', qtyUnit: '件', buyer: '王丽', purchaseQty: 2400, receivedQty: 1200, suggestedUnitPrice: 5.2, actualUnitPrice: 5.0, saleUnitPrice: 4.8, purchaseAmount: 12000, saleAmount: 11520, prepaidAmount: 0, lineRemark: '第二批待收' }
+            ]
         }
     ];
 

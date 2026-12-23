@@ -28,6 +28,90 @@
         .rbt-risk-tag.is-关注 { color: #d48806; background: #fffbe6; }
         .rbt-risk-tag.is-预警 { color: #d46b08; background: #fff7e6; }
         .rbt-risk-tag.is-异常 { color: #cf1322; background: #fff1f0; }
+        .rbt-supplement {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 12px;
+            padding: 12px 16px;
+            border: 1px solid #f3e2c8;
+            border-radius: 8px;
+            background: #fffaf3;
+        }
+        .rbt-supplement__preview {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #f0e0cc;
+            background: #fff;
+            flex: 0 0 auto;
+        }
+        .rbt-supplement__main { min-width: 0; flex: 1; }
+        .rbt-supplement__head { display: flex; align-items: center; gap: 8px; color: #303133; font-size: 14px; font-weight: 600; }
+        .rbt-supplement__tag {
+            padding: 0 8px;
+            height: 22px;
+            border-radius: 11px;
+            background: #fdf6ec;
+            color: #e6a23c;
+            font-style: normal;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 22px;
+        }
+        .rbt-supplement__tag.is-done { background: #f0f9eb; color: #67c23a; }
+        .rbt-supplement__gap,
+        .rbt-supplement__file,
+        .rbt-supplement__meta { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+        .rbt-supplement__gap { color: #606266; }
+        .rbt-supplement__file { color: #303133; word-break: break-all; }
+        .rbt-supplement__meta { color: #909399; }
+        .rbt-supplement__upload {
+            flex: 0 0 auto;
+            height: 32px;
+            padding: 0 14px;
+            border: 1px solid #e6a23c;
+            border-radius: 4px;
+            background: #fff;
+            color: #e6a23c;
+            font-size: 13px;
+            line-height: 30px;
+            cursor: pointer;
+        }
+        .rbt-supplement__upload:hover { background: #fdf6ec; }
+        .rbt-supplement__actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex: 0 0 auto; }
+        .rbt-supplement__add,
+        .rbt-supplement__del,
+        .rbt-supplement__save { height: 32px; padding: 0 14px; border-radius: 4px; background: #fff; font-size: 13px; line-height: 30px; cursor: pointer; }
+        .rbt-supplement__add,
+        .rbt-supplement__save { border: 1px solid #e6a23c; color: #e6a23c; }
+        .rbt-supplement__add:hover,
+        .rbt-supplement__save:hover { background: #fdf6ec; }
+        .rbt-supplement__del { border: 1px solid #dcdfe6; color: #606266; }
+        .rbt-supplement__del:hover { background: #f5f7fa; }
+        .rbt-pay-offline { margin-top: 12px; }
+        .rbt-pay-payform {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .rbt-pay-payform label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #303133;
+            font-size: 13px;
+        }
+        .rbt-pay-payform input[type="text"] {
+            height: 32px;
+            min-width: 180px;
+            padding: 0 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+        }
     </style>
 </head>
 <body>
@@ -78,11 +162,14 @@
     <script src="../js/basic-settings-contract.js?v=20261215-choose-plain"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="rbt-store-data.js"></script>
+    <script src="rbt-huifu-account.js?v=20261223-supplier-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
-    <script src="rbt-demand-data.js?v=20261215-suffix-manual"></script>
-    <script src="rbt-demand-detail.js?v=20261210-contract-no"></script>
-    <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
+    <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
+    <script src="rbt-pay-offline-data.js?v=20261223-online-po"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261223-supplier-huifu"></script>
+    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
+    <script src="rbt-ledger.js?v=20261223-offline-pay"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
-    <script src="rbt-performance.js?v=20261128-pay-child"></script>
+    <script src="rbt-performance.js?v=20261221-offline-pay"></script>
 </body>
 </html>
