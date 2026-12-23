@@ -1,10 +1,38 @@
 {
-  "latestSha": "4b03815bfb9203be22cb2f5da80a7fb7476d8af1",
-  "total": 887,
+  "latestSha": "d689acb8d1f2a0fc529f4d5641c4c3a78ce7f984",
+  "total": 888,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "d689acb",
+          "type": "feat",
+          "text": "结算后回退和供应商结算补上应用名称与通道",
+          "author": "sisi",
+          "time": "22:33",
+          "pages": [
+            {
+              "file": "MDM/mdm_settle_index.html",
+              "module": "冷丰结算",
+              "title": "结算中心"
+            }
+          ],
+          "notes": [
+            {
+              "file": null,
+              "text": "结算后回退: 回退明细在通道左侧增加应用名称，导出字段同步排在通道前面"
+            },
+            {
+              "file": null,
+              "text": "供应商结算: 应用名称移到供应商名称右侧，列表新增通道"
+            },
+            {
+              "file": null,
+              "text": "筛选改为结算单号、供应商名称、应用名称、通道"
+            }
+          ]
+        },
         {
           "sha": "4b03815",
           "type": "feat",

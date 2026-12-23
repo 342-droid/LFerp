@@ -3862,6 +3862,11 @@
     "status": "diff",
     "date": "2026-12-16"
   },
+  "d689acb|MDM/mdm_settle_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-23"
+  },
   "d87c768|MDM/mdm_aftersale_reconcile.html": {
     "before": "changelog-assets/d87c768/MDM__mdm_aftersale_reconcile.html.before.jpg",
     "after": "changelog-assets/d87c768/MDM__mdm_aftersale_reconcile.html.after.jpg",
