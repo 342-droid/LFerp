@@ -1,10 +1,168 @@
 {
-  "latestSha": "a1bc8820dafc8a6503d70a0b1458b3f9217fdf32",
-  "total": 886,
+  "latestSha": "4b03815bfb9203be22cb2f5da80a7fb7476d8af1",
+  "total": 887,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "4b03815",
+          "type": "feat",
+          "text": "需求单支持担保门店和金额阶梯配置",
+          "author": "342-droid",
+          "time": "19:28",
+          "pages": [
+            {
+              "file": "MDM/mdm_aftersale_ticket.html",
+              "module": "冷丰售后",
+              "title": "售后单"
+            },
+            {
+              "file": "MDM/mdm_aftersale_ticket_detail.html",
+              "module": "冷丰售后",
+              "title": "售后详情"
+            },
+            {
+              "file": "MDM/mdm_archive_store.html",
+              "module": "冷丰WMS",
+              "title": "门店档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_order_arrival.html",
+              "module": "冷丰WMS",
+              "title": "权益卡运营台账"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_business_tags.html",
+              "module": "冷丰WMS",
+              "title": "标签管理"
+            },
+            {
+              "file": "store-app/h5/arrival-verification-detail.html",
+              "module": "",
+              "title": "年卡服务详情 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/home.html",
+              "module": "",
+              "title": "丰银宝 · 工作台"
+            },
+            {
+              "file": "user-app/h5/arrival-verification.html",
+              "module": "",
+              "title": "年卡服务"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "新增担保门店和需担保门店标签及五家演示门店。"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需担保门店发布时必选担保门店，详情展示担保信息，结算比例可切换配置方式并记录金额阶梯。"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "结算比例支持分金额阶梯配置渠道及 POS 二级渠道比例，优化列表和详情展示。"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "需担保门店的需求详情在商品信息上方展示担保门店名称和编码，并提供演示单。"
+            }
+          ]
+        },
         {
           "sha": "a1bc882",
           "type": "feat",
