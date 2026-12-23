@@ -1,0 +1,75 @@
+.arrival-app-body { color: var(--sa-text); }
+.arrival-app-body [hidden] { display: none !important; }
+
+.arrival-list { list-style: none; display: grid; gap: 10px; padding: 12px; }
+.arrival-card { padding: 14px; border: 1px solid #ebebeb; border-radius: 12px; background: var(--sa-card); }
+
+.arrival-record {
+  display: grid;
+  gap: 8px;
+  color: var(--sa-text);
+  text-decoration: none;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.arrival-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.arrival-status { color: var(--sa-muted); font-size: 13px; }
+.arrival-status[data-status="pending"] { color: var(--sa-orange-deep); font-weight: 600; }
+.arrival-status[data-status="verified"] { color: #3a7953; }
+.arrival-flag { width: fit-content; padding: 4px 8px; border-radius: 6px; background: #fff2e6; color: #a34a14; font-size: 12px; }
+.arrival-meta { color: var(--sa-muted); font-size: 12px; }
+.arrival-empty { padding: 22px 14px; color: var(--sa-muted); font-size: 14px; text-align: center; }
+
+.arrival-app-body dialog {
+  width: min(360px, calc(100% - 28px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  color: var(--sa-text);
+}
+
+.arrival-app-body dialog::backdrop { background: #0006; }
+.arrival-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--color-border); }
+.arrival-dialog-head h2 { font-size: 16px; }
+.plain-button { width: 40px; min-height: 40px; border: 0; background: transparent; font-size: 22px; color: var(--sa-text); cursor: pointer; }
+.arrival-code { text-align: center; padding: 16px; }
+.arrival-code img { display: block; margin: 12px auto; max-width: 100%; height: auto; }
+.arrival-code p { font-size: 14px; }
+
+.arrival-detail { display: grid; gap: 12px; padding: 12px; }
+.arrival-detail dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.5; }
+.arrival-detail dt { color: var(--sa-muted); }
+.arrival-detail dd { overflow-wrap: anywhere; }
+.arrival-detail label { display: grid; gap: 7px; margin-bottom: 12px; font-size: 14px; }
+.arrival-detail input, .arrival-detail select, .arrival-detail textarea {
+  width: 100%; min-width: 0; min-height: 42px; border: 1px solid #e4e4e4; border-radius: 8px; padding: 8px 10px;
+  background: #fff; color: var(--sa-text); font: inherit;
+}
+.arrival-detail fieldset { min-width: 0; border: 1px solid #e9e9e9; border-radius: 8px; padding: 8px 10px; margin: 12px 0; }
+.arrival-detail legend { padding-inline: 4px; font-size: 14px; font-weight: 600; }
+.arrival-detail fieldset p { font-size: 13px; color: var(--sa-muted); margin-bottom: 12px; line-height: 1.5; }
+.arrival-detail .arrival-service-option { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; }
+.arrival-detail .arrival-service-option input { width: 18px; min-height: 18px; accent-color: var(--sa-orange-deep); }
+.arrival-service-option small { margin-left: auto; color: var(--sa-muted); text-align: right; }
+
+.arrival-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.arrival-actions--center { justify-content: center; }
+.arrival-actions button, .arrival-actions a, .arrival-primary {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 16px; border: 1px solid #ddd;
+  border-radius: 8px; background: #fff; color: var(--sa-text); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer;
+}
+.arrival-actions .arrival-primary, .arrival-primary { color: #fff; background: var(--sa-orange-deep); border-color: var(--sa-orange-deep); font-weight: 600; }
+.arrival-actions button:disabled, .arrival-primary:disabled { opacity: .55; cursor: default; }
+.arrival-feedback { padding: 10px 12px; border-radius: 8px; background: #fff2e6; color: #a34a14; font-size: 14px; line-height: 1.5; }
+.arrival-app-body [role="status"]:empty { display: none; }
+.arrival-app-body :focus-visible { outline: 2px solid var(--sa-orange-deep); outline-offset: 2px; }
+
+@media (max-width: 440px) {
+  .arrival-app-body { padding: 0; }
+  .arrival-app-body .sa-shell {
+    width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; box-shadow: none;
+  }
+}

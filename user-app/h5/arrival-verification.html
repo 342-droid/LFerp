@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>到店核销</title>
+  <link rel="stylesheet" href="../../store-app/css/store-app.css?v=20261223-arrival-tools">
+  <link rel="stylesheet" href="../../store-app/css/store-app-orders.css?v=20260917-as-stack">
+  <link rel="stylesheet" href="../../store-app/css/store-app-arrival.css?v=20261223-app-style">
+  <link rel="stylesheet" href="../css/user-app-arrival-verification.css?v=20261223-app-style">
+  <script defer src="../js/user-app-store-switch.js"></script>
+  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-arrival"></script>
+  <script defer src="../../js/lf-arrival-verified.js"></script>
+  <script defer src="../js/user-app-arrival-verification.js?v=20261223-app-style"></script>
+  <script defer src="../../js/app-demo-panels.js?v=20261204-sides"></script>
+</head>
+<body class="store-app-body arrival-app-body arrival-client-body">
+  <div class="sa-shell sa-orders-shell">
+    <div class="sa-orders">
+      <header class="sa-orders-nav">
+        <h1 class="sa-orders-nav__title">到店核销</h1>
+      </header>
+      <main class="sa-orders-scroll arrival-page">
+
+        <section class="arrival-store" aria-labelledby="storeLabel" hidden>
+          <p class="arrival-store__label" id="storeLabel">当前门店</p>
+          <h2 id="storeName"></h2>
+          <p id="storeAddress"></p>
+        </section>
+
+        <p class="arrival-panel" id="invalidStore" hidden>无法识别门店，请重新扫描店内的到店码。</p>
+
+        <form class="arrival-panel" id="loginForm" hidden>
+          <h2>验证购卡手机号</h2>
+          <label class="arrival-field" for="loginPhone">手机号</label>
+          <input id="loginPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="1[0-9]{10}" required>
+          <label class="arrival-field" for="loginCode">短信验证码</label>
+          <div class="arrival-code">
+            <input id="loginCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+            <button class="arrival-secondary" id="sendCode" type="button">获取验证码</button>
+          </div>
+          <p class="arrival-note" id="loginMessage" role="status"></p>
+          <button class="arrival-primary" type="submit">验证并继续</button>
+        </form>
+
+        <div class="arrival-account" id="account" hidden>
+          <span id="maskedPhone"></span>
+          <button class="arrival-secondary" id="logout" type="button">退出登录</button>
+        </div>
+
+        <nav class="order-tabs arrival-history-tabs" id="historyTabs" aria-label="到店核销页面" hidden>
+          <button type="button" class="order-tabs__btn is-active" data-view="form" aria-current="true">到店核销</button>
+          <button type="button" class="order-tabs__btn" data-view="history">提交记录</button>
+        </nav>
+
+        <form class="arrival-panel" id="serviceForm" hidden>
+          <h2>确认本次服务</h2>
+          <p class="arrival-date">服务日期 <time id="serviceDate"></time></p>
+          <label class="arrival-field" for="serviceSlot">服务时段</label>
+          <select id="serviceSlot" required></select>
+          <p id="slotNotice" class="arrival-note" role="status"></p>
+          <label class="arrival-field" for="memberName">姓名</label>
+          <input id="memberName" autocomplete="name" maxlength="40" required>
+          <p class="arrival-note" id="manualNotice" hidden>暂未查到与你手机号关联的权益卡。请选择本次要使用的卡和服务，提交后由店员现场核对。</p>
+          <label class="arrival-field" for="card">权益卡</label>
+          <select id="card" required></select>
+          <p class="arrival-note" id="cardDetails" hidden></p>
+          <fieldset class="arrival-services" id="serviceField" hidden>
+            <legend class="arrival-field">服务项目（可多选）</legend>
+            <div id="serviceChoices"></div>
+          </fieldset>
+          <p id="serviceMessage" class="arrival-note" role="status"></p>
+          <button class="arrival-primary" id="submitArrival" type="submit">提交到店确认</button>
+        </form>
+
+        <section class="arrival-panel" id="result" hidden>
+          <h2 tabindex="-1">已提交，待店员确认</h2>
+          <p id="resultSlot"></p>
+          <p id="resultService"></p>
+          <p id="resultNote">请店员核对本次服务。</p>
+        </section>
+        <section class="arrival-panel" id="history" hidden aria-label="我的提交记录">
+          <p id="historyEmpty" hidden>暂无提交记录</p>
+          <ul class="arrival-history" id="historyList"></ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <form class="sa-verify-demo" id="arrivalDemo" hidden>
+    <h2 class="sa-verify-demo__title">到店核销验收开关</h2>
+    <label class="sa-verify-demo__row" for="demoScene">场景
+      <select id="demoScene">
+        <option value="">正常流程</option>
+        <option value="matched">查到关联的权益卡</option>
+        <option value="unmatched">没有查到关联的权益卡</option>
+      </select>
+    </label>
+    <button type="submit" class="sa-verify-demo__apply">应用并刷新</button>
+  </form>
+</body>
+</html>

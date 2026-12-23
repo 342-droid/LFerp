@@ -1,0 +1,37 @@
+.arrival-admin [hidden], .arrival-admin-dialog [hidden] { display: none !important; }
+.arrival-admin-card {
+  margin: 12px 0; padding: 16px; border-radius: 8px; background: #fff; border: 1px solid #e7ebf1;
+}
+.arrival-admin-card h2, .arrival-admin-dialog h2 { margin: 0; font-size: 17px; line-height: 1.4; }
+.arrival-admin-card h3 { margin: 0; font-size: 15px; }
+.arrival-admin-tabs { display: flex; gap: 24px; padding: 0 16px; background: #fff; }
+.arrival-admin-tabs button {
+  min-height: 44px; padding: 0 2px; font: inherit; border: 0; background: none; color: #596579; cursor: pointer;
+}
+.arrival-admin-tabs [aria-current="true"] {
+  box-shadow: inset 0 -2px #2863b7; color: #215ba8; font-weight: 600;
+}
+.arrival-filters { display: flex; gap: 12px 16px; flex-wrap: wrap; align-items: flex-end; }
+.arrival-filters label, .arrival-admin-dialog label { display: grid; gap: 6px; font-size: 13px; }
+.arrival-filters input, .arrival-filters select, .arrival-admin-dialog textarea {
+  min-width: 126px; max-width: 100%; min-height: 34px; padding: 6px 8px; border: 1px solid #d4dae4; border-radius: 4px;
+  background: #fff; color: inherit; font: inherit;
+}
+.arrival-filters input[type="file"] { width: min(280px, 100%); }
+.arrival-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.arrival-admin-toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.arrival-admin-toolbar p { margin: 0; color: #596579; }
+.arrival-table-wrap { overflow-x: auto; margin-top: 12px; }
+.arrival-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.arrival-table th, .arrival-table td { padding: 10px; border-bottom: 1px solid #ecf0f4; white-space: nowrap; }
+.arrival-table th { background: #f5f7fa; font-weight: 600; }
+.arrival-table .arrival-empty { color: #596579; padding: 22px 10px; text-align: center; }
+.arrival-table a, .arrival-link { border: 0; background: none; color: #215ba8; padding: 0; font: inherit; cursor: pointer; }
+.arrival-subtle, .arrival-admin [role="status"], .arrival-admin-dialog [role="status"] { color: #596579; font-size: 13px; }
+.arrival-admin [role="status"]:empty, .arrival-admin-dialog [role="status"]:empty { display: none; }
+.arrival-admin-dialog { margin: auto; width: min(640px, calc(100% - 24px)); max-height: 90vh; padding: 18px; border: 1px solid #d4dae4; border-radius: 10px; }
+.arrival-admin-dialog::backdrop { background: #15274299; }
+.arrival-admin-dialog dl { display: grid; grid-template-columns: 104px 1fr; gap: 8px; font-size: 14px; }
+.arrival-admin-dialog dt { color: #596579; }
+.arrival-admin-dialog dd { margin: 0; overflow-wrap: anywhere; }
+.arrival-admin-dialog textarea { margin-bottom: 8px; }

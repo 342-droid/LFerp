@@ -117,6 +117,15 @@
     });
     restoreArchiveStoreTags(next);
     repairStoreDemoBindings(next);
+    if (!next.__arrivalStoreTagSeeded) {
+      var arrivalTag = tag('store-arrival-verification', '到店核销', '#226143', 1);
+      var arrivalStoreId = 'LF-LFGT-26080001';
+      next.catalogs.STORE.push(arrivalTag);
+      var tags = next.bindings.STORE[arrivalStoreId] || [];
+      next.bindings.STORE[arrivalStoreId] = tags.concat(arrivalTag.id);
+      next.__arrivalStoreTagSeeded = true;
+      next.__arrivalStoreTagPending = true;
+    }
     clearRbtStoreDemo(next);
     ensureRbtStoreDemo(next);
     return next;
@@ -269,11 +278,12 @@
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       var data = normalize(raw ? JSON.parse(raw) : clone(DEFAULTS));
-      if (data.__archiveStoreTagsRestored || data.__storeDemoRepairPending || data.__rbtStoreDemoCleared || data.__rbtStoreDemoEnsured) {
+      if (data.__archiveStoreTagsRestored || data.__storeDemoRepairPending || data.__rbtStoreDemoCleared || data.__rbtStoreDemoEnsured || data.__arrivalStoreTagPending) {
         delete data.__archiveStoreTagsRestored;
         delete data.__storeDemoRepairPending;
         delete data.__rbtStoreDemoCleared;
         delete data.__rbtStoreDemoEnsured;
+        delete data.__arrivalStoreTagPending;
         write(data);
       }
       return data;
