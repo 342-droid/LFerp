@@ -1360,6 +1360,12 @@
         }
     }
 
+    function guarantorStoreCell(item) {
+        var value = item.guarantorStoreName || item.guarantorStoreCode || '—';
+        if (item.guarantorStoreName && item.guarantorStoreCode) value += '（' + item.guarantorStoreCode + '）';
+        return textCell('担保门店', value);
+    }
+
     function basePanel(item, performance, manage) {
         var statusText = displayStatus(item, performance);
         return (
@@ -1369,6 +1375,7 @@
             textCell('需求单号', item.code) +
             statusCell('状态', item.status, statusText) +
             textCell('门店', show(item.storeName) + '（' + show(item.storeCode) + '）') +
+            guarantorStoreCell(item) +
             textCell('产品', show(item.installmentName) + '（' + show(item.installmentCode) + '）') +
             textCell('商品包', show(item.packageName) + '（' + show(item.packageCode) + '）') +
             textCell('结算周期', item.repayCycle) +

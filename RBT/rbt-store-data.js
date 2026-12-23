@@ -388,6 +388,31 @@
         ];
     }
 
+    function guaranteeDemoStores() {
+        return [
+            { code: 'ONS00006', name: '滨江星光生鲜店', region: '浙江省/杭州市/滨江区', address: '星光大道商圈', contact: '许宁', phone: '13000000006' },
+            { code: 'ONS00007', name: '拱墅运河生鲜店', region: '浙江省/杭州市/拱墅区', address: '运河广场商圈', contact: '徐晨', phone: '13000000007' },
+            { code: 'ONS00008', name: '上城钱江生鲜店', region: '浙江省/杭州市/上城区', address: '钱江新城商圈', contact: '林晓', phone: '13000000008' },
+            { code: 'ONS00009', name: '萧山市心生鲜店', region: '浙江省/杭州市/萧山区', address: '市心路商圈', contact: '周玥', phone: '13000000009' },
+            { code: 'ONS00010', name: '临平银泰生鲜店', region: '浙江省/杭州市/临平区', address: '临平银泰商圈', contact: '沈悦', phone: '13000000010' }
+        ].map(function (store) {
+            return row(Object.assign({
+                partnerType: '加盟店',
+                storeType: '社区生鲜店',
+                onboardStatus: '进件成功',
+                enabled: true,
+                rbtLevel: 'C',
+                storeQuota: 100000,
+                occupiedQuota: 0,
+                lockedQuota: 0,
+                demandLimit: 1,
+                depositPaid: true,
+                creator: '周经理',
+                createdAt: '2026-08-20 09:00:00'
+            }, store));
+        });
+    }
+
     /* 旧演示里东城、五角场额度或次数不够，余杭未缴保证金。仍是当时那组数字时，改成可以再发一单。手改过的不覆盖。 */
     function ensurePublishHeadroom(item) {
         var patch = {
@@ -588,9 +613,13 @@
         var current = read();
         if (!current) {
             current = seed();
-            write(current);
         }
         var changed = false;
+        guaranteeDemoStores().forEach(function (store) {
+            if (current.some(function (item) { return item.code === store.code; })) return;
+            current.push(store);
+            changed = true;
+        });
         current.forEach(function (item) {
             if (!item.archiveCode) {
                 ARCHIVE.some(function (source) {

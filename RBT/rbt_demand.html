@@ -454,6 +454,13 @@
                                     <option v-for="item in createView.stores" :key="item.code" :value="item.code">{{ item.label }}</option>
                                 </select>
                             </div>
+                            <label v-if="createView.requiresGuarantor" class="rbt-create-field">
+                                <span><i>*</i>担保门店</span>
+                                <select v-model="createGuarantorStoreCode" required>
+                                    <option value="">{{ createGuarantorStores.length ? '请选择担保门店' : '暂无可选担保门店' }}</option>
+                                    <option v-for="item in createGuarantorStores" :key="item.code" :value="item.code">{{ item.label }}</option>
+                                </select>
+                            </label>
                             <div v-if="createView.quota" class="rbt-create-quota">
                                 <span>门店总额度 <b>{{ createView.quota.total }}</b></span>
                                 <span>已占用 <b>{{ createView.quota.occupied }}</b></span>
@@ -565,16 +572,16 @@
     <script src="../js/basic-settings-contract.js?v=20261128-rbt-auto"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="../js/mdm-product-catalog-store.js"></script>
-    <script src="../js/business-tag-prototype-store.js?v=20261207-publish-3stores"></script>
-    <script src="rbt-store-data.js?v=20261207-publish-3stores"></script>
-    <script src="rbt-settle-ratio.js?v=20261201-ratio-edit-history2"></script>
+    <script src="../js/business-tag-prototype-store.js?v=guarantee-store-options"></script>
+    <script src="rbt-store-data.js?v=guarantee-store-options"></script>
+    <script src="rbt-settle-ratio.js?v=demand-empty-tier-draft"></script>
     <script src="rbt-product-package.js?v=20261207-line-flags"></script>
-    <script src="rbt-installment.js?v=20261202-open-stock-ceiling"></script>
-    <script src="rbt-demand-data.js?v=20261221-payment-voucher-check"></script>
+    <script src="rbt-installment.js?v=amount-tiers"></script>
+    <script src="rbt-demand-data.js?v=demand-tier-record-only"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261221-payment-voucher-check"></script>
+    <script src="rbt-demand-detail.js?v=always-show-guarantor-store"></script>
     <script src="rbt-trade-detail.js"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
-    <script src="rbt-demand-list.js?v=20261221-payment-method-2"></script>
+    <script src="rbt-demand-list.js?v=demand-tier-record-only"></script>
 </body>
 </html>
