@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>到店核销 · 丰银宝</title>
+  <link rel="stylesheet" href="../css/store-app.css?v=20261223-arrival-tools">
+  <link rel="stylesheet" href="../css/store-app-orders.css?v=20260917-as-stack">
+  <link rel="stylesheet" href="../css/store-app-arrival.css?v=20261223-list">
+  <script defer src="../../user-app/js/user-app-store-switch.js"></script>
+  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-arrival"></script>
+  <script defer src="../../js/lf-arrival-verified.js"></script>
+  <script defer src="../js/store-app-live-session.js"></script>
+  <script defer src="../js/store-app-org.js"></script>
+  <script defer src="../../js/qrcode.min.js"></script>
+  <script defer src="../js/store-app-arrival.js?v=20261223-list"></script>
+</head>
+<body class="store-app-body arrival-app-body">
+  <div class="sa-shell sa-orders-shell">
+    <div class="sa-orders">
+      <header class="sa-orders-nav">
+        <a class="sa-orders-nav__back" href="home.html" aria-label="返回工作台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <h1 class="sa-orders-nav__title">到店核销</h1>
+        <div class="sa-orders-nav__actions">
+          <button class="sa-orders-nav__text-btn" id="openCode" type="button" hidden>门店码</button>
+        </div>
+      </header>
+      <main class="sa-orders-scroll">
+        <p id="unavailable" class="arrival-empty" hidden>当前门店暂未开通到店核销。</p>
+        <section id="storeWorkspace" hidden>
+          <nav class="order-tabs" id="orderTabs" aria-label="核销状态">
+            <button class="order-tabs__btn" type="button" data-status="all">全部</button>
+            <button class="order-tabs__btn" type="button" data-status="pending">待核销</button>
+            <button class="order-tabs__btn" type="button" data-status="verified">已核销</button>
+          </nav>
+          <p class="arrival-empty" id="listMessage" role="status"></p>
+          <ul class="arrival-list" id="orderList"></ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="codeDialog" aria-labelledby="codeTitle">
+    <header class="arrival-dialog-head">
+      <h2 id="codeTitle">门店码</h2>
+      <form method="dialog"><button class="plain-button" aria-label="关闭">×</button></form>
+    </header>
+    <div class="arrival-code">
+      <p id="codeStore"></p>
+      <div id="qrMount" hidden></div>
+      <img id="qrImage" width="224" height="224" alt="当前门店到店核销二维码">
+      <p>微信扫一扫，提交到店确认</p>
+      <div class="arrival-actions arrival-actions--center">
+        <a class="arrival-primary" id="downloadCode" download>下载门店码</a>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>

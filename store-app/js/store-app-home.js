@@ -371,6 +371,7 @@
     var roleEl = document.getElementById('saHomeRole');
     if (avatar) avatar.textContent = org.short || org.name.slice(0, 1);
     if (nameEl) nameEl.textContent = org.name;
+    var arrivalEntry = document.getElementById('saArrivalEntry');
     if (roleEl) {
       roleEl.hidden = false;
       roleEl.textContent = org.role === 'supplier' ? '供应商 · 点击切换组织' : '门店 · 点击切换组织';
@@ -395,6 +396,10 @@
       if (api && typeof api.mountDemoPanel === 'function') api.mountDemoPanel();
     } else {
       syncDisabledStoreChrome(null, false);
+    }
+    if (arrivalEntry && window.LfArrival) {
+      var staff = window.LfArrival.staff();
+      arrivalEntry.hidden = !staff || !window.LfArrival.enabled(staff.storeId);
     }
   }
 

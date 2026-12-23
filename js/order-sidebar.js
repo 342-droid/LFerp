@@ -57,6 +57,7 @@
   /* 供应商不可进平台订单配置类页面 */
   var platformOnlyPages = {
     mdm_order_queue: 1,
+    mdm_order_arrival: 1,
     mdm_order_freight_config: 1,
     mdm_order_config: 1,
     mdm_order_express_cutoff: 1,
@@ -78,6 +79,7 @@
   var topLevelItems = supplierOrg
     ? []
     : [
+        { href: 'mdm_order_arrival.html', text: '到店核销' },
         { href: 'mdm_order_queue.html', text: '排队记录' },
         { href: 'mdm_order_freight_config.html', text: '运费配置' },
         { href: 'mdm_order_config.html', text: '包邮配置' },

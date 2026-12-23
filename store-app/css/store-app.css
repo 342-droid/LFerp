@@ -383,6 +383,9 @@
   color: #333;
 }
 
+.sa-arrival-entry { text-decoration: none; }
+.sa-arrival-entry[hidden] { display: none; }
+
 .sa-quick__icon {
   width: 28px;
   height: 28px;
