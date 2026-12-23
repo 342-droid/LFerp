@@ -1,10 +1,40 @@
 {
-  "latestSha": "2231e5b337dcfa5d6769c97328243699ed32c2a2",
-  "total": 885,
+  "latestSha": "a1bc8820dafc8a6503d70a0b1458b3f9217fdf32",
+  "total": 886,
   "days": [
     {
       "date": "2026-12-23",
       "items": [
+        {
+          "sha": "a1bc882",
+          "type": "feat",
+          "text": "商品包明细新增履约方式和填写提示",
+          "author": "342-droid",
+          "time": "17:42",
+          "pages": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_product_package.html",
+              "text": "新增和编辑时每行商品必选履约方式，详情展示已选方式，三处均提供履约方式、是否可修改和是否可删除的填写提示。"
+            }
+          ]
+        },
         {
           "sha": "2231e5b",
           "type": "fix",
