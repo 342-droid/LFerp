@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>权益卡运营台账</title>
+  <link rel="stylesheet" href="../css/lf-order-arrival.css?v=20261223-purchases">
+  <script defer src="../js/vendor/xlsx.full.min.js"></script>
+  <script defer src="../user-app/js/user-app-store-switch.js"></script>
+  <script defer src="../js/business-tag-prototype-store.js?v=20261223-arrival"></script>
+  <script defer src="../js/lf-arrival-verified.js"></script>
+  <script defer src="../js/lf-arrival-purchases.js"></script>
+  <script defer src="../js/lf-order-arrival.js?v=20261223-purchases"></script>
+</head>
+<body>
+  <header class="arrival-header">
+    <div class="arrival-width">
+      <span class="arrival-brand">丰银宝</span>
+      <h1>权益卡运营台账</h1>
+      <p class="arrival-demo-label">演示数据</p>
+    </div>
+  </header>
+  <main class="arrival-width arrival-admin">
+    <nav class="arrival-admin-tabs" id="adminTabs" aria-label="权益卡运营">
+      <button type="button" aria-current="true" data-panel="purchases">购卡订单</button>
+      <button type="button" data-panel="records">核销记录</button>
+      <button type="button" data-panel="sync">同步与异常</button>
+    </nav>
+    <section id="purchases" aria-label="购卡订单">
+      <form id="queryPurchases" class="arrival-admin-card arrival-filters">
+        <label>门店<select id="purchaseStore"></select></label>
+        <label>购卡日期起<input id="purchaseStart" type="date"></label>
+        <label>购卡日期止<input id="purchaseEnd" type="date"></label>
+        <label>订单号或手机号<input id="purchaseKeyword" type="search" placeholder="输入订单号或手机号"></label>
+        <label>卡种<select id="purchaseType"></select></label>
+        <label>交易状态<select id="purchaseState"></select></label>
+        <label>同步状态<select id="purchaseResult"></select></label>
+        <div class="arrival-admin-actions">
+          <button type="submit" class="arrival-button arrival-primary">查询</button>
+          <button type="reset" class="arrival-button">重置</button>
+        </div>
+      </form>
+      <section class="arrival-admin-card">
+        <div class="arrival-admin-toolbar"><h2>购卡订单</h2><p id="purchaseCount" role="status"></p></div>
+        <div class="arrival-table-wrap"><table class="arrival-table" id="purchaseTable" aria-label="购卡订单"></table></div>
+      </section>
+    </section>
+    <section id="records" hidden aria-label="核销记录">
+      <form id="queryOrders" class="arrival-admin-card arrival-filters">
+        <label>门店<select id="filterStore"></select></label>
+        <label>服务日期起<input id="filterStart" type="date"></label>
+        <label>服务日期止<input id="filterEnd" type="date"></label>
+        <label>卡种<select id="filterType"></select></label>
+        <label>服务项目<select id="filterService"></select></label>
+        <label>核销状态<select id="filterStatus"></select></label>
+        <label>购卡订单号<input id="filterPurchaseId" type="search" placeholder="输入订单号"></label>
+        <label>持卡匹配<select id="filterMatch"><option value="">全部</option><option value="matched">已匹配</option><option value="manual">未匹配持卡数据</option></select></label>
+        <div class="arrival-admin-actions">
+          <button type="submit" class="arrival-button arrival-primary">查询</button>
+          <button type="reset" class="arrival-button">重置</button>
+        </div>
+      </form>
+      <section class="arrival-admin-card">
+        <div class="arrival-admin-toolbar">
+          <p id="recordCount" role="status"></p>
+          <button id="exportOrders" class="arrival-button" type="button">导出核销明细</button>
+        </div>
+        <div class="arrival-table-wrap">
+          <table id="recordTable" class="arrival-table" aria-label="核销记录"></table>
+        </div>
+      </section>
+    </section>
+    <section id="sync" hidden aria-label="同步与异常">
+      <section class="arrival-admin-card">
+        <h2>食亨订单同步</h2>
+        <p class="arrival-subtle">使用食亨订单样例，可验收建卡、补拉和异常处理。</p>
+        <form class="arrival-filters" id="syncForm">
+          <label>同步门店<select id="syncStore" required></select></label>
+          <label>按订单号补拉<input id="syncOrder" type="search" placeholder="留空同步演示订单"></label>
+          <div class="arrival-admin-actions"><button class="arrival-button arrival-primary" type="submit">同步演示订单</button></div>
+        </form>
+        <p id="syncMessage" role="status"></p>
+      </section>
+      <section class="arrival-admin-card">
+        <h2>待核对订单</h2>
+        <div class="arrival-table-wrap"><table class="arrival-table" id="issueTable" aria-label="待核对订单"></table></div>
+      </section>
+      <section class="arrival-admin-card">
+        <h2>同步记录</h2>
+        <div class="arrival-table-wrap"><table class="arrival-table" id="batchTable" aria-label="同步记录"></table></div>
+      </section>
+    </section>
+  </main>
+  <dialog id="purchaseDialog" class="arrival-admin-dialog purchase-dialog" aria-labelledby="purchaseTitle">
+    <div class="arrival-admin-toolbar">
+      <h2 id="purchaseTitle">购卡订单详情</h2>
+      <form method="dialog"><button class="arrival-button" aria-label="关闭购卡详情">关闭</button></form>
+    </div>
+    <dl id="purchaseDetail"></dl>
+    <form id="resolvePurchase" class="arrival-filters" hidden>
+      <label id="resolveField"></label>
+      <button type="submit" class="arrival-button arrival-primary">确认并重新核对</button>
+    </form>
+    <p id="purchaseMessage" role="status"></p>
+    <div id="purchaseCards"></div>
+  </dialog>
+  <dialog id="orderDialog" class="arrival-admin-dialog">
+    <div class="arrival-admin-toolbar">
+      <h2>核销详情</h2>
+      <form method="dialog"><button class="arrival-button" aria-label="关闭核销详情">关闭</button></form>
+    </div>
+    <dl id="orderDetail"></dl>
+    <form id="reverseForm" hidden>
+      <label>撤销原因<textarea id="reverseReason" required maxlength="120"></textarea></label>
+      <button type="submit" class="arrival-button">撤销核销</button>
+    </form>
+    <p id="reverseMessage" role="status"></p>
+  </dialog>
+
+</body>
+</html>
