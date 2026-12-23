@@ -1391,19 +1391,19 @@
             var joinable=canJoinSettlement(x);
             return '<tr>'+(pending?'<td>'+(joinable?'<input aria-label="选择 '+h(x.id)+'" type="checkbox" data-select-supplier="'+h(x.id)+'"'+(selected.includes(x.id)?' checked':'')+'>':'')+'</td>':'')+
             /* 付款账户固定为平台冻结账户，列表不展示；详情仍展示。通道为微信不加入结款单。 */
-            '<td>'+h(x.seq)+'</td><td>'+h(x.app||LEGACY_APP)+'</td><td>'+button(x.id,'detail',x.id)+'</td><td>'+h(x.supplier)+'</td><td>'+h(payeeAcc.name)+'</td><td>'+h(receivingBank(x))+'</td><td>'+h(payeeAcc.no)+'</td><td class="money">'+cash(x.goods)+'</td><td class="money">'+cash(x.payable)+'</td><td class="money">'+cash(x.net)+'</td><td>'+h(x.orders)+'</td><td>'+tag(remitBillStatus(x))+'</td><td>'+h(x.created)+'</td><td>'+h(x.cycle)+'</td><td class="settle-actions">'+button('查看详情','detail',x.id)+(pending&&!isWechatChannel(x)?(x.blocked?button('重新执行','retry',x.id):button('加入结款单','submit',x.id)):'')+'</td></tr>';});
+            '<td>'+h(x.seq)+'</td><td>'+button(x.id,'detail',x.id)+'</td><td>'+h(x.supplier)+'</td><td>'+h(x.app||LEGACY_APP)+'</td><td>'+h(x.route||'汇付')+'</td><td>'+h(payeeAcc.name)+'</td><td>'+h(receivingBank(x))+'</td><td>'+h(payeeAcc.no)+'</td><td class="money">'+cash(x.goods)+'</td><td class="money">'+cash(x.payable)+'</td><td class="money">'+cash(x.net)+'</td><td>'+h(x.orders)+'</td><td>'+tag(remitBillStatus(x))+'</td><td>'+h(x.created)+'</td><td>'+h(x.cycle)+'</td><td class="settle-actions">'+button('查看详情','detail',x.id)+(pending&&!isWechatChannel(x)?(x.blocked?button('重新执行','retry',x.id):button('加入结款单','submit',x.id)):'')+'</td></tr>';});
         var search='<div class="settle-card-body"><div class="settle-filter">'+
             '<label class="settle-field"><span>结算单号</span><input class="settle-input" id="settle-query" value="'+h(state.query)+'" placeholder="请输入结算单号"></label>'+
+            '<label class="settle-field"><span>供应商名称</span><input class="settle-input" id="supplier-name" value="'+h(state.supplierName||'')+'" placeholder="请输入供应商名称"></label>'+
             appSelect('supplier-app', state.supplierApp)+
             routeField('supplier-route', state.supplierRoute, 'settle-status', 'doc')+
-            '<label class="settle-field"><span>供应商名称</span><input class="settle-input" id="supplier-name" value="'+h(state.supplierName||'')+'" placeholder="请输入供应商名称"></label>'+
             '<label class="settle-field"><span>收款账户名称</span><input class="settle-input" id="supplier-account-name" value="'+h(state.supplierAccountName||'')+'" placeholder="请输入收款账户名称"></label>'+
             '<label class="settle-field"><span>收款账户</span><input class="settle-input" id="supplier-account-no" value="'+h(state.supplierAccountNo||'')+'" placeholder="请输入收款账户"></label>'+
             '<label class="settle-field"><span>通道流水号</span><input class="settle-input" id="supplier-flow-no" value="'+h(state.supplierFlowNo||'')+'" placeholder="请输入通道流水号"></label>'+
             statusField('settle-status', '结算状态', state.status, state.supplierRoute, HUIFU_DOC_STATUSES)+
             '<label class="settle-field"><span>创建时间</span><input aria-label="创建时间开始" type="date" class="settle-input" id="supplier-date-from" value="'+h(state.supplierDateFrom)+'"></label><span>至</span><label class="settle-field"><span>&nbsp;</span><input aria-label="创建时间结束" type="date" class="settle-input" id="supplier-date-to" value="'+h(state.supplierDateTo)+'"></label>'+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
-        var head=(pending?['□']:[]).concat(['序号','应用名称','结算单号','供应商名称','收款账户名称','开户行','收款账户','货款合计（应收）','应付合计（服务费+佣金）','应付供应商净额','订单数','结算状态','创建时间','结算周期','操作']);
+        var head=(pending?['□']:[]).concat(['序号','结算单号','供应商名称','应用名称','通道','收款账户名称','开户行','收款账户','货款合计（应收）','应付合计（服务费+佣金）','应付供应商净额','订单数','结算状态','创建时间','结算周期','操作']);
         var footer='<span>共 '+rows.length+' 条</span><span>20条/页</span>'+
             '<button class="settle-btn" data-act="supplier-page" data-id="'+(state.supplierPage-1)+'"'+(state.supplierPage===1?' disabled':'')+'>上一页</button>'+
             Array.from({length:pages},function(_,i){return '<button class="settle-btn'+(state.supplierPage===i+1?' primary':'')+'" data-act="supplier-page" data-id="'+(i+1)+'" aria-label="第 '+(i+1)+' 页">'+(i+1)+'</button>';}).join('')+
@@ -1579,7 +1579,7 @@
         var rows=clawbackLineRows();
         var tr=rows.map(function(x){
             var linePicked = state.clawbackLineSelection.indexOf(x.id) >= 0;
-            return '<tr><td><input type="checkbox" aria-label="选择 '+h(x.id)+'" data-clawback-line-check="'+h(x.id)+'"'+(linePicked?' checked':'')+'></td><td>'+h(x.seq)+'</td><td>'+button(x.id,'detail',x.id)+'</td><td>'+h(x.refundNo)+'</td><td>'+h(x.orderNo)+'</td><td>'+h(x.route||'汇付')+'</td><td>'+h(x.partyType)+'</td><td>'+h(x.party)+'</td><td class="money">'+cash(x.userRefund)+'</td><td class="money">'+cash(x.amount)+'</td><td>'+h(x.time)+'</td><td>'+button('查看详情','detail',x.id)+'</td></tr>';
+            return '<tr><td><input type="checkbox" aria-label="选择 '+h(x.id)+'" data-clawback-line-check="'+h(x.id)+'"'+(linePicked?' checked':'')+'></td><td>'+h(x.seq)+'</td><td>'+button(x.id,'detail',x.id)+'</td><td>'+h(x.refundNo)+'</td><td>'+h(x.orderNo)+'</td><td>'+h(x.app||LEGACY_APP)+'</td><td>'+h(x.route||'汇付')+'</td><td>'+h(x.partyType)+'</td><td>'+h(x.party)+'</td><td class="money">'+cash(x.userRefund)+'</td><td class="money">'+cash(x.amount)+'</td><td>'+h(x.time)+'</td><td>'+button('查看详情','detail',x.id)+'</td></tr>';
         });
         var drillNote=state.clawbackDrill?'<div class="mdm-biz-tip" role="note">已按汇总行筛选：'+h([state.clawbackType,state.clawbackParty,state.clawbackRoute].filter(Boolean).join(' · '))+'。日期 '+(state.clawbackDrillFrom||'不限')+' 至 '+(state.clawbackDrillTo||'不限')+'。</div>':'';
         var filters='<div class="settle-card-body"><div class="settle-filter">'+
@@ -1591,7 +1591,7 @@
             appSelect('clawback-app', state.clawbackApp)+
             clawbackRouteOptions('lines')+
             '<div class="settle-actions">'+button('查询','search','','primary')+button('重置','reset')+'</div></div></div>';
-        return drillNote+'<section class="settle-card">'+filters+'<div class="settle-toolbar"><button type="button" class="order-filter-btn order-filter-btn--default" data-act="export-clawback-lines" data-lf-skip-export-notify>导出列表</button></div>'+table(['□','序号','回退记录号','退款单号','关联订单','通道','回退方类型','回退方','用户退款金额','应回退金额','记录时间','操作'],tr,'共 '+rows.length+' 条').replace('<th>□</th>','<th><input type="checkbox" aria-label="选择所有行" data-clawback-line-all></th>')+'</section>';
+        return drillNote+'<section class="settle-card">'+filters+'<div class="settle-toolbar"><button type="button" class="order-filter-btn order-filter-btn--default" data-act="export-clawback-lines" data-lf-skip-export-notify>导出列表</button></div>'+table(['□','序号','回退记录号','退款单号','关联订单','应用名称','通道','回退方类型','回退方','用户退款金额','应回退金额','记录时间','操作'],tr,'共 '+rows.length+' 条').replace('<th>□</th>','<th><input type="checkbox" aria-label="选择所有行" data-clawback-line-all></th>')+'</section>';
     }
     function renderClawback() {
         if (state.tab !== 'lines' && state.tab !== 'sum') state.tab = 'sum';
@@ -2118,8 +2118,8 @@
         {key:'app', label:'应用名称', extra:true}, {key:'product', label:'商品', extra:true}, {key:'storeName', label:'下单门店', extra:true}, {key:'storeId', label:'门店ID', extra:true}, {key:'orderPaid', label:'订单实付', extra:true}, {key:'goods', label:'货款', extra:true}, {key:'billId', label:'关联结算单', extra:true}, {key:'reason', label:'原因', extra:true}
     ];
     var CLAWBACK_LINE_EXPORT_FIELDS = [
-        {key:'id', label:'回退记录号'}, {key:'refundNo', label:'退款单号'}, {key:'orderNo', label:'关联订单'}, {key:'route', label:'通道'}, {key:'partyType', label:'回退方类型'}, {key:'party', label:'回退方'}, {key:'userRefund', label:'用户退款金额'}, {key:'amount', label:'应回退金额'}, {key:'time', label:'记录时间'},
-        {key:'app', label:'应用名称', extra:true}, {key:'product', label:'商品', extra:true}, {key:'storeName', label:'下单门店', extra:true}, {key:'storeId', label:'门店ID', extra:true}, {key:'orderPaid', label:'订单实付', extra:true}, {key:'goods', label:'货款', extra:true}, {key:'billId', label:'关联结算单', extra:true}, {key:'settled', label:'原结算金额', extra:true}, {key:'reason', label:'原因', extra:true}
+        {key:'id', label:'回退记录号'}, {key:'refundNo', label:'退款单号'}, {key:'orderNo', label:'关联订单'}, {key:'app', label:'应用名称'}, {key:'route', label:'通道'}, {key:'partyType', label:'回退方类型'}, {key:'party', label:'回退方'}, {key:'userRefund', label:'用户退款金额'}, {key:'amount', label:'应回退金额'}, {key:'time', label:'记录时间'},
+        {key:'product', label:'商品', extra:true}, {key:'storeName', label:'下单门店', extra:true}, {key:'storeId', label:'门店ID', extra:true}, {key:'orderPaid', label:'订单实付', extra:true}, {key:'goods', label:'货款', extra:true}, {key:'billId', label:'关联结算单', extra:true}, {key:'settled', label:'原结算金额', extra:true}, {key:'reason', label:'原因', extra:true}
     ];
     var clawbackExportKeyHandler = null;
     function clawbackExportFieldList(kind) { return kind === 'sum' ? CLAWBACK_SUM_EXPORT_FIELDS : CLAWBACK_LINE_EXPORT_FIELDS; }
