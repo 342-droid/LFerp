@@ -6,7 +6,7 @@
   const element = (id) => document.getElementById(id);
   if (!store || !arrival.enabled(store.id)) {
     const notice = element('invalidStore');
-    if (store) notice.textContent = '该门店暂未开通到店服务，请联系店员。';
+    if (store) notice.textContent = '该门店暂未开通年卡服务，请联系店员。';
     notice.hidden = false;
     return;
   }

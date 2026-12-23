@@ -118,7 +118,7 @@
     restoreArchiveStoreTags(next);
     repairStoreDemoBindings(next);
     if (!next.__arrivalStoreTagSeeded) {
-      var arrivalTag = tag('store-arrival-verification', '到店服务', '#226143', 1);
+      var arrivalTag = tag('store-arrival-verification', '年卡服务', '#226143', 1);
       var arrivalStoreId = 'LF-LFGT-26080001';
       next.catalogs.STORE.push(arrivalTag);
       var tags = next.bindings.STORE[arrivalStoreId] || [];
@@ -127,10 +127,10 @@
       next.__arrivalStoreTagPending = true;
     }
     var arrivalServiceTag = next.catalogs.STORE.find(function (item) {
-      return item.id === 'store-arrival-verification' && item.name === '到店核销';
+      return item.id === 'store-arrival-verification' && ['到店核销', '到店服务'].indexOf(item.name) !== -1;
     });
     if (arrivalServiceTag) {
-      arrivalServiceTag.name = '到店服务';
+      arrivalServiceTag.name = '年卡服务';
       next.__arrivalStoreTagPending = true;
     }
     clearRbtStoreDemo(next);

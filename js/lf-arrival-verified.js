@@ -183,7 +183,7 @@
   function submit(input) {
     return change((data) => {
       const now = new Date();
-      if (!enabled(input.storeId)) throw new Error('该门店暂未开通到店服务。');
+      if (!enabled(input.storeId)) throw new Error('该门店暂未开通年卡服务。');
       if (input.date !== clock(now).date || !slots(now).includes(input.slot)) throw new Error('该服务时段不可用，请重新选择。');
       if (!/^1\d{10}$/.test(input.phone)) throw new Error('请输入正确的购卡手机号。');
       const match = lookup(data, input.storeId, input.phone);

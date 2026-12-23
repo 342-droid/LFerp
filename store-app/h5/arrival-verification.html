@@ -3,30 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>到店服务 · 丰银宝</title>
+  <title>年卡服务 · 丰银宝</title>
   <link rel="stylesheet" href="../css/store-app.css?v=20261223-arrival-tools">
   <link rel="stylesheet" href="../css/store-app-orders.css?v=20260917-as-stack">
   <link rel="stylesheet" href="../css/store-app-arrival.css?v=20261223-business-hours">
   <script defer src="../../user-app/js/user-app-store-switch.js"></script>
-  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-service"></script>
-  <script defer src="../../js/lf-arrival-verified.js?v=20261223-business-hours"></script>
+  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-year-service"></script>
+  <script defer src="../../js/lf-arrival-verified.js?v=20261223-year-service"></script>
   <script defer src="../js/store-app-live-session.js"></script>
   <script defer src="../js/store-app-org.js"></script>
   <script defer src="../../js/qrcode.min.js"></script>
-  <script defer src="../js/store-app-arrival.js?v=20261223-phone-display"></script>
+  <script defer src="../js/store-app-arrival.js?v=20261223-year-service"></script>
 </head>
 <body class="store-app-body arrival-app-body">
   <div class="sa-shell sa-orders-shell">
     <div class="sa-orders">
       <header class="sa-orders-nav">
         <a class="sa-orders-nav__back" href="home.html" aria-label="返回工作台"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-        <h1 class="sa-orders-nav__title">到店服务</h1>
+        <h1 class="sa-orders-nav__title">年卡服务</h1>
         <div class="sa-orders-nav__actions">
           <button class="sa-orders-nav__text-btn" id="openCode" type="button" hidden>门店码</button>
         </div>
       </header>
       <main class="sa-orders-scroll">
-        <p id="unavailable" class="arrival-empty" hidden>当前门店暂未开通到店服务。</p>
+        <p id="unavailable" class="arrival-empty" hidden>当前门店暂未开通年卡服务。</p>
         <section id="storeWorkspace" hidden>
           <nav class="order-tabs" id="orderTabs" aria-label="服务状态">
             <button class="order-tabs__btn" type="button" data-status="all">全部</button>
@@ -48,8 +48,8 @@
     <div class="arrival-code">
       <p id="codeStore"></p>
       <div id="qrMount" hidden></div>
-      <img id="qrImage" width="224" height="224" alt="当前门店到店服务二维码">
-      <p>微信扫一扫，提交到店确认</p>
+      <img id="qrImage" width="224" height="224" alt="当前门店年卡服务二维码">
+      <p>微信扫一扫，提交年卡服务</p>
       <div class="arrival-actions arrival-actions--center">
         <a class="arrival-primary" id="downloadCode" download>下载门店码</a>
       </div>
