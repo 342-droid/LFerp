@@ -3,46 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>核销详情 · 丰银宝</title>
+  <title>服务详情 · 丰银宝</title>
   <link rel="stylesheet" href="../css/store-app.css?v=20261223-arrival-tools">
   <link rel="stylesheet" href="../css/store-app-orders.css?v=20260917-as-stack">
-  <link rel="stylesheet" href="../css/store-app-arrival.css?v=20261223-app-style">
+  <link rel="stylesheet" href="../css/store-app-arrival.css?v=20261223-business-hours">
   <script defer src="../../user-app/js/user-app-store-switch.js"></script>
-  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-arrival"></script>
-  <script defer src="../../js/lf-arrival-verified.js"></script>
+  <script defer src="../../js/business-tag-prototype-store.js?v=20261223-service"></script>
+  <script defer src="../../js/lf-arrival-verified.js?v=20261223-business-hours"></script>
   <script defer src="../js/store-app-live-session.js"></script>
   <script defer src="../js/store-app-org.js"></script>
-  <script defer src="../js/store-app-arrival-detail.js"></script>
+  <script defer src="../js/store-app-arrival-detail.js?v=20261223-phone-display"></script>
 </head>
 <body class="store-app-body arrival-app-body">
   <div class="sa-shell sa-orders-shell">
     <div class="sa-orders">
       <header class="sa-orders-nav">
-        <a class="sa-orders-nav__back" id="detailBack" href="arrival-verification.html" aria-label="返回到店核销"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
-        <h1 class="sa-orders-nav__title">核销详情</h1>
+        <a class="sa-orders-nav__back" id="detailBack" href="arrival-verification.html" aria-label="返回到店服务"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+        <h1 class="sa-orders-nav__title">服务详情</h1>
       </header>
       <main class="sa-orders-scroll">
-        <p class="arrival-empty" id="unavailable" hidden>当前门店暂未开通到店核销。</p>
-        <p class="arrival-empty" id="missingOrder" hidden>当前门店查不到这条核销记录。</p>
+        <p class="arrival-empty" id="unavailable" hidden>当前门店暂未开通到店服务。</p>
+        <p class="arrival-empty" id="missingOrder" hidden>当前门店查不到这条服务记录。</p>
         <div class="arrival-detail" id="detailContent" hidden>
-          <p id="manualFlag" class="arrival-flag" hidden>未匹配持卡数据</p>
           <dl id="orderDetails" class="arrival-card"></dl>
           <form id="handleOrder" class="arrival-card" hidden>
-            <label>最终确认权益卡<select id="verifiedCard" required></select></label>
-            <fieldset class="arrival-services" id="verifiedServices">
-              <legend>最终确认服务（可多选）</legend>
-              <div id="verifiedServiceChoices"></div>
-            </fieldset>
-            <fieldset id="manualFields" hidden>
-              <legend>现场核验</legend>
-              <p>核对购卡凭证或食亨持卡明细后填写。确认核销后同步至 PC 端持卡关系和核销记录。</p>
-              <label>来源卡标识<input id="verifiedSourceId" maxlength="80"></label>
-              <label>有效期至<input id="verifiedExpiry" type="date"></label>
-              <label><span id="verifiedOpeningLabel">核销前剩余次数</span><input id="verifiedOpening" type="number" min="0" step="1"></label>
-            </fieldset>
+            <p class="arrival-feedback" id="cardUnavailable" hidden>该服务单当前无法确认，请核对权益卡。</p>
             <div class="arrival-actions">
               <button type="button" id="openCancel">取消服务</button>
-              <button type="submit" class="arrival-primary">确认核销</button>
+              <button type="submit" class="arrival-primary" id="confirmService">确认服务</button>
             </div>
           </form>
           <p id="detailMessage" class="arrival-feedback" role="status" tabindex="-1"></p>
