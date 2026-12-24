@@ -211,6 +211,17 @@
   color: var(--color-text, #333333);
 }
 
+.product-filter-field .order-filter-switch__menu {
+  left: 0;
+  transform: none;
+  min-width: 132px;
+}
+
+.product-filter-field .order-filter-switch__menu::before {
+  left: 18px;
+  transform: none;
+}
+
 .product-filter-field__input,
 .product-filter-field__select {
   width: 100%;
