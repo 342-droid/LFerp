@@ -1,7 +1,33 @@
 {
-  "latestSha": "d689acb8d1f2a0fc529f4d5641c4c3a78ce7f984",
-  "total": 888,
+  "latestSha": "5ad2456b098205d7e3ec12ca35420743212925db",
+  "total": 889,
   "days": [
+    {
+      "date": "2026-12-24",
+      "items": [
+        {
+          "sha": "5ad2456",
+          "type": "feat",
+          "text": "选品库商品编码支持按 SPU 或 SKU 搜索",
+          "author": "sisi",
+          "time": "17:34",
+          "pages": [
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "text": "筛选区商品编码可在 SPU商品编码和 SKU商品编码之间切换；SKU 编码可搜出对应 SPU 商品，列表仍按 SPU 展示"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-23",
       "items": [
@@ -42908,6 +42934,11 @@
               "title": "零售订单"
             },
             {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
+            },
+            {
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
@@ -42980,6 +43011,11 @@
               "file": "MDM/mdm_order_retail.html",
               "module": "冷丰WMS",
               "title": "零售订单"
+            },
+            {
+              "file": "MDM/mdm_product_selection.html",
+              "module": "冷丰WMS",
+              "title": "选品库"
             },
             {
               "file": "MDM/mdm_settle_purchase_invoice.html",
