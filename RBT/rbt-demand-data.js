@@ -2313,6 +2313,14 @@
         return 'FH' + String(item.code || '').replace(/\D/g, '') + '-' + (max + 1);
     }
 
+    function paymentVoucherBlock(item) {
+        if (item && item.paymentMethod === '线下转账' &&
+            !(item.paymentVoucher && item.paymentVoucher.name && item.paymentVoucher.confirmed)) {
+            return '贸易商付款凭证还未上传或确认，请等待贸易商进行付款。';
+        }
+        return '';
+    }
+
     function requireShipping(item) {
         if (!item) return '需求单不存在';
         if (item.status !== '平台履约中') return '当前不是平台履约中，不能发货';
@@ -2323,7 +2331,7 @@
     function shipLine(code, input, operator) {
         var rows = list();
         var target = findDemand(rows, code);
-        var blocked = requireShipping(target);
+        var blocked = requireShipping(target) || paymentVoucherBlock(target);
         if (blocked) return { ok: false, reason: blocked };
         var sku = findSku(target, input && input.skuCode);
         if (!sku) return { ok: false, reason: '请选择需求单上的商品' };
@@ -2390,7 +2398,7 @@
     function addShipSku(code, input, operator) {
         var rows = list();
         var target = findDemand(rows, code);
-        var blocked = requireShipping(target);
+        var blocked = requireShipping(target) || paymentVoucherBlock(target);
         if (blocked) return { ok: false, reason: blocked };
         var skuCode = String(input && input.skuCode || '').trim();
         var catalog = null;
@@ -2531,7 +2539,31 @@
         return saveVoucher(code, file, operator, 'supplementVoucher', '补缴凭证');
     }
 
+    function confirmPaymentVoucher(code, operator) {
+        var rows = list();
+        var target = findDemand(rows, code);
+        var voucher = target && target.paymentVoucher;
+        if (!voucher || !voucher.name || target.status !== '平台履约中' || target.paymentMethod !== '线下转账') {
+            return { ok: false, reason: '当前需求单不能确认付款凭证' };
+        }
+        if (voucher.confirmed) return { ok: true, demand: target };
+        voucher.confirmed = true;
+        target.updatedAt = nowText();
+        target.updater = operator || '王丽';
+        pushLog(target, '确认付款凭证 ' + voucher.name, target.updater, target.updatedAt);
+        try {
+            write(rows);
+        } catch (error) {
+            return { ok: false, reason: '付款凭证确认失败，请重试' };
+        }
+        return { ok: true, demand: target };
+    }
+
     function savePaymentVoucher(code, file, operator) {
+        var target = get(code);
+        if (target && target.paymentVoucher && target.paymentVoucher.confirmed) {
+            return { ok: false, reason: '付款凭证已确认，无法重新上传' };
+        }
         return saveVoucher(code, file, operator, 'paymentVoucher', '付款凭证');
     }
 
@@ -2603,9 +2635,11 @@
         deleteShipment: deleteShipment,
         addShipSku: addShipSku,
         confirmReceipt: confirmReceipt,
+        paymentVoucherBlock: paymentVoucherBlock,
         missingPaymentVoucher: missingPaymentVoucher,
         finishShip: finishShip,
         saveSupplement: saveSupplement,
+        confirmPaymentVoucher: confirmPaymentVoucher,
         savePaymentVoucher: savePaymentVoucher
     };
 })();
