@@ -99,13 +99,21 @@
             var occupiedVisible = ref(false);
             var occupiedTitle = ref('已占用需求单');
             var occupiedRows = ref([]);
+            var demandListEmpty = ref('暂无占用中的需求单');
+            var guarantorVisible = ref(false);
+            var guarantorCode = ref('');
+            var guarantorOptions = ref([]);
+            var currentGuarantor = ref('—');
+            var guarantorHistory = ref([]);
+            var linkedStoreCode = '';
             var slots = {
                 code: 'cell-code',
                 phone: 'cell-phone',
                 legalphone: 'cell-legalPhone',
                 tags: 'cell-storeTags',
                 status: 'cell-enabled',
-                occupied: 'cell-occupiedQuota'
+                occupied: 'cell-occupiedQuota',
+                locked: 'cell-lockedQuota'
             };
             var tagOptions = (window.BusinessTagPrototypeStore.listTags('RBT_STORE', false) || []).map(function (tag) {
                 return { label: tag.name, value: tag.id };
@@ -370,8 +378,28 @@
                 var rows = demandApi && typeof demandApi.listOccupyingDemands === 'function'
                     ? demandApi.listOccupyingDemands(row.code)
                     : [];
+                demandListEmpty.value = '暂无占用中的需求单';
                 occupiedTitle.value = '已占用需求单 · ' + (row.name || row.code || '');
                 occupiedRows.value = rows || [];
+                occupiedVisible.value = true;
+            }
+
+            function lockedText(row) {
+                return moneyText(dataApi.quotaOf(row).locked);
+            }
+
+            function canOpenLocked(row) {
+                return dataApi.quotaOf(row).locked > 0;
+            }
+
+            function openLocked(row) {
+                if (!row || !canOpenLocked(row)) return;
+                var demandApi = window.RbtDemandData;
+                occupiedRows.value = demandApi ? demandApi.list().filter(function (item) {
+                    return item.storeCode === row.code && item.dealLocked;
+                }) : [];
+                occupiedTitle.value = '已成交需求单 · ' + (row.name || row.code);
+                demandListEmpty.value = '暂无已成交需求单';
                 occupiedVisible.value = true;
             }
 
@@ -455,6 +483,71 @@
                     depositpaid: store.depositPaid === true ? '是' : store.depositPaid === false ? '否' : '',
                     depositvoucher: store.depositPaid === true && store.depositVoucher && store.depositVoucher.data ? store.depositVoucher : null
                 }));
+            }
+
+            function openGuarantor(row) {
+                var store = dataApi.get(row.code) || row;
+                if (!dataApi.canLinkGuarantor(store)) return;
+                linkedStoreCode = store.code;
+                var demandApi = window.RbtDemandData;
+                var demands = demandApi ? demandApi.list().filter(function (demand) {
+                    return demand.storeCode === store.code && !demandApi.CLOSED_STATUSES.includes(demand.status);
+                }) : [];
+                guarantorHistory.value = (store.guarantorHistory || []).map(function (entry, index, history) {
+                    var previous = history[index + 1];
+                    var demandCodes = demands.filter(function (demand) {
+                        if (demand.guarantorStoreCode !== entry.code) return false;
+                        if (!demand.createdAt) return true;
+                        return (!previous || !previous.endedAt || demand.createdAt >= previous.endedAt) &&
+                            (!entry.endedAt || demand.createdAt <= entry.endedAt);
+                    }).map(function (demand) { return demand.code; });
+                    return Object.assign({}, entry, { demandCodes: demandCodes });
+                }).filter(function (entry) { return entry.demandCodes.length > 0; });
+                var linkedCode = store.guarantorStoreCode;
+                var linkedStore = linkedCode ? dataApi.get(linkedCode) : null;
+                currentGuarantor.value = linkedStore && linkedStore.name
+                    ? linkedStore.name + '（' + linkedCode + '）'
+                    : linkedCode || '—';
+                guarantorOptions.value = dataApi.guarantorsFor(store.code);
+                guarantorCode.value = guarantorOptions.value.some(function (option) {
+                    return option.code === store.guarantorStoreCode;
+                }) ? store.guarantorStoreCode : '';
+                guarantorVisible.value = true;
+            }
+
+            function openGuarantorDemand(code) {
+                var demandApi = window.RbtDemandData;
+                var detail = window.RbtDemandDetail;
+                var demand = demandApi && demandApi.get(code);
+                if (!demand || !detail) {
+                    ElMessage.error('无法打开需求单详情');
+                    return;
+                }
+                guarantorVisible.value = false;
+                detail.open(demand);
+            }
+
+            function saveGuarantor() {
+                if (!dataApi.canLinkGuarantor(dataApi.get(linkedStoreCode))) {
+                    ElMessage.error('仅被担保门店或 B 级及以下门店可关联担保门店');
+                    return;
+                }
+                var demandApi = window.RbtDemandData;
+                var hasUnpaidDemand = demandApi && demandApi.list().some(function (demand) {
+                    return demand.storeCode === linkedStoreCode && !demand.paidAt &&
+                        demand.status !== '已完成' && !demandApi.CLOSED_STATUSES.includes(demand.status);
+                });
+                if (hasUnpaidDemand) {
+                    ElMessage.error('当前该门店与担保门店存在进行中的需求单，不允许修改');
+                    return;
+                }
+                if (!dataApi.linkGuarantor(linkedStoreCode, guarantorCode.value)) {
+                    ElMessage.error('请选择有效的担保门店');
+                    return;
+                }
+                guarantorVisible.value = false;
+                ElMessage.success('已关联担保门店');
+                refreshTable();
             }
 
             function openTags() {
@@ -639,9 +732,22 @@
                 occupiedText: occupiedText,
                 canOpenOccupied: canOpenOccupied,
                 openOccupied: openOccupied,
+                demandListEmpty: demandListEmpty,
+                lockedText: lockedText,
+                canOpenLocked: canOpenLocked,
+                openLocked: openLocked,
                 openDetail: openDetail,
                 openAdd: openAdd,
                 openEdit: openEdit,
+                openGuarantor: openGuarantor,
+                canLinkGuarantor: dataApi.canLinkGuarantor,
+                saveGuarantor: saveGuarantor,
+                guarantorVisible: guarantorVisible,
+                guarantorCode: guarantorCode,
+                guarantorOptions: guarantorOptions,
+                currentGuarantor: currentGuarantor,
+                guarantorHistory: guarantorHistory,
+                openGuarantorDemand: openGuarantorDemand,
                 toggleEnabled: toggleEnabled,
                 openTags: openTags,
                 openBatch: openBatch,

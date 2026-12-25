@@ -35,7 +35,7 @@
     function statusKind(status) {
         if (status === '已完成' || status === '已签署') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'neutral';
-        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
+        if (status === '待门店确认发布' || status === '待签署担保协议' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return 'neutral';
     }
@@ -316,7 +316,7 @@
     }
 
     function canShowContract(item) {
-        if (item && item.contractsVoided) return true;
+        if (item && (item.contractsVoided || item.guaranteeAgreement)) return true;
         var api = window.RbtDemandData;
         if (api && typeof api.hasContractStatus === 'function') {
             return api.hasContractStatus(item && item.status);
@@ -344,6 +344,11 @@
     }
 
     function contractBody(item, contract) {
+        if (contract && contract.key === 'guarantee') {
+            return ['担保协议', '协议编号：' + contract.code, '关联需求单：' + item.code].concat(contract.parties.map(function (party) {
+                return party.roleLabel + '：' + party.name + '（' + party.code + '）';
+            })).join('\n');
+        }
         var skuLines = (item.skus || []).map(function (row, index) {
             var qty = Number(row && row.qty);
             if (!isFinite(qty) || qty < 1) qty = 1;
@@ -448,6 +453,7 @@
     }
 
     function contractReadBody(item, contract) {
+        if (contract && contract.key === 'guarantee') return { body: contractBody(item, contract) };
         var api = window.LfContract;
         var tplId = contract && contract.key === 'purchase' ? 'TPL004' : 'TPL001';
         var tplName = contract && contract.key === 'purchase' ? '冷丰平台供应商资金清分结算合同' : '冷丰品牌合作合同';

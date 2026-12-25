@@ -40,7 +40,7 @@
     function statusType(status) {
         if (status === '已完成') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'info';
-        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待付款' || status === '平台履约中') return 'warning';
+        if (status === '待门店确认发布' || status === '待签署担保协议' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return '';
     }
@@ -483,8 +483,6 @@
             /* 平台代门店发布。单据归该门店，按商品金额占额度，发布后等待门店确认。 */
             var createOpen = ref(false);
             var createStoreCode = ref('');
-            var createGuarantorStoreCode = ref('');
-            var createGuarantorStores = ref([]);
             var createPackageCode = ref('');
             var createLines = ref([]);
             var createCycle = ref('');
@@ -717,7 +715,6 @@
 
             function loadCreateStore(code) {
                 createStoreCode.value = code || '';
-                createGuarantorStoreCode.value = '';
                 createPackageCode.value = '';
                 createLines.value = [];
                 createCycle.value = '';
@@ -818,6 +815,8 @@
                 var storeApi = window.RbtStoreData;
                 var code = createStoreCode.value;
                 var store = code && storeApi && typeof storeApi.get === 'function' ? storeApi.get(code) : null;
+                var requiresGuarantor = !!store && storeApi.canLinkGuarantor(store);
+                var guarantor = requiresGuarantor ? linkedGuarantor(store) : null;
                 var quota = store && typeof storeApi.quotaOf === 'function' ? storeApi.quotaOf(store) : null;
                 var paid = store && typeof storeApi.depositPaidOf === 'function' ? storeApi.depositPaidOf(store) : false;
                 var limit = store && typeof storeApi.demandLimitOf === 'function' ? storeApi.demandLimitOf(store) : 1;
@@ -901,7 +900,8 @@
                 return {
                     storeCode: code,
                     stores: createStores.value,
-                    requiresGuarantor: !!code && hasStoreTag(code, '需担保门店'),
+                    requiresGuarantor: requiresGuarantor,
+                    guarantorLabel: guarantor ? (guarantor.name || guarantor.code) + '（' + guarantor.code + '）' : '—',
                     quota: store && quota ? {
                         total: centsText(moneyCents(quota.total)),
                         occupied: centsText(moneyCents(quota.occupied)),
@@ -933,24 +933,27 @@
                 };
             });
 
-            function hasStoreTag(code, name) {
+            function hasStoreTag(code, id) {
                 var tagStore = window.BusinessTagPrototypeStore;
                 var tags = tagStore ? tagStore.tagsFor('RBT_STORE', code) : [];
-                return tags.some(function (tag) { return tag.name === name; });
+                return tags.some(function (tag) { return tag.id === id; });
+            }
+
+            function linkedGuarantor(store) {
+                var code = store && store.guarantorStoreCode;
+                if (!code || code === store.code) return null;
+                var guarantor = window.RbtStoreData.get(code);
+                return guarantor && guarantor.enabled !== false && hasStoreTag(code, 'rbt-guarantor-store') ? guarantor : null;
             }
 
             function createDemand() {
                 var storeApi = window.RbtStoreData;
                 var stores = storeApi && typeof storeApi.list === 'function' ? storeApi.list() : [];
-                var demandStores = [];
-                var guarantorStores = [];
-                stores.forEach(function (item) {
-                    if (!item || !item.code || item.enabled === false) return;
-                    var options = hasStoreTag(item.code, '担保门店') ? guarantorStores : demandStores;
-                    options.push({ code: item.code, label: (item.name || item.code) + '（' + item.code + '）' });
+                createStores.value = stores.filter(function (item) {
+                    return item && item.code && item.enabled !== false && !hasStoreTag(item.code, 'rbt-guarantor-store');
+                }).map(function (item) {
+                    return { code: item.code, label: (item.name || item.code) + '（' + item.code + '）' };
                 });
-                createStores.value = demandStores;
-                createGuarantorStores.value = guarantorStores;
                 var installmentApi = window.RbtInstallmentData;
                 createPlans.value = installmentApi && typeof installmentApi.list === 'function' ? installmentApi.list() : [];
                 loadCreateStore('');
@@ -1048,15 +1051,12 @@
                     return;
                 }
                 var storeApi = window.RbtStoreData;
-                var guarantor = null;
-                if (hasStoreTag(createStoreCode.value, '需担保门店')) {
-                    if (createGuarantorStoreCode.value && storeApi && typeof storeApi.get === 'function') {
-                        guarantor = storeApi.get(createGuarantorStoreCode.value);
-                    }
-                    if (!guarantor || guarantor.enabled === false || guarantor.code === createStoreCode.value || !hasStoreTag(guarantor.code, '担保门店')) {
-                        if (ElMessage) ElMessage.error('请选择有效的担保门店');
-                        return;
-                    }
+                var store = storeApi && typeof storeApi.get === 'function' ? storeApi.get(createStoreCode.value) : null;
+                var requiresGuarantor = !!store && storeApi.canLinkGuarantor(store);
+                var guarantor = requiresGuarantor ? linkedGuarantor(store) : null;
+                if (requiresGuarantor && !guarantor) {
+                    if (ElMessage) ElMessage.error('当前门店需关联担保门店才可进行RBF需求发布');
+                    return;
                 }
                 if (view.block) {
                     if (ElMessage) ElMessage.error(view.block);
@@ -1109,7 +1109,6 @@
                     };
                 });
                 var ratios = plan && plan.repayMethod === '比例付' ? channelRatiosOf(plan) : null;
-                var store = storeApi && typeof storeApi.get === 'function' ? storeApi.get(createStoreCode.value) : null;
                 if (!store || !plan) {
                     if (ElMessage) ElMessage.error('发布信息不完整');
                     return;
@@ -1214,8 +1213,6 @@
                 saveWithdrawReasonConfig: saveWithdrawReasonConfig,
                 createOpen: createOpen,
                 createView: createView,
-                createGuarantorStoreCode: createGuarantorStoreCode,
-                createGuarantorStores: createGuarantorStores,
                 createPaymentMethod: createPaymentMethod,
                 createDemand: createDemand,
                 onCreateStore: onCreateStore,

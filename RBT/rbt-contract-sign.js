@@ -33,7 +33,7 @@
         if (party.role === 'trader') return actor.role === 'trader' && !!party.name && party.name === (actor.name || '');
         if (party.role === 'supply') return actor.role === 'supply';
         if (actor.role === 'trader' || actor.role === 'supply') return false;
-        return !!actor.code && party.code === actor.code && party.role === 'store';
+        return !!actor.code && party.code === actor.code && (party.role === 'store' || party.role === 'guarantor');
     }
 
     function partyName(party) {
@@ -58,6 +58,7 @@
         if (!item) return '<div class="rbt-sign-empty">需求单不存在</div>';
         var api = window.RbtDemandData;
         var contracts = api && typeof api.signContracts === 'function' ? api.signContracts(item) : [];
+        var awaitingGuarantee = item.status === '待签署担保协议';
         var actorParties = [];
         var cards = contracts.map(function (contract) {
             var canSign = false;
@@ -65,7 +66,7 @@
                 var state = partyState(party);
                 var extra = party.code && party.role !== 'trader' && party.role !== 'supply'
                     ? '（' + esc(party.code) + '）' : '';
-                if (item.status === '待各方签署' && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
+                if ((item.status === '待各方签署' || awaitingGuarantee && contract.key === 'guarantee') && party.signMode !== 'auto' && partyMatches(party, actor) && !party.signedAt) canSign = true;
                 if (partyMatches(party, actor)) actorParties.push(party);
                 return '<div class="rbt-sign-party">' +
                     '<div><b>' + esc(party.roleLabel) + '</b><span>' + esc(partyName(party)) + extra + '</span></div>' +
@@ -84,7 +85,7 @@
         var pending = actorParties.some(function (party) { return !party.signedAt; });
         var allDone = contracts.length && contracts.every(function (contract) { return contract.signStatus === '已签署'; });
         var tip = '';
-        if (allDone || item.status !== '待各方签署') {
+        if (allDone || item.status !== '待各方签署' && !awaitingGuarantee) {
             tip = '<p class="rbt-sign-tip">各方已完成签署，需求状态为' + esc(item.status || '—') + '。</p>';
         } else if (actor && actorParties.length && !pending) {
             tip = '<p class="rbt-sign-tip">你已签署，待其他方完成签署。</p>';
@@ -176,5 +177,12 @@
         return banner + demand + cards;
     }
 
-    window.RbtContractSign = { render: render };
+    function guaranteePaper(contract, item) {
+        return '<h2>担保协议</h2><p>协议编号：' + esc(contract.code) + '</p><p>关联需求单：' + esc(item.code) + '</p>' +
+            contract.parties.map(function (party) {
+                return '<p>' + esc(party.roleLabel) + '：' + esc(party.name) + '（' + esc(party.code) + '）</p>';
+            }).join('');
+    }
+
+    window.RbtContractSign = { render: render, guaranteePaper: guaranteePaper };
 })();
