@@ -79,6 +79,9 @@
     function quotaSection(store) {
         var quotaApi = window.RbtStoreData && window.RbtStoreData.quotaOf;
         var quota = quotaApi ? quotaApi(store) : null;
+        var guarantorCode = store.guarantorStoreCode;
+        var guarantor = guarantorCode && window.RbtStoreData ? window.RbtStoreData.get(guarantorCode) : null;
+        var guarantorText = guarantor && guarantor.name ? guarantor.name + '（' + guarantorCode + '）' : guarantorCode || '—';
         return section(
             '额度信息',
             cell('门店总额度', money(quota && quota.total)) +
@@ -87,7 +90,8 @@
                 cell('可用额度', money(quota && quota.available)) +
                 cell('需求次数', (window.RbtStoreData && window.RbtStoreData.demandLimitOf ? window.RbtStoreData.demandLimitOf(store) : 1) + ' 次') +
                 cell('保证金是否缴纳', store.depositPaid === true ? '是' : store.depositPaid === false ? '否' : '—') +
-                cell('缴纳凭证', store.depositPaid === true && store.depositVoucher && store.depositVoucher.name ? store.depositVoucher.name : '—')
+                cell('缴纳凭证', store.depositPaid === true && store.depositVoucher && store.depositVoucher.name ? store.depositVoucher.name : '—') +
+                cell('担保门店', guarantorText)
         );
     }
 

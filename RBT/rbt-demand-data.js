@@ -42,6 +42,8 @@
         if (!prev || !next || prev === next) return '';
         if (next === '已驳回') return '审核驳回，状态：' + prev + ' → 已驳回';
         if (next === '已作废') return '作废，状态：' + prev + ' → 已作废';
+        if (prev === '待门店确认发布' && next === '待签署担保协议') return '门店确认发布，生成担保协议，等待双方签署';
+        if (prev === '待签署担保协议' && next === '待贸易商接单') return '担保协议双方签署完成，等待贸易商接单';
         if (prev === '待门店确认发布' && next === '待贸易商接单') return '门店确认发布，状态：待门店确认发布 → 待贸易商接单';
         if (prev === '待门店确认发布' && next === '待平台重新发布') {
             var storeWhy = item && String(item.returnReason || '').trim();
@@ -66,10 +68,10 @@
         return '状态：' + prev + ' → ' + next;
     }
     /* 各方签完后系统自动划款，进入发货中，同时生成付款单，门店可以手动支付。这一步不生成交易单。确认发货完成后才进入门店付款中，生成交易单，并开始按日自动扣款。 */
-    var DEMAND_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署', '平台履约中', '门店付款中', '已完成'];
+    var DEMAND_STATUSES = ['待门店确认发布', '待签署担保协议', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署', '平台履约中', '门店付款中', '已完成'];
     var CLOSED_STATUSES = ['已作废'];
     /* 门店付款中之前，平台可在需求单列表作废。撤回接单后的待重新确认也可作废。 */
-    var VOIDABLE_STATUSES = ['待门店确认发布', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署'];
+    var VOIDABLE_STATUSES = ['待门店确认发布', '待签署担保协议', '待贸易商接单', '待贸易商确认签约', '待平台重新发布', '待各方签署'];
     /* 进入这些状态时释放需求门店的已占用额度。已驳回已并入已作废。 */
     var RELEASE_STATUSES = ['已作废', '已完成'];
     /* 待签署及之后才有关联合同 */
@@ -258,7 +260,7 @@
             rowSeed({
                 code: 'XQ00032', storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
                 guarantorStoreCode: 'ONS00006', guarantorStoreName: '滨江星光生鲜店',
-                pkg: fresh, plan: freshPlan, status: '待门店确认发布', quotaHeld: false,
+                pkg: fresh, plan: freshPlan, status: '待门店确认发布', quotaHeld: true, quotaAmount: 56000,
                 skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
                 creator: '平台', createdAt: '2026-12-23 09:00:00', updater: '平台', updatedAt: '2026-12-23 09:00:00'
             }),
@@ -469,22 +471,30 @@
         if (spec.signings) row.signings = spec.signings;
         if (spec.rejectReason) row.rejectReason = spec.rejectReason;
         if (spec.dealLocked) row.dealLocked = true;
-        if (spec.quotaHeld === false) row.quotaHeld = false;
+        if (typeof spec.quotaHeld === 'boolean') row.quotaHeld = spec.quotaHeld;
+        if (spec.quotaAmount != null) row.quotaAmount = spec.quotaAmount;
         if (spec.guaranteeDeposit) row.guaranteeDeposit = spec.guaranteeDeposit;
         if (spec.shipments) row.shipments = spec.shipments;
         if (spec.supplementVoucher) row.supplementVoucher = spec.supplementVoucher;
         return row;
     }
 
-    /* 会话里缺的演示需求补上。已存在的单不改状态、不覆盖。 */
+    /* 补齐演示需求和旧会话缺失的演示占用。 */
     function ensurePendingSeed() {
         var current = readRaw();
         if (!current || !current.length) return;
         var codes = {};
-        current.forEach(function (item) {
-            if (item && item.code) codes[item.code] = true;
-        });
         var added = false;
+        current.forEach(function (item) {
+            if (!item || !item.code) return;
+            codes[item.code] = true;
+            if (item.code === 'XQ00032' && item.storeCode === 'ONS00007' && item.quotaAmount == null &&
+                RELEASE_STATUSES.indexOf(normalizeStatus(item.status)) < 0) {
+                item.quotaHeld = true;
+                item.quotaAmount = occupyGoodsAmount(item);
+                added = true;
+            }
+        });
         seed().forEach(function (item) {
             if (!item || !item.code || codes[item.code]) return;
             current.push(item);
@@ -1090,7 +1100,7 @@
             }
             if (Array.isArray(item.signings)) {
                 var signings = item.signings.filter(function (row) {
-                    return row && String(row.key || '').indexOf('guarantee:') !== 0;
+                    return row && (item.guaranteeAgreement || String(row.key || '').indexOf('guarantee:') !== 0);
                 });
                 if (signings.length !== item.signings.length) {
                     item.signings = signings;
@@ -1212,6 +1222,8 @@
                 code: demand.code,
                 storeCode: demand.storeCode,
                 storeName: demand.storeName,
+                guarantorStoreName: demand.guarantorStoreName,
+                guarantorStoreCode: demand.guarantorStoreCode,
                 packageCode: demand.packageCode,
                 packageName: demand.packageName,
                 goodsAmount: demand.goodsAmount,
@@ -1306,6 +1318,7 @@
 
     function rebuildStoreOccupiedAmounts() {
         replaceLegacyFoodDemands();
+        ensurePendingSeed();
         var storeApi = window.RbtStoreData;
         if (!storeApi || typeof storeApi.list !== 'function' || typeof storeApi.applyQuota !== 'function') return;
         var sums = {};
@@ -1362,7 +1375,7 @@
         });
         if (!target) return null;
         var prev = target.status;
-        if (status === '已作废' && prev !== '已作废' && (hasContractStatus(prev) || (target.signings && target.signings.length) || (target.contract && target.contract.code))) {
+        if (status === '已作废' && prev !== '已作废' && (hasContractStatus(prev) || target.guaranteeAgreement || (target.signings && target.signings.length) || (target.contract && target.contract.code))) {
             target.contractsVoided = true;
         }
         target.status = status;
@@ -1610,6 +1623,11 @@
         return !!code && code === demand.storeCode;
     }
 
+    function storeHasTag(code, id) {
+        var tags = window.BusinessTagPrototypeStore;
+        return !!tags && tags.tagsFor('RBT_STORE', code).some(function (tag) { return tag.id === id; });
+    }
+
     /* 平台代发后由需求所属门店确认，确认后才开放给贸易商接单。 */
     function confirmStorePublish(code, store) {
         var rows = list();
@@ -1617,6 +1635,10 @@
         if (!target) return { ok: false, reason: 'missing' };
         if (target.status !== '待门店确认发布') return { ok: false, reason: 'status', demand: target };
         if (!storeMatchesDemand(store, target)) return { ok: false, reason: 'store', demand: target };
+        var requiresGuarantor = !!target.guarantorStoreCode || storeHasTag(target.storeCode, 'rbt-guarantee-required-store');
+        if (requiresGuarantor && (!target.guarantorStoreCode || target.guarantorStoreCode === target.storeCode)) {
+            return { ok: false, reason: 'guarantor', demand: target };
+        }
         var who = storeActorName(store);
         target.storeConfirmedBy = who;
         target.storeConfirmedAt = nowText();
@@ -1624,6 +1646,20 @@
         target.returnReason = '';
         target.returnedBy = '';
         target.returnedAt = '';
+        if (requiresGuarantor) {
+            target.guaranteeAgreement = {
+                code: 'DB' + String(target.code).replace(/\D/g, ''),
+                createdAt: target.storeConfirmedAt,
+                guarantorCode: target.guarantorStoreCode,
+                guarantorName: target.guarantorStoreName || target.guarantorStoreCode
+            };
+            target.status = '待签署担保协议';
+            touchAudit(target, who);
+            ensureLogs(target);
+            pushLog(target, statusLogText('待门店确认发布', target.status, target), who, target.updatedAt);
+            write(rows);
+            return { ok: true, demand: target };
+        }
         write(rows);
         var saved = setStatus(code, '待贸易商接单', who);
         return saved ? { ok: true, demand: saved } : { ok: false, reason: 'missing' };
@@ -1707,26 +1743,38 @@
         var signed = signedMap(item);
         var seq = String(item.code || '').replace(/\D/g, '') || '00001';
         var contracts = [];
-        contracts.push({
-            key: 'sale',
-            type: 'sale',
-            name: '销售合同',
-            code: 'XS' + seq,
-            parties: [
-                bindParty({ role: 'store', roleLabel: '需求门店', code: item.storeCode || '', name: item.storeName || '需求门店' }, 'sale', signed),
-                bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'sale', signed)
-            ]
-        });
-        contracts.push({
-            key: 'purchase',
-            type: 'purchase',
-            name: '采购合同',
-            code: 'CG' + seq,
-            parties: [
-                bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'purchase', signed),
-                bindParty({ role: 'supply', roleLabel: '冷丰供应链', code: 'supply', name: '冷丰供应链', signMode: 'auto' }, 'purchase', signed)
-            ]
-        });
+        var guarantee = item.guaranteeAgreement;
+        if (guarantee) {
+            contracts.push({
+                key: 'guarantee', type: 'guarantee', name: '担保协议', code: guarantee.code,
+                parties: [
+                    bindParty({ role: 'store', roleLabel: '被担保门店', code: item.storeCode, name: item.storeName }, 'guarantee', signed),
+                    bindParty({ role: 'guarantor', roleLabel: '提供担保门店', code: guarantee.guarantorCode, name: guarantee.guarantorName }, 'guarantee', signed)
+                ]
+            });
+        }
+        if (!guarantee || hasContractStatus(item.status) || item.status === '已作废' && item.contract) {
+            contracts.push({
+                key: 'sale',
+                type: 'sale',
+                name: '销售合同',
+                code: 'XS' + seq,
+                parties: [
+                    bindParty({ role: 'store', roleLabel: '需求门店', code: item.storeCode || '', name: item.storeName || '需求门店' }, 'sale', signed),
+                    bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'sale', signed)
+                ]
+            });
+            contracts.push({
+                key: 'purchase',
+                type: 'purchase',
+                name: '采购合同',
+                code: 'CG' + seq,
+                parties: [
+                    bindParty({ role: 'trader', roleLabel: '贸易商', code: '', name: item.traderName || '' }, 'purchase', signed),
+                    bindParty({ role: 'supply', roleLabel: '冷丰供应链', code: 'supply', name: '冷丰供应链', signMode: 'auto' }, 'purchase', signed)
+                ]
+            });
+        }
         var voided = item.status === '已作废' && item.contractsVoided;
         contracts.forEach(function (contract) {
             if (voided) {
@@ -1751,7 +1799,7 @@
         if (party.role === 'trader') return actor.role === 'trader' && !!party.name && party.name === (actor.name || '');
         if (party.role === 'supply') return actor.role === 'supply';
         if (actor.role === 'trader' || actor.role === 'supply') return false;
-        return !!actor.code && party.code === actor.code && party.role === 'store';
+        return !!actor.code && party.code === actor.code && (party.role === 'store' || party.role === 'guarantor');
     }
 
     function matchParty(item, actor) {
@@ -1784,7 +1832,8 @@
             return false;
         });
         if (!target) return { ok: false, reason: 'missing' };
-        if (target.status !== '待各方签署') return { ok: false, reason: 'status', demand: target };
+        var guaranteeSigning = contractKey === 'guarantee';
+        if (target.status !== (guaranteeSigning ? '待签署担保协议' : '待各方签署')) return { ok: false, reason: 'status', demand: target };
         var contract = null;
         signContracts(target).some(function (row) {
             if (row.key === contractKey) {
@@ -1814,6 +1863,15 @@
             contractKey: contractKey,
             signedAt: nowText()
         });
+        if (guaranteeSigning) {
+            var guaranteeDone = contract.parties.every(function (party) { return party.signedAt || party.key === mine.key; });
+            if (guaranteeDone) target.status = '待贸易商接单';
+            touchAudit(target, mine.name || '签署');
+            ensureLogs(target);
+            pushLog(target, guaranteeDone ? statusLogText('待签署担保协议', target.status, target) : '签署担保协议', target.updater, target.updatedAt);
+            write(rows);
+            return { ok: true, done: guaranteeDone, demand: target };
+        }
         if (contract.key === 'purchase' && mine.role === 'trader') {
             var supplyParty = (contract.parties || []).filter(function (party) {
                 return party && party.role === 'supply' && !party.signedAt;
