@@ -121,6 +121,7 @@
             var columns = [
                 { dataIndex: 'code', title: '门店编码', minWidth: 140, fixed: 'left', search: { control: 'input' } },
                 { dataIndex: 'name', title: '门店名称', minWidth: 160, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
+                { dataIndex: 'guarantorLabel', title: '担保门店', minWidth: 180, align: 'left', showOverflowTooltip: true },
                 { dataIndex: 'rbtLevel', title: 'RBT等级', width: 100, search: { control: 'select', options: optionList(dataApi.levels) } },
                 { dataIndex: 'enabled', title: '状态', width: 100 },
                 { dataIndex: 'contactQuery', title: '联系人姓名', hideInTable: true, search: { control: 'input' } },
@@ -346,7 +347,9 @@
                 if (demandApi && typeof demandApi.rebuildStoreOccupiedAmounts === 'function') {
                     demandApi.rebuildStoreOccupiedAmounts();
                 }
-                var matched = dataApi.list().filter(function (row) {
+                var stores = dataApi.list();
+                var storesByCode = new Map(stores.map(function (store) { return [store.code, store]; }));
+                var matched = stores.filter(function (row) {
                     if (!includesText(row.code, params.code)) return false;
                     if (!includesText(row.name, params.name)) return false;
                     if (!blank(params.rbtLevel) && row.rbtLevel !== params.rbtLevel) return false;
@@ -359,6 +362,11 @@
                         if (bound.indexOf(params.tagQuery) < 0) return false;
                     }
                     return true;
+                }).map(function (row) {
+                    var code = row.guarantorStoreCode;
+                    var guarantor = storesByCode.get(code);
+                    var label = guarantor && guarantor.name ? guarantor.name + '（' + code + '）' : code || '—';
+                    return Object.assign({}, row, { guarantorLabel: label });
                 });
                 return Promise.resolve(paginate(matched, params));
             }
