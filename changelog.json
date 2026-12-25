@@ -1,7 +1,48 @@
 {
-  "latestSha": "5ad2456b098205d7e3ec12ca35420743212925db",
-  "total": 889,
+  "latestSha": "52e47e02df075bd4782afed23ec07b2b6c113861",
+  "total": 890,
   "days": [
+    {
+      "date": "2026-12-25",
+      "items": [
+        {
+          "sha": "52e47e0",
+          "type": "feat",
+          "text": "线下转账需求单确认付款凭证后才可新增商品和发货",
+          "author": "342-droid",
+          "time": "15:21",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "详情页新增付款凭证二次确认，确认后禁止重新上传；凭证未确认时拦截新增商品和发货。"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-24",
       "items": [
