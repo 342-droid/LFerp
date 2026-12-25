@@ -47,6 +47,7 @@
         .rbt-ratio-tier__range { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .rbt-ratio-tier__range .el-input { width: 128px; }
         .rbt-ratio-tier__body { padding: 12px 14px; }
+        .rbt-ratio-tier__body > label + .rbt-channel-block,
         .rbt-ratio-tier__body .rbt-channel-block + .rbt-channel-block { margin-top: 8px; }
         .rbt-ratio-tier__subs { min-inline-size: 0; margin: 12px 0 0; padding: 4px 0 0 12px; border: 0; border-left: 2px solid #ebeef5; }
         .rbt-ratio-tier__subs legend { padding-right: 8px; color: #606266; font-weight: 600; }
@@ -206,6 +207,11 @@
                                     <el-button text type="danger" @click="form.ratioTierDrafts.splice(index, 1)">删除阶梯</el-button>
                                 </div>
                                 <div class="rbt-ratio-tier__body">
+                                    <label class="rbt-period-rate-row">
+                                        <span class="rbt-range__label">每日最低还款</span>
+                                        <el-input v-model="tier.dailyMinimum" inputmode="decimal" aria-label="每日最低还款" placeholder="请输入"></el-input>
+                                        <span class="rbt-range__unit">元</span>
+                                    </label>
                                     <div v-for="ratio in tier.ratios" :key="ratio.channel" class="rbt-channel-block">
                                         <div class="rbt-channel-block__title">{{ ratio.channel }}</div>
                                         <label class="rbt-period-rate-row">
@@ -364,11 +370,11 @@
     <script src="../js/business-tag-prototype-store.js"></script>
     <script src="../js/business-tag-prototype-ui.js"></script>
     <script src="rbt-store-data.js"></script>
-    <script src="rbt-settle-ratio.js?v=shared-ratio-table"></script>
+    <script src="rbt-settle-ratio.js?v=tier-daily-minimum"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="rbt-product-package-detail.js"></script>
     <script src="rbt-product-package.js"></script>
     <script src="rbt-installment-detail.js?v=shared-ratio-table"></script>
-    <script src="rbt-installment.js?v=ratio-summary"></script>
+    <script src="rbt-installment.js?v=tier-daily-minimum"></script>
 </body>
 </html>

@@ -2099,7 +2099,7 @@
         if (!target || !canEditSettleRatios(target)) return null;
         if (tiers && tiers.length) {
             var checked = ratioApi.collectTiers(tiers.map(function (tier) {
-                return { min: (tier.min / 100).toFixed(2), max: tier.max === null ? '∞' : (tier.max / 100).toFixed(2), ratios: tier.ratios };
+                return { dailyMinimum: tier.dailyMinimum, min: (tier.min / 100).toFixed(2), max: tier.max === null ? '∞' : (tier.max / 100).toFixed(2), ratios: tier.ratios };
             }));
             if (!checked.tiers) return null;
             tiers = checked.tiers;

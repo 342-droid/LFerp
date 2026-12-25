@@ -1052,6 +1052,7 @@
                 });
                 var pos = ratios.find(function (ratio) { return ratio.channel === 'POS'; });
                 return {
+                    dailyMinimum: tier && tier.dailyMinimum != null ? tier.dailyMinimum : '',
                     max: tier && tier.max !== null ? (tier.max / 100).toFixed(2) : '',
                     ratios: ratios,
                     posSubs: (pos && pos.subs || []).map(function (sub) { return Object.assign({}, sub); }),
