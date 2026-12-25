@@ -121,7 +121,15 @@
                 if (subs.length !== draft.posSubs.length) return { error: 'POS 二级渠道比例须大于 0 且不超过 100' };
                 ratios.find(function (ratio) { return ratio.channel === 'POS'; }).subs = subs;
             }
-            tiers.push({ min: min, max: max === Infinity ? null : max, ratios: ratios });
+            var minimum = String(draft.dailyMinimum == null ? '' : draft.dailyMinimum).trim();
+            var cents = amountCents(minimum);
+            if (minimum && !Number.isFinite(cents)) return { error: '每日最低还款须为非负金额，最多两位小数' };
+            tiers.push({
+                min: min,
+                max: max === Infinity ? null : max,
+                dailyMinimum: minimum ? (cents / 100).toFixed(2) : '',
+                ratios: ratios
+            });
         }
         if (tiers[0].min !== 0 || tiers[tiers.length - 1].max !== null || tiers.some(function (tier, index) {
             return index > 0 && tiers[index - 1].max !== tier.min;
@@ -132,7 +140,8 @@
     }
 
     function tierLabel(tier) {
-        return (tier.min / 100).toFixed(2) + '–' + (tier.max === null ? '∞' : (tier.max / 100).toFixed(2)) + ' 元';
+        var range = (tier.min / 100).toFixed(2) + '–' + (tier.max === null ? '∞' : (tier.max / 100).toFixed(2)) + ' 元';
+        return tier.dailyMinimum ? range + ' · 每日最低还款 ' + tier.dailyMinimum + ' 元' : range;
     }
 
     function ratiosForAmount(tiers, cents) {
@@ -159,9 +168,12 @@
 
     function bindTierEditor(host, tiers) {
         var rows = tiers.map(function (tier) {
-            return { max: tier.max === null ? '' : (tier.max / 100).toFixed(2), draft: draftFrom({ settleRatios: tier.ratios }) };
+            return { dailyMinimum: tier.dailyMinimum, max: tier.max === null ? '' : (tier.max / 100).toFixed(2), draft: draftFrom({ settleRatios: tier.ratios }) };
         });
         function sync() {
+            host.querySelectorAll('[data-tier-minimum]').forEach(function (input, index) {
+                rows[index].dailyMinimum = input.value;
+            });
             host.querySelectorAll('[data-tier-channels]').forEach(function (node, index) {
                 syncEditor(node, rows[index].draft);
             });
@@ -173,7 +185,9 @@
                     '<div class="rbt-ratio-tier-range"><input aria-label="金额下限" data-tier-min readonly value="' + esc(index ? rows[index - 1].max : '0') + '"> 至 ' +
                     '<input aria-label="金额上限" data-tier-max value="' + esc(last ? '∞' : row.max) + '"' + (last ? ' readonly' : '') + '> 元' +
                     (rows.length > 1 ? ' <button type="button" class="rbt-demand-contract-link" data-tier-remove="' + index + '">删除阶梯</button>' : '') +
-                    '</div><div data-tier-channels></div></section>';
+                    '</div><label class="rbt-ratio-tier-range">每日最低还款' +
+                    '<input data-tier-minimum inputmode="decimal" placeholder="请输入" value="' + esc(row.dailyMinimum || '') + '"> 元</label>' +
+                    '<div data-tier-channels></div></section>';
             }).join('') + '<button type="button" class="btn btn-secondary" data-tier-add>添加金额阶梯</button>';
             host.querySelectorAll('[data-tier-channels]').forEach(function (node, index) {
                 renderEditor(node, rows[index].draft);
@@ -204,7 +218,7 @@
         return function () {
             sync();
             return collectTiers(rows.map(function (row, index) {
-                return { min: index ? rows[index - 1].max : '0', max: index === rows.length - 1 ? '∞' : row.max, ratios: collectDraft(row.draft) };
+                return { dailyMinimum: row.dailyMinimum, min: index ? rows[index - 1].max : '0', max: index === rows.length - 1 ? '∞' : row.max, ratios: collectDraft(row.draft) };
             }));
         };
     }
