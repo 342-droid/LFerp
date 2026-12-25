@@ -1,10 +1,25 @@
 {
-  "latestSha": "52e47e02df075bd4782afed23ec07b2b6c113861",
-  "total": 890,
+  "latestSha": "037b5104e0b1e94de431e3f5ac51cca32829b4cb",
+  "total": 891,
   "days": [
     {
       "date": "2026-12-25",
       "items": [
+        {
+          "sha": "037b510",
+          "type": "fix",
+          "text": "发货完成前必须确认付款凭证",
+          "author": "342-droid",
+          "time": "16:26",
+          "pages": [],
+          "global": true,
+          "notes": [
+            {
+              "file": null,
+              "text": "需求单管理: 线下转账需求单发货完成时，凭证未上传或未确认均提示等待贸易商付款并拦截操作"
+            }
+          ]
+        },
         {
           "sha": "52e47e0",
           "type": "feat",
