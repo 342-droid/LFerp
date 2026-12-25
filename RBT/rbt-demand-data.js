@@ -2495,8 +2495,9 @@
     function finishShip(code, ack, operator) {
         var item = get(code);
         if (!item || item.status !== '平台履约中') return { ok: false, reason: '当前不是平台履约中' };
-        if (missingPaymentVoucher(item)) {
-            return { ok: false, paymentVoucherMissing: true, reason: '贸易商付款凭证还未上传，不允许进行操作！' };
+        var voucherReason = paymentVoucherBlock(item);
+        if (voucherReason) {
+            return { ok: false, paymentVoucherMissing: true, reason: voucherReason };
         }
         var check = finishShipChecks(item);
         if (check.blocks.length) return { ok: false, reason: check.blocks.join('；') };
