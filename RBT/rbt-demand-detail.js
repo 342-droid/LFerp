@@ -1036,12 +1036,15 @@
             preview +
             '<div class="rbt-supplement__main">' +
             '<div class="rbt-supplement__head"><span>' + esc(title) + '</span>' +
-            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : esc(pendingLabel)) + '</em></div>' +
+            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? (voucher.confirmed ? '已确认' : '已上传') : esc(pendingLabel)) + '</em></div>' +
             (description ? '<p class="rbt-supplement__gap">' + esc(description) + '</p>' : '') +
             meta +
             '</div>' +
+            (uploaded && voucher.confirmed ? '</div>' :
             '<label class="rbt-supplement__upload">' + (uploaded ? '重新上传' : '上传凭证') +
-            '<input type="file" accept="image/*,.pdf" ' + inputAttr + ' hidden></label></div>';
+            '<input type="file" accept="image/*,.pdf" ' + inputAttr + ' hidden></label>' +
+            (uploaded && inputAttr === 'data-rbt-payment-voucher'
+                ? '<button type="button" class="btn btn-primary" data-confirm-voucher>确认</button>' : '') + '</div>');
     }
 
     function supplementSection(item) {
@@ -1108,15 +1111,17 @@
         return { text: money(plain), plain: plain };
     }
 
-    function confirmShippingWithoutVoucher(item) {
+    function canShipWithVoucher(item) {
         var api = window.RbtDemandData;
         var current = api && api.get(item.code);
-        return !api || !api.missingPaymentVoucher(current || item) ||
-            window.confirm('贸易商付款凭证还未上传，是否执行后续发货操作？');
+        var reason = api && api.paymentVoucherBlock(current || item);
+        if (!reason) return true;
+        window.alert(reason);
+        return false;
     }
 
     function openShipDialog(item) {
-        if (!confirmShippingWithoutVoucher(item)) return;
+        if (!canShipWithVoucher(item)) return;
         var shipped = shippedBySku(item);
         var rows = (item.skus || []).map(function (sku) {
             var done = shipped[sku.code] || { qty: 0, amount: 0 };
@@ -1223,7 +1228,7 @@
     }
 
     function openAddSkuDialog(item) {
-        if (!confirmShippingWithoutVoucher(item)) return;
+        if (!canShipWithVoucher(item)) return;
         var api = window.RbtDemandData;
         var catalog = api && typeof api.shipCatalog === 'function' ? api.shipCatalog() : [];
         var used = {};
@@ -1506,6 +1511,17 @@
         }
         bindVoucherUpload('[data-rbt-supplement]', api && api.saveSupplement);
         bindVoucherUpload('[data-rbt-payment-voucher]', api && api.savePaymentVoucher);
+        var confirmVoucher = drawer.querySelector('[data-confirm-voucher]');
+        if (confirmVoucher) confirmVoucher.addEventListener('click', function () {
+            var flag = 'data-rbt-confirm-voucher-dialog';
+            mountFloat(flag, '确认付款凭证', '确认付款凭证',
+                '确认之后无法再次重新上传付款凭证，请谨慎操作！', function () {
+                    var result = api.confirmPaymentVoucher(item.code, '王丽');
+                    if (!result.ok) return window.alert(result.reason);
+                    closeFloat(flag);
+                    reopenDemand(item.code);
+                });
+        });
         drawer.querySelectorAll('[data-rbt-trade-open]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var code = btn.getAttribute('data-rbt-trade-open');
