@@ -13,6 +13,13 @@
     <style>
         [v-cloak] { display: none; }
         .rbt-perf-host { min-height: 480px; margin-top: 16px; }
+        .rbt-ratio-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+        .rbt-ratio-summary__chip { padding: 2px 7px; border-radius: 4px; background: #f4f6f9; color: #606266; font-size: 12px; line-height: 20px; white-space: nowrap; }
+        .rbt-ratio-summary__chip b { color: #303133; font-weight: 600; }
+        .rbt-ratio-summary .el-button { padding: 0 4px; margin: 0; }
+        #rbtPerfApp[hidden],
+        #rbtGuaPayPane[hidden] { display: none !important; }
+        #rbtGuaPayPane { min-height: 480px; margin-top: 16px; }
         .rbt-demand-table-wrap { width: 100%; overflow-x: auto; }
         .rbt-demand-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .rbt-demand-table th,
@@ -123,7 +130,10 @@
 
     <div class="container">
         <main class="main-content">
-            <div class="content-tabs"><button type="button" class="active">付款</button></div>
+            <div class="content-tabs" id="rbtPayTabs">
+                <button type="button" class="active" data-pay-tab="pay">付款单</button>
+                <button type="button" data-pay-tab="guarantee">担保付款单</button>
+            </div>
             <hr class="content-divider">
 
             <div id="rbtPerfApp" class="rbt-perf-host" v-cloak>
@@ -148,10 +158,52 @@
                     <template v-slot:[slots.riskgrade]="{row}">
                         <span :class="'rbt-risk-tag is-' + row.riskGrade">{{ row.riskGrade }}</span>
                     </template>
+                    <template v-slot:[slots.settleratios]="{row,elSize}">
+                        <template v-if="row.repayMethod === '比例付'">
+                            <div v-if="row.settleRatioTiers && row.settleRatioTiers.length" class="rbt-ratio-summary">
+                                <span class="rbt-ratio-summary__chip">{{ row.settleRatioTiers.length }} 个金额阶梯</span>
+                                <el-button text type="primary" :size="elSize" @click="openDetail(row)">查看比例</el-button>
+                            </div>
+                            <div v-else-if="row.settleRatios && row.settleRatios.length" class="rbt-ratio-summary">
+                                <span v-for="ratio in row.settleRatios" :key="ratio.channel" class="rbt-ratio-summary__chip">
+                                    {{ ratio.channel }} <b>{{ ratio.fallback }}%</b>
+                                </span>
+                                <el-button v-if="row.hasRatioSubs" text type="primary" :size="elSize" @click="openDetail(row)">查看比例</el-button>
+                            </div>
+                            <span v-else>—</span>
+                        </template>
+                        <span v-else>—</span>
+                    </template>
                     <template #actions="{row,elSize}">
                         <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
                     </template>
                 </vab-schema-table>
+            </div>
+            <div id="rbtGuaPayPane" class="rbt-perf-host" hidden>
+                <div id="rbtGuaPayApp" v-cloak>
+                    <vab-schema-table
+                        :columns="columns"
+                        :request="requestRows"
+                        row-key="ledger"
+                        search-label-width="128px"
+                        action-column-width="88"
+                        :default-page-size="20"
+                        :auto-format-time="false">
+                        <template v-slot:[slots.ledger]="{row}">
+                            <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.code]="{row}">
+                            <doc-no-link :value="row.code" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.ticket]="{row,elSize}">
+                            <el-tag v-if="row.ticketStatus" :size="elSize" effect="light" :type="ticketType(row.ticketStatus)">{{ row.ticketStatus }}</el-tag>
+                            <span v-else>—</span>
+                        </template>
+                        <template #actions="{row,elSize}">
+                            <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                        </template>
+                    </vab-schema-table>
+                </div>
             </div>
         </main>
     </div>
@@ -165,11 +217,14 @@
     <script src="rbt-huifu-account.js?v=20261223-supplier-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
     <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
-    <script src="rbt-pay-offline-data.js?v=20261223-online-po"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261223-supplier-huifu"></script>
-    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
-    <script src="rbt-ledger.js?v=20261223-offline-pay"></script>
+    <script src="rbt-pay-offline-data.js?v=20261226-pos-sub"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261226-arrears"></script>
+    <script src="rbt-daily-fulfill.js?v=20261226-pos-label"></script>
+    <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
-    <script src="rbt-performance.js?v=20261221-offline-pay"></script>
+    <script src="rbt-performance.js?v=20261225-ratio-chip2"></script>
+    <script src="rbt-guarantee-pay.js?v=20261226-tabs-style"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-tabs-style"></script>
+    <script src="rbt-guarantee-tabs-page.js?v=20261226-tabs-style"></script>
 </body>
 </html>

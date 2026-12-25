@@ -1,10 +1,12 @@
 /* RBT 结款台账：一笔结款一条，同时记付款方和收款方。
    贸易商把货款付给冷丰供应链；冷丰把货款付给具体供应商；冷丰把服务费付给服务商。
-   两笔货款靠付款方、收款方区分。门店还给贸易商的付款记在付款单、每日付款，不进本台账。
+   两笔货款靠付款方、收款方区分。门店按日还给贸易商的付款记在付款单、每日付款，不进本台账。
+   发货金额超过总金额时，门店补缴凭证上传成功后，才作为货款补缴进本台账。补缴凭证在需求单上传。
    贸易商付给冷丰的货款金额按付款详情的贸易商实付。
-   线上支付不用付款凭证。线下转账的货款、服务费要等对应付款凭证。
-   冷丰付给供应商可能走线下支付，也可能走线上采购单。
-   线下采购要上传凭证，确定供应商并保存后一家一条。线上采购按采购单生成台账，不用付款凭证。 */
+   结款状态为待结款、结款中、已结款、结款失败。线上支付不用付款凭证；结款失败或一直卡在结款中时，可转线下转账并上传付款凭证。线下转账待结款可在操作栏上传凭证。
+   冷丰付给供应商：线上采购按采购单生成台账，不用付款凭证。
+   冷丰向真实供应商线下支付的结款，等业务侧先创建采购付款数据后再入账，当前先不记入本台账。
+   冷丰付服务商付款凭证也在结款台账上传。 */
 (function (global) {
     var LENGFENG = '冷丰供应链';
     var REAL_SUPPLIER = '真实供应商';
@@ -154,7 +156,8 @@
             payeeAccount: payee.accountNo || '',
             amount: spec.amount || '',
             payWay: spec.payWay || '',
-            status: spec.status || '待付款',
+            status: spec.status || '待结款',
+            remark: spec.remark || '',
             time: time,
             date: time ? time.slice(0, 10) : '',
             demandCode: demandCode,
@@ -199,7 +202,7 @@
             needVoucher: true,
             canUpload: false,
             purchaseId: spec.purchaseId || '',
-            poNo: '',
+            purchaseKind: spec.purchaseKind || (spec.purchaseId ? 'offline' : 'demand'),
             storeName: spec.storeName,
             storeCode: spec.storeCode,
             installmentName: spec.installmentName
@@ -219,9 +222,57 @@
                 time: spec.time,
                 purchaseId: spec.purchaseId,
                 storeName: spec.storeName,
+                purchaseKind: spec.purchaseKind || (spec.purchaseId ? 'offline' : 'demand'),
+                storeName: spec.storeName,
                 storeCode: spec.storeCode,
                 installmentName: spec.installmentName
             });
+        });
+    }
+
+    function centsOf(value) {
+        var num = Number(value);
+        if (!isFinite(num)) return 0;
+        return Math.round(num * 100);
+    }
+
+    function shippedCents(item) {
+        var cents = 0;
+        (item && item.shipments || []).forEach(function (row) {
+            cents += centsOf(row && row.amount);
+        });
+        return cents;
+    }
+
+    function supplementVoucherOf(item) {
+        var voucher = item && item.supplementVoucher;
+        return voucher && String(voucher.name || '').trim() ? voucher : null;
+    }
+
+    /* 发货完成后，发货金额大于总金额，并且补缴凭证已上传成功，才记货款补缴。凭证仍在需求单上传，台账只看已上传结果。 */
+    function supplementHop(item) {
+        if (!item || (item.status !== '门店付款中' && item.status !== '已完成')) return null;
+        if (!item.shipments || !item.shipments.length) return null;
+        var shipped = shippedCents(item);
+        var total = centsOf(item.amount);
+        if (shipped <= total) return null;
+        var voucher = supplementVoucherOf(item);
+        if (!voucher) return null;
+        var time = voucher.uploadedAt ? String(voucher.uploadedAt) : '';
+        return hop(item, {
+            kind: 'supplement',
+            suffix: 'BJ',
+            bizType: '货款补缴',
+            payerName: item.storeName || '',
+            payeeName: item.traderName || '',
+            amount: ((shipped - total) / 100).toFixed(2),
+            payWay: '线下转账',
+            status: '已结款',
+            time: time,
+            voucherTitle: '补缴凭证',
+            voucher: voucher,
+            needVoucher: true,
+            canUpload: false
         });
     }
 
@@ -252,7 +303,7 @@
             payeeName: po.supplierName || '',
             amount: moneyText(po.amount),
             payWay: '线上支付',
-            status: settled ? '已结款' : '待付款',
+            status: settled ? '已结款' : '待结款',
             time: time,
             demandCode: (item && item.code) || po.demandCode || '',
             source: '线上采购',
@@ -275,7 +326,7 @@
         });
     }
 
-    /* 进入平台履约中后生成贸易商付给冷丰、冷丰付给服务商的结款。线上支付不用凭证。线下货款等贸易商付款凭证；线下服务费等冷丰付服务商付款凭证。冷丰付给供应商：线上按采购单入账，线下等确定供应商并保存凭证。 */
+    /* 进入平台履约中后生成贸易商付给冷丰、冷丰付给服务商的结款。线上支付不用凭证。线下货款等贸易商付款凭证；线下服务费等冷丰付服务商付款凭证。冷丰付给供应商：线上按采购单入账。冷丰向真实供应商线下支付暂不入账。 */
     function hopsOf(item) {
         if (!item || !hasPayOrder(item.status)) return [];
         var pack = packOf(item) || {};
@@ -293,21 +344,14 @@
                 payeeName: LENGFENG,
                 amount: moneyText(pack.traderPaid),
                 payWay: payWay,
-                status: arrived ? '已结款' : '待付款',
+                status: arrived ? '已结款' : '待结款',
                 time: arrived ? goodsTime : '',
                 voucherTitle: offline ? '贸易商付款凭证' : '',
                 voucher: offline ? traderPay : null,
                 needVoucher: offline,
-                canUpload: false
+                canUpload: offline && !arrived
             })
-        ].concat(onlinePurchaseRows(item)).concat(purchaseRows(item, {
-            id: item.code + ':purchase',
-            code: 'JK' + serialOf(item.code) + 'CG',
-            pays: purchasePaysOf(item),
-            demandCode: item.code,
-            source: '线下采购',
-            time: stampOf(item, null)
-        }));
+        ].concat(onlinePurchaseRows(item));
         if (Number(pack.provider) > 0 && String(item.providerName || '').trim()) {
             var providerPay = collectVoucher(item, 'provider');
             var feeDone = offline ? !!providerPay : arrived;
@@ -319,14 +363,16 @@
                 payeeName: item.providerName || '',
                 amount: moneyText(pack.provider),
                 payWay: payWay,
-                status: feeDone ? '已结款' : '待付款',
+                status: feeDone ? '已结款' : '待结款',
                 time: feeDone ? stampOf(item, offline ? providerPay : null) : '',
                 voucherTitle: offline ? '冷丰付服务商付款凭证' : '',
                 voucher: offline ? providerPay : null,
                 needVoucher: offline,
-                canUpload: false
+                canUpload: offline && !feeDone
             }));
         }
+        var supplement = supplementHop(item);
+        if (supplement) rows.push(supplement);
         return rows;
     }
 
@@ -349,12 +395,100 @@
                 source: '线下采购',
                 time: row.createdAt || '',
                 purchaseId: row.id,
-                storeName: demand && demand.storeName,
+                purchaseKind: 'offline',
                 storeCode: demand && demand.storeCode,
                 installmentName: demand && demand.installmentName
             }));
         });
         return out;
+    }
+
+    var SETTLE_KEY = 'rbt_ledger_settle_v1';
+    /* 演示：线上采购卡在结款中，线上服务费结款失败，便于验收转线下转账。 */
+    var SETTLE_SEEDS = {
+        'XQ00026:online:PO202612180026': { status: '结款中' },
+        'XQ00027:fee': { status: '结款失败' }
+    };
+
+    function readSettleOverlay() {
+        try {
+            var raw = sessionStorage.getItem(SETTLE_KEY);
+            var data = raw ? JSON.parse(raw) : null;
+            return data && typeof data === 'object' ? data : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function writeSettleOverlay(data) {
+        sessionStorage.setItem(SETTLE_KEY, JSON.stringify(data || {}));
+    }
+
+    function settlePatchOf(row) {
+        var overlay = readSettleOverlay();
+        var saved = overlay[row.id] || overlay[row.code] || null;
+        var seed = SETTLE_SEEDS[row.id] || SETTLE_SEEDS[row.code] || null;
+        return saved || seed;
+    }
+
+    function applySettleOverlay(row) {
+        if (!row) return row;
+        if (row.status === '待付款') row.status = '待结款';
+        var patch = settlePatchOf(row);
+        if (!patch) {
+            if (row.status !== '待结款') row.canUpload = false;
+            return row;
+        }
+        if (patch.status) row.status = patch.status;
+        if (patch.payWay) row.payWay = patch.payWay;
+        if (patch.time) {
+            row.time = patch.time;
+            row.date = String(patch.time).slice(0, 10);
+        }
+        if (patch.remark) row.remark = patch.remark;
+        if (patch.vouchers && patch.vouchers.length) {
+            row.vouchers = patch.vouchers;
+            row.voucher = patch.vouchers[0];
+            row.needVoucher = true;
+            row.voucherTitle = row.voucherTitle || '付款凭证';
+        } else if (patch.voucher && patch.voucher.name) {
+            row.voucher = patch.voucher;
+            row.needVoucher = true;
+        }
+        if (patch.converted) {
+            row.payWay = '线下转账';
+            row.status = '已结款';
+            row.needVoucher = true;
+        }
+        if (row.status !== '待结款') row.canUpload = false;
+        return row;
+    }
+
+    function saveManualSettle(id, spec) {
+        var row = get(id);
+        if (!row) return { ok: false, reason: '结款单不存在' };
+        var vouchers = (spec && spec.vouchers) || [];
+        if (!vouchers.length) return { ok: false, reason: '请上传付款凭证' };
+        var convert = !!(spec && spec.convert);
+        if (convert) {
+            if (row.payWay !== '线上支付' || (row.status !== '结款失败' && row.status !== '结款中')) {
+                return { ok: false, reason: '当前结款不能转线下转账' };
+            }
+        } else if (!(row.payWay === '线下转账' && row.status === '待结款' && row.needVoucher && row.kind !== 'supplement')) {
+            return { ok: false, reason: '当前结款不能上传凭证' };
+        }
+        var overlay = readSettleOverlay();
+        overlay[row.id] = {
+            converted: convert,
+            payWay: convert ? '线下转账' : row.payWay,
+            status: '已结款',
+            time: vouchers[0].uploadedAt || '',
+            remark: String((spec && spec.remark) || '').trim(),
+            vouchers: vouchers,
+            voucher: vouchers[0]
+        };
+        writeSettleOverlay(overlay);
+        return { ok: true, row: get(row.id) };
     }
 
     function list() {
@@ -364,7 +498,7 @@
         (demands || []).forEach(function (item) {
             out = out.concat(hopsOf(item));
         });
-        out = out.concat(offlineHops());
+        out = out.map(applySettleOverlay);
         out.sort(function (a, b) {
             var left = String(a.time || a.date || '');
             var right = String(b.time || b.date || '');
@@ -416,6 +550,7 @@
         settledHops: settledHops,
         demandOptions: demandOptions,
         onlinePurchasesOf: onlinePurchasesOf,
-        onlinePurchaseOf: onlinePurchaseOf
+        onlinePurchaseOf: onlinePurchaseOf,
+        saveManualSettle: saveManualSettle
     };
 })(window);

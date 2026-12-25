@@ -8,11 +8,16 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-contract.css?v=20261210-contract-no">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
     <style>
         [v-cloak] { display: none; }
         .rbt-abnormal-host { min-height: 480px; margin-top: 16px; }
+        #rbtAbnormalPane[hidden],
+        #rbtGuaApprovePane[hidden] { display: none !important; }
+        #rbtGuaApprovePane { min-height: 480px; margin-top: 16px; }
+        #rbtGuaApprovePane .el-table th.el-table__cell { background: #f7f8fa; color: #303133; }
         .rbt-abnormal-host .el-table .el-table-fixed-column--left,
         .rbt-abnormal-host .el-table .el-table-fixed-column--right {
             position: static !important;
@@ -64,8 +69,12 @@
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content">
-            <div class="content-tabs"><button type="button" class="active">异常付款数据</button></div>
+            <div class="content-tabs" id="rbtAbnormalTabs">
+                <button type="button" class="active" data-abn-tab="abnormal">异常付款数据</button>
+                <button type="button" data-abn-tab="compensate">担保代偿审批</button>
+            </div>
             <hr class="content-divider">
+            <div id="rbtAbnormalPane">
             <div id="rbtAbnormalApp" class="rbt-abnormal-host" v-cloak>
                 <vab-schema-table
                     ref="table"
@@ -90,6 +99,40 @@
                         <el-button :size="elSize" text type="primary" @click="openHandle(row)">处置</el-button>
                     </template>
                 </vab-schema-table>
+            </div>
+            </div>
+            <div id="rbtGuaApprovePane" class="rbt-abnormal-host" hidden>
+                <div class="mdm-biz-tip" role="note">这里审批和划款<strong>代偿单</strong>。待审批可<strong>通过</strong>或<strong>驳回</strong>，待划款和异常付款可<strong>划给贸易商</strong>。代偿单按付款单生成，触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。</div>
+                <div id="rbtGuaApproveApp" v-cloak>
+                    <vab-schema-table
+                        ref="table"
+                        :columns="columns"
+                        :request="requestRows"
+                        row-key="id"
+                        search-label-width="128px"
+                        action-column-width="168"
+                        :default-page-size="20"
+                        :auto-format-time="false">
+                        <template v-slot:[slots.ticketno]="{row}">
+                            <doc-no-link :value="row.id" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.ledger]="{row}">
+                            <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.demand]="{row}">
+                            <doc-no-link :value="row.demandCode" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.status]="{row,elSize}">
+                            <el-tag :size="elSize" effect="light" :type="ticketType(row.status)">{{ row.status }}</el-tag>
+                        </template>
+                        <template #actions="{row,elSize}">
+                            <el-button v-if="row.status === '待审批'" :size="elSize" text type="primary" @click="approve(row, true)">通过</el-button>
+                            <el-button v-if="row.status === '待审批'" :size="elSize" text type="danger" @click="approve(row, false)">驳回</el-button>
+                            <el-button v-if="row.status === '待划款' || row.status === '异常付款'" :size="elSize" text type="primary" @click="pay(row)">划给贸易商</el-button>
+                            <el-button v-if="row.status !== '待审批' && row.status !== '待划款' && row.status !== '异常付款'" :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                        </template>
+                    </vab-schema-table>
+                </div>
             </div>
         </main>
     </div>
@@ -150,11 +193,14 @@
     <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
     <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
-    <script src="rbt-pay-offline-data.js?v=20261223-online-po"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261223-online-po"></script>
-    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
-    <script src="rbt-ledger.js?v=20261223-offline-pay"></script>
+    <script src="rbt-pay-offline-data.js?v=20261226-daily-tier"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261226-daily-tier"></script>
+    <script src="rbt-daily-fulfill.js?v=20261226-daily-tier"></script>
+    <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
     <script src="rbt-risk.js?v=20261206-first-hit"></script>
     <script src="rbt-risk-abnormal.js?v=20261206-date-order"></script>
+    <script src="rbt-guarantee-pay.js?v=20261226-abn-tab"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-abn-tab"></script>
+    <script src="rbt-guarantee-abnormal-page.js?v=20261226-abn-tab"></script>
 </body>
 </html>

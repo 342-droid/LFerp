@@ -1,0 +1,669 @@
+/* 把担保还款演示挂到允许改动的页面。需求单、交易单、产品配置、准入、商品包不接入。 */
+(function () {
+    var api = window.RbtGuaranteePay;
+    if (!api) return;
+
+    function pageName() {
+        var path = (window.location.pathname || '').replace(/\\/g, '/');
+        return ((path.split('/').pop() || '').split('?')[0] || '').replace(/\.html$/i, '');
+    }
+
+    function esc(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function yuan(value) {
+        return value == null || value === '' ? '—' : ('¥' + value);
+    }
+
+    function tag(text, tone) {
+        return '<span class="rbt-gua-tag' + (tone ? ' is-' + tone : '') + '">' + esc(text) + '</span>';
+    }
+
+    function ticketTone(status) {
+        if (status === '已代偿') return 'ok';
+        if (status === '异常付款' || status === '已驳回') return 'bad';
+        if (status === '待审批' || status === '待划款') return 'warn';
+        return '';
+    }
+
+    function ensureCss() {
+        if (document.getElementById('rbtGuaCss')) return;
+        var link = document.createElement('link');
+        link.id = 'rbtGuaCss';
+        link.rel = 'stylesheet';
+        link.href = '../css/lf-rbt-guarantee.css?v=20261226-tabs-style';
+        document.head.appendChild(link);
+    }
+
+    function hostMain() {
+        return document.querySelector('main.main-content') || document.querySelector('.main-content');
+    }
+
+    function insertPanel(html) {
+        var main = hostMain();
+        if (!main) return null;
+        var old = document.getElementById('rbtGuaPanel');
+        if (old) old.remove();
+        var wrap = document.createElement('div');
+        wrap.id = 'rbtGuaPanel';
+        wrap.innerHTML = html;
+        var divider = main.querySelector('.content-divider');
+        if (divider && divider.nextSibling) main.insertBefore(wrap, divider.nextSibling);
+        else main.insertBefore(wrap, main.firstChild);
+        return wrap;
+    }
+
+    function field(label, value) {
+        return '<div class="supplier-detail-cell"><div class="supplier-detail-cell__label">' + esc(label) +
+            '</div><div class="supplier-detail-cell__body">' + esc(value) + '</div></div>';
+    }
+
+    function closeDrawer() {
+        document.querySelectorAll('[data-rbt-gua-drawer]').forEach(function (node) { node.remove(); });
+    }
+
+    function openDrawer(title, bodyHtml) {
+        closeDrawer();
+        var backdrop = document.createElement('div');
+        backdrop.className = 'store-drawer-backdrop';
+        backdrop.setAttribute('data-rbt-gua-drawer', '1');
+        backdrop.setAttribute('data-gua-close', '1');
+        var drawer = document.createElement('aside');
+        drawer.className = 'store-drawer store-drawer--interactive';
+        drawer.setAttribute('data-rbt-gua-drawer', '1');
+        drawer.setAttribute('role', 'dialog');
+        drawer.setAttribute('aria-modal', 'true');
+        drawer.setAttribute('aria-label', title);
+        drawer.innerHTML =
+            '<div class="store-drawer__header"><h2 class="store-drawer__title">' + esc(title) + '</h2>' +
+            '<button type="button" class="store-drawer__close" data-gua-close aria-label="关闭">&times;</button></div>' +
+            '<div class="store-drawer__body"><div class="rbt-day-sheet">' + bodyHtml + '</div></div>';
+        document.body.appendChild(backdrop);
+        document.body.appendChild(drawer);
+        backdrop.addEventListener('click', closeDrawer);
+        drawer.querySelector('[data-gua-close]').addEventListener('click', closeDrawer);
+    }
+
+    function openDetail(code) {
+        var pack = api.snapshot().orders.filter(function (item) {
+            return item.order.code === code || item.order.ledger === code;
+        })[0];
+        if (!pack) return;
+        var order = pack.order;
+        var book = pack.book;
+        var days = book.rows.map(function (row) {
+            return '<tr><td>' + esc(row.date) + (row.inflight ? ' 在途' : '') + '</td><td>' + esc(row.stage) +
+                '</td><td class="is-money">' + yuan(row.due) + '</td><td class="is-money">' + yuan(row.actual) +
+                '</td><td class="is-money">' + yuan(row.arrears) + '</td><td class="is-money">' + yuan(row.repaid) + '</td></tr>';
+        }).join('');
+        openDrawer('付款详情',
+            '<div class="supplier-detail-grid">' +
+            field('付款单号', order.ledger) +
+            field('需求单号', order.code) +
+            field('产品', order.installmentName) +
+            field('被担保门店', order.storeName + '（' + order.storeCode + '）') +
+            field('担保门店', order.guarantorStoreName + '（' + order.guarantorStoreCode + '）') +
+            field('贸易商', order.traderName) +
+            field('还款方式', order.repayLabel) +
+            field('应付总额', yuan(order.amount)) +
+            field('累计还款', yuan(book.repaid)) +
+            field('欠款', yuan(book.arrears)) +
+            field('剩余应付', yuan(book.remain)) +
+            field('连续未还清', book.streak + ' 天') +
+            field('当前阶段', book.stage) +
+            field('代偿', pack.ticket ? pack.ticket.status : '—') +
+            '</div>' +
+            '<div class="supplier-detail-section-title">每日还款</div>' +
+            '<table class="rbt-day-table"><thead><tr><th>日期</th><th>计算阶段</th><th>当日应还</th><th>实还</th><th>日终欠款</th><th>累计还款</th></tr></thead><tbody>' +
+            days + '</tbody></table>');
+    }
+
+    function openDailyDetail(row) {
+        if (!row) return;
+        openDrawer('付款明细',
+            '<div class="supplier-detail-grid">' +
+            field('日期', row.date) +
+            field('付款子单号', row.payNo) +
+            field('结款状态', row.settleStatus) +
+            field('付款单号', row.ledger) +
+            field('需求单号', row.demandCode) +
+            field('产品', row.installmentName) +
+            field('门店', (row.storeName || '—') + '（' + (row.storeCode || '—') + '）') +
+            field('付款方', row.payerName) +
+            field('收款方名称', row.payeeName) +
+            field('支付方式', row.payWay) +
+            field('还款方式', row.repayLabel) +
+            field('应付', yuan(row.due)) +
+            field('实付', yuan(row.actual)) +
+            field('欠款', yuan(row.arrears)) +
+            '</div>');
+    }
+
+    var payFilter = { ledger: '', code: '', storeName: '', ticketStatus: '' };
+
+    function includesText(value, query) {
+        if (!query) return true;
+        return String(value == null ? '' : value).toLowerCase().indexOf(String(query).trim().toLowerCase()) >= 0;
+    }
+
+    function matchPayFilter(pack) {
+        var order = pack.order;
+        var ticket = pack.ticket;
+        if (!includesText(order.ledger, payFilter.ledger)) return false;
+        if (!includesText(order.code, payFilter.code)) return false;
+        if (!includesText(order.storeName, payFilter.storeName) && !includesText(order.storeCode, payFilter.storeName) &&
+            !includesText(order.guarantorStoreName, payFilter.storeName) && !includesText(order.guarantorStoreCode, payFilter.storeName)) return false;
+        if (payFilter.ticketStatus === '未触发') return !ticket;
+        if (payFilter.ticketStatus) return !!(ticket && ticket.status === payFilter.ticketStatus);
+        return true;
+    }
+
+    function orderTable(snap) {
+        var list = snap.orders.filter(matchPayFilter);
+        var rows = list.map(function (pack) {
+            var order = pack.order;
+            var book = pack.book;
+            var ticket = pack.ticket;
+            return '<tr>' +
+                '<td><button type="button" class="rbt-gua-btn" data-gua-detail="' + esc(order.ledger) + '">' + esc(order.ledger) + '</button></td>' +
+                '<td>' + esc(order.code) + '</td>' +
+                '<td>' + esc(order.storeName) + '</td>' +
+                '<td>' + esc(order.guarantorStoreName) + '</td>' +
+                '<td>' + esc(order.repayLabel) + '</td>' +
+                '<td>' + esc(order.scene || '—') + '</td>' +
+                '<td class="is-money">' + yuan(order.amount) + '</td>' +
+                '<td class="is-money">' + yuan(book.repaid) + '</td>' +
+                '<td class="is-money">' + yuan(book.arrears) + '</td>' +
+                '<td>' + book.streak + ' 天</td>' +
+                '<td>' + (ticket ? tag(ticket.status, ticketTone(ticket.status)) : '—') + '</td>' +
+                '</tr>';
+        }).join('');
+        if (!rows) rows = '<tr><td class="is-empty" colspan="11">暂无担保付款单</td></tr>';
+        return '<table class="rbt-gua-table"><thead><tr>' +
+            '<th>付款单号</th><th>需求单号</th><th>被担保门店</th><th>担保门店</th><th>还款方式</th><th>演示场景</th>' +
+            '<th>应付总额</th><th>累计还款</th><th>欠款</th><th>连续未还清</th><th>代偿</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
+    function payFilterHtml() {
+        var statuses = ['未触发', '待审批', '待划款', '已代偿', '已驳回', '异常付款', '已关闭'];
+        return '<div class="rbt-gua-search">' +
+            '<label>付款单号<input class="erp-input" id="guaPayLedger" value="' + esc(payFilter.ledger) + '" placeholder="请输入"></label>' +
+            '<label>需求单号<input class="erp-input" id="guaPayCode" value="' + esc(payFilter.code) + '" placeholder="请输入"></label>' +
+            '<label>门店<input class="erp-input" id="guaPayStore" value="' + esc(payFilter.storeName) + '" placeholder="请输入"></label>' +
+            '<label>代偿<select class="erp-select" id="guaPayTicket"><option value="">请选择</option>' +
+            statuses.map(function (status) {
+                return '<option value="' + esc(status) + '"' + (payFilter.ticketStatus === status ? ' selected' : '') + '>' + esc(status) + '</option>';
+            }).join('') +
+            '</select></label>' +
+            '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-search>查询</button>' +
+            '<button type="button" class="rbt-gua-btn" data-gua-search-reset>重置</button></div></div>';
+    }
+
+    function readPayFilter() {
+        payFilter.ledger = ((document.getElementById('guaPayLedger') || {}).value || '').trim();
+        payFilter.code = ((document.getElementById('guaPayCode') || {}).value || '').trim();
+        payFilter.storeName = ((document.getElementById('guaPayStore') || {}).value || '').trim();
+        payFilter.ticketStatus = ((document.getElementById('guaPayTicket') || {}).value || '').trim();
+    }
+
+    function currentPayTab() {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('tab') === 'guarantee') return 'guarantee';
+        if ((window.location.hash || '').replace('#', '') === 'guarantee') return 'guarantee';
+        return 'pay';
+    }
+
+    function applyPayTab(tab) {
+        var payPane = document.getElementById('rbtPerfApp');
+        var guaPane = document.getElementById('rbtGuaPayPane');
+        var tabs = document.querySelectorAll('#rbtPayTabs [data-pay-tab]');
+        if (!payPane || !guaPane) return;
+        payPane.hidden = tab !== 'pay';
+        guaPane.hidden = tab !== 'guarantee';
+        tabs.forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-pay-tab') === tab);
+        });
+        if (tab === 'guarantee') window.dispatchEvent(new Event('resize'));
+    }
+
+    function bindPayTabs() {
+        var tabs = document.getElementById('rbtPayTabs');
+        if (!tabs || tabs._guaBound) return;
+        tabs._guaBound = true;
+        tabs.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-pay-tab]');
+            if (!btn) return;
+            var tab = btn.getAttribute('data-pay-tab');
+            applyPayTab(tab);
+            var next = tab === 'guarantee' ? '?tab=guarantee' : window.location.pathname;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', next);
+            }
+        });
+    }
+
+    function currentDailyTab() {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('tab') === 'guarantee') return 'guarantee';
+        if ((window.location.hash || '').replace('#', '') === 'guarantee') return 'guarantee';
+        return 'daily';
+    }
+
+    function applyDailyTab(tab) {
+        var dailyPane = document.getElementById('rbtDailyPane');
+        var guaPane = document.getElementById('rbtGuaDailyPane');
+        var tabs = document.querySelectorAll('#rbtDailyTabs [data-daily-tab]');
+        if (!dailyPane || !guaPane) return;
+        dailyPane.hidden = tab !== 'daily';
+        guaPane.hidden = tab !== 'guarantee';
+        tabs.forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-daily-tab') === tab);
+        });
+        if (tab === 'guarantee') window.dispatchEvent(new Event('resize'));
+    }
+
+    function bindDailyTabs() {
+        var tabs = document.getElementById('rbtDailyTabs');
+        if (!tabs || tabs._guaBound) return;
+        tabs._guaBound = true;
+        tabs.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-daily-tab]');
+            if (!btn) return;
+            var tab = btn.getAttribute('data-daily-tab');
+            applyDailyTab(tab);
+            var next = tab === 'guarantee' ? '?tab=guarantee' : window.location.pathname;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', next);
+            }
+        });
+    }
+
+    function ticketTable(snap, withOps, showClosed) {
+        var rows = snap.tickets.filter(function (ticket) {
+            return ticket && (showClosed || ticket.status !== '已关闭');
+        }).map(function (ticket) {
+            var ops = '';
+            if (withOps && ticket.status === '待审批') {
+                ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-approve="' + esc(ticket.id) + '">通过</button>' +
+                    '<button type="button" class="rbt-gua-btn is-danger" data-gua-reject="' + esc(ticket.id) + '">驳回</button></div>';
+            } else if (withOps && (ticket.status === '待划款' || ticket.status === '异常付款')) {
+                ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button></div>';
+            }
+            return '<tr><td>' + esc(ticket.id) + '</td><td>' + esc(ticket.ledger) + '</td><td>' + esc(ticket.demandCode) +
+                '</td><td class="is-money">' + yuan(ticket.amount) + '</td><td>' + ticket.streak + ' 天</td><td>' +
+                tag(ticket.status, ticketTone(ticket.status)) +
+                '</td><td>' + esc(ticket.failReason || ticket.approver || '—') + '</td><td>' + ops + '</td></tr>';
+        }).join('');
+        if (!rows) rows = '<tr><td class="is-empty" colspan="8">暂无代偿单</td></tr>';
+        return '<table class="rbt-gua-table"><thead><tr><th>代偿单号</th><th>付款单号</th><th>需求单号</th><th>代偿金额</th><th>连续未还清</th><th>状态</th><th>说明</th><th>操作</th></tr></thead><tbody>' +
+            rows + '</tbody></table>';
+    }
+
+    function dailyTable(snap) {
+        var rows = api.dailyRows().map(function (row) {
+            return '<tr><td>' + esc(row.date) + '</td><td>' + esc(row.ledger) + '</td><td>' + esc(row.demandCode) + '</td><td>' + esc(row.payerName) +
+                '</td><td>' + esc(row.payeeName) + '</td><td>' + esc(row.repayLabel) + '</td><td>' + esc(row.payWay) +
+                '</td><td>' + esc(row.stage) + '</td><td class="is-money">' + yuan(row.due) +
+                '</td><td class="is-money">' + yuan(row.actual) + '</td><td class="is-money">' + yuan(row.arrears) +
+                '</td><td>' + esc(row.settleStatus) + '</td></tr>';
+        }).join('');
+        return '<table class="rbt-gua-table"><thead><tr><th>日期</th><th>付款单号</th><th>需求单号</th><th>付款方</th><th>收款方</th><th>还款方式</th><th>支付方式</th><th>阶段</th><th>应还</th><th>实还</th><th>欠款</th><th>结款状态</th></tr></thead><tbody>' +
+            rows + '</tbody></table>';
+    }
+
+    function ledgerTable() {
+        var rows = api.ledgerRows().map(function (row) {
+            return '<tr><td>' + esc(row.code) + '</td><td>' + esc(row.ledger) + '</td><td>' + esc(row.demandCode) + '</td><td>' + esc(row.payerName) +
+                '</td><td>' + esc(row.payeeName) + '</td><td class="is-money">' + yuan(row.amount) +
+                '</td><td>' + esc(row.payWay) + '</td><td>' + esc(row.status) + '</td></tr>';
+        }).join('');
+        if (!rows) rows = '<tr><td class="is-empty" colspan="8">还没有代偿入账。审批并划款成功后，付款方记担保门店，收款方记贸易商。</td></tr>';
+        return '<table class="rbt-gua-table"><thead><tr><th>台账号</th><th>付款单号</th><th>需求单号</th><th>付款方</th><th>收款方</th><th>金额</th><th>方式</th><th>状态</th></tr></thead><tbody>' +
+            rows + '</tbody></table>';
+    }
+
+    function bindPanel(root) {
+        if (!root) return;
+        root.addEventListener('click', function (event) {
+            var detail = event.target.closest('[data-gua-detail]');
+            if (detail) {
+                openDetail(detail.getAttribute('data-gua-detail'));
+                return;
+            }
+            var approve = event.target.closest('[data-gua-approve]');
+            if (approve) {
+                api.approveTicket(approve.getAttribute('data-gua-approve'), true);
+                render();
+                return;
+            }
+            var reject = event.target.closest('[data-gua-reject]');
+            if (reject) {
+                api.approveTicket(reject.getAttribute('data-gua-reject'), false);
+                render();
+                return;
+            }
+            var pay = event.target.closest('[data-gua-pay]');
+            if (pay) {
+                var issue = api.payTicket(pay.getAttribute('data-gua-pay'));
+                if (typeof window.showToast === 'function') {
+                    window.showToast(issue || '代偿已划给贸易商', issue ? 'error' : 'success');
+                }
+                render();
+                return;
+            }
+            if (event.target.closest('[data-gua-reset]')) {
+                api.resetDemo();
+                render();
+            }
+            if (event.target.closest('[data-gua-search]')) {
+                readPayFilter();
+                render();
+                return;
+            }
+            if (event.target.closest('[data-gua-search-reset]')) {
+                payFilter = { ledger: '', code: '', storeName: '', ticketStatus: '' };
+                render();
+                return;
+            }
+            if (event.target.closest('[data-gua-cancel-config]')) {
+                window.location.href = 'rbt_risk_abnormal.html';
+                return;
+            }
+            if (event.target.closest('[data-gua-save-config]')) {
+                api.saveConfig({
+                    streakDays: document.getElementById('guaStreakDays').value,
+                    autoAmount: document.getElementById('guaAutoAmount').value,
+                    autoDays: document.getElementById('guaAutoDays').value
+                });
+                if (typeof window.showToast === 'function') window.showToast('担保代偿配置已保存', 'success');
+                render();
+            }
+        });
+    }
+
+    function watchTable(snap) {
+        var rows = snap.orders.map(function (pack) {
+            var order = pack.order;
+            var book = pack.book;
+            var hasTicket = pack.ticket && pack.ticket.status !== '已关闭';
+            var closedTicket = pack.ticket && pack.ticket.status === '已关闭';
+            var reached = book.streak >= snap.config.streakDays && Number(book.arrears) > 0;
+            var triggerText = hasTicket ? '已生成代偿单' : (closedTicket ? '代偿单已关闭' : (reached ? '已达触发' : '未达触发'));
+            var triggerTone = hasTicket || reached || closedTicket ? 'warn' : '';
+            return '<tr>' +
+                '<td>' + esc(order.ledger) + '</td>' +
+                '<td>' + esc(order.code) + '</td>' +
+                '<td>' + esc(order.storeName) + '</td>' +
+                '<td>' + esc(order.guarantorStoreName) + '</td>' +
+                '<td>' + esc(order.repayLabel) + '</td>' +
+                '<td>' + esc(order.scene || '—') + '</td>' +
+                '<td class="is-money">' + yuan(book.arrears) + '</td>' +
+                '<td>' + book.streak + ' 天</td>' +
+                '<td>' + tag(triggerText, triggerTone) + '</td>' +
+                '<td>' + (pack.ticket ? tag(pack.ticket.status, ticketTone(pack.ticket.status)) : '—') + '</td>' +
+                '</tr>';
+        }).join('');
+        return '<table class="rbt-gua-table"><thead><tr>' +
+            '<th>付款单号</th><th>需求单号</th><th>被担保门店</th><th>担保门店</th><th>还款方式</th><th>演示场景</th>' +
+            '<th>欠款</th><th>连续未还清</th><th>触发结果</th><th>代偿单</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
+    function triggerTicketTable(snap) {
+        var orderMap = {};
+        snap.orders.forEach(function (pack) { orderMap[pack.order.ledger] = pack.order; });
+        var rows = snap.tickets.filter(function (ticket) {
+            return !!ticket;
+        }).map(function (ticket) {
+            var order = orderMap[ticket.ledger] || {};
+            return '<tr><td>' + esc(ticket.id) + '</td><td>' + esc(ticket.ledger) + '</td><td>' + esc(ticket.demandCode) +
+                '</td><td>' + esc(order.storeName || '—') + '</td><td>' + esc(order.guarantorStoreName || '—') +
+                '</td><td class="is-money">' + yuan(ticket.amount) + '</td><td>' + ticket.streak + ' 天</td><td>' +
+                tag(ticket.status, ticketTone(ticket.status)) +
+                '</td><td>' + esc(ticket.approver || '—') + '</td><td>' + esc(ticket.failReason || ticket.closeReason || ticket.payResult || '—') + '</td></tr>';
+        }).join('');
+        if (!rows) rows = '<tr><td class="is-empty" colspan="10">暂无代偿单</td></tr>';
+        return '<table class="rbt-gua-table"><thead><tr><th>代偿单号</th><th>付款单号</th><th>需求单号</th><th>被担保门店</th><th>担保门店</th><th>代偿金额</th><th>连续未还清</th><th>状态</th><th>审批记录</th><th>划款结果</th></tr></thead><tbody>' +
+            rows + '</tbody></table>';
+    }
+
+    function currentRiskTab() {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('tab') === 'compensate') return 'compensate';
+        if ((window.location.hash || '').replace('#', '') === 'compensate') return 'compensate';
+        return 'origin';
+    }
+
+    function applyRiskTab(tab) {
+        var origin = document.getElementById('rbtRiskOriginPane');
+        var trigger = document.getElementById('rbtGuaTriggerPane');
+        var tabs = document.querySelectorAll('#rbtRiskTabs [data-risk-tab]');
+        if (!origin || !trigger) return;
+        origin.hidden = tab !== 'origin';
+        trigger.hidden = tab !== 'compensate';
+        tabs.forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-risk-tab') === tab);
+        });
+    }
+
+    function bindRiskTabs() {
+        var tabs = document.getElementById('rbtRiskTabs');
+        if (!tabs || tabs._guaBound) return;
+        tabs._guaBound = true;
+        tabs.addEventListener('click', function (event) {
+            var btn = event.target.closest('[data-risk-tab]');
+            if (!btn) return;
+            var tab = btn.getAttribute('data-risk-tab');
+            applyRiskTab(tab);
+            var next = tab === 'compensate' ? '?tab=compensate' : window.location.pathname;
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', next);
+            }
+        });
+    }
+
+    function riskConfigHtml(snap) {
+        var cfg = snap.config;
+        return '<div class="mdm-biz-tip" role="note">代偿触发与<strong>付款风险评级</strong>分开配置。付款单日终欠款大于 0 计入连续未还清，达到配置天数后按这张<strong>付款单</strong>生成代偿单。金额和天数都不超过自动审批上限时，系统记自动审批，仍要再划款。在保付款单和已触发代偿单在<a href="rbt_guarantee_manage.html">代偿管理</a>查看，审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。</div>' +
+            '<div class="pts-rule-card">' +
+            '<div class="pts-rule-card__title">代偿触发条件</div>' +
+            '<div class="pts-rule-card__body">' +
+            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaStreakDays">连续未还清天数</label>' +
+            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaStreakDays" type="number" min="1" step="1" value="' + cfg.streakDays + '"><span>天</span></div>' +
+            '<div class="pts-rule-tip">付款单日终欠款大于 0 连续达到该天数后，按付款单生成代偿单。</div></div></div>' +
+            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaAutoAmount">自动审批金额上限</label>' +
+            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoAmount" type="number" min="0" step="0.01" value="' + cfg.autoAmount + '"><span>元</span></div>' +
+            '<div class="pts-rule-tip">代偿金额不超过该上限，且连续未还清不超过天数上限时，系统审批。</div></div></div>' +
+            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaAutoDays">自动审批天数上限</label>' +
+            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoDays" type="number" min="1" step="1" value="' + cfg.autoDays + '"><span>天</span></div></div></div>' +
+            '</div></div>' +
+            '<div class="mdm-edit-page__footer">' +
+            '<button type="button" class="btn btn-secondary" data-gua-cancel-config>取消</button>' +
+            '<button type="button" class="btn btn-primary" data-gua-save-config>保存</button></div>';
+    }
+
+    function manageHtml(snap) {
+        return '<section class="rbt-gua-panel">' +
+            '<div class="mdm-biz-tip" role="note">这里查看<strong>在保付款单</strong>、<strong>已触发代偿单</strong>和<strong>担保代偿台账</strong>。演示单都是金额阶梯并带每日最低还款，覆盖未触发、待审批、待划款、已代偿、已驳回、异常付款、欠款还清后关闭。代偿单按付款单生成。代偿触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>' +
+            '<div class="pts-rule-card"><div class="pts-rule-card__title">在保付款单</div><div class="pts-rule-card__body" id="guaWatchHost">' + watchTable(snap) + '</div></div>' +
+            '<div class="pts-rule-card"><div class="pts-rule-card__title">已触发代偿单</div><div class="pts-rule-card__body" id="guaTicketHost">' + triggerTicketTable(snap) + '</div></div>' +
+            '<div class="pts-rule-card"><div class="pts-rule-card__title">担保代偿台账</div><div class="pts-rule-card__body" id="guaLedgerHost">' + ledgerTable() + '</div></div>' +
+            '</section>';
+    }
+
+    function renderRiskConfig(snap) {
+        var pane = document.getElementById('rbtGuaTriggerPane');
+        if (!pane) return;
+        pane.innerHTML = riskConfigHtml(snap);
+        if (!pane._guaBound) {
+            bindPanel(pane);
+            pane._guaBound = true;
+        }
+        bindRiskTabs();
+        applyRiskTab(currentRiskTab());
+    }
+
+    function renderDailyPage() {
+        if (!document.getElementById('rbtGuaDailyPane')) return;
+        bindDailyTabs();
+        applyDailyTab(currentDailyTab());
+    }
+
+    function renderPayPage() {
+        if (!document.getElementById('rbtGuaPayPane')) return;
+        bindPayTabs();
+        applyPayTab(currentPayTab());
+    }
+
+    function renderPc() {
+        var page = pageName();
+        var snap = api.snapshot();
+        var html = '';
+        if (page === 'rbt_index') {
+            html = '<section class="rbt-gua-panel"><h3>担保代偿待处理</h3>' +
+                '<p class="rbt-gua-panel__tip">付款单连续未还清达到配置天数后，按付款单生成代偿单。担保门店余额 <strong>' + yuan(snap.balance) + '</strong>。</p>' +
+                ticketTable(snap, false) +
+                '<p class="rbt-gua-panel__tip"><a href="rbt_guarantee_manage.html">去代偿管理</a>　<a href="rbt_risk_config.html?tab=compensate">去代偿触发配置</a>　<a href="rbt_risk_abnormal.html?tab=compensate">去异常付款数据审批和划款</a></p></section>';
+        } else if (page === 'rbt_performance') {
+            renderPayPage();
+            return;
+        } else if (page === 'rbt_daily_fulfill') {
+            renderDailyPage();
+            return;
+        } else if (page === 'rbt_risk_config') {
+            renderRiskConfig(snap);
+            return;
+        } else if (page === 'rbt_guarantee_manage') {
+            return;
+        } else if (page === 'rbt_risk_abnormal') {
+            return;
+        }
+        if (!html) return;
+        var panel = insertPanel(html);
+        bindPanel(panel);
+    }
+
+    function storeCode() {
+        try {
+            var raw = sessionStorage.getItem('rbt_h5_store_session');
+            var session = raw ? JSON.parse(raw) : null;
+            return session && session.code ? session.code : '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function renderStoreH5() {
+        var scroll = document.getElementById('rbtH5Scroll');
+        if (!scroll) return;
+        var old = scroll.querySelector('.rbt-gua-h5');
+        if (old) old.remove();
+        var code = storeCode();
+        if (!code) return;
+        var snap = api.snapshot();
+        var mine = snap.orders.filter(function (pack) {
+            return pack.order.storeCode === code || pack.order.guarantorStoreCode === code;
+        });
+        if (!mine.length) return;
+        var isGuarantor = code === 'ONS00006';
+        var html = '<section class="rbt-gua-h5"><h3>' + (isGuarantor ? '我担保的还款' : '担保还款') + '</h3>';
+        mine.forEach(function (pack) {
+            var order = pack.order;
+            var book = pack.book;
+            html += '<p><strong>' + esc(order.ledger) + '</strong> · ' + esc(order.repayLabel) +
+                '<br>需求单 ' + esc(order.code) +
+                '<br>被担保门店 ' + esc(order.storeName) +
+                '<br>累计还款 ' + yuan(book.repaid) + ' · 欠款 ' + yuan(book.arrears) +
+                (pack.ticket ? '<br>代偿 ' + esc(pack.ticket.status) + ' ' + yuan(pack.ticket.amount) : '') +
+                '</p>';
+            if (!isGuarantor && Number(book.arrears) > 0) {
+                html += '<button type="button" data-gua-manual="' + esc(order.ledger) + '">手动补还欠款</button>';
+            }
+        });
+        if (isGuarantor) html += '<p>担保门店余额 ' + yuan(snap.balance) + '。代偿由平台审批后划给贸易商。</p>';
+        html += '</section>';
+        scroll.insertAdjacentHTML('afterbegin', html);
+        scroll.querySelectorAll('[data-gua-manual]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var pack = api.snapshot().orders.filter(function (item) {
+                    return item.order.ledger === btn.getAttribute('data-gua-manual') || item.order.code === btn.getAttribute('data-gua-manual');
+                })[0];
+                if (!pack) return;
+                api.addManual(pack.order.ledger, pack.book.arrears);
+                renderStoreH5();
+            });
+        });
+    }
+
+    function traderLoggedIn() {
+        var phone = document.getElementById('rbtH5Phone');
+        return !!(phone && phone.classList.contains('is-app'));
+    }
+
+    function selfPaid(pack) {
+        var repaid = Number(pack.book.repaid) || 0;
+        var comp = pack.ticket && pack.ticket.status === '已代偿' ? Number(pack.ticket.amount) || 0 : 0;
+        return api.money(Math.max(0, repaid - comp));
+    }
+
+    function renderTraderH5() {
+        var scroll = document.getElementById('rbtH5Scroll') || document.querySelector('.rbt-h5-scroll');
+        if (!scroll) return;
+        var old = scroll.querySelector('.rbt-gua-h5');
+        if (old) old.remove();
+        if (!traderLoggedIn()) return;
+        var snap = api.snapshot();
+        var html = '<section class="rbt-gua-h5"><h3>担保相关收款</h3>';
+        snap.orders.forEach(function (pack) {
+            html += '<p><strong>' + esc(pack.order.ledger) + '</strong> · ' + esc(pack.order.storeName) +
+                '<br>自付累计 ' + yuan(selfPaid(pack)) +
+                (pack.ticket && pack.ticket.status === '已代偿' ? '<br>担保代偿 ' + yuan(pack.ticket.amount) : '') +
+                '</p>';
+        });
+        html += '</section>';
+        scroll.insertAdjacentHTML('afterbegin', html);
+    }
+
+    function render() {
+        painting = true;
+        ensureCss();
+        var page = pageName();
+        if (page === 'rbt_h5_store') renderStoreH5();
+        else if (page === 'rbt_h5_trader') renderTraderH5();
+        else renderPc();
+        painting = false;
+    }
+
+    var painting = false;
+
+    function watchH5() {
+        var scroll = document.getElementById('rbtH5Scroll') || document.querySelector('.rbt-h5-scroll');
+        if (!scroll || scroll._guaWatch) return;
+        scroll._guaWatch = true;
+        var timer = null;
+        var observer = new MutationObserver(function () {
+            if (painting) return;
+            clearTimeout(timer);
+            timer = setTimeout(render, 30);
+        });
+        observer.observe(scroll, { childList: true });
+    }
+
+    window.RbtGuaranteeUi = {
+        openDetail: openDetail,
+        openDailyDetail: openDailyDetail
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            render();
+            watchH5();
+        });
+    } else {
+        render();
+        watchH5();
+    }
+})();

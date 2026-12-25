@@ -856,12 +856,14 @@
                     '</td><td>' + esc(row.payAccount || '—') +
                     '</td><td class="is-money">' + money(row.turnover) +
                     '</td>' + moneyCells([row.commission, row.incomePos, row.incomeLive, row.incomeMall]) +
+                    '<td>' + esc(row.ratioMode || '—') + '</td>' +
                     channels.map(function (channel) {
                         return '<td>' + esc(row['ratio' + channel.key] || '—') + '</td>';
                     }).join('') +
                     moneyCells([row.due, row.duePos, row.dueLive, row.dueMall]) +
                     '<td class="is-money">' + money(row.actual) +
-                    '</td>' + moneyCells([row.settleAmount, row.goodsPay, row.feePay]) +
+                    '</td><td class="is-money">' + money(row.settleAmount) +
+                    '</td><td class="is-money">' + money(row.arrears) +
                     '</tr>'
                 );
             }).join('')
@@ -877,17 +879,18 @@
             '<th rowspan="2">角色</th><th rowspan="2">收款方名称</th><th rowspan="2">支付方式</th><th rowspan="2">付款账户</th>' +
             '<th class="is-money" rowspan="2">营业流水</th>' +
             '<th class="rbt-amount-group" colspan="4">所得收入</th>' +
-            '<th class="rbt-amount-group" colspan="3">结算比例</th>' +
+            '<th class="rbt-amount-group" colspan="4">结算比例</th>' +
             '<th class="rbt-amount-group" colspan="4">应付款</th>' +
-            '<th class="is-money" rowspan="2">实际付款</th>' +
-            '<th class="rbt-amount-group" colspan="3">结款</th>' +
+            '<th class="is-money" rowspan="2">实付</th>' +
+            '<th class="is-money" rowspan="2">已结</th>' +
+            '<th class="is-money" rowspan="2">欠款</th>' +
             '</tr><tr>' +
             '<th class="is-money">总额</th>' +
             channels.map(function (channel) { return '<th class="is-money">' + esc(channel.label) + '</th>'; }).join('') +
+            '<th>方式</th>' +
             channels.map(function (channel) { return '<th>' + esc(channel.label) + '</th>'; }).join('') +
             '<th class="is-money">应付</th>' +
             channels.map(function (channel) { return '<th class="is-money">' + esc(channel.label) + '</th>'; }).join('') +
-            '<th class="is-money">已结</th><th class="is-money">货款</th><th class="is-money">服务费</th>' +
             '</tr></thead><tbody>' + body + '</tbody></table></div></div>'
         );
     }
@@ -906,17 +909,12 @@
         var grade = fact.grade && grades[fact.grade]
             ? '<span class="rbt-risk-tag is-' + fact.grade + '">' + esc(fact.grade) + '</span>'
             : esc(fact.grade || '—');
-        /* 已付款只计结给贸易商、并且已经结款的金额，全部记货款。冷丰收款、服务商收款看结款台账里已结款的货款和服务费。 */
-        var parts = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.settledParts === 'function'
-            ? window.RbtDailyFulfill.settledParts(item, fact.actual)
-            : { goods: fact.actual || '', fee: '' };
+        /* 已付款只计结给贸易商、并且已经结款的金额。冷丰收款、服务商收款看结款台账里已结款的货款和服务费。 */
         ensureAmountGroupStyle();
         var cells = [
             { text: money(item && item.amount), money: true },
             { text: money(fact.due), money: true },
             { text: money(fact.actual), money: true },
-            { text: money(parts.goods), money: true },
-            { text: money(parts.fee), money: true },
             { text: money(fact.gap), money: true },
             { text: fact.progress || '—', money: false },
             { text: fact.baseline || '—', money: false },
@@ -926,18 +924,16 @@
             { text: money(partyCents.provider / 100), money: true }
         ];
         var head = '<tr>' +
-            '<th class="is-money" rowspan="2">总金额</th>' +
-            '<th class="is-money" rowspan="2">应付款</th>' +
-            '<th class="rbt-amount-group" colspan="3">已付款</th>' +
-            '<th class="is-money" rowspan="2">剩余付款额</th>' +
-            '<th rowspan="2">日均付款额</th>' +
-            '<th rowspan="2">生效基准</th>' +
-            '<th rowspan="2">付款风险等级</th>' +
-            '<th class="is-money" rowspan="2">贸易商收款</th>' +
-            '<th class="is-money" rowspan="2">冷丰收款</th>' +
-            '<th class="is-money" rowspan="2">服务商收款</th>' +
-            '</tr><tr>' +
-            '<th class="is-money">已付</th><th class="is-money">货款</th><th class="is-money">服务费</th>' +
+            '<th class="is-money">总金额</th>' +
+            '<th class="is-money">应付款</th>' +
+            '<th class="is-money">已付款</th>' +
+            '<th class="is-money">剩余付款额</th>' +
+            '<th>日均付款额</th>' +
+            '<th>生效基准</th>' +
+            '<th>付款风险等级</th>' +
+            '<th class="is-money">贸易商收款</th>' +
+            '<th class="is-money">冷丰收款</th>' +
+            '<th class="is-money">服务商收款</th>' +
             '</tr>';
         var body = '<tr>' + cells.map(function (cell) {
             if (cell.html) return '<td>' + cell.html + '</td>';
@@ -1943,6 +1939,14 @@
         }
     }
 
+    function guarantorStoreText(item) {
+        var value = (item && (item.guarantorStoreName || item.guarantorStoreCode)) || '—';
+        if (item && item.guarantorStoreName && item.guarantorStoreCode) {
+            value += '（' + item.guarantorStoreCode + '）';
+        }
+        return value;
+    }
+
     function basePanel(item, performance, manage) {
         var statusText = displayStatus(item, performance);
         return (
@@ -1952,12 +1956,13 @@
             textCell('需求单号', item.code) +
             statusCell('状态', item.status, statusText) +
             textCell('门店', show(item.storeName) + '（' + show(item.storeCode) + '）') +
+            (performance ? textCell('担保门店', guarantorStoreText(item)) : '') +
             textCell('产品', show(item.installmentName) + '（' + show(item.installmentCode) + '）') +
             textCell('商品包', show(item.packageName) + '（' + show(item.packageCode) + '）') +
             textCell('结算周期', item.repayCycle) +
             textCell('结算方式', item.repayMethod) +
             textCell('付款方式', item.paymentMethod) +
-            (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length ? '' : textCell(periodLabel(item), periodValue(item))) +
+            (performance || (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length) ? '' : textCell(periodLabel(item), periodValue(item))) +
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +
@@ -1975,16 +1980,13 @@
             '</div>' +
             '<div class="supplier-detail-section-title">金额信息</div>' +
             amountTable(item, performance, manage) +
-            (manage && !performance ? paymentVoucherSection(item) : '') +
-            offlineVoucherSection(item, performance) +
             (performance ? payeeSection(item) : '') +
             '<div class="supplier-detail-section-title">商品明细</div>' +
             skuTable(item.skus) +
             (performance ? '' : shipSection(item)) +
-            supplementSection(item) +
             settleRatioSection(item, performance) +
             contractSection(item, performance) +
-            voucherSection(item) +
+            (performance ? '' : voucherSection(item)) +
             relatedDocsSection(item) +
             '</div>'
         );

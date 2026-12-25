@@ -112,9 +112,15 @@
                         incomePos: row.incomePos,
                         incomeLive: row.incomeLive,
                         incomeMall: row.incomeMall,
+                        ratioMode: row.ratioMode || '',
                         ratioPos: row.ratioPos,
                         ratioLive: row.ratioLive,
                         ratioMall: row.ratioMall,
+                        tierLabel: row.tierLabel || '',
+                        dailyMinimum: row.dailyMinimum || '',
+                        ratioDue: row.ratioDue || '',
+                        settleRatioTiers: row.settleRatioTiers || [],
+                        posLines: row.posLines || [],
                         due: row.due,
                         duePos: row.duePos,
                         dueLive: row.dueLive,
@@ -122,8 +128,7 @@
                         actual: row.actual,
                         payMethod: row.payMethod || ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款'),
                         settleAmount: row.settleAmount,
-                        goodsPay: row.goodsPay,
-                        feePay: row.feePay,
+                        arrears: row.arrears,
                         kind: row.kind || ''
                     };
                 }).filter(function (row) {
@@ -271,9 +276,15 @@
                     incomePos: detail.incomePos,
                     incomeLive: detail.incomeLive,
                     incomeMall: detail.incomeMall,
+                    ratioMode: detail.ratioMode || '',
                     ratioPos: detail.ratioPos,
                     ratioLive: detail.ratioLive,
                     ratioMall: detail.ratioMall,
+                    tierLabel: detail.tierLabel || '',
+                    dailyMinimum: detail.dailyMinimum || '',
+                    ratioDue: detail.ratioDue || '',
+                    settleRatioTiers: detail.settleRatioTiers || [],
+                    posLines: detail.posLines || [],
                     due: detail.due,
                     duePos: detail.duePos,
                     dueLive: detail.dueLive,
@@ -281,8 +292,7 @@
                     actual: detail.actual,
                     payMethod: detail.payMethod || ((dailyApi && dailyApi.autoPayMethod) || '营业收入自动扣款'),
                     settleAmount: detail.settleAmount,
-                    goodsPay: detail.goodsPay,
-                    feePay: detail.feePay
+                    arrears: detail.arrears
                 };
             }
 
@@ -304,20 +314,40 @@
 
             function channelBody(day) {
                 if (day.channel !== '自动扣款') return '';
-                var lines = [
-                    ['POS', day.incomePos, day.ratioPos, day.duePos],
-                    ['直播', day.incomeLive, day.ratioLive, day.dueLive],
-                    ['商城', day.incomeMall, day.ratioMall, day.dueMall]
-                ];
-                return '<div class="supplier-detail-section-title">渠道</div>' +
+                var lines = [];
+                if (day.posLines && day.posLines.length) {
+                    day.posLines.forEach(function (line) {
+                        lines.push([line.name, line.income, line.ratio, line.due]);
+                    });
+                } else {
+                    lines.push(['POS', day.incomePos, day.ratioPos, day.duePos]);
+                }
+                lines.push(['直播', day.incomeLive, day.ratioLive, day.dueLive]);
+                lines.push(['商城', day.incomeMall, day.ratioMall, day.dueMall]);
+                var ratioDue = blank(day.ratioDue) ? day.due : day.ratioDue;
+                var extra = '';
+                if (day.ratioMode === '金额阶梯') {
+                    extra = '<tr><td>比例应付</td><td class="is-money">' + esc(moneyText(day.commission)) +
+                        '</td><td class="is-money">—</td><td class="is-money">' + esc(moneyText(ratioDue)) + '</td></tr>';
+                    if (!blank(day.dailyMinimum)) {
+                        extra += '<tr><td>每日最低还款</td><td class="is-money">—</td><td class="is-money">—</td><td class="is-money">' +
+                            esc(moneyText(day.dailyMinimum)) + '</td></tr>';
+                    }
+                    extra += '<tr><td>当日应付</td><td class="is-money">' + esc(moneyText(day.commission)) +
+                        '</td><td class="is-money">—</td><td class="is-money">' + esc(moneyText(day.due)) + '</td></tr>';
+                } else {
+                    extra = '<tr><td>合计</td><td class="is-money">' + esc(moneyText(day.commission)) +
+                        '</td><td class="is-money">—</td><td class="is-money">' + esc(moneyText(day.due)) + '</td></tr>';
+                }
+                /* 金额阶梯取档后，仍按该档 POS、直播、商城比例拆当天应付。这里展示的是当天计算结果。 */
+                return '<div class="supplier-detail-section-title">当日应付计算</div>' +
                     '<table class="rbt-day-table"><thead><tr><th>渠道</th><th class="is-money">所得收入</th><th class="is-money">结算比例</th><th class="is-money">应付</th></tr></thead><tbody>' +
                     lines.map(function (line) {
                         return '<tr><td>' + esc(line[0]) + '</td><td class="is-money">' + esc(moneyText(line[1])) +
                             '</td><td class="is-money">' + esc(blank(line[2]) ? '—' : line[2]) +
                             '</td><td class="is-money">' + esc(moneyText(line[3])) + '</td></tr>';
                     }).join('') +
-                    '<tr><td>合计</td><td class="is-money">' + esc(moneyText(day.commission)) +
-                    '</td><td class="is-money">—</td><td class="is-money">' + esc(moneyText(day.due)) + '</td></tr>' +
+                    extra +
                     '</tbody></table>';
             }
 
@@ -328,9 +358,9 @@
                 if (day.kind === 'refreeze') {
                     return '上一笔冻结款被提走、结款失败后，按原付款子单号末位加一生成这笔，重新冻结门店可用余额，并与当日新的付款子单一起在次日结款。';
                 }
-                if (day.settleStatus === '结款失败') return '付款子单已生成。提交汇付时失败，没有通道流水、实际付款和结款。';
-                if (day.settleStatus === '在途') return '付款子单已生成，并据此发起付款申请。钱还在途，到账后才有通道流水、实际付款和结款。';
-                return '当天 POS、直播、商城分别按结算比例算出还款额，汇总成这一条。次日按这一条结款，只产生一条通道流水。实付整笔结给贸易商，全部记在货款，不拆服务费。';
+                if (day.settleStatus === '结款失败') return '付款子单已生成。提交汇付时失败，没有通道流水、实付和结款。';
+                if (day.settleStatus === '在途') return '付款子单已生成，并据此发起付款申请。钱还在途，到账后才有通道流水、实付和结款。';
+                return '';
             }
 
             /* 查看这一条结款，不打开需求单。 */
@@ -363,55 +393,23 @@
                     field('门店', (day.storeName || '—') + '（' + (day.storeCode || '—') + '）') +
                     field('需求单号', day.demandCode) +
                     field('产品', day.installmentName) +
-                    field('贸易商付款凭证', voucherText(day)) +
+                    field('结算比例方式', day.ratioMode) +
+                    (day.ratioMode === '金额阶梯' ? field('金额区间', day.tierLabel) : '') +
                     field('营业流水', moneyText(day.turnover)) +
                     field('所得收入', moneyText(day.commission)) +
                     field('应付', moneyText(day.due)) +
-                    field('实际付款', moneyText(day.actual)) +
+                    field('实付', moneyText(day.actual)) +
                     field('已结', moneyText(day.settleAmount)) +
-                    field('货款', moneyText(day.goodsPay)) +
-                    field('服务费', moneyText(day.feePay)) +
+                    field('欠款', moneyText(day.arrears)) +
                     '</div>' +
-                    voucherBlock(day) +
                     channelBody(day) +
-                    '<p class="rbt-day-note">' + esc(dayNote(day)) + '</p>' +
+                    (dayNote(day) ? '<p class="rbt-day-note">' + esc(dayNote(day)) + '</p>' : '') +
                     '</div></div>';
                 document.body.appendChild(backdrop);
                 document.body.appendChild(drawer);
                 backdrop.addEventListener('click', closeDay);
                 drawer.querySelector('[data-rbt-day-close]').addEventListener('click', closeDay);
                 document.addEventListener('keydown', onDayKey);
-                bindDayVoucher(drawer, day);
-            }
-
-            function voucherText(day) {
-                var item = demandOf(day);
-                var api = window.RbtDemandData;
-                if (!item || !(api && typeof api.isOfflinePay === 'function' ? api.isOfflinePay(item) : item.paymentMethod === '线下转账')) return '—';
-                var voucher = item.paymentVoucher || item.payVoucher;
-                if (voucher && voucher.name) return voucher.name;
-                return '待上传';
-            }
-
-            function voucherBlock(day) {
-                var item = demandOf(day);
-                if (!item) return '';
-                if (window.RbtDemandDetail && typeof window.RbtDemandDetail.payVoucherHtml === 'function') {
-                    return window.RbtDemandDetail.payVoucherHtml(item);
-                }
-                return '';
-            }
-
-            function bindDayVoucher(drawer, day) {
-                var item = demandOf(day);
-                if (!item || !window.RbtDemandDetail || typeof window.RbtDemandDetail.bindPayVoucher !== 'function') return;
-                window.RbtDemandDetail.bindPayVoucher(drawer, item, function () {
-                    matched.value = collectRows(query);
-                    var source = dailyApi && dailyApi.partyRows ? dailyApi.partyRows() : [];
-                    var next = source.filter(function (row) { return row && row.id === day.id; })[0];
-                    if (next) openDay(next);
-                    else closeDay();
-                });
             }
 
             return {

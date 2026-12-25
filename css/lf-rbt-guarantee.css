@@ -1,0 +1,191 @@
+#rbtGuaPanel,
+.rbt-gua-panel {
+  overflow-x: auto;
+}
+.rbt-gua-panel {
+  margin: 16px 0 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+.rbt-gua-panel h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #303133;
+}
+.rbt-gua-panel__tip {
+  margin: 0 0 12px;
+  color: #606266;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.rbt-gua-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+.rbt-gua-table th,
+.rbt-gua-table td {
+  border: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.rbt-gua-table th {
+  background: #f7f8fa;
+  font-weight: 600;
+  color: #303133;
+  white-space: nowrap;
+}
+.rbt-gua-table td.is-money { text-align: right; white-space: nowrap; }
+.rbt-gua-table td.is-empty { text-align: center; color: #909399; white-space: normal; }
+#guaWatchHost,
+#guaTicketHost { overflow-x: auto; }
+.pts-rule-unit .erp-input { width: 160px; max-width: 160px; flex: none; }
+.rbt-gua-ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.rbt-gua-ops button,
+.rbt-gua-btn {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #155bd4;
+  border-radius: 4px;
+  background: #fff;
+  color: #155bd4;
+  cursor: pointer;
+  font-size: 12px;
+}
+.rbt-gua-btn.is-primary {
+  background: #155bd4;
+  color: #fff;
+}
+.rbt-gua-btn.is-danger {
+  border-color: #cf1322;
+  color: #cf1322;
+}
+.rbt-gua-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+  margin: 0 0 12px;
+}
+.rbt-gua-search label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #606266;
+  font-size: 13px;
+}
+.rbt-gua-search .erp-input,
+.rbt-gua-search .erp-select {
+  width: 180px;
+  height: 36px;
+  box-sizing: border-box;
+}
+.rbt-gua-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+.rbt-gua-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #606266;
+  font-size: 13px;
+}
+.rbt-gua-form input {
+  width: 140px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+}
+.rbt-gua-tag {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 4px;
+  line-height: 22px;
+  font-size: 12px;
+  background: #f4f4f5;
+  color: #606266;
+}
+.rbt-gua-tag.is-warn { background: #fff7e6; color: #d46b08; }
+.rbt-gua-tag.is-bad { background: #fff1f0; color: #cf1322; }
+.rbt-gua-tag.is-ok { background: #f6ffed; color: #389e0d; }
+.rbt-gua-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+}
+.rbt-gua-drawer[hidden] { display: none; }
+.rbt-gua-drawer__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+.rbt-gua-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(720px, 100%);
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.rbt-gua-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eee;
+}
+.rbt-gua-drawer__head h2 { margin: 0; font-size: 16px; }
+.rbt-gua-drawer__close {
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  color: #909399;
+  cursor: pointer;
+}
+.rbt-gua-drawer__body { padding: 16px; overflow: auto; }
+.rbt-gua-kv {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.rbt-gua-kv span { color: #909399; }
+.rbt-gua-h5 {
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid #f0e0cc;
+  border-radius: 10px;
+  background: #fffaf3;
+}
+.rbt-gua-h5 h3 { margin: 0 0 8px; font-size: 15px; }
+.rbt-gua-h5 p { margin: 0 0 6px; color: #606266; font-size: 12px; line-height: 1.6; }
+.rbt-gua-h5 button {
+  margin-top: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: #ff7019;
+  color: #fff;
+}
+.rbt-day-sheet { padding: 16px 20px 24px; }
+.rbt-day-sheet .supplier-detail-section-title { margin: 4px 0 10px; }
+.rbt-day-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rbt-day-table th,
+.rbt-day-table td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+.rbt-day-table th { background: #f7f8fa; font-weight: 600; color: #303133; }
+.rbt-day-table td.is-money,
+.rbt-day-table th.is-money { text-align: right; }

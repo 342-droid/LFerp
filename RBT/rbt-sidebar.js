@@ -16,6 +16,7 @@
     const isLedger = currentPage === 'rbt_ledger';
     const isRiskConfig = currentPage === 'rbt_risk_config';
     const isRiskAbnormal = currentPage === 'rbt_risk_abnormal';
+    const isGuaranteeManage = currentPage === 'rbt_guarantee_manage';
 
     const sidebarContainer = document.getElementById('sidebar-container');
     if (!sidebarContainer) {
@@ -84,15 +85,21 @@
         '</a>' +
         '</li>' +
         '<li class="menu-item">' +
-        '<a href="' + pageHref('rbt_risk_config.html') + '" class="menu-link' + (isRiskConfig ? ' active' : '') + '">' +
-        '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
-        '<span>风控配置</span>' +
-        '</a>' +
-        '</li>' +
-        '<li class="menu-item">' +
         '<a href="' + pageHref('rbt_risk_abnormal.html') + '" class="menu-link' + (isRiskAbnormal ? ' active' : '') + '">' +
         '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
         '<span>异常付款数据</span>' +
+        '</a>' +
+        '</li>' +
+        '<li class="menu-item">' +
+        '<a href="' + pageHref('rbt_guarantee_manage.html') + '" class="menu-link' + (isGuaranteeManage ? ' active' : '') + '">' +
+        '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
+        '<span>代偿管理</span>' +
+        '</a>' +
+        '</li>' +
+        '<li class="menu-item">' +
+        '<a href="' + pageHref('rbt_risk_config.html') + '" class="menu-link' + (isRiskConfig ? ' active' : '') + '">' +
+        '<img src="' + assetHref('image/基础信息.svg') + '" alt="" style="height: 20px; margin-right: 10px; vertical-align: middle;">' +
+        '<span>风控配置</span>' +
         '</a>' +
         '</li>' +
         '</ul>' +

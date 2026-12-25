@@ -91,6 +91,8 @@
         .rbt-baseline-table tr:last-child td { border-bottom: none; }
         .rbt-baseline-table .is-money { text-align: right; font-variant-numeric: tabular-nums; }
         .rbt-baseline-table__empty { color: #909399; }
+        #rbtRiskOriginPane[hidden],
+        #rbtGuaTriggerPane[hidden] { display: none !important; }
     </style>
 </head>
 <body>
@@ -100,9 +102,13 @@
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content mdm-edit-page">
-            <div class="content-tabs"><button type="button" class="active">风控配置</button></div>
+            <div class="content-tabs" id="rbtRiskTabs">
+                <button type="button" class="active" data-risk-tab="origin">风控配置</button>
+                <button type="button" data-risk-tab="compensate">代偿触发配置</button>
+            </div>
             <hr class="content-divider">
 
+            <div id="rbtRiskOriginPane">
             <div class="mdm-biz-tip rbt-risk-config-tip" role="note">
                 只按<strong>已发生营业日</strong>评级，日均付款额 = 实际付款合计 ÷ 营业日天数。上线用<strong>静态基准</strong>，可切换<strong>动态基准</strong>。先配<strong>通用阈值</strong>，产品要单独规则再点<strong>独立配置</strong>。保存后，<a href="rbt_risk_abnormal.html">异常付款数据</a>、付款列表和首页按产品重算。
             </div>
@@ -278,9 +284,11 @@
                 <div class="mdm-edit-page__footer">
                     <button type="button" class="btn btn-secondary" id="rbtRiskCancel">取消</button>
                     <button type="button" class="btn btn-secondary" id="rbtRiskReset">重置</button>
-                    <button type="button" class="btn btn-primary" id="rbtRiskSave">保存配置</button>
+                    <button type="button" class="btn btn-primary" id="rbtRiskSave">保存</button>
                 </div>
             </form>
+            </div>
+            <div id="rbtGuaTriggerPane" hidden></div>
         </main>
     </div>
 
@@ -292,5 +300,7 @@
     <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
     <script src="rbt-risk-config.js?v=20261126-by-product"></script>
+    <script src="rbt-guarantee-pay.js?v=20261226-sys-approve"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-compensate-btns"></script>
 </body>
 </html>

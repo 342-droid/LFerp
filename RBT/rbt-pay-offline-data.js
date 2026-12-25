@@ -67,11 +67,65 @@
         return item && item.payVoucher ? item.payVoucher : null;
     }
 
+    /* 付款侧演示金额阶梯。只挂在付款相关页，不改需求单管理里的结算比例。 */
+    function demoTier(min, max, pos, live, shop, minimum, subs) {
+        return {
+            min: min,
+            max: max,
+            dailyMinimum: minimum,
+            ratios: [
+                { channel: 'POS', fallback: pos, rows: [], subs: subs || [] },
+                { channel: '直播', fallback: live, rows: [] },
+                { channel: '商城', fallback: shop, rows: [] }
+            ]
+        };
+    }
+
+    var PAY_TIER_DEMOS = {
+        XQ00026: [
+            demoTier(0, 1000000, '8.00', '10.00', '9.00', '80.00', [{ name: '堂食', ratio: '7.00' }]),
+            demoTier(1000000, 2000000, '10.00', '12.00', '11.00', '100.00', [{ name: '外卖', ratio: '11.00' }]),
+            demoTier(2000000, null, '12.00', '15.00', '13.00', '150.00', [{ name: '团购', ratio: '10.00' }])
+        ],
+        XQ00027: [
+            demoTier(0, 1000000, '8.00', '10.00', '9.00', '80.00', [{ name: '堂食', ratio: '7.00' }]),
+            demoTier(1000000, 2000000, '10.00', '12.00', '11.00', '100.00', [{ name: '外卖', ratio: '11.00' }]),
+            demoTier(2000000, null, '12.00', '15.00', '13.00', '150.00', [{ name: '团购', ratio: '10.00' }])
+        ],
+        /* 门店付款中。命中档配了堂食、团购，外卖未单独配置，每日付款按二级渠道拆开计算。 */
+        XQ00016: [
+            demoTier(0, 1000000, '8.00', '10.00', '9.00', '80.00', [{ name: '堂食', ratio: '7.00' }]),
+            demoTier(1000000, 2000000, '10.00', '12.00', '11.00', '100.00', [{ name: '外卖', ratio: '11.00' }]),
+            demoTier(2000000, null, '12.00', '15.00', '13.00', '150.00', [{ name: '堂食', ratio: '9.00' }, { name: '团购', ratio: '10.00' }])
+        ]
+    };
+
+    function applyTierDemo(item) {
+        var tiers = item && PAY_TIER_DEMOS[item.code];
+        if (!tiers) return item;
+        var ratioApi = window.RbtSettleRatio;
+        var cents = Math.round((Number(item.amount) || 0) * 100);
+        var picked = ratioApi && typeof ratioApi.ratiosForAmount === 'function'
+            ? ratioApi.ratiosForAmount(tiers, cents)
+            : (tiers[tiers.length - 1] && tiers[tiers.length - 1].ratios);
+        item.settleRatioTiers = JSON.parse(JSON.stringify(tiers));
+        item.settleRatios = JSON.parse(JSON.stringify(picked || []));
+        item.settleRatioVersions = [{
+            effectiveFrom: '',
+            ratios: JSON.parse(JSON.stringify(picked || [])),
+            tiers: JSON.parse(JSON.stringify(tiers)),
+            reason: '',
+            operator: '',
+            createdAt: item.createdAt || ''
+        }];
+        return item;
+    }
+
     function merge(item) {
         if (!item) return item;
         ensurePayOfflineSeeds();
         var extra = readOverlay()[item.code] || {};
-        var next = Object.assign({}, item);
+        var next = applyTierDemo(Object.assign({}, item));
         next.paymentMethod = paymentMethodOf(item, extra);
         var traderVoucher = traderVoucherOf(item, extra);
         if (traderVoucher) {
@@ -81,6 +135,10 @@
         if (extra.lengfengCollectVoucher) next.lengfengCollectVoucher = cloneVoucher(extra.lengfengCollectVoucher);
         if (extra.providerCollectVoucher) next.providerCollectVoucher = cloneVoucher(extra.providerCollectVoucher);
         if (extra.purchasePays) next.purchasePays = extra.purchasePays;
+        if (extra.supplementVoucher) next.supplementVoucher = cloneVoucher(extra.supplementVoucher);
+        else if (!(next.supplementVoucher && String(next.supplementVoucher.name || '').trim()) && SUPPLEMENT_DEMOS[next.code]) {
+            next.supplementVoucher = cloneVoucher(SUPPLEMENT_DEMOS[next.code]);
+        }
         return next;
     }
 
@@ -180,6 +238,10 @@
         }
         return saveOverlayField(code, 'payVoucher', file, operator, '请选择贸易商付款凭证');
     };
+    /* 结款台账上传贸易商付款凭证只记付款侧，不回写需求单。 */
+    api.saveLedgerPayVoucher = function (code, file, operator) {
+        return saveOverlayField(code, 'payVoucher', file, operator, '请选择贸易商付款凭证');
+    };
     api.saveCollectVoucher = function (code, role, file, operator) {
         var key = role === 'provider' ? 'providerCollectVoucher' : (role === 'lengfeng' ? 'lengfengCollectVoucher' : '');
         if (!key) return { ok: false, reason: '付款凭证类型不正确' };
@@ -215,6 +277,11 @@
         }
         return next;
     }
+
+    /* 结款台账演示：XQ00023 已在需求单上传补缴凭证，台账才出现货款补缴。不改需求单管理里的待补缴状态。 */
+    var SUPPLEMENT_DEMOS = {
+        XQ00023: { name: '门店补缴凭证.png', type: 'image/png', data: '', uploadedAt: '2026-11-03 09:16:40', uploadedBy: '喻巧' }
+    };
 
     /* 付款页演示：已有服务商服务费的付款单改成线下转账，方便验收冷丰付服务商付款凭证。不改需求单管理里的付款方式。 */
     var PAY_OFFLINE_SEEDS = {

@@ -190,6 +190,143 @@
             background: #155bd4;
             color: #fff;
         }
+        .rbt-ledger-upload-modal { z-index: 2400; }
+        .rbt-ledger-upload-modal .modal-content {
+            width: 720px;
+            max-width: calc(100vw - 32px);
+            margin: 6vh auto;
+            padding: 0 20px 20px;
+            border: none;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        }
+        .rbt-ledger-upload-modal .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 -20px 20px;
+            padding: 16px 20px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .rbt-ledger-upload-modal .modal-title {
+            padding: 0;
+            border-bottom: none;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+            color: #303133;
+        }
+        .rbt-ledger-upload-modal .close {
+            position: static;
+            top: auto;
+            right: auto;
+            transform: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #909399;
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .rbt-ledger-upload-modal .close:hover,
+        .rbt-ledger-upload-modal .close:focus {
+            color: #606266;
+        }
+        .rbt-ledger-upload-form__item {
+            display: grid;
+            grid-template-columns: 88px minmax(0, 1fr);
+            column-gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 22px;
+        }
+        .rbt-ledger-upload-form__label {
+            padding-top: 6px;
+            font-size: 14px;
+            color: #303133;
+            line-height: 22px;
+        }
+        .rbt-ledger-upload-amount { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+        .rbt-ledger-upload-amount strong { font-size: 22px; color: #303133; }
+        .rbt-ledger-upload-file { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .rbt-ledger-upload-preview { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+        .rbt-ledger-upload-thumb {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+        .rbt-ledger-upload-thumb .rbt-supplement__preview-btn,
+        .rbt-ledger-upload-thumb .rbt-supplement__preview {
+            width: 80px;
+            height: 80px;
+        }
+        .rbt-ledger-upload-thumb .rbt-supplement__preview-btn { line-height: 0; }
+        .rbt-ledger-upload-thumb__remove {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            font-size: 12px;
+            line-height: 18px;
+            cursor: pointer;
+        }
+        .rbt-ledger-upload-add {
+            width: 80px;
+            height: 80px;
+            border: 1px dashed #dcdfe6;
+            border-radius: 6px;
+            background: #fafafa;
+            color: #909399;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .rbt-ledger-upload-add:hover {
+            border-color: #ff7019;
+            color: #ff7019;
+        }
+        .rbt-ledger-upload-file__hint { color: #909399; font-size: 12px; line-height: 1.6; }
+        .rbt-ledger-upload-remark {
+            width: 100%;
+            min-height: 96px;
+            padding: 8px 10px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            resize: vertical;
+            font: inherit;
+            color: #303133;
+            box-sizing: border-box;
+        }
+        .rbt-ledger-upload-remark:focus { outline: none; border-color: #ff7019; }
+        .rbt-ledger-upload-modal .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 16px;
+            border-top: 1px solid #ebeef5;
+        }
+        .rbt-ledger-upload-modal .modal-footer button {
+            height: 32px;
+            padding: 0 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .rbt-ledger-upload-cancel { border: 1px solid #dcdfe6; background: #fff; color: #606266; }
+        .rbt-ledger-upload-ok { border: 1px solid #ff7019; background: #ff7019; color: #fff; }
     </style>
 </head>
 <body>
@@ -203,7 +340,7 @@
         <main class="main-content">
             <div class="content-tabs"><button type="button" class="active">结款台账</button></div>
             <hr class="content-divider">
-            <div class="mdm-biz-tip" role="note">一笔结款记一条，同时有<strong>付款方</strong>和<strong>收款方</strong>。付款账户、收款账户是汇付商户号，提现才到银行卡。<strong>线上支付</strong>不用付款凭证，<strong>线下转账</strong>、<strong>线下支付</strong>才上传。冷丰付给供应商可走<strong>线上采购单</strong>或<strong>线下支付</strong>：线上按采购单入账，线下在<strong>付款详情</strong>上传凭证，一家供应商一条。冷丰付服务商付款凭证也在付款详情上传。贸易商付给冷丰的货款金额按付款详情的<strong>贸易商实付</strong>。</div>
+            <div class="mdm-biz-tip" role="note">一笔结款记一条，同时有<strong>付款方</strong>和<strong>收款方</strong>。付款账户、收款账户是汇付商户号，提现才到银行卡。结款状态为<strong>待结款</strong>、<strong>结款中</strong>、<strong>已结款</strong>、<strong>结款失败</strong>。<strong>线上支付</strong>不用付款凭证；结款失败或一直卡在结款中时，可转线下转账并上传付款凭证。<strong>线下转账</strong>待结款可在操作栏上传凭证。冷丰付给供应商的<strong>线上采购单</strong>按采购单入账。冷丰向真实供应商<strong>线下支付</strong>的结款，等业务侧先创建采购付款数据后再入账，当前先不记入本台账。冷丰付服务商付款凭证也在本页上传。发货金额超过总金额、且补缴凭证在需求单上传成功后，才记一条<strong>货款补缴</strong>，付款方是门店，收款方是贸易商。门店按日还给贸易商的付款仍看付款单和每日付款。贸易商付给冷丰的货款金额按付款详情的<strong>贸易商实付</strong>。</div>
             <div id="rbtLedgerApp" class="rbt-ledger-host" v-cloak>
                 <vab-schema-table
                     ref="table"
@@ -211,7 +348,7 @@
                     :request="requestRows"
                     row-key="id"
                     search-label-width="112px"
-                    action-column-width="88"
+                    action-column-width="220"
                     :default-page-size="20"
                     :auto-format-time="false">
                     <template v-slot:[slots.code]="{row}">
@@ -235,11 +372,46 @@
                     <template #actions="{row,elSize}">
                         <div class="rbt-ledger-ops">
                             <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                            <el-button v-if="canUpload(row)" :size="elSize" text type="primary" @click="openUpload(row)">上传凭证</el-button>
+                            <el-button v-if="canConvert(row)" :size="elSize" text type="primary" @click="openUpload(row, 'convert')">转线下转账</el-button>
                         </div>
                     </template>
                 </vab-schema-table>
             </div>
         </main>
+    </div>
+
+    <div class="modal rbt-ledger-upload-modal" id="rbtLedgerUploadModal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">上传付款凭证</div>
+                <button type="button" class="close" id="rbtLedgerUploadClose" aria-label="关闭">&times;</button>
+            </div>
+            <form class="rbt-ledger-upload-form" id="rbtLedgerUploadForm" onsubmit="return false;">
+                <div class="rbt-ledger-upload-form__item">
+                    <span class="rbt-ledger-upload-form__label">结款金额</span>
+                    <div class="rbt-ledger-upload-amount">
+                        <strong id="rbtLedgerUploadAmount">—</strong>
+                    </div>
+                </div>
+                <div class="rbt-ledger-upload-form__item">
+                    <span class="rbt-ledger-upload-form__label">上传凭证</span>
+                    <div class="rbt-ledger-upload-file">
+                        <div class="rbt-ledger-upload-preview" id="rbtLedgerUploadPreview"></div>
+                        <input type="file" id="rbtLedgerUploadInput" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden>
+                        <div class="rbt-ledger-upload-file__hint">支持 JPG/JPEG/PNG，最多 3 张，单张 ≤ 10MB</div>
+                    </div>
+                </div>
+                <div class="rbt-ledger-upload-form__item">
+                    <span class="rbt-ledger-upload-form__label">备注</span>
+                    <textarea class="rbt-ledger-upload-remark" id="rbtLedgerUploadRemark" maxlength="100" placeholder="选填，≤100 字"></textarea>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="rbt-ledger-upload-cancel" id="rbtLedgerUploadCancel">取消</button>
+                <button type="button" class="rbt-ledger-upload-ok" id="rbtLedgerUploadConfirm">确定</button>
+            </div>
+        </div>
     </div>
 
     <script src="rbt-fresh.js"></script>
@@ -251,14 +423,14 @@
     <script src="rbt-huifu-account.js?v=20261223-supplier-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
     <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
-    <script src="rbt-pay-offline-data.js?v=20261223-po-detail"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261223-supplier-huifu"></script>
-    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
+    <script src="rbt-pay-offline-data.js?v=20261225-ledger-upload"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261226-daily-tier"></script>
+    <script src="rbt-daily-fulfill.js?v=20261226-daily-tier"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
     <script src="rbt-trade-docs.js"></script>
-    <script src="rbt-demand-detail.js?v=20261221-payment-voucher-check"></script>
+    <script src="rbt-demand-detail.js?v=20261225-settle-ratio"></script>
     <script src="rbt-trade-detail.js"></script>
-    <script src="rbt-ledger.js?v=20261223-offline-pay"></script>
-    <script src="rbt-ledger-page.js?v=20261223-offline-pay"></script>
+    <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
+    <script src="rbt-ledger-page.js?v=20261226-upload-3"></script>
 </body>
 </html>

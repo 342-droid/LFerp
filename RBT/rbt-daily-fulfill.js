@@ -1,6 +1,9 @@
 /* 每日付款：每天一条。POS、直播、商城的收入各自乘结算比例得到还款额，再汇总成这一条。
    次日按这一条结款，只产生一条通道流水。
    商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
+   结算比例支持渠道比例和金额阶梯。金额阶梯按付款单应付总额取档，再用该档渠道比例。
+   POS 若配置了堂食、外卖、团购，已配置的二级渠道用自己的比例，没单独配置的金额用 POS 默认比例。
+   该档填写每日最低还款时，当日应付取比例应付与每日最低还款的较高值，且不超过剩余应付。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
 (function (global) {
     /* 每个营业日都带齐三个渠道。原来落在某一渠道上的流水保留，另外两个渠道补上当天收入。 */
@@ -269,16 +272,75 @@
     }
 
     /* 没改过比例时整单用当前配置。改过之后，生效日之前的子单用旧配置，生效日起用新配置。 */
-    function ratiosForDate(item, date) {
+    function versionForDate(item, date) {
         var versions = item && item.settleRatioVersions;
-        if (!Array.isArray(versions) || !versions.length) return item && item.settleRatios;
+        if (!Array.isArray(versions) || !versions.length) return null;
         var chosen = versions[0];
         versions.forEach(function (version) {
             if (!version) return;
             var from = version.effectiveFrom || '';
             if (!from || String(date || '') >= from) chosen = version;
         });
-        return (chosen && chosen.ratios) || (item && item.settleRatios);
+        return chosen;
+    }
+
+    function tiersForDate(item, date) {
+        var version = versionForDate(item, date);
+        if (version && Array.isArray(version.tiers) && version.tiers.length) return version.tiers;
+        return (item && item.settleRatioTiers) || [];
+    }
+
+    /* 金额阶梯按付款单应付总额取档。区间右端与下一档左端重合时，归入下一档。 */
+    function pickTier(item, date) {
+        var tiers = tiersForDate(item, date);
+        if (!tiers.length) return null;
+        var amountCents = Math.round(amountOf(item && item.amount) * 100);
+        var picked = null;
+        tiers.forEach(function (tier, index) {
+            if (!tier) return;
+            var next = tiers[index + 1];
+            var max = tier.max == null || tier.max === '' ? null : Number(tier.max);
+            if (amountCents >= Number(tier.min) && (max == null || amountCents <= max) && !(next && amountCents === Number(next.min))) {
+                picked = tier;
+            }
+        });
+        return picked;
+    }
+
+    function dailyMinimumOf(tier) {
+        var minimum = Number(tier && tier.dailyMinimum);
+        return isFinite(minimum) && minimum > 0 ? Math.round(minimum * 100) / 100 : 0;
+    }
+
+    function tierLabel(tier) {
+        if (!tier) return '';
+        var maxText = tier.max == null || tier.max === '' ? '∞' : (Number(tier.max) / 100).toFixed(2);
+        var range = (Number(tier.min) / 100).toFixed(2) + '–' + maxText + ' 元';
+        var minimum = dailyMinimumOf(tier);
+        return minimum > 0 ? (range + ' · 每日最低还款 ' + money(minimum) + ' 元') : range;
+    }
+
+    function ratioModeOf(item, date) {
+        return pickTier(item, date) ? '金额阶梯' : '渠道比例';
+    }
+
+    function ratioMeta(item, date) {
+        var tier = pickTier(item, date);
+        var minimum = dailyMinimumOf(tier);
+        return {
+            ratioMode: tier ? '金额阶梯' : '渠道比例',
+            tierLabel: tier ? tierLabel(tier) : '',
+            dailyMinimum: minimum > 0 ? money(minimum) : '',
+            settleRatioTiers: tiersForDate(item, date)
+        };
+    }
+
+    function ratiosForDate(item, date) {
+        var tier = pickTier(item, date);
+        if (tier && tier.ratios && tier.ratios.length) return tier.ratios;
+        var version = versionForDate(item, date);
+        if (version) return (version.ratios && version.ratios.length) ? version.ratios : (item && item.settleRatios);
+        return item && item.settleRatios;
     }
 
     function channelRatio(item, channel, date) {
@@ -292,6 +354,100 @@
             if (list[i].channel === channel) return value;
         }
         return fallback || 10;
+    }
+
+    function posChannelOf(item, date) {
+        var list = (date ? ratiosForDate(item, date) : (item && item.settleRatios)) || [];
+        var found = null;
+        list.forEach(function (row) {
+            if (row && row.channel === 'POS') found = row;
+        });
+        return found;
+    }
+
+    function posSubsOf(item, date) {
+        var channel = posChannelOf(item, date);
+        return ((channel && channel.subs) || []).filter(function (sub) {
+            var ratio = Number(String(sub && sub.ratio || '').replace('%', ''));
+            return sub && sub.name && isFinite(ratio) && ratio > 0;
+        });
+    }
+
+    function ratioNumber(value) {
+        var num = Number(String(value == null ? '' : value).replace('%', ''));
+        return isFinite(num) && num > 0 ? num : 0;
+    }
+
+    function posRatioText(defaultRatio, subs) {
+        var text = Number(defaultRatio).toFixed(2) + '%';
+        if (!subs || !subs.length) return text;
+        return text + '（' + subs.map(function (sub) {
+            return sub.name + ' ' + ratioNumber(sub.ratio).toFixed(2) + '%';
+        }).join('、') + '）';
+    }
+
+    /* 演示把当日 POS 所得按堂食 50%、外卖 30%、团购 20% 拆开。真实营业按各二级渠道实际到账。 */
+    var POS_SUB_ORDER = ['堂食', '外卖', '团购'];
+
+    function splitPosIncome(commission) {
+        var total = cents(commission);
+        var dine = Math.round(total * 50 / 100);
+        var takeout = Math.round(total * 30 / 100);
+        return { '堂食': dine, '外卖': takeout, '团购': total - dine - takeout };
+    }
+
+    /* 已配置比例的堂食、外卖、团购按各自比例计算，并从 POS 所得里拆出。没单独配置的金额用 POS 默认比例。 */
+    function posSettle(item, date, turnover) {
+        var commission = postedBase('POS', turnover);
+        var defaultRatio = channelRatio(item, 'POS', date);
+        var subs = posSubsOf(item, date);
+        if (!subs.length) {
+            return {
+                commission: money(commission),
+                ratioText: defaultRatio.toFixed(2) + '%',
+                due: money(Math.round(commission * defaultRatio) / 100),
+                lines: null
+            };
+        }
+        var configured = {};
+        subs.forEach(function (sub) {
+            configured[sub.name] = ratioNumber(sub.ratio);
+        });
+        var shares = splitPosIncome(commission);
+        var lines = [];
+        var restCents = 0;
+        var dueCents = 0;
+        POS_SUB_ORDER.forEach(function (name) {
+            var incomeCents = shares[name] || 0;
+            if (configured[name] > 0) {
+                var due = Math.round(incomeCents * configured[name] / 100);
+                dueCents += due;
+                lines.push({
+                    name: 'POS · ' + name,
+                    income: (incomeCents / 100).toFixed(2),
+                    ratio: configured[name].toFixed(2) + '%',
+                    due: (due / 100).toFixed(2)
+                });
+                return;
+            }
+            restCents += incomeCents;
+        });
+        if (restCents > 0) {
+            var restDue = Math.round(restCents * defaultRatio / 100);
+            dueCents += restDue;
+            lines.push({
+                name: 'POS',
+                income: (restCents / 100).toFixed(2),
+                ratio: defaultRatio.toFixed(2) + '%',
+                due: (restDue / 100).toFixed(2)
+            });
+        }
+        return {
+            commission: money(commission),
+            ratioText: posRatioText(defaultRatio, subs),
+            due: (dueCents / 100).toFixed(2),
+            lines: lines
+        };
     }
 
     /* 同一门店两张需求单用单号错开流水，避免两行数字完全一样。 */
@@ -375,9 +531,10 @@
         });
         var auto = facts.map(function (fact) {
             var turnover = Math.round(fact.turnover * scale * 100) / 100;
-            var commission = postedBase(fact.channel, turnover);
+            var posPack = fact.channel === 'POS' ? posSettle(item, fact.date, turnover) : null;
+            var commission = posPack ? Number(posPack.commission) : postedBase(fact.channel, turnover);
             var ratio = channelRatio(item, fact.channel, fact.date);
-            var due = Math.round(commission * ratio) / 100;
+            var due = posPack ? Number(posPack.due) : Math.round(commission * ratio) / 100;
             /* 需求已完成时，结清日前的批次都已到账，不再留一个在途日。 */
             var inflight = item.status !== '已完成' && fact.date === latest;
             return {
@@ -389,17 +546,102 @@
                 demandCode: item.code,
                 channel: fact.channel,
                 turnover: money(turnover),
-                commission: money(commission),
-                ratio: ratio.toFixed(2) + '%',
+                commission: posPack ? posPack.commission : money(commission),
+                ratio: posPack ? posPack.ratioText : (ratio.toFixed(2) + '%'),
                 due: money(due),
                 actual: inflight ? '' : money(due),
                 time: inflight ? '' : settledAt(fact.date, item.code + ':' + fact.date),
                 fundStatus: inflight ? 'inflight' : 'arrived',
                 payMethod: AUTO_PAY_METHOD,
-                source: '获准营业事实'
+                source: '获准营业事实',
+                posLines: posPack && posPack.lines ? posPack.lines : null
             };
         });
-        return applyFreezeWithdraw(item, auto).concat(arrivedManualRows(item));
+        return applyDailyMinimum(item, applyFreezeWithdraw(item, auto)).concat(arrivedManualRows(item));
+    }
+
+    function dayGroupKey(row) {
+        if (!row) return '';
+        if (row.kind === 'refreeze') return 'refreeze:' + row.date;
+        if (row.fundStatus === 'failed') return 'failed:' + row.date;
+        return 'day:' + row.date;
+    }
+
+    function setGroupDue(list, targetCents) {
+        var current = 0;
+        (list || []).forEach(function (row) {
+            current += cents(row && row.due);
+        });
+        var extra = targetCents - current;
+        var i;
+        if (!list || !list.length || extra === 0) return;
+        if (extra > 0) {
+            var last = list[list.length - 1];
+            last.due = money((cents(last.due) + extra) / 100);
+            if (last.actual !== '' && last.actual != null) last.actual = last.due;
+            return;
+        }
+        for (i = list.length - 1; i >= 0 && extra < 0; i--) {
+            var row = list[i];
+            var have = cents(row.due);
+            var cut = Math.min(have, -extra);
+            row.due = money((have - cut) / 100);
+            if (row.actual !== '' && row.actual != null) row.actual = row.due;
+            extra += cut;
+        }
+    }
+
+    function hasAmountTiers(item) {
+        if (item && Array.isArray(item.settleRatioTiers) && item.settleRatioTiers.length) return true;
+        var versions = item && item.settleRatioVersions;
+        return Array.isArray(versions) && versions.some(function (version) {
+            return version && Array.isArray(version.tiers) && version.tiers.length;
+        });
+    }
+
+    /* 金额阶梯先按该档渠道比例算出比例应付。填写了每日最低还款时，当日应付取较高值，且不超过剩余应付。 */
+    function applyDailyMinimum(item, rows) {
+        (rows || []).forEach(function (row) {
+            if (row && row.kind !== 'manual') row.ratioDue = row.due;
+        });
+        if (!hasAmountTiers(item)) return rows;
+        var groups = {};
+        var order = [];
+        (rows || []).forEach(function (row) {
+            if (!row || row.kind === 'manual') return;
+            var key = dayGroupKey(row);
+            if (!groups[key]) {
+                groups[key] = [];
+                order.push(key);
+            }
+            groups[key].push(row);
+        });
+        order.sort(function (a, b) {
+            var left = (groups[a][0] && groups[a][0].date) || '';
+            var right = (groups[b][0] && groups[b][0].date) || '';
+            if (left !== right) return left < right ? -1 : 1;
+            return a < b ? -1 : 1;
+        });
+        var remainCents = Math.round(amountOf(item && item.amount) * 100);
+        order.forEach(function (key) {
+            var list = groups[key];
+            var date = list[0] && list[0].date;
+            var tier = pickTier(item, date);
+            var ratioDueCents = 0;
+            list.forEach(function (row) {
+                ratioDueCents += cents(row.ratioDue);
+            });
+            var target = ratioDueCents;
+            var minimum = dailyMinimumOf(tier);
+            if (minimum > 0) target = Math.max(target, Math.round(minimum * 100));
+            if (remainCents >= 0) target = Math.min(target, remainCents);
+            setGroupDue(list, target);
+            var arrived = list.every(function (row) {
+                return row.fundStatus === 'arrived' && row.actual !== '' && row.actual != null;
+            });
+            if (arrived) remainCents = Math.max(0, remainCents - target);
+        });
+        return rows;
     }
 
     /* 演示：11 月 15 日收入按结算比例冻结，当天 11:55 日切，本应在 16 日汇总打给贸易商。
@@ -560,7 +802,7 @@
                 if (!row || row.channel !== channel) return;
                 hit = true;
                 incomeCents += cents(row.commission);
-                dueCents += cents(row.due);
+                dueCents += cents(row.ratioDue != null && row.ratioDue !== '' ? row.ratioDue : row.due);
             });
             income[channel] = hit ? (incomeCents / 100).toFixed(2) : '';
             due[channel] = hit ? (dueCents / 100).toFixed(2) : '';
@@ -570,6 +812,25 @@
             });
             ratio[channel] = used || (daily ? ratioText(item, channel) : '');
         });
+        var date = '';
+        var posLines = [];
+        (list || []).forEach(function (row) {
+            if (!row) return;
+            if (!date && row.date) date = row.date;
+            if (row.channel === 'POS' && row.posLines && row.posLines.length) posLines = row.posLines;
+        });
+        var meta = daily ? ratioMeta(item, date) : { ratioMode: '', tierLabel: '', dailyMinimum: '', settleRatioTiers: [] };
+        var ratioDue = '';
+        if (daily) {
+            var ratioDueCents = 0;
+            var hitDue = false;
+            (list || []).forEach(function (row) {
+                if (!row) return;
+                hitDue = true;
+                ratioDueCents += cents(row.ratioDue != null && row.ratioDue !== '' ? row.ratioDue : row.due);
+            });
+            ratioDue = hitDue ? (ratioDueCents / 100).toFixed(2) : '';
+        }
         return {
             incomePos: income.POS || '',
             incomeLive: income['直播'] || '',
@@ -579,7 +840,13 @@
             ratioMall: ratio['商城'] || '',
             duePos: due.POS || '',
             dueLive: due['直播'] || '',
-            dueMall: due['商城'] || ''
+            dueMall: due['商城'] || '',
+            ratioMode: meta.ratioMode,
+            tierLabel: meta.tierLabel,
+            dailyMinimum: meta.dailyMinimum,
+            ratioDue: ratioDue,
+            settleRatioTiers: meta.settleRatioTiers,
+            posLines: posLines
         };
     }
 
@@ -610,7 +877,7 @@
             }
             groups[row.date].push(row);
         });
-        /* 在途也生成一条。付款子单号当时就有，结款、实际付款和通道流水到账后再写。 */
+        /* 在途也生成一条。付款子单号当时就有，结款、实付和通道流水到账后再写。 */
         var daily = [];
         order.forEach(function (date) {
             var list = groups[date];
@@ -749,7 +1016,7 @@
                 providerPay: ''
             };
         }).map(function (row) {
-            return Object.assign(row, channelFields(item, [], false));
+            return Object.assign(row, channelFields(item, [], false), ratioMeta(item, row.date), { ratioDue: '' });
         }));
     }
 
@@ -757,7 +1024,7 @@
         return row && row.actual != null && String(row.actual).trim() !== '';
     }
 
-    /* 结款失败：提交时平台或汇付出错，或冻结款被提走导致没有还款金额。已结款才有通道流水和实际付款。 */
+    /* 结款失败：提交时平台或汇付出错，或冻结款被提走导致没有还款金额。已结款才有通道流水和实付。 */
     function settleStatus(row) {
         if (row && row.fundStatus === 'failed') return '结款失败';
         return paidRow(row) ? '已结款' : '在途';
@@ -836,12 +1103,19 @@
         };
     }
 
+    /* 在途还没出结款结果，欠款先空着。已结款、结款失败按应付减已结。 */
+    function arrearsOf(row) {
+        if (!row || row.settleStatus === '在途') return '';
+        var gap = cents(row.due) - cents(row.settleAmount || row.actual);
+        return ((gap > 0 ? gap : 0) / 100).toFixed(2);
+    }
+
     /* 每日付款只记门店还给贸易商。货款、采购、服务费进结款台账。 */
     function partyRows() {
         var rows = detailRows();
         var mapped = rows.map(function (row) {
             var doc = payDoc(row, rows);
-            return Object.assign({}, row, {
+            var next = Object.assign({}, row, {
                 payeeRole: '贸易商',
                 payeeName: row.traderName || '',
                 settleAmount: row.traderPay || '',
@@ -854,6 +1128,8 @@
                 payeeAccount: partyAccountOf(row.traderName).accountNo || '',
                 settleStatus: settleStatus(row)
             });
+            next.arrears = arrearsOf(next);
+            return next;
         });
         var byId = {};
         mapped.forEach(function (row) {
