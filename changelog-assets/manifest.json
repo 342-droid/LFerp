@@ -82,6 +82,13 @@
     "status": "diff",
     "date": "2026-12-14"
   },
+  "0d7eff9|RBT/rbt_admit_store.html": {
+    "before": "changelog-assets/0d7eff9/RBT__rbt_admit_store.html.before.jpg",
+    "after": "changelog-assets/0d7eff9/RBT__rbt_admit_store.html.after.jpg",
+    "regions": 59,
+    "status": "diff",
+    "date": "2026-12-25"
+  },
   "13594cb|MDM/mdm_member_c.html": {
     "regions": 0,
     "status": "diff",

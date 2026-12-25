@@ -1,10 +1,30 @@
 {
-  "latestSha": "eaea3445976426c19fabb6d52a27b54b4356593b",
-  "total": 893,
+  "latestSha": "0d7eff9006042e3322f4d97ec9e986c6a36bc211",
+  "total": 894,
   "days": [
     {
       "date": "2026-12-25",
       "items": [
+        {
+          "sha": "0d7eff9",
+          "type": "feat",
+          "text": "门店准入列表展示担保门店",
+          "author": "342-droid",
+          "time": "19:26",
+          "pages": [
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "在门店名称后显示当前关联担保门店的名称和编码。"
+            }
+          ]
+        },
         {
           "sha": "eaea344",
           "type": "feat",
