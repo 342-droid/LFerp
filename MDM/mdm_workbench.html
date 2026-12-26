@@ -126,6 +126,11 @@
             body:has(#desk) .header .header-right { gap: 3px; }
             #desk .items tr { padding-right: 22px; }
         }
+
+        #workPanel label[hidden], #desk summary[hidden] { display: none; }
+        #workPanel #workHint { margin: 8px 0 12px; }
+        #desk .items td .primary { padding: 4px 12px; }
+        #desk .nav button[data-key="1"] b { font-weight: 600; color: var(--accent); }
     </style>
 </head>
 <body>
@@ -210,6 +215,25 @@
             source==='代采开票' ? ['林澄','周岚'].includes(name) :
             source==='研发告警' ? name!=='周岚' :
             source==='售后协办' || source==='入驻跟进' ? name!=='江宁' : true);
+        // 此原型仅有一个平台组织。正式服务还须核对登录租户、平台根组织和操作权限。
+        function platform() {
+            const org=getCurrentHeaderOrg();
+            if (!org || org.role!=='platform' || org.id!=='org-platform') return false;
+            try {
+                const selected=localStorage.getItem(LF_ORG_STORAGE_KEY) || localStorage.getItem('spSettleSupplierId');
+                return !selected || selected===org.id;
+            } catch { return false; }
+        }
+        // 平台角色及人员为示例。角色与业务权限取交集，企微群不参与判定。
+        const roles = {
+            '研发运维':['顾衡','江宁'],
+            '财务经办':['林澄','周岚'],
+            '售后经办':['周岚','顾衡']
+        };
+        const candidates = t => t.role
+            ? eligible(t.source).filter(name=>roles[t.role]?.includes(name)) : [];
+        const waiting = t => !!t.role && !t.handler && !t.done && !t.fallback;
+        const claimable = t => platform() && waiting(t) && candidates(t).includes(person);
         const approvalUrl = './mdm_audit_store_registration.html';
         const afterUrl = './mdm_aftersale_ticket_detail.html?id=AS-RT300000000001404&memberId=U10001&status=待审批&type=退货退款&orderSource=零售&delivery=快递&settleStatus=待结算';
         const invoiceUrl = './mdm_settle_purchase_invoice.html';
@@ -221,45 +245,74 @@
         const stamp = () => new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',hour12:false});
         const selection = list => list.map(name => `<option${name===person?' selected':''}>${esc(name)}</option>`).join('');
         const button = (event, title, data='', css='') => `<button type="button" class="${css}" data-act="${event}" data-key="${data}">${title}</button>`;
-        const action = (item,event,title,css) => button(event,title,item.id,css);
+        const action = (item,event,title,css) => button(event,title,item.id,css)
+            .replace('<button ', '<button data-version="'+item.version+'" ');
         const link = (url,title) => `<a href="${esc(url)}" target="_blank" rel="noopener">${title} ↗</a>`;
         function register(title,source,no,owner,handler,extra={}) {
             const item = {id:'GD-'+String(tasks.length+1).padStart(3,'0'), title,source,no,owner,handler,
-                author:owner, assigned:handler?[owner]:[], history:[], fields:[], log:[], ...extra};
-            item.log.push((item.at || stamp())+'　'+item.author+' 发起，'+owner+' 负责，'+(handler?'交给'+handler+'办理':'待负责人指定经办人'));
+                author:owner, version:1, role:null, assigned:handler||extra.role?[owner]:[], history:[], fields:[], log:[], ...extra};
+            const route=item.role?'派给角色「'+item.role+'」':handler?'直接指派给'+handler:'待负责人指定经办人';
+            item.log.push((item.at || stamp())+'　'+item.author+' 发起，'+owner+' 负责，'+route);
+            if (waiting(item) && !candidates(item).length) {
+                item.fallback='无符合条件的候选人';
+                item.log.unshift(stamp()+'　'+item.fallback+'，请负责人指定经办人');
+            }
             tasks.unshift(item);
             return item;
         }
-        function send(item, recipients, title, at=stamp()) {
+        function send(item, recipients, title, at=stamp(), kind='info') {
             for (const who of new Set(recipients.filter(Boolean))) {
-                messages.unshift({who, id:item.id, title, at, read:false});
+                messages.unshift({key:String(messages.length+1), who, id:item.id, title, at, read:false, kind, version:item.version});
+            }
+        }
+        function notifyAssignment(t,at=stamp()) {
+            if (waiting(t)) {
+                const users=candidates(t);
+                send(t,users,t.role+' · 待认领 · '+t.title,at,'claim');
+                if (!users.includes(t.owner)) send(t,[t.owner],t.title+'已派给'+t.role+'，等待认领',at,'watch');
+            } else if (!t.handler) {
+                send(t,[t.owner],(t.fallback || '待分派')+'，请指定经办人 · '+t.title,at,'assign');
+            } else {
+                send(t,[t.handler],'请办理 · '+t.title,at);
+                if (t.owner!==t.handler && t.owner!==t.author) send(t,[t.owner],t.title+'已指派给'+t.handler,at);
             }
         }
         const past = register('核对门店反馈','内部协作','XZ-1202','周岚','林澄',{at:'昨天 15:42',done:true,history:['林澄']});
         past.log.unshift('昨天 16:20　林澄提交结果，已核对并办结');
-        const review = register('核对开票资料','代采开票','JH20261128022','周岚','',{at:'09:20',url:invoiceUrl, fields:[['开票项目','商品'],['申请金额','¥ 420.00']]});
-        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','',{at:'09:28',fields:[['服务','commerce-core'],['合并信号','12 次'],['企微群提醒','已通知，仅供知悉。分派和办理权限按员工核验。'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
+        const review = register('核对开票资料','代采开票','JH20261128022','周岚','',{at:'09:20',role:'财务经办',url:invoiceUrl, fields:[['开票项目','商品'],['申请金额','¥ 420.00']]});
+        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','',{at:'09:28',role:'研发运维',author:'监控规则',assigned:[],fields:[['服务','commerce-core'],['合并信号','12 次'],['企微群提醒','已通知，仅供知悉。分派和办理权限按员工核验。'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
         const collect = register('补充异常事项说明','内部协作','XZ-1216','周岚','顾衡',{author:'林澄',assigned:['林澄'],at:'09:31', internal:true});
         register('跟进门店入驻进度','入驻跟进','SP-1135','周岚','林澄',{at:'09:40',wait:true,url:approvalUrl,fields:[['关联审批','门店入驻 · 等待审核'],['办理要求','等待原审批结果，不可代替审批人决定。']]});
         register('复核值班交接记录','内部协作','XZ-1218','林澄','林澄',{at:'09:52',internal:true,fields:[['办理要求','核对值班记录，补充遗漏并反馈。']]});
         const after = register('核实退件情况','售后协办','AS-RT300000000001404','周岚','林澄',{at:'10:06',url:afterUrl,direct:true,fields:[['关联订单','ORD-32126890200012'],['办理要求','反馈退件信息，客服继续负责顾客沟通。']]});
         const invoice = register('跟进开票申请','代采开票','JH20261128021','周岚','林澄',{at:'10:12',url:invoiceUrl,fields:[['商品','¥ 680.00'],['运费','¥ 18.00'],['办理要求','按项目核实回传情况。']]});
         send(past,['林澄','周岚'],'核对门店反馈已办结','昨天');
-        send(review,[review.owner],'开票资料待你指定经办人','09:20');
-        send(alert,[alert.owner],'连接池告警待你指定经办人','09:28');
+        notifyAssignment(review,'09:20');
+        notifyAssignment(alert,'09:28');
         send(collect,['林澄'],'顾衡已接手协办事项','09:31');
         send(after,['林澄'],'周岚请你核实退件情况','10:06');
         send(invoice,['林澄'],'周岚向你指派了开票工单','10:12');
         messages[0].failed = true;
         function state(t) {
-            return t.done?'已办结':t.invite?'待'+t.invite+'接手':!t.handler?'待指定经办人':t.wait?'等待审批':'办理中';
+            return t.done?'已办结':t.invite?'待'+t.invite+'接手':waiting(t)?'待认领':!t.handler?'待指定经办人':t.wait?'等待审批':'办理中';
         }
-        const needsAssignment = t => !t.done && !t.handler && t.owner===person;
+        const needsAssignment = t => !t.done && !t.handler && !waiting(t) && t.owner===person;
         const active = t => needsAssignment(t) || (!t.done && (t.handler===person || t.invite===person));
-        const allowed = t => t.owner===person || active(t) || t.author===person || t.assigned.includes(person) || t.history.includes(person);
-        const filters = [active,t=>!t.done&&t.owner===person,t=>t.assigned.includes(person),t=>t.history.includes(person)];
-        const tabs = ['待我处理','我负责的','我指派的','已处理'];
-        const mine = () => messages.filter(m=>m.who===person);
+        const allowed = t => platform() && eligible(t.source).includes(person) &&
+            (t.owner===person || active(t) || claimable(t) || t.author===person || t.assigned.includes(person) || t.history.includes(person));
+        const filters = [active,claimable,t=>!t.done&&t.owner===person,t=>t.assigned.includes(person),t=>t.history.includes(person)].map(test=>t=>allowed(t) && test(t));
+        const tabs = ['待我处理','待我认领','我负责的','我指派的','已处理'];
+        function currentMessage(m) {
+            const item=tasks.find(t=>t.id===m.id);
+            if (!item || m.who!==person || !allowed(item)) return false;
+            if (m.kind==='info') return true;
+            if (m.version!==item.version) return false;
+            if (m.kind==='claim') return claimable(item);
+            if (m.kind==='assign') return needsAssignment(item);
+            if (m.kind==='watch') return waiting(item) && item.owner===person;
+            return m.kind==='invite' && item.invite===person;
+        }
+        const mine = () => messages.filter(currentMessage);
         function notice(s) {
             feedback.textContent=s;
             clearTimeout(timer);
@@ -269,17 +322,21 @@
             return `<span class="state ${t.done?'finished':t.wait||!t.handler||t.invite?'hold':''}">${state(t)}</span>`;
         }
         function messageRow(m) {
-            return `<button type="button" class="feed ${m.read?'':'unread'}" data-act="message" data-key="${messages.indexOf(m)}">${esc(m.title)}<small>${m.id}　${m.at}${m.failed?'　企微未送达':''}</small></button>`;
+            return `<button type="button" class="feed ${m.read?'':'unread'}" data-act="message" data-key="${m.key}">${esc(m.title)}<small>${m.id}　${m.at}${m.failed?'　企微未送达':''}</small></button>`;
         }
         function draw() {
-            const org = getCurrentHeaderOrg();
-            if (org && org.role!=='platform') {
-                root.innerHTML='<div class="mdm-biz-tip" role="note">当前组织暂无工作台示例。切回平台组织可查看工单与通知。</div>';
+            const enabled=platform();
+            const original=root.nextElementSibling;
+            if (original.dataset.platform!==String(enabled)) original.open=!enabled;
+            original.dataset.platform=String(enabled);
+            original.querySelector('summary').hidden=!enabled;
+            if (!enabled) {
+                root.replaceChildren();
                 return;
             }
             const notes=mine(), approvals=person==='林澄'?1:0;
             root.innerHTML=`
-                <div class="lineup spread"><div class="lineup"><h2>工作台</h2><small>首页演示</small></div>
+                <div class="lineup spread"><div class="lineup"><h2>工作台</h2><small>平台组织 · 演示</small></div>
                   <div class="lineup"><label>当前人员　<select id="workPerson" aria-label="当前人员">${selection(people)}</select></label>
                   ${button('inbox','通知中心 <span class="total">'+notes.filter(m=>!m.read).length+'</span>','','plain')}</div>
                 </div>
@@ -300,12 +357,13 @@
             rows();
         }
         function rows() {
+            if (!platform()) return changeOrg();
             const list=tasks.filter(filters[view]).filter(t=>[t.title,t.no,t.id].join(' ').toLowerCase().includes(query.toLowerCase()));
             el('workRows').innerHTML=list.length?`<table><thead><tr><th>工单 / 来源</th><th>进度</th><th>负责人</th><th>经办人</th><th>操作</th></tr></thead>
                 <tbody>${list.map(t=>`<tr>
                 <td class="subject">${action(t,'detail',esc(t.title))}<small>${t.id}　${t.source}</small><small>${esc(t.no)}</small></td>
-                <td>${badge(t)}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler||'—'}</td>
-                <td>${needsAssignment(t)?action(t,'assign','指定经办人')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table>
+                <td>${badge(t)}${waiting(t)?'<small>角色 · '+t.role+'</small>':''}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler || '—'}</td>
+                <td>${claimable(t)?action(t,'claim','认领','primary')+'　':needsAssignment(t)?action(t,'assign','指定经办人')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table>
                 <div class="lineup pad spread"><small>共 ${list.length} 项</small><small>按当前人员与职责统计</small></div>`:
                 `<div class="empty">${query?'没有匹配的工单'+button('clear','清空筛选'):'暂无'+tabs[view]+'的工单'}</div>`;
         }
@@ -317,8 +375,10 @@
         function detail(t,tip='') {
             if (!allowed(t)) return open('工单已更新','当前没有查看权限，请联系负责人。');
             const actor=t.handler===person;
-            const cols=[[t.source==='内部协作'?'事项编号':'原单号',t.no],['负责人',t.owner],['当前经办',t.handler||'待负责人指定'],['发起人',t.author],['指派人',t.assigned.join(' → ')||'尚未指派'],...t.fields];
+            const cols=[[t.source==='内部协作'?'事项编号':'原单号',t.no],['负责人',t.owner],['派发方式',t.role?'按角色派发 · '+t.role:'直接指派'],['当前经办',t.handler||(waiting(t)?'待认领':'待负责人指定')],['发起人',t.author],['指派人',t.assigned.join(' → ')||t.author],...t.fields];
             let buttons='';
+            if (claimable(t)) buttons+=action(t,'claim','认领','primary');
+            if (waiting(t) && t.owner===person) buttons+=action(t,'timeout','模拟认领超时','plain');
             if (needsAssignment(t)) buttons+=action(t,'assign','指定经办人','plain');
             if (t.invite===person) buttons+=action(t,'accept','确认接手','primary')+action(t,'decline','拒绝','plain');
             if (actor && !t.done) {
@@ -333,24 +393,26 @@
                 ${tip?'<div class="mdm-biz-tip" role="status">'+tip+'</div>':''}
                 <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div><small>${t.source}</small>
                 <dl>${cols.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${['原单号','事项编号'].includes(k)?'　'+action(t,'copy','复制'):''}</dd>`).join('')}</dl>
+                ${waiting(t)?'<div class="mdm-biz-tip">仅平台组织内有办理权限的「'+t.role+'」成员可认领。首位认领者办理，由'+t.owner+'跟进结果。</div>':''}
+                ${t.fallback&&!t.handler?'<div class="mdm-biz-tip">'+t.fallback+'，由负责人'+t.owner+'指定经办人。</div>':''}
                 ${t.invite?'<div class="mdm-biz-tip">等待'+t.invite+'确认，当前仍由'+t.handler+'办理。负责人保持为'+t.owner+'。</div>':''}
                 ${t.url&&!t.direct?'<p class="muted">原页面仅支持列表入口，请在列表中按原单信息查看。</p>':''}
                 <h3>流转记录</h3><div class="timeline">${t.log.map(line=>'<p>'+esc(line)+'</p>').join('')}</div>`,buttons);
         }
 
         function inboxPanel() {
-            const list=mine(), pending=tasks.filter(active);
+            const list=mine(), pending=tasks.filter(t=>allowed(t) && (active(t)||claimable(t)));
             const rows=inbox===0?list.map(m=>`<div class="entry">
-                <div class="lineup spread"><b>${m.read?'':'● ' }${esc(m.title)}</b>${button('message','查看工单',messages.indexOf(m))}</div>
+                <div class="lineup spread"><b>${m.read?'':'● ' }${esc(m.title)}</b>${button('message','查看工单',m.key)}</div>
                 <small>${m.at}　${m.id}　${m.read?'已读':'未读'}</small>
-                ${m.failed?'<p>企微发送失败　'+button('retry','仅重试企微',messages.indexOf(m))+'</p>':m.resent?'<small>企微已补发</small>':m.stopped?'<small>办理人已变更或已办结，停止补发</small>':''}</div>`).join(''):
-                pending.map(t=>`<div class="entry lineup spread"><span>${esc(t.title)} · ${t.id}</span>${action(t,'detail',needsAssignment(t)?'去指定经办人':t.invite===person?'确认交接':'打开待办')}</div>`).join('')+
+                ${m.failed?'<p>企微发送失败　'+button('retry','仅重试企微',m.key)+'</p>':m.resent?'<small>企微已补发</small>':m.stopped?'<small>办理人已变更或已办结，停止补发</small>':''}</div>`).join(''):
+                pending.map(t=>`<div class="entry lineup spread"><span>${esc(t.title)} · ${t.id}</span>${action(t,'detail',claimable(t)?'待我认领':needsAssignment(t)?'去指定经办人':t.invite===person?'确认交接':'打开待办')}</div>`).join('')+
                 (person==='林澄'?'<div class="entry lineup spread">门店入驻审核 · 待我审批'+button('approval','查看审批')+'</div>':'');
             open('通知中心',`<div class="lineup spread"><div class="lineup">
                 ${button('notes','通知 ('+list.filter(m=>!m.read).length+')','',inbox===0?'primary':'plain')}
                 ${button('pending','待办 ('+(pending.length+(person==='林澄'?1:0))+')','',inbox===1?'primary':'plain')}</div>
                 ${inbox===0?button('readAll','全部已读'):''}</div>
-                <p class="muted" style="margin:12px 0">已读仅代表看过消息。待办按当前分派和审批权限更新。</p>
+                <p class="muted" style="margin:12px 0">已读仅代表看过消息。待办区分待认领、个人办理和审批。认领后仅经办人继续办理。</p>
                 ${rows||'<p>暂无记录</p>'}`);
         }
         function choose(t,transfer) {
@@ -363,7 +425,15 @@
             const receiver=el('workReceiver')?.value;
             const old=t.handler;
             let summary;
-            if (act==='appoint' && needsAssignment(t) && eligible(t.source).includes(receiver)) {
+            if (act==='claim' && claimable(t)) {
+                t.handler=person;
+                summary=person+' 已认领，成为经办人';
+                view=0;
+                query='';
+            } else if (act==='timeout' && waiting(t) && t.owner===person) {
+                t.fallback='认领超时';
+                summary='认领超时，已通知'+t.owner+'指定经办人';
+            } else if (act==='appoint' && needsAssignment(t) && eligible(t.source).includes(receiver)) {
                 t.handler=receiver;
                 if (t.assigned.at(-1)!==person) t.assigned.push(person);
                 summary=person+' 指派给 '+receiver;
@@ -387,9 +457,11 @@
                 summary=person+' 已提交结果并办结';
                 t.fields.push(['办理结果',result.value.trim()]);
             } else return detail(t);
+            t.version++;
             t.log.unshift(stamp()+'　'+summary);
             const audience=act==='invite'?[t.invite]:[t.owner,t.author,...t.assigned,t.handler];
-            send(t,audience.filter(n=>n!==person),summary);
+            if (act==='timeout') notifyAssignment(t);
+            else send(t,audience.filter(n=>n!==person),summary,stamp(),act==='invite'?'invite':'info');
             for (const note of messages) {
                 if (note.id===t.id && note.failed && (t.done || note.who!==t.handler)) {
                     note.failed=false;
@@ -398,58 +470,83 @@
             }
             draw();
             if (act==='decline' && !allowed(t)) return open('已拒绝接手','原经办人继续办理，本次邀请已结束。');
-            if(panel.open) detail(t,summary);
+            if(panel.open || act==='claim') detail(t,summary);
             else notice(summary);
         }
         function quick() {
+            const sources=['内部协作','代采开票','售后协办','研发告警'].filter(s=>eligible(s).includes(person));
             open('快速建单',`<form id="workCreate">
                 <div class="mdm-biz-tip">同一对象的同一项工作只登记一次。试试重复提交同一单号，查看已有工单。</div>
-                <label>来源<select id="workSource"><option>内部协作</option><option>代采开票</option><option>售后协办</option></select></label>
+                <label>来源<select id="workSource">${selection(sources)}</select></label>
                 <label>原单号或事项编号<input name="no" required maxlength="60" placeholder="例如 XZ-1220"></label>
                 <label>办理事项<input name="title" required maxlength="60" placeholder="填写要做的事"></label>
                 <label>负责人<select name="owner" required></select></label>
-                <label>经办人<select name="handler"></select></label>
-                <small>从当前组织有相应权限的员工中选择。未选经办人时，只有负责人收到指定经办人的待办。</small>
+                <label>派发方式<select name="mode"><option value="person">直接指派</option><option value="role">按角色派发</option></select></label>
+                <label id="workPersonField">经办人<select name="handler" required></select></label>
+                <label id="workRoleField">目标角色<select name="role" required>${selection(Object.keys(roles))}</select></label>
+                <div id="workHint" class="mdm-biz-tip" role="status"></div>
                 <small>仅演示本页的工单和通知，不改变原单或发送真实消息。</small>
                 <p role="alert" id="workError"></p></form>`,
                 '<button form="workCreate" class="primary" type="submit">确认建单</button>'+button('close','取消'));
             const form=el('workCreate');
+            const fields=form.elements;
+            function routing() {
+                const byRole=fields.mode.value==='role';
+                fields.handler.disabled=byRole;
+                fields.role.disabled=!byRole;
+                el('workPersonField').hidden=byRole;
+                el('workRoleField').hidden=!byRole;
+                const count=candidates({role:fields.role.value,source:el('workSource').value}).length;
+                el('workHint').textContent=byRole
+                    ? count?'平台组织内有 '+count+' 名符合条件的员工，首位认领者办理。超时后由负责人指定经办人。'
+                           :'当前没有符合条件的员工。建单后将立即提醒负责人指定经办人。'
+                    :'从平台组织内选择一名有办理权限的员工，直接进入其待办。';
+            }
+            fields.mode.onchange=routing;
+            fields.role.onchange=routing;
             function defaults() {
                 const source=el('workSource').value;
                 form.elements.owner.innerHTML='<option value="">请选择负责人</option>'+selection(eligible(source));
                 form.elements.owner.value='';
-                form.elements.handler.innerHTML='<option value="">由负责人指定</option>'+selection(eligible(source));
+                form.elements.handler.innerHTML='<option value="">请选择经办人</option>'+selection(eligible(source));
                 form.elements.handler.value='';
                 const sample=source==='代采开票'?invoice:source==='售后协办'?after:null;
                 form.elements.no.value=sample?sample.no:'';
                 form.elements.title.value=sample?sample.title:'';
                 form.elements.title.readOnly=!!sample;
-                if(sample) form.elements.owner.value=sample.owner;
+                fields.role.value=source==='代采开票'?'财务经办':source==='售后协办'?'售后经办':'研发运维';
+                if (sample) {
+                    fields.owner.value=sample.owner;
+                    fields.handler.value=sample.handler;
+                }
+                routing();
             }
             defaults();
             el('workSource').onchange=defaults;
             form.onsubmit=e=>{
                 e.preventDefault();
-                const {no,title,owner,handler}=Object.fromEntries(new FormData(form));
+                if (!platform()) return changeOrg();
+                const {no,title,owner,handler='',role='',mode}=Object.fromEntries(new FormData(form));
                 if (!no.trim()||!title.trim()) {el('workError').textContent='请填写有效的事项编号和办理事项。';return;}
                 const source=el('workSource').value;
+                if (!sources.includes(source) || !eligible(source).includes(owner) ||
+                    (mode==='person' ? !eligible(source).includes(handler) || role :
+                        mode!=='role' || handler || !Object.hasOwn(roles,role))) {
+                    el('workError').textContent='请核对平台负责人和派发目标。';
+                    return;
+                }
                 const record=tasks.find(t=>t.source===source && t.no===no.trim() && t.title===title.trim());
                 if (record) {
                     if (!allowed(record)) {el('workError').textContent='已存在对应事项，请联系有权限的负责人。';return;}
                     detail(record,'已复用 '+record.id+'，保留原分派及进度，没有重复建单。');
                     return;
                 }
-                if (!eligible(source).includes(owner) || (handler && !eligible(source).includes(handler))) {
-                    el('workError').textContent='请重新选择有权办理的员工。';
-                    return;
-                }
                 const item=register(title.trim(),source,no.trim(),owner,handler,{
-                    author:person,assigned:handler || owner!==person?[person]:[],internal:source==='内部协作',
+                    author:person,assigned:[person],role,internal:source==='内部协作',
                     url:source==='代采开票'?invoiceUrl:source==='售后协办'?'./mdm_aftersale_ticket.html':null
                 });
-                const receivers=handler?[owner,handler]:[owner];
-                send(item,receivers.filter(n=>n!==person),(handler?'新工单 · ':'请指定经办人 · ')+item.title);
-                view=active(item)?0:2;
+                notifyAssignment(item);
+                view=active(item)?0:claimable(item)?1:3;
                 query='';
                 draw();
                 detail(item,'工单已登记。');
@@ -458,7 +555,8 @@
         function handle(e) {
             const control=e.target.closest('[data-act]');
             if (!control) return;
-            const {act,key}=control.dataset;
+            if (!platform()) return changeOrg();
+            const {act,key,version}=control.dataset;
             if (act==='close') return panel.close();
             if (act==='tab' || act==='clear') {
                 if(act==='tab') view=Number(key);
@@ -474,8 +572,8 @@
                 draw(); inboxPanel(); return;
             }
             if (act==='message' || act==='retry') {
-                const m=messages[Number(key)];
-                if (!m||m.who!==person) return;
+                const m=messages.find(note=>note.key===key);
+                if (!m || !currentMessage(m)) return open('提醒已失效','请从工作台查看最新分派。');
                 const item=tasks.find(t=>t.id===m.id);
                 if (act==='message') {m.read=true; draw(); detail(item);return;}
                 if (!m.failed) return;
@@ -484,7 +582,10 @@
                 draw(); inboxPanel(); return;
             }
             const t=tasks.find(i=>i.id===key);
-            if (!t||!allowed(t)) return;
+            if (!t || !allowed(t) || Number(version)!==t.version) {
+                draw();
+                return open('操作已失效','当前分派或权限已变化，请从工作台重新查看。');
+            }
             if (act==='detail') return detail(t);
             if (act==='copy') {
                 if (!navigator.clipboard) {control.textContent='请选中单号复制'; return;}
@@ -493,18 +594,23 @@
             }
             if (act==='assign' && needsAssignment(t)) return choose(t,false);
             if (act==='handover' && t.handler===person && !t.invite && !t.done) return choose(t,true);
-            if (act==='result') return open('提交办理结果','<label>办理结果<textarea id="workResult" required maxlength="300"></textarea></label>',action(t,'finish','确认办结','primary')+action(t,'detail','取消'));
+            if (act==='result' && t.handler===person && t.internal && !t.done && !t.wait && !t.invite) return open('提交办理结果','<label>办理结果<textarea id="workResult" required maxlength="300"></textarea></label>',action(t,'finish','确认办结','primary')+action(t,'detail','取消'));
             move(t,act);
         }
         root.addEventListener('click',handle);
         panel.addEventListener('click',handle);
         root.addEventListener('submit',e=>{
             e.preventDefault();
+            if (!platform()) return changeOrg();
             query=e.target.elements.q.value.trim();
             rows();
         });
         root.addEventListener('change',e=>{
+            if (!platform()) return changeOrg();
             if(e.target.id==='workPerson') {
+                panel.close();
+                panel.replaceChildren();
+                feedback.textContent='';
                 person=e.target.value;
                 view=0; query=''; draw();
             }
@@ -518,8 +624,9 @@
             draw();
         }
         window.addEventListener('lf-org-change', changeOrg);
+        window.addEventListener('pageshow', e=>{ if (e.persisted) changeOrg(); });
         window.addEventListener('storage', e=>{
-            if (e.key===LF_ORG_STORAGE_KEY || e.key===null) changeOrg();
+            if (e.key===LF_ORG_STORAGE_KEY || e.key==='spSettleSupplierId' || e.key===null) changeOrg();
         });
         draw();
     })();
