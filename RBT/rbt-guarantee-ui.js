@@ -33,7 +33,7 @@
         var link = document.createElement('link');
         link.id = 'rbtGuaCss';
         link.rel = 'stylesheet';
-        link.href = '../css/lf-rbt-guarantee.css?v=20261226-status-ops';
+        link.href = '../css/lf-rbt-guarantee.css?v=20261226-audit-opinion';
         document.head.appendChild(link);
     }
 
@@ -127,6 +127,7 @@
             field('当前欠款', yuan(book.arrears)) +
             field('审批记录', showText(ticket.approver)) +
             field('审批时间', showText(ticket.approvedAt)) +
+            field('驳回理由', showText(ticket.rejectReason)) +
             field('划款结果', showText(ticket.failReason || ticket.closeReason || ticket.payResult)) +
             field('生成时间', showText(ticket.createdAt)) +
             '</div>';
@@ -139,11 +140,10 @@
         var ticket = pack.ticket;
         var approve = !!(options && options.approve);
         var foot = '';
-        /* 审批页详情按状态出按钮：待审批通过/驳回，待划款和异常付款划给贸易商，终态只关闭。 */
+        /* 审批页详情按状态出按钮：待审批进审核，待划款和异常付款划给贸易商，终态只关闭。 */
         if (approve && ticket.status === '待审批') {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
-                '<button type="button" class="btn btn-secondary" data-gua-reject="' + esc(ticket.id) + '">驳回</button>' +
-                '<button type="button" class="btn btn-primary" data-gua-pass="' + esc(ticket.id) + '">通过</button>';
+                '<button type="button" class="btn btn-primary" data-gua-audit="' + esc(ticket.id) + '">审核</button>';
         } else if (approve && (ticket.status === '待划款' || ticket.status === '异常付款')) {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button>';
@@ -161,7 +161,8 @@
             field('触发结果', typeof api.triggerOf === 'function' ? api.triggerOf(pack, api.readConfig().streakDays) : '—') +
             field('偿还情况', repaySituation(pack)) +
             '</div>' +
-            '<p class="rbt-gua-panel__tip"><button type="button" class="rbt-gua-btn" data-gua-pay-detail="' + esc(pack.order.ledger) + '">查看付款详情</button></p>',
+            '<p class="rbt-gua-panel__tip"><button type="button" class="rbt-gua-btn" data-gua-pay-detail="' + esc(pack.order.ledger) + '">查看付款详情</button></p>' +
+            auditPanelHtml(ticket, false),
             foot);
         var payBtn = drawer.querySelector('[data-gua-pay-detail]');
         if (payBtn) {
@@ -169,18 +170,100 @@
                 openDetail(payBtn.getAttribute('data-gua-pay-detail'));
             });
         }
-        var passBtn = drawer.querySelector('[data-gua-pass]');
-        var rejectBtn = drawer.querySelector('[data-gua-reject]');
+        var auditBtn = drawer.querySelector('[data-gua-audit]');
         var payTicketBtn = drawer.querySelector('[data-gua-pay]');
-        if (passBtn) passBtn.addEventListener('click', function () {
-            openConfirm('pass', ticket.id, options && options.onDone);
-        });
-        if (rejectBtn) rejectBtn.addEventListener('click', function () {
-            openConfirm('reject', ticket.id, options && options.onDone);
+        if (auditBtn) auditBtn.addEventListener('click', function () {
+            openAudit(ticket.id, options && options.onDone);
         });
         if (payTicketBtn) payTicketBtn.addEventListener('click', function () {
             openConfirm('pay', ticket.id, options && options.onDone);
         });
+    }
+
+    /* 待审批进入审核页，页内操作取消、通过、驳回。驳回原因必填，通过原因选填，最多100字。 */
+    function openAudit(id, onDone) {
+        var pack = ticketPack(id);
+        if (!pack || !pack.ticket) return;
+        if (pack.ticket.status !== '待审批') {
+            toast('当前状态不能审批', 'error');
+            return;
+        }
+        var drawer = openDrawer('审核',
+            '<div class="mdm-biz-tip" role="note">通过后进入待划款，仍需再划给贸易商。驳回后欠款仍留在付款单，本次不划款。</div>' +
+            '<div class="supplier-detail-section-title">代偿单</div>' +
+            ticketFactsHtml(pack) +
+            auditPanelHtml(pack.ticket, true),
+            '<button type="button" class="btn btn-secondary" data-gua-close>取消</button>' +
+            '<button type="button" class="btn is-danger" data-gua-reject>驳回</button>' +
+            '<button type="button" class="btn btn-primary" data-gua-pass>通过</button>');
+        drawer.querySelector('[data-gua-pass]').addEventListener('click', function () {
+            var issue = api.approveTicket(id, true, readAuditOpinion(drawer));
+            if (issue) {
+                toast(issue, 'error');
+                return;
+            }
+            toast('已通过，待划款', 'success');
+            closeDrawer();
+            if (typeof onDone === 'function') onDone();
+        });
+        drawer.querySelector('[data-gua-reject]').addEventListener('click', function () {
+            var reason = readAuditOpinion(drawer);
+            if (!reason) {
+                toast('请填写驳回原因', 'error');
+                var reasonNode = drawer.querySelector('[data-audit-opinion]');
+                if (reasonNode) reasonNode.focus();
+                return;
+            }
+            var issue = api.approveTicket(id, false, reason);
+            if (issue) {
+                toast(issue, 'error');
+                return;
+            }
+            toast('已驳回', 'success');
+            closeDrawer();
+            if (typeof onDone === 'function') onDone();
+        });
+    }
+
+    function auditLogsOf(ticket) {
+        if (ticket && Array.isArray(ticket.auditLogs) && ticket.auditLogs.length) return ticket.auditLogs;
+        if (!ticket || ticket.status === '待审批' || (!ticket.approver && !ticket.approvedAt)) return [];
+        return [{
+            node: '担保代偿审批',
+            reviewer: ticket.approver || '—',
+            time: ticket.approvedAt || '—',
+            result: ticket.status === '已驳回' ? '驳回' : '通过',
+            reason: ticket.rejectReason || ticket.passReason || ''
+        }];
+    }
+
+    /* 审核记录和审核意见对齐审核中心：驳回原因必填，通过原因选填，最多100字。 */
+    function auditPanelHtml(ticket, editable) {
+        var logs = auditLogsOf(ticket);
+        var body = '';
+        if (!logs.length) {
+            body = '<div class="audit-empty-note">暂无审核记录</div>';
+        } else {
+            body = '<table class="audit-log-table"><thead><tr><th>审核环节</th><th>审核人</th><th>审核时间</th><th>审核结果</th><th>原因</th></tr></thead><tbody>' +
+                logs.map(function (log) {
+                    return '<tr><td>' + esc(log.node || '—') + '</td><td>' + esc(log.reviewer || '—') +
+                        '</td><td>' + esc(log.time || '—') + '</td><td>' + esc(log.result || '—') +
+                        '</td><td>' + esc(log.reason || '—') + '</td></tr>';
+                }).join('') +
+                '</tbody></table>';
+        }
+        var html = '<div class="supplier-detail-section-title">审核记录</div>' + body;
+        if (editable) {
+            html += '<div class="supplier-detail-section-title">审核意见</div>' +
+                '<p class="audit-reason-hint">驳回原因必填，通过原因选填，最多100字</p>' +
+                '<textarea class="erp-textarea" data-audit-opinion maxlength="100" rows="3" placeholder="驳回时必填；通过时选填，最多100字"></textarea>';
+        }
+        return html;
+    }
+
+    function readAuditOpinion(root) {
+        var node = root && root.querySelector('[data-audit-opinion]');
+        return node ? String(node.value || '').trim().slice(0, 100) : '';
     }
 
     function confirmCopy(kind) {
@@ -228,7 +311,7 @@
         if (!ticket) return '尚未代偿';
         if (ticket.status === '已代偿') return '担保门店已偿还欠款 ' + yuan(ticket.amount);
         if (ticket.status === '已关闭') return (ticket.closeReason || '代偿单已关闭') + '，未发生代偿偿还';
-        if (ticket.status === '已驳回') return '代偿已驳回，欠款仍留在付款单';
+        if (ticket.status === '已驳回') return '代偿已驳回' + (ticket.rejectReason ? '：' + ticket.rejectReason : '') + '，欠款仍留在付款单';
         if (ticket.status === '异常付款') return (ticket.failReason || '偿还失败') + '，欠款不变';
         return '待担保门店偿还欠款';
     }
@@ -270,6 +353,7 @@
             field('代偿单状态', ticket ? ticket.status : '—') +
             field('代偿金额', ticket ? yuan(ticket.amount) : '—') +
             field('审批记录', ticket ? showText(ticket.approver) : '—') +
+            field('驳回理由', ticket ? showText(ticket.rejectReason) : '—') +
             field('划款结果', ticket ? showText(ticket.failReason || ticket.closeReason || ticket.payResult) : '—') +
             field('偿还情况', pack ? repaySituation(pack) : '—') +
             '</div>';
@@ -842,6 +926,7 @@
     window.RbtGuaranteeUi = {
         openDetail: openDetail,
         openTicketDetail: openTicketDetail,
+        openAudit: openAudit,
         openConfirm: openConfirm,
         openDailyDetail: openDailyDetail,
         guaranteeSectionHtml: guaranteeSectionHtml

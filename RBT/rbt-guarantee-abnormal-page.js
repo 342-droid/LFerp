@@ -88,7 +88,7 @@
                 streak: ticket.streak,
                 status: ticket.status,
                 approver: ticket.approver === '系统自动审批' ? '系统审批' : (ticket.approver || ''),
-                payResult: ticket.failReason || ticket.closeReason || ticket.payResult || ''
+                payResult: ticket.rejectReason || ticket.failReason || ticket.closeReason || ticket.payResult || ''
             };
         });
     }
@@ -160,7 +160,7 @@
                 return 'info';
             }
 
-            /* 待审批显示通过、驳回；待划款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
+            /* 待审批显示审核；待划款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
             function canApprove(row) {
                 return !!(row && row.status === '待审批');
             }
@@ -188,16 +188,11 @@
                 }
             }
 
-            function approve(row, pass) {
+            function audit(row) {
                 if (!canApprove(row)) return;
-                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openConfirm === 'function') {
-                    window.RbtGuaranteeUi.openConfirm(pass ? 'pass' : 'reject', row && row.id, refreshTable);
-                    return;
+                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openAudit === 'function') {
+                    window.RbtGuaranteeUi.openAudit(row && row.id, refreshTable);
                 }
-                var issue = api.approveTicket(row && row.id, pass);
-                if (issue) toast(issue, 'error');
-                else toast(pass ? '已通过，待划款' : '已驳回', 'success');
-                refreshTable();
             }
 
             function pay(row) {
@@ -221,7 +216,7 @@
                 canPay: canPay,
                 openDetail: openPayDetail,
                 openTicket: openTicket,
-                approve: approve,
+                audit: audit,
                 pay: pay
             };
         }

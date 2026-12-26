@@ -56,7 +56,7 @@
                 status: ticket.status,
                 auto: !!ticket.auto,
                 approver: ticket.approver || '',
-                payResult: ticket.failReason || ticket.closeReason || ticket.payResult || ''
+                payResult: ticket.rejectReason || ticket.failReason || ticket.closeReason || ticket.payResult || ''
             };
         });
     }
