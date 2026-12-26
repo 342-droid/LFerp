@@ -82,6 +82,47 @@
     "status": "diff",
     "date": "2026-12-14"
   },
+  "09c075c|RBT/rbt_daily_fulfill.html": {
+    "before": "changelog-assets/09c075c/RBT__rbt_daily_fulfill.html.before.jpg",
+    "after": "changelog-assets/09c075c/RBT__rbt_daily_fulfill.html.after.jpg",
+    "regions": 19,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_guarantee_manage.html": {
+    "before": "changelog-assets/09c075c/RBT__rbt_guarantee_manage.html.before.jpg",
+    "after": "changelog-assets/09c075c/RBT__rbt_guarantee_manage.html.after.jpg",
+    "regions": 101,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_ledger.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_performance.html": {
+    "before": "changelog-assets/09c075c/RBT__rbt_performance.html.before.jpg",
+    "after": "changelog-assets/09c075c/RBT__rbt_performance.html.after.jpg",
+    "regions": 54,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "09c075c|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
   "0d7eff9|RBT/rbt_admit_store.html": {
     "before": "changelog-assets/0d7eff9/RBT__rbt_admit_store.html.before.jpg",
     "after": "changelog-assets/0d7eff9/RBT__rbt_admit_store.html.after.jpg",
@@ -1160,6 +1201,37 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-22"
+  },
+  "582265d|RBT/rbt_guarantee_manage.html": {
+    "before": "changelog-assets/582265d/RBT__rbt_guarantee_manage.html.before.jpg",
+    "after": "changelog-assets/582265d/RBT__rbt_guarantee_manage.html.after.jpg",
+    "regions": 34,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "582265d|RBT/rbt_index.html": {
+    "before": "changelog-assets/582265d/RBT__rbt_index.html.before.jpg",
+    "after": "changelog-assets/582265d/RBT__rbt_index.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "582265d|RBT/rbt_performance.html": {
+    "before": "changelog-assets/582265d/RBT__rbt_performance.html.before.jpg",
+    "after": "changelog-assets/582265d/RBT__rbt_performance.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "582265d|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "582265d|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
   },
   "5ad2456|MDM/mdm_product_selection.html": {
     "before": "changelog-assets/5ad2456/MDM__mdm_product_selection.html.before.jpg",
@@ -2928,5 +3000,32 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-25"
+  },
+  "efa5127|RBT/rbt_guarantee_manage.html": {
+    "before": "changelog-assets/efa5127/RBT__rbt_guarantee_manage.html.before.jpg",
+    "after": "changelog-assets/efa5127/RBT__rbt_guarantee_manage.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "efa5127|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "efa5127|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "efa5127|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "efa5127|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
   }
 }
