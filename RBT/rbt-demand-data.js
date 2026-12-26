@@ -281,6 +281,13 @@
                 creator: '平台', createdAt: '2026-12-15 09:30:00', updater: '平台', updatedAt: '2026-12-15 09:30:00'
             }),
             rowSeed({
+                code: 'XQ00033', storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
+                guarantorStoreCode: 'ONS00006', guarantorStoreName: '滨江星光生鲜店',
+                pkg: fresh, plan: freshPlan, status: '待贸易商接单',
+                skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
+                creator: '平台', createdAt: '2026-12-24 09:00:00', updater: '平台', updatedAt: '2026-12-24 09:00:00'
+            }),
+            rowSeed({
                 code: 'XQ00013', storeCode: 'ONS00001', storeName: '西湖中心生鲜店',
                 pkg: fresh, plan: freshPlan, status: '已作废',
                 skus: linesOf(freshLines), amount: '60480.00',
