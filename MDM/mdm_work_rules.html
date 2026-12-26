@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="../image/冷丰图标.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冷丰MDM - 工单分派设置</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-aftersale.css?v=20261124-retry-confirm">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
+    <style>
+        #desk .heading{padding-right:74px;}
+        #desk, #workPanel { --accent: var(--color-primary-hover); --line: #e8eaed; --hint: #697383; color: #242932; font-size: 14px; line-height: 1.55; }
+        #desk { padding: 0 0 26px; }
+        :is(#desk,#workPanel) :is(button,input,select,textarea,a):not(.erp-select,.erp-btn,[class*="aftersale-filter-"]) { font: inherit; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn) { cursor: pointer; color: var(--accent); border: none; background: none; text-decoration: none; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn):hover { color: #b24806; text-decoration: underline; }
+        :is(#desk,#workPanel) :is(input,select,textarea,.plain,.primary):not(.erp-select,.erp-input,[class*="aftersale-filter-"]) { border: 1px solid #d6dbe2; background: white; padding: 7px 12px; border-radius: 4px; color: #303640; max-width: 100%; }
+        :is(#desk,#workPanel) .primary { background: var(--color-primary); border-color: var(--color-primary); color: white; font-weight: 500; }
+        :is(#desk,#workPanel) .primary:hover { background: var(--accent); color: white; text-decoration: none; }
+        :is(#desk,#workPanel) :is(button,a,input,select,textarea):focus-visible { outline: 2px solid #e67527; outline-offset: 2px; }
+        :is(#desk,#workPanel) .lineup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        :is(#desk,#workPanel) .spread { justify-content: space-between; }
+        :is(#desk,#workPanel) h2 { font-size: 18px; font-weight: 600; }
+        :is(#desk,#workPanel) h3 { margin: 18px 0 10px; font-size: 15px; }
+        :is(#desk,#workPanel) small, #desk .muted, #workPanel .muted { font-size: 13px; color: var(--hint); }
+        #desk .box { border: 1px solid #e4e7eb; background: white; border-radius: 6px; min-width: 0; overflow: hidden; }
+        #desk .pad { padding: 16px 18px; }
+        #desk .nav { display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px 22px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+        #desk .nav button { color: #505965; border-bottom: 2px solid transparent; padding: 10px 0; white-space: nowrap; }
+        #desk .nav button[aria-pressed="true"] { color: var(--accent); border-color: #ff7019; font-weight: 600; }
+        #desk .nav button:hover { text-decoration: none; color: var(--accent); }
+        #desk .nav b, #desk .total { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 5px; }
+        #desk .total { color: #bf4b04; background: #fff1e6; border-radius: 12px; padding: 2px 8px; }
+        #workPanel { width: min(540px,100%); max-width: 100%; height: 100%; max-height: 100%; border: none; margin: 0 0 0 auto; padding: 0; overflow-wrap: anywhere; }
+        #workPanel::backdrop { background: rgba(20,27,37,.32); }
+        #workPanel header, #workPanel footer { background: white; position: sticky; z-index: 1; padding: 16px 22px; }
+        #workPanel header { top: 0; border-bottom: 1px solid var(--line); }
+        #workPanel footer { bottom: 0; border-top: 1px solid var(--line); }
+        #workPanel article { padding: 18px 22px; }
+        #workPanel dl { display: grid; grid-template-columns: 90px 1fr; margin: 12px 0; }
+        #workPanel :is(dd,dt) { border-bottom: 1px solid var(--line); padding: 10px 0; }
+        #workPanel dt { color: var(--hint); }
+        #workPanel dd { min-width: 0; }
+        #workPanel label { display: grid; gap: 6px; margin: 14px 0; }
+        #workFeedback { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); background: #253344; color: white; padding: 10px 20px; border-radius: 5px; z-index: 3000; }
+        #workFeedback:empty { display: none; }
+        @media (max-width: 650px) {
+            body:has(#desk) #sidebar-container { display: none; }
+            body:has(#desk) :is(#header-container,.container) { margin-left: 0 !important; }
+            body:has(#desk) .main-content { min-width: 0; padding-inline: 10px; }
+            body:has(#desk) .header { padding-inline: 8px; gap: 6px; }
+            body:has(#desk) .header-org__name { max-width: 5em; }
+        }
+        @media (max-width: 650px) {
+            body:has(#desk) .header .user-name, body:has(#desk) .header .sidebar-toggle { display: none; }
+            body:has(#desk) .header .header-right { gap: 3px; }
+        }
+        /* 列表、页签、表格和右侧抽屉沿用工作台。 */
+        #desk .heading { margin: 12px 0 16px; }
+        #desk .nav { padding: 0 18px; }
+        #desk .box.erp-page__card { padding: 0; }
+        #desk .tools { padding: 14px 18px; }
+        #desk .tools select { min-width: 132px; }
+        #desk .table-zone { padding: 0 18px 16px; }
+        #desk .aftersale-table { width: 100%; min-width: 795px; table-layout: auto; }
+        #desk .aftersale-table :is(td, th) { padding: 14px 10px; }
+        #desk .aftersale-table .subject { max-width: 190px; white-space: normal; overflow-wrap: anywhere; }
+        #desk .aftersale-table .subject button { color: var(--accent); font-weight: 500; }
+        #desk td small { display: block; margin-top: 3px; font-size:12px; }
+        #desk .aftersale-table .actions { text-align: center; }
+        #desk .actions button + button { margin-left: 16px; }
+        #desk .aftersale-table .scope-cell { min-width: 120px; max-width: 190px; white-space: normal; }
+        #desk .managed { color: #596576; }
+        #desk .configurable { color: #18834e; }
+        #desk .row-total { margin-top: 14px; color: var(--hint); font-size: 13px; }
+        #desk .empty { padding: 64px 14px; text-align: center; }
+        #desk .empty p { margin: 10px 0; color: var(--hint); }
+        #desk .mdm-biz-tip { margin-bottom: 14px; }
+        #workPanel[open] { display:flex; flex-direction:column; }
+        #workPanel header, #workPanel footer { flex-shrink:0; }
+        #workPanel article { flex:1; overflow-y:auto; min-height:0; }
+        #workPanel .pair { display:grid; grid-template-columns:1fr 1fr; gap: 0 16px; }
+        #workPanel label { margin:0 0 14px; min-width:0; font-size:13px; }
+        #workPanel :is(select,input) { width:100%; min-width:0; height:34px; }
+        #workPanel .pair label:only-child { grid-column:1 / -1; }
+        #workPanel footer button:last-child { min-width:90px; }
+        #workPanel .error { color:#c03828; font-size:13px; margin:0 0 8px; }
+        #workPanel .error:empty { display:none; }
+        #workPanel dl { margin:0 0 12px; font-size:13px; }
+        #workPanel h3 { margin-top:16px; }
+        #workPanel dd { margin:0; }
+        #workPanel .sheet { padding: 12px 14px; background:#f6f8fa; border-radius:4px; font-size:13px; }
+        #workPanel .sheet + .sheet { margin-top:10px; }
+        #workPanel .sheet p { margin-top:6px; }
+        #workPanel .trial { border-left:3px solid var(--color-primary); background:#fff8f2; }
+        #workPanel .trial strong { color:var(--accent); }
+        #workPanel [hidden], #desk [hidden] { display:none !important; }
+        #workPanel .lineup button.plain { color:#434951; }
+        #desk button:disabled, #workPanel button:disabled { opacity:.5; cursor:not-allowed; }
+        @media(max-width:840px) {
+            #desk .tools, #desk .nav { padding-inline:12px; }
+            #desk .table-zone { padding:0 0 12px; }
+            #desk .items .aftersale-table { display:block; min-width:0; width:100%; }
+            #desk .items tbody { display:block; }
+            #desk .items thead, #desk .items .lf-row-no-td { display:none; }
+            #desk .items tr { display:flex; flex-wrap:wrap; padding:14px 12px; gap:9px 16px; border-top:1px solid var(--line); }
+            #desk .items .aftersale-table td { padding:0; border:none; white-space:normal; }
+            #desk .items td.subject { width:100%; max-width:100%; }
+            #desk .items td[data-label]::before { content:attr(data-label); margin-right:6px; font-size:12px; color:var(--hint); }
+            #desk .items td.actions { margin-left:auto; }
+            #desk .row-total { padding-left:12px; }
+        }
+        @media(max-width:500px) {
+            #workPanel :is(header,footer,article) { padding:14px 16px; }
+            #desk .tools select { min-width:104px; }
+            #desk .tools { gap:8px; }
+            #desk .tools .lineup { gap:8px; }
+            #desk .nav { gap:14px; }
+            #workPanel .pair { gap:0 10px; }
+            #workPanel .lineup { gap:6px; }
+        }
+    .pg-prd-float,#lfFabDock{display:none!important}
+    </style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <script src="../js/path-prefix.js?v=20261126-data-center"></script>
+    <script src="../js/mdm-sidebar.js?v=20261126-data-center"></script>
+    <div id="header-container"></div>
+    <div class="container">
+        <main class="main-content">
+            <div class="content-tabs"><button type="button" class="active">工单分派设置</button></div>
+            <hr class="content-divider">
+            <div id="desk"></div>
+            <dialog id="workPanel" aria-labelledby="workTitle"></dialog>
+            <div id="workFeedback" role="status" aria-live="polite"></div>
+        </main>
+    </div>
+    <script src="../js/common.js?v=20261126-data-center"></script>
+    <script>
+    (() => {
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const desk = $('desk'), panel = $('workPanel'), feedback = $('workFeedback');
+        const HOME = './mdm_workbench.html';
+        const RULES = 'lf1117.rules.v1', BINDINGS = 'lf1117.bindings.v1', DISPATCH = 'lf1117.dispatch.v1';
+        const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+            '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+        })[c]);
+        const button = (act, label, key='', style='') =>
+            `<button type="button" data-act="${act}" data-key="${esc(key)}" class="${style}">${esc(label)}</button>`;
+        const options = (rows, selected) => rows.map(row => {
+            const [value, label] = Array.isArray(row) ? row : [row,row];
+            return `<option value="${esc(value)}"${value===selected?' selected':''}>${esc(label)}</option>`;
+        }).join('');
+        const select = (id, label, rows, selected) =>
+            `<label>${label}<select id="${id}">${options(rows,selected)}</select></label>`;
+        const modes = {cap:'按能力认领', role:'按角色认领', user:'直接指派'};
+        let tab='rules', scope='', management='', rules, bindings, dispatch, edit, timer;
+
+        // 非平台或未授权时不载入规则。
+        function allowed() {
+            try {
+                const org = getCurrentHeaderOrg();
+                const selected = localStorage.getItem(LF_ORG_STORAGE_KEY) || localStorage.getItem('spSettleSupplierId');
+                const person = sessionStorage.getItem('lf1117.person') || '林澄';
+                const requested = new URLSearchParams(location.search).get('person');
+                return org?.id==='org-platform' && org.role==='platform' && (!selected || selected===org.id)
+                    && person==='林澄' && (requested===null || requested===person);
+            } catch { return false; }
+        }
+        function shell(permitted) {
+            const sidebar = document.querySelector('#sidebar .sidebar-menu');
+            if (sidebar) sidebar.innerHTML = `<li class="menu-item"><a href="#" class="menu-link" onclick="toggleSubmenu(this)">
+                <img src="../image/基础信息.svg" alt="" style="height:20px;margin-right:10px"><span>基础设置</span>
+                <button type="button" class="menu-toggle">▼</button></a>
+                <ul class="submenu expanded"><li><a href="${HOME}">工作台</a></li>
+                ${permitted?'<li><a class="active" href="./mdm_work_rules.html">工单分派设置</a></li>':''}</ul></li>`;
+            document.querySelectorAll('.nav-tabs a').forEach(a => {
+                const selected = a.textContent.trim()==='基础设置';
+                a.classList.toggle('active',selected);
+                if (selected && permitted) a.href='./mdm_work_rules.html';
+                if (a.textContent.trim()==='工作台') a.href=HOME;
+            });
+        }
+        function defaults() {
+            const rule=(name,owner,backup,minutes)=>({name,owner,backup,minutes,reassignMinutes:15,enabled:true,version:1});
+            return {
+                finance:rule('财务办理','林澄','周岚',30),
+                loan:rule('贷后跟进','林澄','王丽',30),
+                service:rule('客服协办','周岚','林澄',15),
+                tech:rule('技术故障处理','顾衡','江宁',10)
+            };
+        }
+        function defaultDispatch() {
+            const route=(mode,role='',handler='')=>({mode,role,handler});
+            return {
+                invoice:route('cap','财务'), verify:route('cap','财务'),
+                assist:route('cap','售后'),
+                alert:route('cap'), cron:route('user','','林澄')
+            };
+        }
+        // 兼容曾经保存在规则中的派法，后续按具体职责分别保存。
+        function readSettings() {
+            const oldRules=JSON.parse(sessionStorage.getItem(RULES)||'{}');
+            const links=JSON.parse(sessionStorage.getItem(BINDINGS)||'{}');
+            const routing=JSON.parse(sessionStorage.getItem(DISPATCH)||'{}');
+            rules=defaults();
+            for(const [key,old] of Object.entries(oldRules)) {
+                if(!/^(finance|loan|service|tech)(_[0-9]+)?$/.test(key)) throw Error();
+                const area=areaOf(key), base=defaults()[area];
+                const {name,owner,backup,minutes,reassignMinutes=15,enabled=true,version}=old;
+                rules[key]={name,owner,backup,minutes,reassignMinutes,enabled,version};
+                if(area==='loan' && old.mode) {
+                    if(!minutes) rules[key].minutes=base.minutes;
+                    if(!areas.loan.people.includes(owner)||!areas.loan.people.includes(backup)) {
+                        Object.assign(rules[key],{owner:base.owner,backup:base.backup});
+                    }
+                } else if(old.mode==='user' && !minutes) rules[key].minutes=base.minutes;
+            }
+            bindings={};
+            dispatch=defaultDispatch();
+            for(const id of dutyKeys) {
+                const key=links[id]||duties[id][0];
+                if(typeof key!=='string'||!Object.hasOwn(rules,key)||areaOf(key)!==duties[id][0]) throw Error();
+                bindings[id]=key;
+                const old=oldRules[key];
+                if(routing[id]) dispatch[id]=routing[id];
+                else if(old?.mode && old.version>1) {
+                    dispatch[id]={mode:old.mode,role:old.role||'',handler:old.handler||''};
+                }
+                if(validateRoute(id,dispatch[id])) throw Error();
+            }
+            for(const [key,rule] of Object.entries(rules)) {
+                if(validate(rule,areaOf(key),key)) throw Error();
+            }
+        }
+        const areas = {
+            finance:{label:'财务', people:['林澄','周岚','苏敏'], roles:['财务']},
+            loan:{label:'贷后', people:['林澄','王丽'], roles:[]},
+            service:{label:'售后', people:['周岚','林澄','顾衡'], roles:['售后','仓库管理员']},
+            tech:{label:'技术', people:['顾衡','江宁','林澄'], roles:['系统管理员']}
+        };
+        // 只有可配置的职责才能引用规则。试算不改变原单或审批授权。
+        const duties = {
+            invoice:['finance','代采开票','回传正式申请的发票','首次上传权限、待回传明细和门店范围','林澄 周岚 陈璐 顾衡','订单 JH20261128021 · 申请 ID 10086 · 林澄负责并办理'],
+            verify:['finance','对账异议','核查本次异议','平台对账身份、原案当前行动方和可用操作','林澄 周岚','异议 WFD202612030001 · 林澄负责并办理'],
+            assist:['service','售后协办','另行补取凭证','售后协办与凭证范围','周岚 林澄 顾衡','补取退件签收凭证 · 周岚负责，林澄办理'],
+            alert:['tech','研发告警','排查持续告警','平台工单处理权限 · 生产环境 / 订单服务','顾衡 江宁 林澄','故障 INC-2412 · 顾衡负责，按能力认领'],
+            cron:['tech','研发告警','核实定时任务失败','平台工单处理权限 · 定时任务复核','顾衡 江宁 林澄','故障 INC-2413 · 顾衡负责，林澄办理']
+        };
+        const sourceDuties = {
+            risk:{
+                area:'loan', type:'RBF 付款异常', name:'门店责任业务员跟进', by:'门店责任业务员（BD）',
+                entry:'付款异常工单', record:'风险案件 810024 · 需求单 XQ00024',
+                assignment:'林澄负责联系门店，王丽有本案的风险处置权限。',
+                handling:'由案件关联门店确定跟进人。风险处置须在原案单独验权，联系门店不会解除付款风险。'
+            },
+            riskCase:{
+                area:'loan',type:'RBF 付款异常',name:'记录风险处置',by:'风险处置权限和案件所属门店范围',
+                entry:'异常履约数据 → 处置',record:'风险案件 810024 · 需求单 XQ00024',
+                handling:'处置人王丽在原风险案件记录结果。财务只读页和门店联系资格不提供处置权。原案件关闭后结束跟踪。'
+            },
+            after:{
+                area:'service', type:'售后协办', name:'客服跟进 · 核实退件', by:'Chatwoot 当前坐席',
+                entry:'Chatwoot 会话侧栏', record:'售后单 AS-RT300000000001404 · 跟进 ID 1101404',
+                assignment:'林澄为当前坐席。改派请在 Chatwoot 会话中操作。',
+                handling:'会话解决后仍需确认客服跟进结果。跟进结束不关闭退款或独立补证事项。'
+            },
+            outbound:{
+                area:'warehouse', type:'出库异常', name:'受理并核实库存', by:'出库异常处理权限',
+                entry:'履约仓储 → 异常管理 → 出库异常', record:'按异常单号查找，核对出库单号和来源单号。',
+                handling:'在异常单受理后确认有货或缺货。受理涉及库存移动，货主、创建人和更新人不作为经办人。'
+            },
+            clearing:{
+                area:'finance', type:'清分异常', name:'处理清分异常单', by:'异常单可用操作',
+                entry:'清分台帐 → 异常单', record:'按异常编号区分，历史记录可按清分明细编号核对。',
+                handling:'根据异常单状态和权限重新执行、转结款单、人工结款或关闭。同一笔清分的多条异常分别处理。'
+            },
+            payout:{
+                area:'finance', type:'结款单打款转人工', name:'核对打款结果', by:'原结款单处理权限',
+                entry:'供应商结算 / 佣金清算', record:'按结款单号逐笔核对收款方、失败指令和最新处理记录。',
+                handling:'一条通知可能包含多张结款单。收到通知不取得打款权。在途款项不得重复支付，手动打款仅在原业务允许时操作。'
+            },
+            compensation:{
+                area:'finance', type:'补偿结款', name:'核对补偿结款进度', by:'补偿结款单权限',
+                entry:'补偿结款', record:'按补偿结款单号核对关联的清分异常。',
+                handling:'按原单核实待结款、结款中、已结款或结款失败。异常单的人工结款用于回填线下已付凭证，不能作为再次出款的入口。'
+            },
+            refund:{
+                area:'service', type:'售后退款失败', name:'核实退款结果', by:'退款单处理权限',
+                entry:'售后退款单', record:'按退款单号核对关联售后单和退款结果。',
+                handling:'按退款单允许的操作重试、转线下退款或上传付款凭证。客服跟进和结算回退记录均不能代替退款结果。'
+            }
+        };
+        const roles = {'财务':['林澄','周岚','陈璐','江宁','王丽'],'售后':['周岚','顾衡'],'仓库管理员':['江宁','顾衡'],'系统管理员':['顾衡','江宁']};
+        const areaOptions = Object.entries(areas).map(([k,v])=>[k,v.label]);
+        const dutyAreas = [...areaOptions,['warehouse','仓储']];
+        const dutyKeys = Object.keys(duties);
+        const allDuties = [...dutyKeys, ...Object.keys(sourceDuties)];
+        const managementTypes = {config:'可设置', source:'原业务分派', permission:'按原业务权限'};
+        const managedBy = id => !sourceDuties[id]?'config':sourceDuties[id].assignment?'source':'permission';
+        const areaOf = key => key.split('_')[0];
+        const refs = key => dutyKeys.filter(id=>bindings[id]===key);
+        const title = id => duties[id][1]+' · '+duties[id][2];
+        const modeLabel = r => modes[r.mode]+(r.mode==='role'?' · '+r.role:r.mode==='user'&&r.handler?' · '+r.handler:'');
+        const dispatchLabel = id => modeLabel(dispatch[id]);
+        function boot() {
+            close();
+            rules=bindings=dispatch=undefined;
+            desk.replaceChildren();
+            feedback.textContent='';
+            shell(allowed());
+            const who=document.querySelector('#header-container .user-name');if(who&&allowed())who.textContent='林澄';
+            if (!allowed()) {
+                desk.innerHTML=`<section class="box empty"><h2>当前身份无权查看分派设置</h2>
+                    <p>请切换至有分派设置权限的平台组织。</p><a href="${HOME}">返回工作台</a></section>`;
+                return;
+            }
+            try {
+                readSettings();
+                draw();
+            } catch {
+                desk.innerHTML='<div class="empty">分派设置加载失败。 '+button('reload','重新加载')+'</div>';
+            }
+        }
+        function draw() {
+            const isRule=tab==='rules';
+            const list=isRule?Object.keys(rules).filter(k=>!scope||areaOf(k)===scope):
+                allDuties.filter(id=>(!scope||(sourceDuties[id]?.area||duties[id][0])===scope)
+                    && (!management||managedBy(id)===management));
+            const headers=isRule?['责任规则','主负责人','备用负责人','认领 / 补派时限','启用状态','引用职责','操作']:
+                ['业务类型','办理职责','分派设置','责任规则','办理方式','操作'];
+            const rows=list.map(k=>{
+                if(isRule) {
+                    const r=rules[k];
+                    return `<tr><td class="subject">${button('edit',r.name,k)}<small>${areas[areaOf(k)].label}</small></td>
+                        <td data-label="主负责人">${esc(r.owner)}<small>可用</small></td><td data-label="备用">${esc(r.backup)}<small>可用</small></td>
+                        <td data-label="认领 / 补派">${r.minutes} 分钟 / ${r.reassignMinutes} 分钟</td>
+                        <td><span class="aftersale-tag aftersale-tag--${r.enabled?'done':'info'}">${r.enabled?'启用':'停用'}</span></td>
+                        <td>${button('references',refs(k).length+' 项职责',k)}</td>
+                        <td class="actions">${button('edit','编辑',k)}${r.enabled && ruleDuties(k).length?button('preview','试算',k):''}</td></tr>`;
+                }
+                const source=sourceDuties[k];
+                if(source) {
+                    return `<tr><td class="subject">${source.type}</td><td class="scope-cell">${source.name}</td>
+                        <td class="managed" data-label="分派设置">只读<small>${managementTypes[managedBy(k)]}</small></td>
+                        <td data-label="责任规则">—</td><td class="scope-cell" data-label="办理方式">${source.by}</td>
+                        <td class="actions">${button('source',source.assignment?'查看分工':'查看依据',k)}</td></tr>`;
+                }
+                const [,type,name,right]=duties[k], r=rules[bindings[k]];
+                const mode=dispatchLabel(k);
+                return `<tr><td class="subject">${type}</td><td class="scope-cell">${name}<small>${right}</small></td>
+                    <td class="configurable" data-label="分派设置">可设置</td>
+                    <td class="scope-cell" data-label="责任规则">${button('edit',r.name,bindings[k])}</td><td class="scope-cell" data-label="办理方式">${esc(mode)}</td>
+                    <td class="actions">${button('bind','查看与设置',k)}${button('trial','试算',k)}</td></tr>`;
+            }).join('');
+            desk.innerHTML=`<div class="lineup spread heading"><h2>工单分派设置</h2>
+                <a href="${HOME}">返回工作台</a></div>
+                <div class="mdm-biz-tip" role="note">本页人员、角色和权限均为演示数据。责任规则可供多项业务共用。调整仅用于新受理的事项，在办分派和原业务权限保持不变。</div>
+                <section class="box erp-page__card">
+                    <div class="nav"><button data-act="rules" aria-pressed="${isRule}">责任规则<b>${Object.keys(rules).length}</b></button>
+                    <button data-act="duties" aria-pressed="${!isRule}">办理职责<b>${allDuties.length}</b></button></div>
+                    <div class="lineup spread tools"><div class="lineup"><label for="scope">业务范围</label>
+                    <select id="scope" class="erp-select">${options([['','全部范围'],...(isRule?areaOptions:dutyAreas)],scope)}</select>
+                    ${isRule?'':`<label for="management">分派设置</label><select id="management" class="erp-select">${options([['','全部方式'],...Object.entries(managementTypes)],management)}</select>`}</div>
+                    ${isRule?button('new','新建规则','','primary'):''}</div>
+                    <div class="table-zone"><div class="items aftersale-table-wrap"><table class="aftersale-table">
+                    <thead><tr>${headers.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+                    ${list.length?'':'<div class="empty">暂无符合条件的记录</div>'}
+                    <div class="row-total">共 ${list.length} 条</div></div>
+                </section>`;
+        }
+        function showSource(id) {
+            const source=sourceDuties[id];
+            if(!source) return;
+            edit={kind:'source',id};
+            show('办理职责详情',`<h2>${source.type} · ${source.name}</h2>
+                <dl><dt>分派设置</dt><dd>${managementTypes[managedBy(id)]} · 只读</dd>
+                <dt>办理入口</dt><dd>${source.entry}</dd><dt>办理依据</dt><dd>${source.by}</dd>
+                <dt>关联单据</dt><dd>${source.record}</dd>
+                ${source.assignment?`<dt>当前分工</dt><dd>${source.assignment}</dd>`:''}</dl>
+                <div class="sheet">${source.handling}</div>`,button('close','关闭','','primary'));
+        }
+        function ruleDuties(key,area=areaOf(key)) {
+            const ids=refs(key);
+            return ids.length?ids:dutyKeys.filter(id=>duties[id][0]===area);
+        }
+        function close() {
+            if(panel.open) panel.close();
+            panel.replaceChildren();
+            edit=null;
+        }
+        function show(name,body,actions) {
+            panel.innerHTML=`<header class="lineup spread"><h2 id="workTitle">${esc(name)}</h2>
+                <button type="button" data-act="close" aria-label="关闭">✕</button></header>
+                <article>${body}</article><footer><p class="error" role="alert" id="error"></p>
+                <div class="lineup" style="justify-content:flex-end">${actions}</div></footer>`;
+            panel.querySelectorAll('select').forEach(field=>{
+                const initial=field.querySelector('option[selected]') || field.options[0];
+                if(initial) field.value=initial.value;
+            });
+            if(!panel.open) panel.showModal();
+            panel.querySelector('article').scrollTop=0;
+        }
+        const cancel=()=>button('close','取消','','plain');
+        const save=()=>button('save','保存','','primary');
+        function notify(message) {
+            clearTimeout(timer);
+            feedback.textContent=message;
+            timer=setTimeout(()=>feedback.textContent='',3200);
+        }
+        function validate(r,area,key) {
+            const a=areas[area];
+            if(!r.name || !r.name.trim() || r.name.length>24) return '请输入 1 至 24 个字的规则名称。';
+            if(Object.keys(rules).some(k=>k!==key && rules[k].name===r.name)) return '规则名称已使用，请换一个名称。';
+            if(!a.people.includes(r.owner)||!a.people.includes(r.backup)) return '请选用本范围内有分派权限的有效员工。';
+            if(r.owner===r.backup) return '负责人和备用负责人不能是同一人。';
+            for(const [value,label] of [[r.minutes,'认领'],[r.reassignMinutes,'补派']]) {
+                if(!Number.isInteger(value)||value<1||value>1440) return label+'时限应为 1 至 1440 的整数分钟。';
+            }
+            if(typeof r.enabled!=='boolean'||!Number.isSafeInteger(r.version)||r.version<1) return '规则数据异常，请重新加载。';
+            if(!r.enabled && key && refs(key).length) return '此规则仍被 '+refs(key).length+' 项职责引用，请先在「办理职责」更换引用，再停用。';
+            return '';
+        }
+        function editor(key='',area=scope||'finance') {
+            if(key) area=areaOf(key);
+            const r=key?rules[key]:{...defaults()[area],name:''};
+            const a=areas[area], ids=key?refs(key):[];
+            edit={kind:'rule',key,area};
+            const people=a.people, availableDuties=ruleDuties(key,area);
+            show(key?'编辑责任规则':'新建责任规则',`
+                <div class="pair">
+                    ${key?`<label>业务范围<input disabled value="${a.label}"></label>`:select('area','业务范围',areaOptions,area)}
+                    <label>规则名称<input id="name" value="${esc(r.name)}" maxlength="24" placeholder="请输入名称"></label>
+                    ${select('owner','主负责人',people,r.owner)}${select('backup','备用负责人',people,r.backup)}
+                    <label>认领时限（分钟）<input id="minutes" type="number" min="1" max="1440" value="${r.minutes}"></label>
+                    <label>补派时限（分钟）<input id="reassignMinutes" type="number" min="1" max="1440" value="${r.reassignMinutes}"></label>
+                    ${select('enabled','启用状态',[['true','启用'],['false','停用']],String(r.enabled))}
+                </div>
+                <div class="mdm-biz-tip" role="note">时限可按业务调整。认领超时由主负责人补派。补派超时通知备用负责人，经授权确认后接管。分派方式在「办理职责」分别设置。</div>
+                <h3>影响范围 · ${ids.length} 项职责</h3>
+                <div class="sheet">${ids.length?ids.map(id=>'<p>'+title(id)+' · '+esc(dispatchLabel(id))+'</p>').join(''):
+                    availableDuties.length?'暂无引用。启用后，可在「办理职责」选择此规则。':'此范围的办理职责由原业务管理，暂不使用责任规则。'}
+                <p class="muted">在办事项保留原分派。</p></div>
+                ${availableDuties.length?trialTools(availableDuties):''}`,
+                cancel()+(availableDuties.length?button('simulate','试算','','plain'):'')+save());
+        }
+        function draft() {
+            return {name:$('name').value.trim(),owner:$('owner').value,backup:$('backup').value,
+                minutes:Number($('minutes').value),reassignMinutes:Number($('reassignMinutes').value),
+                enabled:$('enabled').value==='true',version:(rules[edit.key]?.version||0)+1};
+        }
+        function validateRoute(id,route) {
+            const area=areas[duties[id][0]];
+            if(!Object.hasOwn(modes,route.mode)) return '请选择分派方式。';
+            if(route.mode==='role' && !area.roles.includes(route.role)) return '请选择本范围已配置的有效角色。';
+            if(route.mode==='user' && !duties[id][4].split(' ').includes(route.handler)) return '请选择本项具有办理权限的有效经办人。';
+            return '';
+        }
+        function bind(id) {
+            edit={kind:'bind',id};
+            const [area,,,right,names]=duties[id];
+            const available=Object.entries(rules).filter(([k,r])=>areaOf(k)===area && r.enabled);
+            const choices=available.map(([k,r])=>[k,r.name]);
+            const d=dispatch[id], jobs=areas[area].roles;
+            const allowedModes=Object.entries(modes).filter(([mode])=>mode!=='role'||jobs.length);
+            const fields=`<div class="pair">${select('mode','分派方式',allowedModes,d.mode)}
+                ${select('role','认领角色',jobs,d.role)}
+                ${select('handler','直接指派经办人',[['','请选择具体员工'],...names.split(' ')],d.handler)}
+                <label id="autoCapability">原业务授权依据<input readonly value="${right}"></label></div>`;
+            show('办理职责设置',`<h2>${title(id)}</h2><dl><dt>办理依据</dt><dd>${right}</dd><dt>业务范围</dt><dd>${areas[area].label}</dd></dl>
+                ${select('binding','使用责任规则',choices,bindings[id])}
+                <div id="selectedRule" class="sheet" style="margin-bottom:14px"></div>
+                ${fields}
+                <small>自动受理、业务发起与手工建单共用这里的分派方式。办理资格由原业务逐单核验，角色只缩小候选范围。</small>
+                ${trialTools([id],id)}`,cancel()+button('simulate','试算','','plain')+save());
+            selectedRule();
+            modeFields();
+        }
+        function modeFields() {
+            const mode=$('mode').value;
+            $('role').parentElement.hidden=mode!=='role';
+            $('handler').parentElement.hidden=mode!=='user';
+            $('autoCapability').hidden=mode!=='cap';
+        }
+        function draftRoute() {
+            const mode=$('mode').value;
+            return {mode, role:$('role').value, handler:mode==='user'?$('handler').value:''};
+        }
+        function selectedRule() {
+            const r=rules[$('binding').value];
+            const before=rules[bindings[edit.id]];
+            $('selectedRule').textContent=`主负责人 ${r.owner}　备用 ${r.backup}　认领 ${r.minutes} 分钟　补派 ${r.reassignMinutes} 分钟。`+
+                (before===r?'':' 本职责将从「'+before.name+'」改用「'+r.name+'」，其他引用不变。');
+        }
+        const samples={
+            invoice:[['10087','JH20261128022 · 申请 ID 10087'],['10086','JH20261128021 · 申请 ID 10086']],
+            verify:[['WFD202612030001','异议 WFD202612030001 · 待平台处理'],['WFD202612030003','异议 WFD202612030003 · 待门店确认']],
+            assist:[['1101404','AS-RT300000000001404 · 跟进 ID 1101404']],
+            alert:[['INC-2412','故障 INC-2412']],
+            cron:[['INC-2413','故障 INC-2413']]
+        };
+
+        function trialTools(ids,chosen=ids[0]) {
+            return `<h3>分派试算</h3>${select('duty','办理职责',ids.map(id=>[id,title(id)]),chosen)}
+                ${select('sample','试算原单',samples[chosen],samples[chosen][0][0])}
+                <div id="out" aria-live="polite"></div>`;
+        }
+        function preview(key,id) {
+            const r=rules[key], ids=ruleDuties(key);
+            if(!ids.length || !r.enabled) return;
+            edit={kind:'preview',key};
+            show('分派试算',`<div class="sheet"><strong>${esc(r.name)}</strong>
+                <p>主负责人　${esc(r.owner)}　　备用　${esc(r.backup)}</p><p>认领 ${r.minutes} 分钟　补派 ${r.reassignMinutes} 分钟　引用 ${refs(key).length} 项职责</p></div>
+                ${trialTools(ids,id)}`,
+                button('close','关闭','','plain')+button('simulate','重新试算','','primary'));
+            simulate();
+        }
+        // 角色、能力、数据范围取交集。试算只读草稿或已保存值，不落单。
+        function eligibility(id,route,sample) {
+            const names=duties[id][4].split(' ');
+            const roleMembers=route.mode==='role'?roles[route.role]:null;
+            const universe=route.mode==='user'?[route.handler]:
+                [...new Set([...names,...(roleMembers||[]),...(id==='invoice'?['苏敏','王丽','江宁']:id==='verify'?['苏敏']:[])])];
+            const accepted=[], excluded=[];
+            for(const name of universe) {
+                let reason='';
+                if(id==='invoice' && (name==='江宁'||(name==='陈璐' && sample==='10086'))) reason='超出原单范围';
+                else if(!names.includes(name)) reason='无本项办理权';
+                else if(roleMembers && !roleMembers.includes(name)) reason='不在所选角色';
+                if(reason) excluded.push(name+'（'+reason+'）');
+                else accepted.push(name);
+            }
+            return {accepted,excluded};
+        }
+        function simulate() {
+            const id=$('duty').value, sample=$('sample').value;
+            const key=edit.kind==='bind'?$('binding').value:edit.key;
+            const r=edit.kind==='rule'?draft():rules[key];
+            const d=edit.kind==='bind'?draftRoute():dispatch[id];
+            const issue=validate(r,edit.area||areaOf(key),key)||validateRoute(id,d);
+            $('error').textContent=issue;
+            if(issue) { $('out').replaceChildren(); return; }
+            const [,type,,,,saved]=duties[id];
+            let decision='', detail='', snapshot=saved;
+            if(id==='invoice' && sample==='10087') snapshot='申请 ID 10087 · 林澄负责，财务角色认领。';
+            if(!r.enabled) decision='规则已停用，不可用于新单。';
+            else if(id==='verify'&&sample==='WFD202612030003'){
+                snapshot='异议 WFD202612030003 · 林澄跟踪原案，等待门店确认。';
+                decision='本轮由门店确认，平台只保留跟踪。';
+                detail='无需重新分派或补派。门店回复后按原案状态核对平台下一步可用操作。';
+            }
+            else {
+                const {accepted,excluded}=eligibility(id,d,sample);
+                detail='办理依据 · '+duties[id][3]+'。符合条件的员工 · '+(accepted.join('、')||'无')+'。';
+                if(excluded.length) detail+='未入选 · '+excluded.join('、')+'。';
+                decision='负责人 · '+r.owner+'。';
+                if(!accepted.length) {
+                    decision+='无符合条件的经办人，由负责人补派。';
+                } else if(d.mode==='user') decision+='直接指派给 '+d.handler+'。';
+                else decision+=modeLabel(d)+'。'+r.minutes+' 分钟未认领交负责人补派。';
+                if(!accepted.length || d.mode!=='user') decision+='补派超过 '+r.reassignMinutes+' 分钟通知 '+r.backup+'，确认后接管。';
+            }
+            $('out').innerHTML=`<div class="sheet trial"><strong>${type} · 新单分派结果</strong><p>${esc(decision)}</p>
+                ${detail?'<p>'+esc(detail)+'</p>':''}<p class="muted">试算不会保存设置或创建工单。</p></div>
+                <div class="sheet"><strong>原单分派不变</strong><p>${esc(snapshot)}</p></div>`;
+            $('out').scrollIntoView({block:'nearest'});
+        }
+        function saveSettings(nextRules,nextLinks,nextDispatch) {
+            const entries=[[RULES,nextRules],[BINDINGS,nextLinks],[DISPATCH,nextDispatch]];
+            const previous=entries.map(([key])=>[key,sessionStorage.getItem(key)]);
+            try {
+                for(const [key,value] of entries) sessionStorage.setItem(key,JSON.stringify(value));
+            } catch(error) {
+                for(const [key,value] of previous) {
+                    if(value===null) sessionStorage.removeItem(key);
+                    else sessionStorage.setItem(key,value);
+                }
+                throw error;
+            }
+            rules=nextRules; bindings=nextLinks; dispatch=nextDispatch;
+        }
+        function saveChange() {
+            try {
+                if(edit.kind==='rule') {
+                    const r=draft(), issue=validate(r,edit.area,edit.key);
+                    if(issue) { $('error').textContent=issue; return; }
+                    const key=edit.key||edit.area+'_'+Date.now();
+                    saveSettings({...rules,[key]:r},bindings,dispatch);
+                    if(scope) scope=edit.area;
+                    notify('已保存「'+r.name+'」，在办事项不变');
+                } else if(edit.kind==='bind') {
+                    const {id}=edit, key=$('binding').value;
+                    if(!rules[key]?.enabled || areaOf(key)!==duties[id][0]) throw Error();
+                    const d=draftRoute(),issue=validateRoute(id,d);
+                    if(issue) { $('error').textContent=issue; return; }
+                    saveSettings(rules,{...bindings,[id]:key},{...dispatch,[id]:d});
+                    notify('已保存本项职责的引用和分派方式，仅新单生效');
+                }
+                close(); draw();
+            } catch { $('error').textContent='保存失败，请重新加载后再试。'; }
+        }
+        function act(e) {
+            const target=e.target.closest('[data-act]');
+            if(!target) return;
+            if(!allowed()) return boot();
+            const {act,key}=target.dataset;
+            switch(act) {
+                case 'rules':case 'duties':
+                    if(tab!==act) { tab=act; scope=''; management=''; draw(); }
+                    break;
+                case 'reload':boot();break;
+                case 'source':showSource(key);break;
+                case 'close':close();break;
+                case 'edit':editor(key);break;
+                case 'new':editor();break;
+                case 'references':{
+                    const ids=refs(key);
+                    show('引用职责',`<h2>${esc(rules[key].name)} · ${ids.length} 项</h2>
+                        <dl>${ids.map(id=>'<dt>'+duties[id][1]+'</dt><dd>'+button('bind',duties[id][2],id)+'</dd>').join('')}</dl>
+                        <p class="muted">${ids.length?'修改规则会影响以上职责的新单。可在「办理职责」单独更换关联。':'暂无职责引用此规则。'}</p>`,
+                        button('close','关闭','','plain')+button('edit','编辑规则',key,'primary'));break;
+                }
+                case 'preview':preview(key);break;
+                case 'trial':preview(bindings[key],key);break;
+                case 'bind':bind(key);break;
+                case 'simulate':simulate();break;
+                case 'save':saveChange();break;
+            }
+        }
+        desk.addEventListener('click',act);
+        panel.addEventListener('click',act);
+        desk.addEventListener('change',e=>{
+            if(!allowed()) return boot();
+            if(e.target.id==='scope') { scope=e.target.value; draw(); }
+            if(e.target.id==='management') { management=e.target.value; draw(); }
+        });
+        panel.addEventListener('change',e=>{
+            if(!allowed()) return boot();
+            $('error').textContent='';
+            if(e.target.id==='area') {
+                const name=$('name').value;
+                editor('',e.target.value); $('name').value=name; return;
+            }
+            if(e.target.id==='mode') modeFields();
+            if(e.target.id==='binding') selectedRule();
+            if(e.target.id==='enabled' && $('enabled').value==='false' && edit.key && refs(edit.key).length) {
+                $('error').textContent='此规则仍被 '+refs(edit.key).length+' 项职责引用，请先在「办理职责」更换引用，再停用。';
+            }
+            if(e.target.id==='duty') {
+                const rows=samples[$('duty').value];
+                $('sample').innerHTML=options(rows,rows[0][0]);
+            }
+            if(['duty','sample'].includes(e.target.id)) simulate();
+            else $('out')?.replaceChildren();
+        });
+        panel.addEventListener('input',()=>{ $('out')?.replaceChildren(); });
+        panel.addEventListener('cancel',close);
+        window.addEventListener('lf-org-change',boot);
+        window.addEventListener('storage',e=>{if([LF_ORG_STORAGE_KEY,'spSettleSupplierId','lf1117.person',null].includes(e.key)) boot();});
+        window.addEventListener('pageshow',e=>{ if(e.persisted) boot(); });
+        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
+        else boot();
+    })();
+    </script>
+</body>
+</html>
