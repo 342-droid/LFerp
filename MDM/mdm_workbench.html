@@ -205,7 +205,11 @@
         const panel = document.getElementById('workPanel');
         const feedback = document.getElementById('workFeedback');
         const people = ['林澄', '周岚', '顾衡', '江宁'];
-        const groups = {财务组: ['林澄','周岚'], 运营组: ['林澄','周岚','顾衡'], 研发组: ['林澄','顾衡','江宁']};
+        // 仅模拟当前组织下可选的员工及其办理权限，企微接收范围不参与选人。
+        const eligible = source => people.filter(name =>
+            source==='代采开票' ? ['林澄','周岚'].includes(name) :
+            source==='研发告警' ? name!=='周岚' :
+            source==='售后协办' || source==='入驻跟进' ? name!=='江宁' : true);
         const approvalUrl = './mdm_audit_store_registration.html';
         const afterUrl = './mdm_aftersale_ticket_detail.html?id=AS-RT300000000001404&memberId=U10001&status=待审批&type=退货退款&orderSource=零售&delivery=快递&settleStatus=待结算';
         const invoiceUrl = './mdm_settle_purchase_invoice.html';
@@ -219,10 +223,10 @@
         const button = (event, title, data='', css='') => `<button type="button" class="${css}" data-act="${event}" data-key="${data}">${title}</button>`;
         const action = (item,event,title,css) => button(event,title,item.id,css);
         const link = (url,title) => `<a href="${esc(url)}" target="_blank" rel="noopener">${title} ↗</a>`;
-        function register(title,source,no,owner,handler,group,extra={}) {
-            const item = {id:'GD-'+String(tasks.length+1).padStart(3,'0'), title,source,no,owner,handler,group,
-                author:owner, assigned:[owner], history:[], fields:[], log:[], ...extra};
-            item.log.push((item.at || stamp())+'　'+item.author+' 发起，'+owner+' 负责，'+(handler?'交给'+handler+'办理':'等待'+group+'领取'));
+        function register(title,source,no,owner,handler,extra={}) {
+            const item = {id:'GD-'+String(tasks.length+1).padStart(3,'0'), title,source,no,owner,handler,
+                author:owner, assigned:handler?[owner]:[], history:[], fields:[], log:[], ...extra};
+            item.log.push((item.at || stamp())+'　'+item.author+' 发起，'+owner+' 负责，'+(handler?'交给'+handler+'办理':'待负责人指定经办人'));
             tasks.unshift(item);
             return item;
         }
@@ -231,29 +235,30 @@
                 messages.unshift({who, id:item.id, title, at, read:false});
             }
         }
-        const past = register('核对门店反馈','内部协作','XZ-1202','周岚','林澄','运营组',{at:'昨天 15:42',done:true,history:['林澄']});
+        const past = register('核对门店反馈','内部协作','XZ-1202','周岚','林澄',{at:'昨天 15:42',done:true,history:['林澄']});
         past.log.unshift('昨天 16:20　林澄提交结果，已核对并办结');
-        register('核对开票资料','代采开票','JH20261128022','周岚','','财务组',{at:'09:20',url:invoiceUrl, fields:[['开票项目','商品'],['申请金额','¥ 420.00']]});
-        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','','研发组',{at:'09:28',fields:[['服务','commerce-core'],['合并信号','12 次'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
-        const collect = register('补充异常事项说明','内部协作','XZ-1216','周岚','顾衡','运营组',{author:'林澄',assigned:['林澄'],at:'09:31', internal:true});
-        register('跟进门店入驻进度','入驻跟进','SP-1135','周岚','林澄','运营组',{at:'09:40',wait:true,url:approvalUrl,fields:[['关联审批','门店入驻 · 等待审核'],['办理要求','等待原审批结果，不可代替审批人决定。']]});
-        register('复核值班交接记录','内部协作','XZ-1218','林澄','林澄','研发组',{at:'09:52',internal:true,fields:[['办理要求','核对值班记录，补充遗漏并反馈。']]});
-        const after = register('核实退件情况','售后协办','AS-RT300000000001404','周岚','林澄','运营组',{at:'10:06',url:afterUrl,direct:true,fields:[['关联订单','ORD-32126890200012'],['办理要求','反馈退件信息，客服继续负责顾客沟通。']]});
-        const invoice = register('跟进开票申请','代采开票','JH20261128021','周岚','林澄','财务组',{at:'10:12',url:invoiceUrl,fields:[['商品','¥ 680.00'],['运费','¥ 18.00'],['办理要求','按项目核实回传情况。']]});
+        const review = register('核对开票资料','代采开票','JH20261128022','周岚','',{at:'09:20',url:invoiceUrl, fields:[['开票项目','商品'],['申请金额','¥ 420.00']]});
+        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','',{at:'09:28',fields:[['服务','commerce-core'],['合并信号','12 次'],['企微群提醒','已通知，仅供知悉。分派和办理权限按员工核验。'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
+        const collect = register('补充异常事项说明','内部协作','XZ-1216','周岚','顾衡',{author:'林澄',assigned:['林澄'],at:'09:31', internal:true});
+        register('跟进门店入驻进度','入驻跟进','SP-1135','周岚','林澄',{at:'09:40',wait:true,url:approvalUrl,fields:[['关联审批','门店入驻 · 等待审核'],['办理要求','等待原审批结果，不可代替审批人决定。']]});
+        register('复核值班交接记录','内部协作','XZ-1218','林澄','林澄',{at:'09:52',internal:true,fields:[['办理要求','核对值班记录，补充遗漏并反馈。']]});
+        const after = register('核实退件情况','售后协办','AS-RT300000000001404','周岚','林澄',{at:'10:06',url:afterUrl,direct:true,fields:[['关联订单','ORD-32126890200012'],['办理要求','反馈退件信息，客服继续负责顾客沟通。']]});
+        const invoice = register('跟进开票申请','代采开票','JH20261128021','周岚','林澄',{at:'10:12',url:invoiceUrl,fields:[['商品','¥ 680.00'],['运费','¥ 18.00'],['办理要求','按项目核实回传情况。']]});
         send(past,['林澄','周岚'],'核对门店反馈已办结','昨天');
-        send(alert,groups.研发组,'值班组有一项故障待领取','09:28');
+        send(review,[review.owner],'开票资料待你指定经办人','09:20');
+        send(alert,[alert.owner],'连接池告警待你指定经办人','09:28');
         send(collect,['林澄'],'顾衡已接手协办事项','09:31');
         send(after,['林澄'],'周岚请你核实退件情况','10:06');
         send(invoice,['林澄'],'周岚向你指派了开票工单','10:12');
         messages[0].failed = true;
         function state(t) {
-            return t.done?'已办结':t.invite?'待'+t.invite+'接手':!t.handler?'待领取':t.wait?'等待审批':'办理中';
+            return t.done?'已办结':t.invite?'待'+t.invite+'接手':!t.handler?'待指定经办人':t.wait?'等待审批':'办理中';
         }
-        const active = t => !t.done && (t.handler===person || t.invite===person);
-        const claimable = t => !t.done && !t.handler && groups[t.group].includes(person);
-        const allowed = t => t.owner===person || active(t) || claimable(t) || t.author===person || t.assigned.includes(person) || t.history.includes(person);
-        const filters = [active,claimable,t=>!t.done&&t.owner===person,t=>t.assigned.includes(person),t=>t.history.includes(person)];
-        const tabs = ['待我处理','团队待领取','我负责的','我指派的','已处理'];
+        const needsAssignment = t => !t.done && !t.handler && t.owner===person;
+        const active = t => needsAssignment(t) || (!t.done && (t.handler===person || t.invite===person));
+        const allowed = t => t.owner===person || active(t) || t.author===person || t.assigned.includes(person) || t.history.includes(person);
+        const filters = [active,t=>!t.done&&t.owner===person,t=>t.assigned.includes(person),t=>t.history.includes(person)];
+        const tabs = ['待我处理','我负责的','我指派的','已处理'];
         const mine = () => messages.filter(m=>m.who===person);
         function notice(s) {
             feedback.textContent=s;
@@ -299,9 +304,9 @@
             el('workRows').innerHTML=list.length?`<table><thead><tr><th>工单 / 来源</th><th>进度</th><th>负责人</th><th>经办人</th><th>操作</th></tr></thead>
                 <tbody>${list.map(t=>`<tr>
                 <td class="subject">${action(t,'detail',esc(t.title))}<small>${t.id}　${t.source}</small><small>${esc(t.no)}</small></td>
-                <td>${badge(t)}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler||'待领取'}</td>
-                <td>${claimable(t)?action(t,'claim','领取')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table>
-                <div class="lineup pad spread"><small>共 ${list.length} 项</small><small>${view===1?'领取后由本人办理，负责人继续跟进。':'按当前人员与职责统计'}</small></div>`:
+                <td>${badge(t)}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler||'—'}</td>
+                <td>${needsAssignment(t)?action(t,'assign','指定经办人')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table>
+                <div class="lineup pad spread"><small>共 ${list.length} 项</small><small>按当前人员与职责统计</small></div>`:
                 `<div class="empty">${query?'没有匹配的工单'+button('clear','清空筛选'):'暂无'+tabs[view]+'的工单'}</div>`;
         }
         function open(title,body,actions='') {
@@ -312,10 +317,9 @@
         function detail(t,tip='') {
             if (!allowed(t)) return open('工单已更新','当前没有查看权限，请联系负责人。');
             const actor=t.handler===person;
-            const cols=[[t.source==='内部协作'?'事项编号':'原单号',t.no],['负责人',t.owner],['当前经办',t.handler||t.group+'待领取'],['发起人',t.author],['指派人',t.assigned.join(' → ')||'团队领取'],...t.fields];
+            const cols=[[t.source==='内部协作'?'事项编号':'原单号',t.no],['负责人',t.owner],['当前经办',t.handler||'待负责人指定'],['发起人',t.author],['指派人',t.assigned.join(' → ')||'尚未指派'],...t.fields];
             let buttons='';
-            if (claimable(t)) buttons+=action(t,'claim','领取','primary');
-            if (!t.done && !t.handler && t.owner===person) buttons+=action(t,'assign','指定经办人','plain');
+            if (needsAssignment(t)) buttons+=action(t,'assign','指定经办人','plain');
             if (t.invite===person) buttons+=action(t,'accept','确认接手','primary')+action(t,'decline','拒绝','plain');
             if (actor && !t.done) {
                 if (t.invite) buttons+=action(t,'withdraw','撤销转交','plain')+action(t,'expire','模拟邀请过期');
@@ -327,7 +331,7 @@
             if (t.url) buttons+=link(t.url,t.direct?'打开售后单':'打开'+(t.source==='代采开票'?'开票':t.source==='入驻跟进'?'审批':'业务')+'列表');
             open('工单详情 · '+t.id,`
                 ${tip?'<div class="mdm-biz-tip" role="status">'+tip+'</div>':''}
-                <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div><small>${t.source}　·　${t.group}</small>
+                <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div><small>${t.source}</small>
                 <dl>${cols.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${['原单号','事项编号'].includes(k)?'　'+action(t,'copy','复制'):''}</dd>`).join('')}</dl>
                 ${t.invite?'<div class="mdm-biz-tip">等待'+t.invite+'确认，当前仍由'+t.handler+'办理。负责人保持为'+t.owner+'。</div>':''}
                 ${t.url&&!t.direct?'<p class="muted">原页面仅支持列表入口，请在列表中按原单信息查看。</p>':''}
@@ -340,7 +344,7 @@
                 <div class="lineup spread"><b>${m.read?'':'● ' }${esc(m.title)}</b>${button('message','查看工单',messages.indexOf(m))}</div>
                 <small>${m.at}　${m.id}　${m.read?'已读':'未读'}</small>
                 ${m.failed?'<p>企微发送失败　'+button('retry','仅重试企微',messages.indexOf(m))+'</p>':m.resent?'<small>企微已补发</small>':m.stopped?'<small>办理人已变更或已办结，停止补发</small>':''}</div>`).join(''):
-                pending.map(t=>`<div class="entry lineup spread"><span>${esc(t.title)} · ${t.id}</span>${action(t,'detail',t.invite===person?'确认交接':'打开待办')}</div>`).join('')+
+                pending.map(t=>`<div class="entry lineup spread"><span>${esc(t.title)} · ${t.id}</span>${action(t,'detail',needsAssignment(t)?'去指定经办人':t.invite===person?'确认交接':'打开待办')}</div>`).join('')+
                 (person==='林澄'?'<div class="entry lineup spread">门店入驻审核 · 待我审批'+button('approval','查看审批')+'</div>':'');
             open('通知中心',`<div class="lineup spread"><div class="lineup">
                 ${button('notes','通知 ('+list.filter(m=>!m.read).length+')','',inbox===0?'primary':'plain')}
@@ -351,7 +355,7 @@
         }
         function choose(t,transfer) {
             open(transfer?'转交工单':'指定经办人',`<div class="mdm-biz-tip">${transfer?'对方接手前，仍由你办理。':'指定后由经办人办理。'}负责人仍为${t.owner}。</div>
-                <label>${transfer?'接手人':'经办人'}<select id="workReceiver">${selection(groups[t.group].filter(n=>n!==t.handler))}</select></label>`,
+                <label>${transfer?'接手人':'经办人'}<select id="workReceiver">${selection(eligible(t.source).filter(n=>n!==t.handler))}</select></label>`,
                 action(t,transfer?'invite':'appoint',transfer?'发起转交':'确认指派','primary')+action(t,'detail','取消'));
         }
         function move(t,act) {
@@ -359,18 +363,16 @@
             const receiver=el('workReceiver')?.value;
             const old=t.handler;
             let summary;
-            if (act==='claim' && claimable(t)) {
-                t.handler=person;
-                summary=person+' 已领取';
-            } else if (act==='appoint' && t.owner===person && !old && groups[t.group].includes(receiver)) {
+            if (act==='appoint' && needsAssignment(t) && eligible(t.source).includes(receiver)) {
                 t.handler=receiver;
+                if (t.assigned.at(-1)!==person) t.assigned.push(person);
                 summary=person+' 指派给 '+receiver;
-            } else if (act==='invite' && old===person && !t.invite && groups[t.group].includes(receiver) && receiver!==old) {
+            } else if (act==='invite' && old===person && !t.invite && eligible(t.source).includes(receiver) && receiver!==old) {
                 t.invite=receiver;
                 summary=person+' 邀请 '+receiver+' 接手';
-            } else if (act==='accept' && t.invite===person && groups[t.group].includes(person)) {
+            } else if (act==='accept' && t.invite===person && eligible(t.source).includes(person)) {
                 t.history.push(old);
-                t.assigned.push(old);
+                if (t.assigned.at(-1)!==old) t.assigned.push(old);
                 t.handler=person;
                 t.invite=null;
                 summary=old+' 转交给 '+person+'，已确认接手';
@@ -405,18 +407,18 @@
                 <label>来源<select id="workSource"><option>内部协作</option><option>代采开票</option><option>售后协办</option></select></label>
                 <label>原单号或事项编号<input name="no" required maxlength="60" placeholder="例如 XZ-1220"></label>
                 <label>办理事项<input name="title" required maxlength="60" placeholder="填写要做的事"></label>
-                <label>负责人<select name="owner"></select></label>
+                <label>负责人<select name="owner" required></select></label>
                 <label>经办人<select name="handler"></select></label>
+                <small>从当前组织有相应权限的员工中选择。未选经办人时，只有负责人收到指定经办人的待办。</small>
                 <small>仅演示本页的工单和通知，不改变原单或发送真实消息。</small>
                 <p role="alert" id="workError"></p></form>`,
                 '<button form="workCreate" class="primary" type="submit">确认建单</button>'+button('close','取消'));
             const form=el('workCreate');
             function defaults() {
                 const source=el('workSource').value;
-                const team=source==='代采开票'?'财务组':'运营组';
-                form.dataset.group=team;
-                form.elements.owner.innerHTML=selection(groups[team]);
-                form.elements.handler.innerHTML='<option value="">'+team+'待领取</option>'+selection(groups[team]);
+                form.elements.owner.innerHTML='<option value="">请选择负责人</option>'+selection(eligible(source));
+                form.elements.owner.value='';
+                form.elements.handler.innerHTML='<option value="">由负责人指定</option>'+selection(eligible(source));
                 form.elements.handler.value='';
                 const sample=source==='代采开票'?invoice:source==='售后协办'?after:null;
                 form.elements.no.value=sample?sample.no:'';
@@ -433,17 +435,21 @@
                 const source=el('workSource').value;
                 const record=tasks.find(t=>t.source===source && t.no===no.trim() && t.title===title.trim());
                 if (record) {
-                    if (!allowed(record)) {el('workError').textContent='已存在对应事项，请联系本组负责人。';return;}
+                    if (!allowed(record)) {el('workError').textContent='已存在对应事项，请联系有权限的负责人。';return;}
                     detail(record,'已复用 '+record.id+'，保留原分派及进度，没有重复建单。');
                     return;
                 }
-                const item=register(title.trim(),source,no.trim(),owner,handler,form.dataset.group,{
-                    author:person,assigned:[person],internal:source==='内部协作',
+                if (!eligible(source).includes(owner) || (handler && !eligible(source).includes(handler))) {
+                    el('workError').textContent='请重新选择有权办理的员工。';
+                    return;
+                }
+                const item=register(title.trim(),source,no.trim(),owner,handler,{
+                    author:person,assigned:handler || owner!==person?[person]:[],internal:source==='内部协作',
                     url:source==='代采开票'?invoiceUrl:source==='售后协办'?'./mdm_aftersale_ticket.html':null
                 });
-                const receivers=handler?[owner,handler]:[owner,...groups[item.group]];
-                send(item,receivers.filter(n=>n!==person),'新工单 · '+item.title);
-                view=handler===person?0:3;
+                const receivers=handler?[owner,handler]:[owner];
+                send(item,receivers.filter(n=>n!==person),(handler?'新工单 · ':'请指定经办人 · ')+item.title);
+                view=active(item)?0:2;
                 query='';
                 draw();
                 detail(item,'工单已登记。');
@@ -485,7 +491,8 @@
                 navigator.clipboard.writeText(t.no).then(()=>control.textContent='已复制').catch(()=>control.textContent='请选中单号复制');
                 return;
             }
-            if (act==='assign'||act==='handover') return choose(t,act==='handover');
+            if (act==='assign' && needsAssignment(t)) return choose(t,false);
+            if (act==='handover' && t.handler===person && !t.invite && !t.done) return choose(t,true);
             if (act==='result') return open('提交办理结果','<label>办理结果<textarea id="workResult" required maxlength="300"></textarea></label>',action(t,'finish','确认办结','primary')+action(t,'detail','取消'));
             move(t,act);
         }
