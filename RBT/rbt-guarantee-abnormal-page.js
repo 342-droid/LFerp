@@ -160,6 +160,15 @@
                 return 'info';
             }
 
+            /* 待审批显示通过、驳回；待划款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
+            function canApprove(row) {
+                return !!(row && row.status === '待审批');
+            }
+
+            function canPay(row) {
+                return !!(row && (row.status === '待划款' || row.status === '异常付款'));
+            }
+
             function refreshTable() {
                 var tableVm = table.value;
                 if (!tableVm) return;
@@ -180,6 +189,7 @@
             }
 
             function approve(row, pass) {
+                if (!canApprove(row)) return;
                 if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openConfirm === 'function') {
                     window.RbtGuaranteeUi.openConfirm(pass ? 'pass' : 'reject', row && row.id, refreshTable);
                     return;
@@ -191,6 +201,7 @@
             }
 
             function pay(row) {
+                if (!canPay(row)) return;
                 if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openConfirm === 'function') {
                     window.RbtGuaranteeUi.openConfirm('pay', row && row.id, refreshTable);
                     return;
@@ -206,6 +217,8 @@
                 columns: columns,
                 requestRows: requestRows,
                 ticketType: ticketType,
+                canApprove: canApprove,
+                canPay: canPay,
                 openDetail: openPayDetail,
                 openTicket: openTicket,
                 approve: approve,

@@ -33,7 +33,7 @@
         var link = document.createElement('link');
         link.id = 'rbtGuaCss';
         link.rel = 'stylesheet';
-        link.href = '../css/lf-rbt-guarantee.css?v=20261226-tabs-style';
+        link.href = '../css/lf-rbt-guarantee.css?v=20261226-status-ops';
         document.head.appendChild(link);
     }
 
@@ -139,6 +139,7 @@
         var ticket = pack.ticket;
         var approve = !!(options && options.approve);
         var foot = '';
+        /* 审批页详情按状态出按钮：待审批通过/驳回，待划款和异常付款划给贸易商，终态只关闭。 */
         if (approve && ticket.status === '待审批') {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-secondary" data-gua-reject="' + esc(ticket.id) + '">驳回</button>' +
@@ -146,6 +147,8 @@
         } else if (approve && (ticket.status === '待划款' || ticket.status === '异常付款')) {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button>';
+        } else if (approve) {
+            foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>';
         }
         var drawer = openDrawer('代偿单详情',
             '<div class="supplier-detail-section-title">代偿单</div>' +

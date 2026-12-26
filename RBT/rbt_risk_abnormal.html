@@ -102,7 +102,7 @@
             </div>
             </div>
             <div id="rbtGuaApprovePane" class="rbt-abnormal-host" hidden>
-                <div class="mdm-biz-tip" role="note">这里审批和划款<strong>代偿单</strong>。待审批可<strong>通过</strong>或<strong>驳回</strong>，待划款和异常付款可<strong>划给贸易商</strong>。代偿单按付款单生成，触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。</div>
+                <div class="mdm-biz-tip" role="note">这里审批和划款<strong>代偿单</strong>。各状态都可<strong>查看</strong>。待审批可<strong>通过</strong>或<strong>驳回</strong>，待划款和异常付款可<strong>划给贸易商</strong>。已代偿、已驳回、已关闭只保留查看。代偿单按付款单生成，触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。</div>
                 <div id="rbtGuaApproveApp" v-cloak>
                     <vab-schema-table
                         ref="table"
@@ -127,9 +127,9 @@
                         </template>
                         <template #actions="{row,elSize}">
                             <el-button :size="elSize" text type="primary" @click="openTicket(row)">查看</el-button>
-                            <el-button v-if="row.status === '待审批'" :size="elSize" text type="primary" @click="approve(row, true)">通过</el-button>
-                            <el-button v-if="row.status === '待审批'" :size="elSize" text type="danger" @click="approve(row, false)">驳回</el-button>
-                            <el-button v-if="row.status === '待划款' || row.status === '异常付款'" :size="elSize" text type="primary" @click="pay(row)">划给贸易商</el-button>
+                            <el-button v-if="canApprove(row)" :size="elSize" text type="primary" @click="approve(row, true)">通过</el-button>
+                            <el-button v-if="canApprove(row)" :size="elSize" text type="danger" @click="approve(row, false)">驳回</el-button>
+                            <el-button v-if="canPay(row)" :size="elSize" text type="primary" @click="pay(row)">划给贸易商</el-button>
                         </template>
                     </vab-schema-table>
                 </div>
@@ -199,8 +199,8 @@
     <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
     <script src="rbt-risk.js?v=20261206-first-hit"></script>
     <script src="rbt-risk-abnormal.js?v=20261206-date-order"></script>
-    <script src="rbt-guarantee-pay.js?v=20261226-abn-tab"></script>
-    <script src="rbt-guarantee-ui.js?v=20261226-ticket-confirm"></script>
-    <script src="rbt-guarantee-abnormal-page.js?v=20261226-ticket-confirm"></script>
+    <script src="rbt-guarantee-pay.js?v=20261226-pending-more"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-status-ops"></script>
+    <script src="rbt-guarantee-abnormal-page.js?v=20261226-status-ops"></script>
 </body>
 </html>
