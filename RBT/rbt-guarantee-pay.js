@@ -396,7 +396,20 @@
             payResult: cfg.payResult || '',
             failReason: cfg.failReason || '',
             closeReason: cfg.closeReason || '',
+            rejectReason: cfg.rejectReason || '',
+            passReason: cfg.passReason || '',
+            auditLogs: Array.isArray(cfg.auditLogs) ? cfg.auditLogs.slice() : [],
             paidAt: cfg.paidAt || ''
+        };
+    }
+
+    function seedAuditLog(reviewer, time, result, reason) {
+        return {
+            node: '担保代偿审批',
+            reviewer: reviewer,
+            time: time,
+            result: result,
+            reason: reason || ''
         };
     }
 
@@ -405,7 +418,8 @@
         return {
             DC01: seedTicket({
                 id: 'DC01', demandCode: 'XQDB01', ledger: 'FKDB01', amount: '170.00', streak: 3,
-                status: '待划款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批'
+                status: '待划款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC02: seedTicket({
                 id: 'DC02', demandCode: 'XQDB02', ledger: 'FKDB02', amount: '430.00', streak: 4,
@@ -414,21 +428,26 @@
             DC06: seedTicket({
                 id: 'DC06', demandCode: 'XQDB06', ledger: 'FKDB06', amount: '170.00', streak: 3,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 11:20:00'
+                payResult: '成功', paidAt: '2026-11-11 11:20:00',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC07: seedTicket({
                 id: 'DC07', demandCode: 'XQDB07', ledger: 'FKDB07', amount: '430.00', streak: 4,
-                status: '已驳回', approvedAt: '2026-11-11 11:00:00', approver: '风控岗'
+                status: '已驳回', approvedAt: '2026-11-11 11:00:00', approver: '风控岗',
+                rejectReason: '欠款可由被担保门店继续按日偿还，本次不代偿',
+                auditLogs: [seedAuditLog('风控岗', '2026-11-11 11:00:00', '驳回', '欠款可由被担保门店继续按日偿还，本次不代偿')]
             }),
             DC03: seedTicket({
                 id: 'DC03', demandCode: 'XQDB03', ledger: 'FKDB03', amount: '420.00', streak: 3,
                 status: '异常付款', approvedAt: '2026-11-11 11:00:00', approver: '风控岗',
-                payResult: '失败', failReason: '担保门店余额不足'
+                payResult: '失败', failReason: '担保门店余额不足',
+                auditLogs: [seedAuditLog('风控岗', '2026-11-11 11:00:00', '通过', '')]
             }),
             DC08: seedTicket({
                 id: 'DC08', demandCode: 'XQDB08', ledger: 'FKDB08', amount: '170.00', streak: 3,
                 status: '已关闭', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                closeReason: '欠款已还清'
+                closeReason: '欠款已还清',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC10: seedTicket({
                 id: 'DC10', demandCode: 'XQDB10', ledger: 'FKDB10', amount: '500.00', streak: 4,
@@ -469,6 +488,14 @@
         var seeded = seedTickets();
         Object.keys(seeded).forEach(function (id) {
             if (!next.tickets[id]) next.tickets[id] = seeded[id];
+            else if (next.tickets[id]) {
+                if (seeded[id].rejectReason && !next.tickets[id].rejectReason) {
+                    next.tickets[id].rejectReason = seeded[id].rejectReason;
+                }
+                if (seeded[id].auditLogs && seeded[id].auditLogs.length && !(next.tickets[id].auditLogs && next.tickets[id].auditLogs.length)) {
+                    next.tickets[id].auditLogs = seeded[id].auditLogs.slice();
+                }
+            }
         });
         Object.keys(next.tickets).forEach(function (id) {
             var ticket = next.tickets[id];
@@ -658,7 +685,10 @@
                 approvedAt: auto ? '2026-11-11 09:00:00' : '',
                 approver: auto ? '系统审批' : '',
                 payResult: '',
-                failReason: ''
+                failReason: '',
+                rejectReason: '',
+                passReason: '',
+                auditLogs: auto ? [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')] : []
             };
             changed = true;
         });
@@ -761,21 +791,26 @@
         return '';
     }
 
-    function approveTicket(id, pass) {
+    function approveTicket(id, pass, reason) {
         var state = ensureTickets(readState());
         var ticket = state.tickets[id];
         if (!ticket) return '找不到代偿单';
         if (ticket.status !== '待审批') return '当前状态不能审批';
+        var opinion = String(reason || '').trim().slice(0, 100);
         if (!pass) {
+            if (!opinion) return '请填写驳回原因';
             ticket.status = '已驳回';
             ticket.approvedAt = '2026-11-11 11:00:00';
             ticket.approver = '风控岗';
-            writeState(state);
-            return '';
+            ticket.rejectReason = opinion;
+        } else {
+            ticket.status = '待划款';
+            ticket.approvedAt = '2026-11-11 11:00:00';
+            ticket.approver = '风控岗';
+            ticket.passReason = opinion;
         }
-        ticket.status = '待划款';
-        ticket.approvedAt = '2026-11-11 11:00:00';
-        ticket.approver = '风控岗';
+        if (!Array.isArray(ticket.auditLogs)) ticket.auditLogs = [];
+        ticket.auditLogs.push(seedAuditLog('风控岗', '2026-11-11 11:00:00', pass ? '通过' : '驳回', opinion));
         writeState(state);
         return '';
     }
