@@ -33,7 +33,7 @@
         var link = document.createElement('link');
         link.id = 'rbtGuaCss';
         link.rel = 'stylesheet';
-        link.href = '../css/lf-rbt-guarantee.css?v=20261226-audit-opinion';
+        link.href = '../css/lf-rbt-guarantee.css?v=20261226-comp-tab';
         document.head.appendChild(link);
     }
 
@@ -102,7 +102,11 @@
         if (!id) return null;
         var snap = api.snapshot();
         var ticket = (snap.tickets || []).filter(function (item) { return item && item.id === id; })[0];
-        if (ticket) return packOf(ticket.ledger) || packOf(ticket.demandCode);
+        if (ticket) {
+            var pack = packOf(ticket.ledger) || packOf(ticket.demandCode);
+            if (pack) pack.ticket = ticket;
+            return pack;
+        }
         return packOf(id);
     }
 
@@ -334,22 +338,23 @@
             guarantorName = pack.order.guarantorStoreName || guarantorName;
             guarantorCode = pack.order.guarantorStoreCode || guarantorCode;
         }
-        if (!pack && !guarantorName && !guarantorCode) return '';
         var cfg = api.readConfig();
         var ticket = pack && pack.ticket;
         var book = pack && pack.book;
+        var hasGuarantee = !!(pack || guarantorName || guarantorCode);
         var trigger = pack && typeof api.triggerOf === 'function'
             ? api.triggerOf(pack, cfg.streakDays)
             : '—';
+        /* 付款详情始终带担保代偿。没有担保门店、也没有代偿单时，字段留空。 */
         return '<div class="supplier-detail-section-title">担保代偿</div>' +
             '<div class="supplier-detail-grid">' +
-            field('连续未还清天数', cfg.streakDays + ' 天') +
-            field('自动审批金额上限', yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount)) +
-            field('自动审批天数上限', cfg.autoDays + ' 天') +
+            field('连续未还清天数', hasGuarantee ? (cfg.streakDays + ' 天') : '—') +
+            field('自动审批金额上限', hasGuarantee ? yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount) : '—') +
+            field('自动审批天数上限', hasGuarantee ? (cfg.autoDays + ' 天') : '—') +
             field('当前连续未还清', book ? (book.streak + ' 天') : '—') +
             field('当前欠款', book ? yuan(book.arrears) : '—') +
-            field('触发结果', trigger) +
-            field('代偿单号', ticket ? ticket.id : '未生成') +
+            field('触发结果', hasGuarantee ? trigger : '—') +
+            field('代偿单号', ticket ? ticket.id : (hasGuarantee ? '未生成' : '—')) +
             field('代偿单状态', ticket ? ticket.status : '—') +
             field('代偿金额', ticket ? yuan(ticket.amount) : '—') +
             field('审批记录', ticket ? showText(ticket.approver) : '—') +
@@ -359,36 +364,97 @@
             '</div>';
     }
 
+    function ticketResultText(ticket) {
+        if (!ticket) return '—';
+        return showText(ticket.failReason || ticket.closeReason || ticket.payResult);
+    }
+
+    function paidAmountOf(tickets) {
+        var total = 0;
+        (tickets || []).forEach(function (ticket) {
+            if (ticket && ticket.status === '已代偿') total += Number(ticket.amount) || 0;
+        });
+        return total;
+    }
+
+    /* 付款详情独立页签：代偿汇总看整张付款单，代偿明细列出每一次代偿记录。 */
+    function guaranteePanelHtml(item) {
+        var code = '';
+        var ledger = '';
+        var guarantorName = '';
+        var guarantorCode = '';
+        if (item) {
+            code = item.code || '';
+            ledger = item.ledger || '';
+            guarantorName = item.guarantorStoreName || '';
+            guarantorCode = item.guarantorStoreCode || '';
+        }
+        var pack = packOf(ledger) || packOf(code);
+        if (pack) {
+            guarantorName = pack.order.guarantorStoreName || guarantorName;
+            guarantorCode = pack.order.guarantorStoreCode || guarantorCode;
+        }
+        var cfg = api.readConfig();
+        var book = pack && pack.book;
+        var tickets = (pack && pack.tickets) || [];
+        var hasGuarantee = !!(pack || guarantorName || guarantorCode);
+        var trigger = pack && typeof api.triggerOf === 'function'
+            ? api.triggerOf(pack, cfg.streakDays)
+            : '—';
+        var pending = tickets.filter(function (ticket) {
+            return ticket && (ticket.status === '待审批' || ticket.status === '待划款' || ticket.status === '异常付款');
+        }).length;
+        var summaryHead = '<tr>' +
+            '<th>担保门店</th><th class="is-money">当前欠款</th><th>当前连续未还清</th><th>触发结果</th>' +
+            '<th>代偿笔数</th><th class="is-money">已代偿金额</th><th>待处理笔数</th>' +
+            '<th>连续未还清天数</th><th class="is-money">自动审批金额上限</th><th>自动审批天数上限</th>' +
+            '</tr>';
+        var summaryBody = '<tr>' +
+            '<td>' + esc(hasGuarantee ? ((guarantorName || '—') + (guarantorCode ? '（' + guarantorCode + '）' : '')) : '—') + '</td>' +
+            '<td class="is-money">' + (book ? yuan(book.arrears) : '—') + '</td>' +
+            '<td>' + (book ? (book.streak + ' 天') : '—') + '</td>' +
+            '<td>' + esc(hasGuarantee ? trigger : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? String(tickets.length) : '—') + '</td>' +
+            '<td class="is-money">' + (hasGuarantee ? yuan(api.money ? api.money(paidAmountOf(tickets)) : paidAmountOf(tickets).toFixed(2)) : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? String(pending) : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? (cfg.streakDays + ' 天') : '—') + '</td>' +
+            '<td class="is-money">' + (hasGuarantee ? yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount) : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? (cfg.autoDays + ' 天') : '—') + '</td>' +
+            '</tr>';
+        var detailHead = '<tr>' +
+            '<th>代偿单号</th><th>状态</th><th class="is-money">代偿金额</th><th>连续未还清</th>' +
+            '<th>生成时间</th><th>审批记录</th><th>驳回理由</th><th>划款结果</th>' +
+            '</tr>';
+        var detailBody = tickets.length
+            ? tickets.map(function (ticket) {
+                return '<tr>' +
+                    '<td>' + esc(ticket.id) + '</td>' +
+                    '<td>' + esc(ticket.status || '—') + '</td>' +
+                    '<td class="is-money">' + yuan(ticket.amount) + '</td>' +
+                    '<td>' + (ticket.streak != null ? ticket.streak + ' 天' : '—') + '</td>' +
+                    '<td>' + esc(showText(ticket.createdAt)) + '</td>' +
+                    '<td>' + esc(showText(ticket.approver)) + '</td>' +
+                    '<td>' + esc(showText(ticket.rejectReason)) + '</td>' +
+                    '<td>' + esc(ticketResultText(ticket)) + '</td>' +
+                    '</tr>';
+            }).join('')
+            : '<tr><td class="is-empty" colspan="8">暂无代偿记录</td></tr>';
+        return '<div class="supplier-detail-tab">' +
+            '<div class="supplier-detail-section-title">代偿汇总</div>' +
+            '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + summaryHead +
+            '</thead><tbody>' + summaryBody + '</tbody></table></div>' +
+            '<div class="supplier-detail-section-title">代偿明细</div>' +
+            '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + detailHead +
+            '</thead><tbody>' + detailBody + '</tbody></table></div>' +
+            '</div>';
+    }
+
     function openDetail(code) {
-        var pack = packOf(code);
-        if (!pack) return;
-        var order = pack.order;
-        var book = pack.book;
-        var days = book.rows.map(function (row) {
-            return '<tr><td>' + esc(row.date) + (row.inflight ? ' 在途' : '') + '</td><td>' + esc(row.stage) +
-                '</td><td class="is-money">' + yuan(row.due) + '</td><td class="is-money">' + yuan(row.actual) +
-                '</td><td class="is-money">' + yuan(row.arrears) + '</td><td class="is-money">' + yuan(row.repaid) + '</td></tr>';
-        }).join('');
-        openDrawer('付款详情',
-            '<div class="supplier-detail-grid">' +
-            field('付款单号', order.ledger) +
-            field('需求单号', order.code) +
-            field('产品', order.installmentName) +
-            field('被担保门店', order.storeName + '（' + order.storeCode + '）') +
-            field('担保门店', order.guarantorStoreName + '（' + order.guarantorStoreCode + '）') +
-            field('贸易商', order.traderName) +
-            field('还款方式', order.repayLabel) +
-            field('应付总额', yuan(order.amount)) +
-            field('累计还款', yuan(book.repaid)) +
-            field('欠款', yuan(book.arrears)) +
-            field('剩余应付', yuan(book.remain)) +
-            field('连续未还清', book.streak + ' 天') +
-            field('当前阶段', book.stage) +
-            '</div>' +
-            guaranteeSectionHtml(order.ledger) +
-            '<div class="supplier-detail-section-title">每日还款</div>' +
-            '<table class="rbt-day-table"><thead><tr><th>日期</th><th>计算阶段</th><th>当日应还</th><th>实还</th><th>日终欠款</th><th>累计还款</th></tr></thead><tbody>' +
-            days + '</tbody></table>');
+        var item = typeof api.payDemandItem === 'function' ? api.payDemandItem(code) : null;
+        if (!item) return;
+        if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
+            window.RbtDemandDetail.open(item, { performance: true });
+        }
     }
 
     function openDailyDetail(row) {
@@ -929,7 +995,8 @@
         openAudit: openAudit,
         openConfirm: openConfirm,
         openDailyDetail: openDailyDetail,
-        guaranteeSectionHtml: guaranteeSectionHtml
+        guaranteeSectionHtml: guaranteeSectionHtml,
+        guaranteePanelHtml: guaranteePanelHtml
     };
 
     if (document.readyState === 'loading') {
