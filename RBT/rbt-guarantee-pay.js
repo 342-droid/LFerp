@@ -326,6 +326,57 @@
                     { date: '2026-11-09', POS: 1800, '直播': 1100, '商城': 800, available: 360 },
                     { date: '2026-11-10', POS: 2000, '直播': 1200, '商城': 900, available: 400, inflight: true }
                 ]
+            }),
+            demoOrder({
+                code: 'XQDB10',
+                ledger: 'FKDB10',
+                storeCode: 'ONS00007',
+                storeName: '拱墅运河生鲜店',
+                amount: '20000.00',
+                scene: '第三档连续 4 天待人工审批',
+                signedAt: '2026-11-06 17:40:00',
+                days: [
+                    { date: '2026-11-07', POS: 1000, '直播': 500, '商城': 400, available: 150 },
+                    { date: '2026-11-08', POS: 1000, '直播': 500, '商城': 400, available: 30 },
+                    { date: '2026-11-09', POS: 900, '直播': 400, '商城': 300, available: 10 },
+                    { date: '2026-11-10', POS: 800, '直播': 400, '商城': 300, available: 20 },
+                    { date: '2026-11-11', POS: 800, '直播': 400, '商城': 300, available: 40 },
+                    { date: '2026-11-12', POS: 1000, '直播': 500, '商城': 400, available: 150, inflight: true }
+                ]
+            }),
+            demoOrder({
+                code: 'XQDB11',
+                ledger: 'FKDB11',
+                storeCode: 'ONS00008',
+                storeName: '上城钱江生鲜店',
+                amount: '20000.00',
+                scene: '第三档连续未还清，待人工审批',
+                signedAt: '2026-11-06 17:50:00',
+                days: [
+                    { date: '2026-11-07', POS: 1200, '直播': 600, '商城': 500, available: 150 },
+                    { date: '2026-11-08', POS: 1100, '直播': 500, '商城': 400, available: 20 },
+                    { date: '2026-11-09', POS: 900, '直播': 400, '商城': 300, available: 0 },
+                    { date: '2026-11-10', POS: 800, '直播': 300, '商城': 200, available: 0 },
+                    { date: '2026-11-11', POS: 800, '直播': 400, '商城': 300, available: 60 },
+                    { date: '2026-11-12', POS: 1000, '直播': 500, '商城': 400, available: 150, inflight: true }
+                ]
+            }),
+            demoOrder({
+                code: 'XQDB12',
+                ledger: 'FKDB12',
+                storeCode: 'ONS00009',
+                storeName: '萧山市心生鲜店',
+                amount: '15000.00',
+                scene: '第二档连续 4 天待人工审批',
+                signedAt: '2026-11-06 18:00:00',
+                days: [
+                    { date: '2026-11-07', POS: 900, '直播': 400, '商城': 300, available: 100 },
+                    { date: '2026-11-08', POS: 900, '直播': 400, '商城': 300, available: 20 },
+                    { date: '2026-11-09', POS: 800, '直播': 300, '商城': 200, available: 0 },
+                    { date: '2026-11-10', POS: 800, '直播': 300, '商城': 200, available: 10 },
+                    { date: '2026-11-11', POS: 800, '直播': 300, '商城': 200, available: 30 },
+                    { date: '2026-11-12', POS: 900, '直播': 400, '商城': 300, available: 100, inflight: true }
+                ]
             })
         ];
     }
@@ -378,6 +429,18 @@
                 id: 'DC08', demandCode: 'XQDB08', ledger: 'FKDB08', amount: '170.00', streak: 3,
                 status: '已关闭', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
                 closeReason: '欠款已还清'
+            }),
+            DC10: seedTicket({
+                id: 'DC10', demandCode: 'XQDB10', ledger: 'FKDB10', amount: '500.00', streak: 4,
+                status: '待审批'
+            }),
+            DC11: seedTicket({
+                id: 'DC11', demandCode: 'XQDB11', ledger: 'FKDB11', amount: '520.00', streak: 4,
+                status: '待审批'
+            }),
+            DC12: seedTicket({
+                id: 'DC12', demandCode: 'XQDB12', ledger: 'FKDB12', amount: '340.00', streak: 4,
+                status: '待审批'
             })
         };
     }
@@ -403,6 +466,10 @@
         next.tickets = saved.tickets || {};
         next.manuals = saved.manuals || {};
         next.paidComp = saved.paidComp || {};
+        var seeded = seedTickets();
+        Object.keys(seeded).forEach(function (id) {
+            if (!next.tickets[id]) next.tickets[id] = seeded[id];
+        });
         Object.keys(next.tickets).forEach(function (id) {
             var ticket = next.tickets[id];
             if (ticket && ticket.approver === '系统自动审批') ticket.approver = '系统审批';
