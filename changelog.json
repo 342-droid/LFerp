@@ -1,10 +1,192 @@
 {
-  "latestSha": "addea202e14c57da7666ce7556fb721772467da7",
-  "total": 895,
+  "latestSha": "efa5127719e35f39430909ad9896398e3594af8c",
+  "total": 898,
   "days": [
     {
       "date": "2026-12-26",
       "items": [
+        {
+          "sha": "efa5127",
+          "type": "feat",
+          "text": "担保代偿审批改为审核页并按审核中心填写意见",
+          "author": "sisi",
+          "time": "09:47",
+          "pages": [
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "待审批操作改为审核；审核页展示审核记录和审核意见，驳回原因必填、通过原因选填、最多100字；详情可查看审核记录"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "代偿单详情展示审核记录和驳回原因"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情担保代偿模块展示驳回理由"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "担保代偿脚本缓存更新"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "担保代偿脚本缓存更新"
+            }
+          ]
+        },
+        {
+          "sha": "582265d",
+          "type": "feat",
+          "text": "担保代偿审批按状态展示操作并补充待审批演示单",
+          "author": "sisi",
+          "time": "09:14",
+          "pages": [
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "担保代偿审批按状态显示操作；待审批可查看、通过、驳回；待划款和异常付款可查看、划给贸易商；已代偿、已驳回、已关闭只保留查看；补充 DC10、DC11、DC12 三笔待审批演示单"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "代偿单列表增加 DC10、DC11、DC12 待审批演示单"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款单列表增加 FKDB10、FKDB11、FKDB12 担保演示单"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "担保代偿演示数据缓存更新"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "担保代偿演示数据缓存更新"
+            }
+          ]
+        },
+        {
+          "sha": "09c075c",
+          "type": "feat",
+          "text": "收口担保代偿入口并补齐代偿单详情与审批确认",
+          "author": "sisi",
+          "time": "08:55",
+          "pages": [
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "去掉担保付款单页签；列表增加担保门店、欠款、连续未还清、触发结果；付款详情增加担保代偿模块，展示触发条件、代偿单和偿还情况"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "去掉担保每日欠款页签；列表和付款详情增加担保门店"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "去掉在保付款单；已触发代偿单更名为代偿单；查看代偿单号和台账号打开代偿单详情"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "担保代偿审批每条可查看代偿单详情；通过、驳回、划给贸易商先进入确认页"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "代偿触发配置说明改为在付款单查看是否触发、在代偿管理查看代偿单"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "担保代偿脚本缓存更新"
+            }
+          ]
+        },
         {
           "sha": "addea20",
           "type": "feat",
