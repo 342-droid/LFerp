@@ -153,6 +153,11 @@
         return api.list();
     }
 
+    function needsGuarantor(code) {
+        var tagStore = window.BusinessTagPrototypeStore;
+        return !!tagStore && tagStore.tagsFor('RBT_STORE', code).some(function (tag) { return tag.id === 'rbt-guarantee-required-store'; });
+    }
+
     function pendingDemands() {
         if (isServiceProvider()) return [];
         return demandRows().filter(function (item) {
@@ -334,12 +339,15 @@
 
     function renderHallDetail(item) {
         var accepted = !!(item.traderName && item.traderName === traderName());
+        var requiresGuarantor = needsGuarantor(item.storeCode);
+        var guarantor = [item.guarantorStoreName, item.guarantorStoreCode].filter(Boolean).join(' · ');
         return hallSummary(item, accepted) +
             '<p class="rbt-hall-card__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
             (accepted && item.acceptedAt
                 ? '<p class="rbt-hall-card__meta">接单时间 ' + esc(item.acceptedAt) + '</p>'
                 : '') +
             '</article>' +
+            (requiresGuarantor ? '<section class="rbt-hall-sheet rbt-hall-sheet--guarantor"><h3>担保门店</h3><span>' + esc(guarantor || '—') + '</span></section>' : '') +
             '<section class="rbt-hall-sheet"><h3>商品明细</h3>' + renderHallSkus(item) + '</section>' +
             renderHallContracts(item) +
             renderHallSettle(item);
@@ -2081,7 +2089,7 @@
         var accepted = acceptedDemands();
         var hall = acceptedView ? accepted : pending;
         scroll.innerHTML = '<div class="rbt-h5-hall-tabs" role="tablist">' +
-            '<button type="button" data-hall-tab="pending"' + (acceptedView ? '' : ' class="is-on"') + '>待贸易商接单(' + pending.length + ')</button>' +
+            '<button type="button" data-hall-tab="pending"' + (acceptedView ? '' : ' class="is-on"') + '>待接单(' + pending.length + ')</button>' +
             '<button type="button" data-hall-tab="accepted"' + (acceptedView ? ' class="is-on"' : '') + '>已接单(' + accepted.length + ')</button>' +
             '</div>' +
             (hall.length
