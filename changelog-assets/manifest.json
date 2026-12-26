@@ -3072,6 +3072,11 @@
     "status": "diff",
     "date": "2026-12-25"
   },
+  "eddc6e3|RBT/rbt_h5_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
   "efa5127|RBT/rbt_guarantee_manage.html": {
     "before": "changelog-assets/efa5127/RBT__rbt_guarantee_manage.html.before.jpg",
     "after": "changelog-assets/efa5127/RBT__rbt_guarantee_manage.html.after.jpg",

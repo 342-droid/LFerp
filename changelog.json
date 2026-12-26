@@ -1,10 +1,31 @@
 {
-  "latestSha": "0ac8a1364a6b95d6ca38d02ccca1da159c0a1718",
-  "total": 899,
+  "latestSha": "eddc6e3a81484fab5b7303170fe67db8e4aeef4e",
+  "total": 900,
   "days": [
     {
       "date": "2026-12-26",
       "items": [
+        {
+          "sha": "eddc6e3",
+          "type": "fix",
+          "text": "完善贸易商需求大厅担保门店展示",
+          "author": "342-droid",
+          "time": "14:29",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "将需求大厅待贸易商接单页签改为待接单，需求单详情按门店端逻辑显示担保门店，并新增一条待接单 mock 数据"
+            }
+          ]
+        },
         {
           "sha": "0ac8a13",
           "type": "feat",
@@ -1069,6 +1090,11 @@
               "title": "门店端"
             },
             {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
@@ -1201,6 +1227,11 @@
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_installment.html",
@@ -1419,6 +1450,11 @@
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_installment.html",
@@ -38637,6 +38673,11 @@
               "title": "门店端"
             },
             {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
@@ -38754,7 +38795,7 @@
               "text": "门店端 · 用户 APP: 新增 RBF-H5 门店端资金需求发布与登录切换"
             },
             {
-              "file": null,
+              "file": "RBT/rbt_h5_trader.html",
               "text": "贸易商端 · 用户 APP: 新增 RBF-H5 贸易商端入口与登录"
             },
             {
@@ -54115,6 +54156,11 @@
               "title": "门店端"
             },
             {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
               "file": "RBT/rbt_installment.html",
               "module": "冷丰RBT",
               "title": "产品配置"
@@ -56205,6 +56251,11 @@
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_installment.html",
