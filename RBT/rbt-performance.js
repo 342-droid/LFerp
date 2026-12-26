@@ -250,15 +250,17 @@
                 return dataApi && dataApi.get ? (dataApi.get(row && row.code) || row) : row;
             }
 
-            function openGuarantee(row) {
-                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openDetail === 'function') {
-                    window.RbtGuaranteeUi.openDetail(row && (row.ledger || row.code));
+            function overlayDemandItem(row) {
+                var api = window.RbtGuaranteePay;
+                if (api && typeof api.payDemandItem === 'function') {
+                    return api.payDemandItem(row && (row.ledger || row.code)) || row;
                 }
+                return row;
             }
 
             function openDemand(row) {
                 if (row && row.guaranteeOverlay) {
-                    openGuarantee(row);
+                    openDetail(row);
                     return;
                 }
                 var item = demandItem(row);
@@ -268,11 +270,7 @@
             }
 
             function openDetail(row) {
-                if (row && row.guaranteeOverlay) {
-                    openGuarantee(row);
-                    return;
-                }
-                var item = demandItem(row);
+                var item = row && row.guaranteeOverlay ? overlayDemandItem(row) : demandItem(row);
                 if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
                     window.RbtDemandDetail.open(item, { performance: true });
                 }

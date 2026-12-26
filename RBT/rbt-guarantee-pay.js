@@ -2,7 +2,7 @@
    金额阶梯取档后先算该档渠道比例；该档若填写每日最低还款，当日应还取两者较高值。
    不改需求单、交易单、产品配置。付款页用独立演示单跑闭环。 */
 (function (global) {
-    var STATE_KEY = 'rbt_guarantee_pay_v6';
+    var STATE_KEY = 'rbt_guarantee_pay_v7';
     var CONFIG_KEY = 'rbt_guarantee_risk_v1';
     var COMMISSION_RATE = 0.1;
     var POS_FEE_RATE = 0.1;
@@ -377,6 +377,26 @@
                     { date: '2026-11-11', POS: 800, '直播': 300, '商城': 200, available: 30 },
                     { date: '2026-11-12', POS: 900, '直播': 400, '商城': 300, available: 100, inflight: true }
                 ]
+            }),
+            /* 同一付款单先代偿一笔，欠款再次连续未还清后再生成第二笔。 */
+            demoOrder({
+                code: 'XQDB13',
+                ledger: 'FKDB13',
+                storeCode: 'ONS00007',
+                storeName: '拱墅运河生鲜店',
+                amount: '8000.00',
+                scene: '同一付款单先后两笔代偿',
+                signedAt: '2026-11-06 18:10:00',
+                days: [
+                    { date: '2026-11-07', POS: 800, '直播': 300, '商城': 200, available: 40 },
+                    { date: '2026-11-08', POS: 800, '直播': 300, '商城': 200, available: 20 },
+                    { date: '2026-11-09', POS: 800, '直播': 300, '商城': 200, available: 10 },
+                    { date: '2026-11-10', POS: 800, '直播': 300, '商城': 200, available: 80 },
+                    { date: '2026-11-11', POS: 800, '直播': 300, '商城': 200, available: 20 },
+                    { date: '2026-11-12', POS: 800, '直播': 300, '商城': 200, available: 10 },
+                    { date: '2026-11-13', POS: 800, '直播': 300, '商城': 200, available: 0 },
+                    { date: '2026-11-14', POS: 800, '直播': 300, '商城': 200, available: 80, inflight: true }
+                ]
             })
         ];
     }
@@ -390,7 +410,7 @@
             streak: cfg.streak,
             status: cfg.status,
             auto: !!cfg.auto,
-            createdAt: '2026-11-11 09:00:00',
+            createdAt: cfg.createdAt || '2026-11-11 09:00:00',
             approvedAt: cfg.approvedAt || '',
             approver: cfg.approver || '',
             payResult: cfg.payResult || '',
@@ -460,6 +480,17 @@
             DC12: seedTicket({
                 id: 'DC12', demandCode: 'XQDB12', ledger: 'FKDB12', amount: '340.00', streak: 4,
                 status: '待审批'
+            }),
+            DC13: seedTicket({
+                id: 'DC13', demandCode: 'XQDB13', ledger: 'FKDB13', amount: '170.00', streak: 3,
+                status: '已代偿', auto: true, createdAt: '2026-11-09 09:00:00',
+                approvedAt: '2026-11-09 09:00:00', approver: '系统审批',
+                payResult: '成功', paidAt: '2026-11-09 11:20:00',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-09 09:00:00', '通过', '')]
+            }),
+            'DC13-2': seedTicket({
+                id: 'DC13-2', demandCode: 'XQDB13', ledger: 'FKDB13', amount: '210.00', streak: 3,
+                status: '待审批', createdAt: '2026-11-13 09:00:00'
             })
         };
     }
@@ -472,8 +503,10 @@
                 FKDB08: [{ date: '2026-11-11', amount: '170.00' }]
             },
             paidComp: {
-                FKDB06: '170.00'
-            }
+                FKDB06: '170.00',
+                FKDB13: '170.00'
+            },
+            rejectHold: { FKDB07: true }
         };
     }
 
@@ -485,6 +518,13 @@
         next.tickets = saved.tickets || {};
         next.manuals = saved.manuals || {};
         next.paidComp = saved.paidComp || {};
+        next.rejectHold = saved.rejectHold || {};
+        if (!saved.rejectHold && next.tickets.DC07 && next.tickets.DC07.status === '已驳回') {
+            next.rejectHold.FKDB07 = true;
+        }
+        if (next.tickets['DC07-2'] && next.tickets.DC07 && next.tickets.DC07.status === '已驳回') {
+            delete next.tickets['DC07-2'];
+        }
         var seeded = seedTickets();
         Object.keys(seeded).forEach(function (id) {
             if (!next.tickets[id]) next.tickets[id] = seeded[id];
@@ -546,6 +586,50 @@
         return ((state.manuals || {})[code] || []).slice();
     }
 
+    function ticketId(ledger) {
+        return 'DC' + String(ledger || '').replace(/\D/g, '');
+    }
+
+    function isOpenTicket(ticket) {
+        return !!(ticket && (ticket.status === '待审批' || ticket.status === '待划款' || ticket.status === '异常付款'));
+    }
+
+    function ticketsOfLedger(state, ledger) {
+        return Object.keys((state && state.tickets) || {}).map(function (id) {
+            return state.tickets[id];
+        }).filter(function (ticket) {
+            return ticket && ticket.ledger === ledger;
+        }).sort(function (a, b) {
+            var left = String(a.createdAt || '') + String(a.id || '');
+            var right = String(b.createdAt || '') + String(b.id || '');
+            if (left === right) return 0;
+            return left < right ? -1 : 1;
+        });
+    }
+
+    function currentTicket(tickets) {
+        var open = null;
+        (tickets || []).forEach(function (ticket) {
+            if (isOpenTicket(ticket)) open = ticket;
+        });
+        if (open) return open;
+        return tickets && tickets.length ? tickets[tickets.length - 1] : null;
+    }
+
+    function nextTicketId(ledger, tickets) {
+        var base = ticketId(ledger);
+        if (!tickets || !tickets.length) return base;
+        var n = tickets.length + 1;
+        var id = base + '-' + n;
+        var used = {};
+        tickets.forEach(function (ticket) { if (ticket && ticket.id) used[ticket.id] = true; });
+        while (used[id]) {
+            n += 1;
+            id = base + '-' + n;
+        }
+        return id;
+    }
+
     /* 每天先扣当日应还，余量再补历史欠款。在途日不计入连续未还清。
        能进入付款单的需求，担保协议已在发布前签完。 */
     function ledgerOf(order, state) {
@@ -554,6 +638,26 @@
         var arrears = 0;
         var streak = 0;
         var rows = [];
+        function applyCompensate(amount, date, id) {
+            var pay = Number(amount) || 0;
+            if (!(pay > 0)) return;
+            var useComp = Math.min(pay, arrears);
+            arrears = Math.round((arrears - useComp) * 100) / 100;
+            repaid = Math.round((repaid + pay) * 100) / 100;
+            if (arrears <= 0) streak = 0;
+            rows.push({
+                date: date || '2026-11-11',
+                compensate: true,
+                ticketId: id || '',
+                due: money(pay),
+                actual: money(pay),
+                arrears: money(arrears),
+                repaid: money(repaid),
+                stage: '担保代偿',
+                unpaid: arrears > 0,
+                streak: streak
+            });
+        }
         (order.days || []).forEach(function (day) {
             var calc = dueOf(order, day, repaid);
             if (day.inflight) {
@@ -596,6 +700,11 @@
                 unpaid: arrears > 0,
                 streak: streak
             });
+            ticketsOfLedger(state, order.ledger).forEach(function (ticket) {
+                if (!ticket || ticket.status !== '已代偿') return;
+                if (String(ticket.paidAt || '').slice(0, 10) !== day.date) return;
+                applyCompensate(ticket.amount, day.date, ticket.id);
+            });
         });
         manualsOf(payKey(order), state).forEach(function (pay) {
             var amount = Number(pay.amount) || 0;
@@ -615,23 +724,18 @@
                 streak: streak
             });
         });
-        var comp = Number((state.paidComp || {})[payKey(order)]) || 0;
-        if (comp > 0) {
-            var useComp = Math.min(comp, arrears);
-            arrears = Math.round((arrears - useComp) * 100) / 100;
-            repaid = Math.round((repaid + comp) * 100) / 100;
-            if (arrears <= 0) streak = 0;
-            rows.push({
-                date: '2026-11-11',
-                compensate: true,
-                due: money(comp),
-                actual: money(comp),
-                arrears: money(arrears),
-                repaid: money(repaid),
-                stage: '担保代偿',
-                unpaid: arrears > 0,
-                streak: streak
-            });
+        var applied = {};
+        rows.forEach(function (row) {
+            if (row && row.compensate && row.ticketId) applied[row.ticketId] = true;
+        });
+        ticketsOfLedger(state, order.ledger).forEach(function (ticket) {
+            if (!ticket || ticket.status !== '已代偿' || applied[ticket.id]) return;
+            applied[ticket.id] = true;
+            applyCompensate(ticket.amount, String(ticket.paidAt || '').slice(0, 10), ticket.id);
+        });
+        if (!Object.keys(applied).length) {
+            var comp = Number((state.paidComp || {})[payKey(order)]) || 0;
+            if (comp > 0) applyCompensate(comp, '2026-11-11', ticketId(order.ledger));
         }
         var lastSettled = null;
         rows.forEach(function (row) {
@@ -649,30 +753,35 @@
         };
     }
 
-    function ticketId(ledger) {
-        return 'DC' + String(ledger || '').replace(/\D/g, '');
-    }
-
-    /* 代偿单挂在付款单上。这张付款单连续未还清达到配置天数后才生成。 */
+    /* 代偿单挂在付款单上。同一付款单同时只保留一张未关闭代偿单；再次达到配置天数时另开一笔，旧单留作记录。 */
     function ensureTickets(state) {
         var cfg = readConfig();
         var changed = false;
+        if (!state.rejectHold) state.rejectHold = {};
         orders().forEach(function (order) {
             var book = ledgerOf(order, state);
-            var id = ticketId(order.ledger);
-            var current = state.tickets[id];
+            var list = ticketsOfLedger(state, order.ledger);
+            var key = payKey(order);
             if (Number(book.arrears) <= 0) {
-                if (current && (current.status === '待审批' || current.status === '待划款')) {
-                    current.status = '已关闭';
-                    current.closeReason = '欠款已还清';
+                list.forEach(function (current) {
+                    if (current && (current.status === '待审批' || current.status === '待划款')) {
+                        current.status = '已关闭';
+                        current.closeReason = '欠款已还清';
+                        changed = true;
+                    }
+                });
+                if (state.rejectHold[key]) {
+                    delete state.rejectHold[key];
                     changed = true;
                 }
                 return;
             }
             if (book.streak < cfg.streakDays) return;
-            if (current && current.status !== '已关闭') return;
+            if (list.some(isOpenTicket)) return;
+            if (state.rejectHold[key]) return;
             var amount = Number(book.arrears);
             var auto = amount <= cfg.autoAmount && book.streak <= cfg.autoDays;
+            var id = nextTicketId(order.ledger, list);
             state.tickets[id] = {
                 id: id,
                 demandCode: order.code,
@@ -700,13 +809,172 @@
     function triggerOf(pack, streakDays) {
         var book = pack.book;
         var ticket = pack.ticket;
-        var hasTicket = ticket && ticket.status !== '已关闭';
+        var open = ticket && isOpenTicket(ticket);
         var closedTicket = ticket && ticket.status === '已关闭';
         var reached = book.streak >= streakDays && Number(book.arrears) > 0;
-        if (hasTicket) return '已生成代偿单';
+        if (open || (ticket && ticket.status !== '已关闭' && !reached)) return '已生成代偿单';
+        if (ticket && ticket.status !== '已关闭') return '已生成代偿单';
         if (closedTicket) return '代偿单已关闭';
         if (reached) return '已达触发';
         return '未达触发';
+    }
+
+    function packOfCode(code) {
+        if (!code) return null;
+        return snapshot().orders.filter(function (item) {
+            return item && item.order && (item.order.code === code || item.order.ledger === code);
+        })[0] || null;
+    }
+
+    function ratioListOf(ratios) {
+        ratios = ratios || {};
+        return ['POS', '直播', '商城'].map(function (channel) {
+            var value = Number(ratios[channel]);
+            return {
+                channel: channel,
+                fallback: isFinite(value) ? value.toFixed(2) : '',
+                subs: []
+            };
+        });
+    }
+
+    function settleTiersOf(order) {
+        return ((order && order.tiers) || []).map(function (tier) {
+            return {
+                min: tier.min,
+                max: tier.max,
+                dailyMinimum: tier.dailyMinimum || '',
+                ratios: ratioListOf(tier.ratios)
+            };
+        });
+    }
+
+    /* 演示付款单只给付款详情看，不写入需求单数据。 */
+    function payDemandItem(code) {
+        var pack = packOfCode(code);
+        if (!pack) return null;
+        var order = pack.order;
+        var book = pack.book;
+        var signedAt = order.agreement && order.agreement.signedAt ? order.agreement.signedAt : '';
+        return {
+            guaranteeOverlay: true,
+            ledger: order.ledger,
+            code: order.code,
+            installmentName: order.installmentName,
+            installmentCode: '',
+            packageName: '',
+            packageCode: '',
+            storeCode: order.storeCode,
+            storeName: order.storeName,
+            guarantorStoreCode: order.guarantorStoreCode,
+            guarantorStoreName: order.guarantorStoreName,
+            traderName: order.traderName,
+            providerName: '',
+            amount: order.amount,
+            goodsAmount: '',
+            serviceFee: '',
+            packageAmount: '',
+            repayCycle: '日结',
+            repayMethod: '比例付',
+            paymentMethod: '线上支付',
+            settleRatios: [],
+            settleRatioTiers: settleTiersOf(order),
+            status: order.status || '门店付款中',
+            acceptedAt: signedAt,
+            createdAt: signedAt,
+            updatedAt: signedAt,
+            creator: '—',
+            updater: '—',
+            skus: [],
+            remark: order.scene || '',
+            fulfilledAmount: book && book.repaid,
+            fulfillGap: book && book.remain
+        };
+    }
+
+    function dayFactOf(order, date) {
+        return ((order && order.days) || []).filter(function (day) {
+            return day && day.date === date;
+        })[0] || null;
+    }
+
+    function payAccountOf(storeCode) {
+        var daily = global.RbtDailyFulfill;
+        if (daily && typeof daily.payAccountText === 'function') {
+            return daily.payAccountText('', '', storeCode) || '';
+        }
+        var huifu = global.RbtHuifuAccount;
+        var account = huifu && typeof huifu.ofStore === 'function' ? huifu.ofStore(storeCode) : null;
+        return account && account.accountNo ? account.accountNo : '';
+    }
+
+    /* 付款详情每日付款页签用演示账，字段对齐标准付款明细表。 */
+    function payDailyRows(code) {
+        var pack = packOfCode(code);
+        if (!pack) return [];
+        var order = pack.order;
+        var ratios = ratiosOf(order);
+        return (pack.book.rows || []).map(function (day, index) {
+            var fact = dayFactOf(order, day.date);
+            var bases = day.bases || (fact ? basesOf(fact) : { POS: 0, '直播': 0, '商城': 0 });
+            var turnover = fact
+                ? (Number(fact.POS) || 0) + (Number(fact['直播']) || 0) + (Number(fact['商城']) || 0)
+                : '';
+            var payWay = day.compensate ? '担保代偿' : (day.manual ? '手动付款' : '自动扣款');
+            var settleStatus = day.inflight ? '在途' : '已结款';
+            var payNo = day.compensate
+                ? (day.ticketId || ticketId(order.ledger))
+                : (day.manual
+                    ? (order.ledger + 'M' + index)
+                    : (order.ledger + String(day.date || '').replace(/-/g, '').slice(2) + '1'));
+            function dueOfChannel(channel) {
+                if (day.manual || day.compensate) return '';
+                return money((Number(bases[channel]) || 0) * (Number(ratios[channel]) || 0) / 100);
+            }
+            return {
+                id: order.code + ':' + (day.date || index) + ':' + index,
+                date: day.date,
+                demandCode: order.code,
+                payNo: payNo,
+                settleStatus: settleStatus,
+                channelFlow: '',
+                payeeRole: '贸易商',
+                payeeName: order.traderName,
+                payWay: payWay,
+                payAccount: payAccountOf(day.compensate ? order.guarantorStoreCode : order.storeCode),
+                turnover: turnover === '' ? '' : money(turnover),
+                commission: day.manual || day.compensate ? '' : money(sumBases(bases)),
+                incomePos: day.manual || day.compensate ? '' : money(bases.POS),
+                incomeLive: day.manual || day.compensate ? '' : money(bases['直播']),
+                incomeMall: day.manual || day.compensate ? '' : money(bases['商城']),
+                ratioMode: day.manual || day.compensate ? '—' : (order.repayKind === 'tier' ? '金额阶梯' : '渠道比例'),
+                ratioPos: day.manual || day.compensate ? '' : ((Number(ratios.POS) || 0).toFixed(2) + '%'),
+                ratioLive: day.manual || day.compensate ? '' : ((Number(ratios['直播']) || 0).toFixed(2) + '%'),
+                ratioMall: day.manual || day.compensate ? '' : ((Number(ratios['商城']) || 0).toFixed(2) + '%'),
+                due: day.due,
+                duePos: dueOfChannel('POS'),
+                dueLive: dueOfChannel('直播'),
+                dueMall: dueOfChannel('商城'),
+                actual: day.actual,
+                settleAmount: day.inflight ? '' : day.actual,
+                arrears: day.inflight ? '' : day.arrears,
+                kind: day.manual ? 'manual' : (day.compensate ? 'compensate' : ''),
+                fundStatus: day.inflight ? 'inflight' : 'arrived'
+            };
+        });
+    }
+
+    function payDaysOf(item) {
+        var code = item && (item.ledger || item.code);
+        return payDailyRows(code).map(function (row) {
+            return {
+                date: row.date,
+                due: row.due,
+                actual: row.actual,
+                kind: row.kind === 'manual' ? 'manual' : '',
+                fundStatus: row.fundStatus
+            };
+        });
     }
 
     /* 付款单列表用。演示单不写入需求单数据，只在付款列表并入展示。 */
@@ -755,12 +1023,13 @@
             config: cfg,
             orders: orders().map(function (order) {
                 var book = ledgerOf(order, state);
-                var ticket = state.tickets[ticketId(order.ledger)] || null;
+                var tickets = ticketsOfLedger(state, order.ledger);
                 return {
                     order: order,
                     book: book,
                     agreement: agreementOf(order, state),
-                    ticket: ticket
+                    ticket: currentTicket(tickets),
+                    tickets: tickets
                 };
             }),
             tickets: Object.keys(state.tickets).map(function (id) { return state.tickets[id]; }),
@@ -803,6 +1072,8 @@
             ticket.approvedAt = '2026-11-11 11:00:00';
             ticket.approver = '风控岗';
             ticket.rejectReason = opinion;
+            if (!state.rejectHold) state.rejectHold = {};
+            state.rejectHold[ticket.ledger] = true;
         } else {
             ticket.status = '待划款';
             ticket.approvedAt = '2026-11-11 11:00:00';
@@ -868,7 +1139,7 @@
             pack.book.rows.forEach(function (day, index) {
                 if (day.compensate) {
                     rows.push({
-                        id: order.code + ':comp',
+                        id: order.code + ':comp:' + (day.ticketId || index),
                         date: day.date,
                         storeName: order.guarantorStoreName,
                         storeCode: order.guarantorStoreCode,
@@ -877,7 +1148,7 @@
                         ledger: order.ledger,
                         demandCode: order.code,
                         installmentName: order.installmentName,
-                        payNo: ticketId(order.ledger),
+                        payNo: day.ticketId || ticketId(order.ledger),
                         settleStatus: '已结款',
                         channelFlow: '',
                         payeeRole: '贸易商',
@@ -951,23 +1222,26 @@
 
     function ledgerRows() {
         var snap = snapshot();
-        return snap.orders.filter(function (pack) {
-            return pack.ticket && pack.ticket.status === '已代偿';
-        }).map(function (pack) {
+        var orderMap = {};
+        snap.orders.forEach(function (pack) { orderMap[pack.order.ledger] = pack.order; });
+        return (snap.tickets || []).filter(function (ticket) {
+            return ticket && ticket.status === '已代偿';
+        }).map(function (ticket) {
+            var order = orderMap[ticket.ledger] || {};
             return {
-                id: pack.ticket.id,
-                code: pack.ticket.id,
-                ledger: pack.order.ledger,
-                demandCode: pack.order.code,
-                date: '2026-11-11',
-                time: pack.ticket.paidAt || '2026-11-11 11:20:00',
-                payerName: pack.order.guarantorStoreName,
-                payeeName: pack.order.traderName,
-                amount: pack.ticket.amount,
+                id: ticket.id,
+                code: ticket.id,
+                ledger: ticket.ledger,
+                demandCode: ticket.demandCode,
+                date: String(ticket.paidAt || '2026-11-11').slice(0, 10),
+                time: ticket.paidAt || '2026-11-11 11:20:00',
+                payerName: order.guarantorStoreName,
+                payeeName: order.traderName,
+                amount: ticket.amount,
                 status: '已结款',
                 payWay: '担保代偿',
-                storeName: pack.order.storeName,
-                installmentName: pack.order.installmentName
+                storeName: order.storeName,
+                installmentName: order.installmentName
             };
         });
     }
@@ -981,6 +1255,9 @@
         snapshot: snapshot,
         triggerOf: triggerOf,
         payListRows: payListRows,
+        payDemandItem: payDemandItem,
+        payDailyRows: payDailyRows,
+        payDaysOf: payDaysOf,
         orders: orders,
         orderOf: orderOf,
         readConfig: readConfig,

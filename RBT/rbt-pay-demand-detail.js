@@ -808,9 +808,11 @@
     function dailyPanel(item) {
         var api = window.RbtDailyFulfill;
         var days = api && typeof api.daysOf === 'function' ? api.daysOf(item) : [];
-        var rows = api && typeof api.partyRows === 'function'
-            ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
-            : [];
+        var rows = item && item.guaranteeOverlay && window.RbtGuaranteePay && typeof window.RbtGuaranteePay.payDailyRows === 'function'
+            ? window.RbtGuaranteePay.payDailyRows(item.ledger || item.code)
+            : (api && typeof api.partyRows === 'function'
+                ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
+                : []);
         var partyCents = { trader: 0, lengfeng: 0, provider: 0 };
         var hops = window.RbtLedger && typeof window.RbtLedger.settledHops === 'function'
             ? window.RbtLedger.settledHops(item && item.code)
@@ -1947,12 +1949,15 @@
         return value;
     }
 
-    /* 付款详情里的担保代偿：触发条件、代偿单、偿还情况都在这里看。没有担保门店时不展示。 */
-    function guaranteeSection(item) {
-        if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.guaranteeSectionHtml === 'function') {
-            return window.RbtGuaranteeUi.guaranteeSectionHtml(item);
+    /* 付款详情担保代偿独立页签。没有担保门店、也没有代偿单时，汇总和明细为空。 */
+    function guaranteePanel(item) {
+        if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.guaranteePanelHtml === 'function') {
+            return window.RbtGuaranteeUi.guaranteePanelHtml(item);
         }
-        return '';
+        return '<div class="supplier-detail-tab"><div class="supplier-detail-section-title">代偿汇总</div>' +
+            '<div class="rbt-demand-empty">暂无代偿记录</div>' +
+            '<div class="supplier-detail-section-title">代偿明细</div>' +
+            '<div class="rbt-demand-empty">暂无代偿记录</div></div>';
     }
 
     function basePanel(item, performance, manage) {
@@ -1986,7 +1991,6 @@
             textCell('更新人', item.updater) +
             textCell('更新时间', item.updatedAt) +
             '</div>' +
-            (performance ? guaranteeSection(item) : '') +
             '<div class="supplier-detail-section-title">金额信息</div>' +
             amountTable(item, performance, manage) +
             (performance ? payeeSection(item) : '') +
@@ -2224,8 +2228,8 @@
         ensureAmountGroupStyle();
         var title = performance ? '付款详情' : '需求单详情';
         var dailyApi = window.RbtDailyFulfill;
-        var headNo = performance && dailyApi && typeof dailyApi.ledgerNo === 'function'
-            ? (dailyApi.ledgerNo(item) || item.code)
+        var headNo = performance
+            ? (item.ledger || (dailyApi && typeof dailyApi.ledgerNo === 'function' ? dailyApi.ledgerNo(item) : '') || item.code)
             : item.code;
         var statusText = displayStatus(item, performance);
         closeDrawer();
@@ -2250,6 +2254,7 @@
             '<div class="store-drawer__tabs store-drawer__tabs--sticky" id="rbtDemandTabs">' +
             '<button type="button" class="store-drawer__tab is-active" data-tab="base">基础信息</button>' +
             (performance ? '<button type="button" class="store-drawer__tab" data-tab="daily">每日付款</button>' : '') +
+            (performance ? '<button type="button" class="store-drawer__tab" data-tab="compensate">担保代偿</button>' : '') +
             (performance ? '<button type="button" class="store-drawer__tab" data-tab="risk">风险记录</button>' : '') +
             (performance ? '' : '<button type="button" class="store-drawer__tab" data-tab="logs">操作记录</button>') +
             '</div>' +
@@ -2268,6 +2273,7 @@
             });
             if (id === 'logs') body.innerHTML = logPanel(item);
             else if (id === 'daily') body.innerHTML = dailyPanel(item);
+            else if (id === 'compensate') body.innerHTML = guaranteePanel(item);
             else if (id === 'risk') body.innerHTML = riskPanel(item);
             else {
                 body.innerHTML = basePanel(item, performance, manage);

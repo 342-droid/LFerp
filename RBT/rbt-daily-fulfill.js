@@ -507,6 +507,11 @@
     /* 发货中已有付款单，只挂手动付款。按日自动扣款从门店付款中才开始。 */
     function daysOf(item) {
         if (!item || !hasPayOrder(item.status) || item.repayMethod !== '比例付') return [];
+        /* 担保演示单不走获准营业事实，日账与付款详情每日付款同一套。 */
+        if (item.guaranteeOverlay) {
+            var gua = global.RbtGuaranteePay;
+            return gua && typeof gua.payDaysOf === 'function' ? gua.payDaysOf(item) : [];
+        }
         if (!inDailyPay(item.status)) return arrivedManualRows(item);
         var scale = scaleOf(item.code);
         var facts = FACTS;
