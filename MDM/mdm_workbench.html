@@ -6,6 +6,8 @@
     <title>冷丰WMS - 工作台</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
+    <link rel="stylesheet" href="../css/lf-aftersale.css?v=20261124-retry-confirm">
     <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <style>
         .welcome-page { display: flex; flex-direction: column; gap: 20px; padding: 20px 20px 28px; max-width: 880px; }
@@ -28,13 +30,13 @@
         .welcome-page__entry p { margin: 0; color: #777; font-size: 13px; line-height: 1.5; }
         .welcome-page__entry-link { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 5px; background: #ff7019; color: #fff; text-decoration: none; font-size: 14px; }
         /* 工作台专用，复用站点顶栏、侧栏和原首页说明。 */
-        #desk, #workPanel { --accent: #e65e0a; --line: #e8eaed; --hint: #697383; color: #242932; font-size: 14px; line-height: 1.55; }
+        #desk, #workPanel { --accent: var(--color-primary-hover); --line: #e8eaed; --hint: #697383; color: #242932; font-size: 14px; line-height: 1.55; }
         #desk { padding: 0 0 26px; }
-        :is(#desk,#workPanel) :is(button,input,select,textarea,a) { font: inherit; }
-        :is(#desk,#workPanel) :is(button,a) { cursor: pointer; color: var(--accent); border: none; background: none; text-decoration: none; }
-        :is(#desk,#workPanel) :is(button,a):hover { color: #b24806; text-decoration: underline; }
-        :is(#desk,#workPanel) :is(input,select,textarea,.plain,.primary) { border: 1px solid #d6dbe2; background: white; padding: 7px 12px; border-radius: 4px; color: #303640; max-width: 100%; }
-        :is(#desk,#workPanel) .primary { background: #fa711e; border-color: #fa711e; color: white; font-weight: 500; }
+        :is(#desk,#workPanel) :is(button,input,select,textarea,a):not(.erp-select,.erp-btn,[class*="aftersale-filter-"]) { font: inherit; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn) { cursor: pointer; color: var(--accent); border: none; background: none; text-decoration: none; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn):hover { color: #b24806; text-decoration: underline; }
+        :is(#desk,#workPanel) :is(input,select,textarea,.plain,.primary):not(.erp-select,.erp-input,[class*="aftersale-filter-"]) { border: 1px solid #d6dbe2; background: white; padding: 7px 12px; border-radius: 4px; color: #303640; max-width: 100%; }
+        :is(#desk,#workPanel) .primary { background: var(--color-primary); border-color: var(--color-primary); color: white; font-weight: 500; }
         :is(#desk,#workPanel) .primary:hover { background: var(--accent); color: white; text-decoration: none; }
         :is(#desk,#workPanel) :is(button,a,input,select,textarea):focus-visible { outline: 2px solid #e67527; outline-offset: 2px; }
         :is(#desk,#workPanel) .lineup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -42,7 +44,7 @@
         :is(#desk,#workPanel) h2 { font-size: 18px; font-weight: 600; }
         :is(#desk,#workPanel) h3 { margin: 18px 0 10px; font-size: 15px; }
         :is(#desk,#workPanel) small, #desk .muted, #workPanel .muted { font-size: 13px; color: var(--hint); }
-        #desk .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 26%); gap: 16px; margin-top: 14px; align-items: start; }
+        #desk .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(274px, 25%); gap: 16px; margin-top: 14px; align-items: start; }
         #desk .box { border: 1px solid #e4e7eb; background: white; border-radius: 6px; min-width: 0; overflow: hidden; }
         #desk .pad { padding: 16px 18px; }
         #desk .nav { display: flex; align-items: stretch; flex-wrap: wrap; gap: 6px 22px; padding: 0 18px; border-bottom: 1px solid var(--line); }
@@ -52,24 +54,13 @@
         #desk .nav b, #desk .total { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 5px; }
         #desk .total { color: #bf4b04; background: #fff1e6; border-radius: 12px; padding: 2px 8px; }
         #desk .items { width: 100%; overflow-x: auto; }
-        #desk table { width: 100%; border-collapse: collapse; min-width: 625px; text-align: left; font-size: 14px; }
-        #desk th, #desk td { padding: 14px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-        #desk th { color: #515b68; background: #f7f8fa; font-weight: 500; padding-block: 10px; }
-        #desk tr > :first-child { padding-left: 18px; }
-        #desk tr > :last-child { padding-right: 18px; text-align: right; }
-        #desk tbody tr:hover { background: #fffaf6; }
-        #desk .subject { white-space: normal; min-width: 172px; max-width: 320px; overflow-wrap: anywhere; }
         #desk .subject button { display: block; color: #202934; text-align: left; font-weight: 600; }
         #desk td small { display: block; margin-top: 4px; font-size: 12px; }
-        :is(#desk,#workPanel) .state { display: inline-block; background: #edf4ff; color: #235d9d; border-radius: 4px; font-size: 13px; padding: 2px 8px; }
-        :is(#desk,#workPanel) .hold { color: #985000; background: #fff4df; }
-        :is(#desk,#workPanel) .finished { color: #267452; background: #ebf7ee; }
         #desk .feed { display: block; width: 100%; text-align: left; border-top: 1px solid var(--line); padding: 14px 18px; color: #243041; overflow-wrap: anywhere; }
         #desk .feed:hover { text-decoration: none; background: #fafafa; }
         #desk .feed small { display: block; margin-top: 5px; }
         #desk .empty { text-align: center; padding: 38px 16px; color: var(--hint); }
         #desk .empty button { margin-left: 8px; }
-        #desk form input { width: min(326px,100%); }
         #workPanel { width: min(540px,100%); max-width: 100%; height: 100%; max-height: 100%; border: none; margin: 0 0 0 auto; padding: 0; overflow-wrap: anywhere; }
         #workPanel::backdrop { background: rgba(20,27,37,.32); }
         #workPanel header, #workPanel footer { background: white; position: sticky; z-index: 1; padding: 16px 22px; }
@@ -161,6 +152,80 @@
             #desk .board > .box:first-child > .pad > .lineup { width: 100%; justify-content: space-between; }
             #desk aside .box > .pad { padding-right: 72px; }
         }
+        #desk .box.erp-page__card { padding: 0; }
+        #desk .guide-link { font-size: 13px; }
+        #desk .heading { gap: 14px; }
+        #desk #workPerson { min-width: 72px; }
+        #desk #workSearch { grid-template-columns: minmax(180px,1fr) minmax(170px,.95fr) minmax(212px,1.25fr) auto; column-gap: 12px; }
+        #workSearch .aftersale-filter-field { grid-template-columns: max-content minmax(0,1fr); }
+        #workSearch .aftersale-filter-actions { margin: 0; }
+        #desk #workSearch input { width: 100%; }
+        #desk .aftersale-table { width: 100%; min-width: 680px; table-layout: auto; }
+        #desk .aftersale-table :is(th,td):not(.lf-row-no-th,.lf-row-no-td) { padding: 11px 9px; }
+        #desk .aftersale-table :is(.aftersale-table__th--action,.aftersale-table__td--action) { min-width: 60px; text-align: center; }
+        #desk .aftersale-table .subject { min-width: 162px; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+        #desk .aftersale-table .subject button { max-width: 100%; overflow-wrap: anywhere; color: var(--color-primary-hover); font-size: 13px; font-weight: 500; }
+        #desk .aftersale-table .type-cell .work-kind { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+        #desk .aftersale-table td small { font-size: 12px; margin-top: 2px; }
+        :is(#desk,#workPanel) .aftersale-tag { white-space: nowrap; }
+        :is(#desk,#workPanel) .aftersale-tag--refunding { color: #2264a1; }
+        :is(#desk,#workPanel) .aftersale-tag--return { color: #7b4293; }
+        :is(#desk,#workPanel) .aftersale-tag--pending { color: #965309; }
+        :is(#desk,#workPanel) .aftersale-tag--done { color: #39771d; }
+        #desk .feed .approval-title { display: block; padding-top: 7px; font-size: 13px; }
+        #workPanel .kind-summary { margin-bottom: 12px; }
+        #workPanel .mdm-biz-tip:not(:first-child) { margin-top: 12px; }
+        #workPanel :is(input,select,.primary,.plain) { min-height: 32px; font-size: 13px; padding-block: 5px; }
+        #workPanel .guide-switch { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; border-bottom: 1px solid var(--line); }
+        #workPanel .guide-switch button { color: #606266; padding: 6px 0 10px; border-bottom: 2px solid transparent; font-size: 13px; }
+        #workPanel .guide-switch button[aria-pressed=true] { color: var(--accent); border-color: var(--color-primary); font-weight: 600; }
+        #workPanel #guideSearch { width: 100%; }
+        #workPanel #guideItems { margin-top: 10px; }
+        #workPanel :is(.guide-item,.sample) { padding: 12px 0; border-bottom: 1px solid var(--line); }
+        #workPanel .sample { display: grid; text-align: left; width: 100%; gap: 5px; color: #303133; }
+        #workPanel .sample:hover { text-decoration: none; background: #fff7f0; }
+        #workPanel .sample .work-kind { color: var(--color-primary-hover); }
+        #workPanel .sample small { font-size: 12px; }
+        #workPanel #guideItems p { color: #606266; font-size: 13px; margin-top: 6px; }
+        #workPanel #guideItems .muted { margin-top: 16px; }
+        @media (min-width: 1221px) and (max-width: 1340px), (min-width:841px) and (max-width: 1010px) {
+            #desk #workSearch { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 840px) {
+            #desk #workSearch { grid-template-columns: 1fr 1fr; gap: 10px; }
+            #desk .items .aftersale-table { width: 100%; min-width: 0; }
+            #desk .items .aftersale-table tr td { padding: 0; border: 0; }
+            #desk .items .aftersale-table tr .lf-row-no-td { display: none; }
+            #desk .items .aftersale-table .aftersale-table__td--action { position: static; box-shadow: none; background: transparent; }
+            #desk .items .aftersale-table .type-cell { display: flex; align-items: center; gap: 10px; width: 100%; }
+            #desk .items .type-cell .work-kind { margin: 0; }
+            #desk .items .aftersale-table .subject { width: 100%; max-width: 100%; }
+        }
+        @media (max-width: 650px) {
+            #desk .board > .box:first-child > .pad .heading { justify-content: flex-start; gap: 12px; padding-right: 48px; }
+            #desk .board > .box:first-child > .pad .heading h2 { width: auto; }
+            #desk #workSearch { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+            #workSearch .aftersale-filter-field { display: block; }
+            #workSearch .aftersale-filter-field__label { line-height: 24px; }
+            #workSearch .aftersale-filter-actions { align-self: end; }
+            #workPanel header h2 { font-size: 16px; }
+            #workPanel article { padding: 14px 16px; }
+        }
+
+        #desk .empty .elsewhere { padding-top: 12px; }
+        #desk button.feed { border-top: 1px solid var(--line); color: #303133; }
+        #desk button.feed:hover { color: #303133; text-decoration: none; }
+        #workPanel button.sample, #workPanel button.sample:hover { color: #303133; text-decoration: none; }
+        #workPanel .scope-kind { font-size: 12px; font-weight: normal; margin-left: 8px; }
+        #workPanel footer { margin-top: auto; }
+        #workPanel[open] { display: flex; flex-direction: column; }
+        #workPanel :is(header,footer,article) { flex-shrink: 0; }
+        @media (max-width: 650px) {
+            #workPanel header.lineup { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; padding: 12px 16px; }
+            #workPanel header [data-act=examples] { text-align: left; grid-area: 1/1; }
+            #workPanel header [data-act=examples] + h2 { grid-area: 2/1/3/3; }
+            #workPanel header [data-act=close] { grid-area: 1/2; }
+        }
     </style>
 </head>
 <body>
@@ -241,10 +306,12 @@
         const root = document.getElementById('workDesk');
         const panel = document.getElementById('workPanel');
         const feedback = document.getElementById('workFeedback');
-        const people = ['林澄', '周岚', '顾衡', '江宁'];
+        const people = ['林澄', '周岚', '顾衡', '江宁', '王丽'];
         // 仅模拟当前组织下可选的员工及其办理权限，企微接收范围不参与选人。
         const eligible = source => people.filter(name =>
-            source==='代采开票' ? ['林澄','周岚'].includes(name) :
+            source==='RBF 付款异常' ? ['林澄','王丽'].includes(name) :
+            name==='王丽' ? false :
+            ['对账异议','代采开票'].includes(source) ? ['林澄','周岚'].includes(name) :
             source==='研发告警' ? name!=='周岚' :
             source==='售后协办' ? name!=='江宁' : true);
         // 此原型仅有一个平台组织。正式服务还须核对登录租户、平台根组织和操作权限。
@@ -272,6 +339,8 @@
         const tasks = [];
         // 本页仅模拟一个租户及业务轮次。真实去重由服务端使用业务主键和职责确定。
         const duties={
+            'RBF 付款异常':{handle:'核实付款异常'},
+            '对账异议':{verify:'核查本次异议'},
             '内部协作':{assist:'协作办理',check:'独立复核'},
             '研发告警':{resolve:'故障排查',check:'影响复核'},
             '代采开票':{invoice:'办理开票',check:'独立资料核验'},
@@ -281,8 +350,8 @@
             JSON.stringify(['org-platform',source,no.trim().toUpperCase(),duty,round]);
         const lookup=(source,no,duty) => tasks.find(t=>t.ref===identity(source,no,duty));
         let serial=0;
-        const approval={id:'SP-1135',title:'门店入驻审核',actor:'林澄'};
-        function showApproval() { return platform() && person===approval.actor; }
+        const approval={id:'SP-1135',title:'门店入驻审核',actor:'林澄',finished:false};
+        function showApproval() { return platform() && person===approval.actor && !approval.finished; }
         const messages = [];
         let person = people[0], view = 0, query = '', inbox = 0, timer;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -293,11 +362,127 @@
         const action = (item,event,title,css) => button(event,title,item.id,css)
             .replace('<button ', '<button data-version="'+item.version+'" ');
         const link = (url,title) => `<a href="${esc(url)}" target="_blank" rel="noopener">${title} ↗</a>`;
+        // 仅作业务说明。事项、审批、站内信和事件分别取名，不能按事件数生成工单。
+        const workKinds=[
+            ['RBF 付款异常','原业务记录','回贷后付款异常工单核实。BD 知会和财务只读不计入办理。'],
+            ['对账异议','原业务记录','按异议单核查差额，财务回原异议处理。'],
+            ['代采开票','优先复用','商品和运费沿用同一申请。需要独立核验资料时才另派工单。'],
+            ['售后客服跟进','原业务记录','沿用客服跟进任务。普通咨询留在 Chatwoot 会话。'],
+            ['售后协办','优先复用','核实退件、补充凭证先查已有职责。缺少办理记录时再建单。'],
+            ['出库异常','原业务记录','在原异常单复核有货或缺货。'],
+            ['清分结款异常','原业务记录','沿用异常单，核查清分阻断原因和处置进度。'],
+            ['结款单打款转人工','优先复用','自动重试结束且需要人工时回原结款单，已有异常单则复用。'],
+            ['门店钱包手工调账核查','按需办理','按操作号和划拨号核查流水。结果未知时不重复划拨。'],
+            ['门店核销未结算核查','按需办理','核查未结算原因，已有处理记录时关联原记录。'],
+            ['研发告警','按需办理','连接池、慢 SQL、服务报错、构建发布、定时任务、消息积压或死信。持续故障需人工时合并同一故障证据。'],
+            ['内部协作','独立工单','明确负责人，直接指派给个人或按角色派发，由符合条件的员工认领。']
+        ];
+        const approvalKinds=[
+            ['门店入驻','入驻与合作','审核门店入驻资料。'],
+            ['供应商入驻','入驻与合作','审核供应商入驻资料。'],
+            ['合作协议','入驻与合作','包括贸易商、服务商入驻的合作协议审核。'],
+            ['支付进件','交易','审核支付进件申请。'],
+            ['售后审核','交易','仅列出启用了审批且轮到本人审核的售后单。'],
+            ['优惠券启用','营销','审核优惠券启用申请。'],
+            ['会员手工发券','营销','审核会员发券申请。'],
+            ['现金红包模板','营销','审核现金红包模板。'],
+            ['手动派发红包','营销','审核手动派发申请。'],
+            ['主体停用','档案','审核主体停用申请。'],
+            ['档案停用','档案','涉及门店、仓库、供应商档案。']
+        ];
+        const noticeKinds=[
+            ['审批待办','站内信','去审批，关联原审批任务。'],
+            ['审批通过','站内信','查看审批结果。后续仍需办理时恢复原工单。'],
+            ['审批驳回','站内信','查看驳回原因，回原申请处理。'],
+            ['审批抄送','站内信','仅知会，不计入待我审批。'],
+            ['文件生成完成','站内信','下载文件。'],
+            ['文件生成失败','站内信','查看文件任务详情。'],
+            ['订单支付成功','站内信','查看订单。'],
+            ['结款单打款转人工','站内信','查看结款单，沿用原处理记录。'],
+            ['代采开票申请汇总','企微提醒','按本次新增的申请汇总，开票办理仍在原申请。'],
+            ['汇付申诉单新增','企微提醒','逐笔提醒，不在首页另建申诉工单。'],
+            ['群告警','群机器人','运费、结算、库存与打款失败等预警。仅收到提醒不代表成为经办人。']
+        ];
+        // 系统事件仅用于展示触发来源，不授予办理权。
+        const eventGroups=[
+            ['订单','订单支付成功、订单退款、订单核销完成'],
+            ['售后','售后申请已提交、退货已收到、退货已验收'],
+            ['支付结算','结算预警已记录、结款单打款转人工'],
+            ['营销','活动投放开始、活动投放完成、用户领券'],
+            ['会员成长','成长值余额变更、会员升级、会员等级到期'],
+            ['消费者','消费者档案创建、手机号绑定、评价创建'],
+            ['直播','直播间开播、直播间关播、直播场次结束'],
+            ['商品主数据','商品创建、商品变更、商品规格启停'],
+            ['履约仓储','出库异常单已受理、出库异常单确认缺货'],
+            ['采购','采购单取消、采购入库短缺、采购物流更新'],
+            ['物流运费','物流轨迹节点变更、运费报价预警'],
+            ['审批','审批提交、审批通过、审批驳回、审批抄送'],
+            ['组织与合作','合作伙伴启用、合作伙伴停用、协议条款变更'],
+            ['文件中心','文件任务提交、文件生成完成、文件生成失败'],
+            ['RBF 金融','付款风险已评估、付款风险工单已创建'],
+            ['系统','门店合作合同签署完成']
+        ];
+        const numberName=t=>t.noLabel||({'内部协作':'事项编号','研发告警':'故障编号','售后协办':'售后单号','代采开票':'订单号'}[t.source]||'原单号');
+        const recordType=t=>t.native?'原业务记录':'独立工单';
+        const dispatch=t=>t.native?'原单分派':t.transferred?'转交接手':t.fallback?(t.handler?'重新指派':'待指定'):t.role?'角色认领 · '+t.role:'直接指派';
+        const tag=(text,style='refunding')=>`<span class="aftersale-tag aftersale-tag--${style}">${esc(text)}</span>`;
+        const typeMark=t=>`<strong class="work-kind">${esc(t.source)}</strong>${tag(recordType(t),t.native?'refunding':'return')}`;
+        const typeOptions=(values,value)=>'<option value="">全部</option>'+values.map(v=>`<option${v===value?' selected':''}>${esc(v)}</option>`).join('');
+        let kind='',record='';
+        function resetSearch() { query='';kind='';record=''; }
+        function searchRows() {
+            const form=el('workSearch').elements;
+            query=form.q.value.trim();
+            kind=form.business.value;
+            record=form.record.value;
+            rows();
+        }
+        function typeGuide() {
+            if (!platform()) return;
+            rememberDetail('types');
+            const groups=[
+                ['业务办理',workKinds,'原单有同一项办理记录时直接复用。仅在需要独立跟进且没有原记录时建工单。'],
+                ['审批',approvalKinds,'只有轮到我处理的有效任务才计入待我审批，审批通过或抄送不另建工单。'],
+                ['通知与待办',noticeKinds,'铃铛按主操作是否待完成区分通知和待办。下载、查看等也可进入待办。企微按规则单独触达。'],
+                ['事件来源',eventGroups,'以下按业务域列举触发事件。是否通知、是否需要人工办理，分别由通知配置和业务规则决定。']
+            ];
+            open('类型说明',`<div class="guide">
+                <div class="guide-switch">${groups.map(([title,data],i)=>`<button type="button" data-guide="${i}" aria-pressed="${i===0}">${title} ${data.length}</button>`).join('')}</div>
+                <p id="guideRule" class="mdm-biz-tip"></p>
+                <input type="search" id="guideSearch" class="erp-input" aria-label="搜索当前分类" placeholder="搜索当前分类">
+                <div id="guideItems"></div></div>`);
+            let index=0;
+            const input=el('guideSearch');
+            function list() {
+                const [,data,rule]=groups[index];
+                el('guideRule').textContent=rule;
+                const q=input.value.trim().toLowerCase();
+                const matches=x=>x.toLowerCase().includes(q);
+                const inScope=name=>examples.some(([,pairs])=>pairs.some(([t])=>t.source===name));
+                const html=data.filter(row=>matches(row.join(' '))).map(([title,mode,note])=>{
+                    const scope=index===0?'<small class="scope-kind">'+(inScope(title)?'本期示例':'其他业务参考')+'</small>':'';
+                    const mark=note?tag(mode,['独立工单','按需办理','企微提醒','群机器人'].includes(mode)?'return':'refunding'):'';
+                    return `<div class="guide-item"><div class="lineup spread"><b>${esc(title)}${scope}</b>${mark}</div><p>${esc(note||mode)}</p></div>`;
+                }).join('');
+                el('guideItems').innerHTML=(html||'<p class="muted">当前分类没有匹配项</p>')+
+                    '<p class="muted">以上为原型分类说明，实际可见范围取决于业务接入、权限和分派。</p>';
+            }
+            const switches=panel.querySelectorAll('[data-guide]');
+            switches.forEach((b,i)=>b.onclick=()=>{
+                index=i;
+                switches.forEach(other=>other.setAttribute('aria-pressed',String(b===other)));
+                input.value='';
+                list();
+            });
+            input.oninput=list;
+            list();
+        }
+
         // 业务已有办理记录时沿用其编号、人员、状态和入口，只读展示，不发 GD 号。
         function fromBusiness(source,no,duty,original) {
-            const existing=lookup(source,no,duty);
+            const existing=lookup(source,original.key||no,duty);
             if (existing) return existing;
-            const item={source,no,duty,ref:identity(source,no,duty),native:true,version:1,
+            const item={source,no,duty,ref:identity(source,original.key||no,duty),native:true,version:1,
                 assigned:[],history:[],fields:[],log:[],...original};
             tasks.unshift(item);
             return item;
@@ -312,14 +497,14 @@
             item.log.push((item.at || stamp())+'　'+item.author+' 发起，'+owner+' 负责，'+route);
             if (waiting(item) && !candidates(item).length) {
                 item.fallback='无符合条件的候选人';
-                item.log.unshift(stamp()+'　'+item.fallback+'，请负责人指定经办人');
+                item.log.unshift((item.at||stamp())+'　'+item.fallback+'，请负责人指定经办人');
             }
             tasks.unshift(item);
             return item;
         }
         function send(item, recipients, title, at=stamp(), kind='info') {
             for (const who of new Set(recipients.filter(Boolean))) {
-                messages.unshift({key:String(messages.length+1), who, id:item.id, title, at, seen:false, read:false, kind, version:item.version});
+                messages.unshift({source:item.source,record:recordType(item),key:String(messages.length+1), who, id:item.id, title, at, seen:false, read:false, kind, version:item.version});
             }
         }
         function notifyAssignment(t,at=stamp()) {
@@ -336,27 +521,110 @@
         }
         const invoice=fromBusiness('代采开票','JH20261128021','invoice',{
             id:'KP-1021',title:'跟进开票申请',owner:'周岚',handler:'林澄',assigned:['周岚'],
-            status:'开票中',url:invoiceUrl,fields:[['商品','¥ 680.00 · 已回传'],['运费','¥ 18.00 · 待回传']],
-            log:['10:12　原开票记录更新，运费项目待回传']
+            status:'开票中',url:invoiceUrl,openLabel:'打开开票列表',noLabel:'订单号',fields:[['商品','¥ 680.00 · 开票中'],['运费','¥ 18.00 · 开票中']],
+            log:['10:12　本次新增两份申请。此申请包含商品和运费两项，共用一条办理记录。']
         });
         const after=fromBusiness('售后协办','AS-RT300000000001404','verify',{
             id:'SH-1404',title:'核实退件情况',owner:'周岚',handler:'林澄',assigned:['周岚'],
-            status:'核实中',url:afterUrl,direct:true,fields:[['关联订单','ORD-32126890200012'],['办理要求','核实退件信息，客服继续沟通。']],
+            status:'核实中',url:afterUrl,openLabel:'打开售后单',noLabel:'售后单号',direct:true,fields:[['来源入口','Chatwoot 售后会话'],['关联订单','ORD-32126890200012'],['办理要求','核实退件信息，客服继续沟通。']],
             log:['10:06　售后已登记核实任务，当前由林澄办理']
         });
-        const past = register('核对门店反馈','内部协作','XZ-1202','周岚','林澄',{at:'昨天 15:42',done:true,history:['林澄']});
+        const past = register('核对门店反馈','内部协作','XZ-1202','周岚','林澄',{at:'昨天 15:42',done:true,history:['林澄'],fields:[['办理结果','已核对门店反馈，原事项已办结。']]});
         past.log.unshift('昨天 16:20　林澄提交结果，已核对并办结');
-        const review = register('核对开票资料差异','代采开票','JH20261128022','周岚','',{duty:'check',at:'09:20',role:'财务经办',url:invoiceUrl,fields:[['办理要求','单独核实开票信息差异，开票仍回原列表。']]});
-        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','',{at:'09:28',role:'研发运维',author:'监控规则',assigned:[],fields:[['服务','commerce-core'],['合并信号','12 次'],['企微群提醒','仅供知悉，分派和办理权限按员工核验。'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
+        const review = register('核对开票资料差异','代采开票','JH20261128022','周岚','',{duty:'check',at:'09:20',role:'财务经办',origin:'Flow 自动派发',url:invoiceUrl,fields:[['办理要求','单独核实开票信息差异，开票仍回原列表。']]});
+        const alert = register('排查连接池持续排队','研发告警','INC-2412','林澄','',{at:'09:28',role:'研发运维',origin:'监控规则',author:'监控规则',assigned:[],fields:[['服务','订单服务'],['合并信号','12 次'],['企微群提醒','仅供知悉，分派和办理权限按员工核验。'],['办理要求','排查影响范围，恢复后提交复核结果。']]});
         const collect = register('补充异常事项说明','内部协作','XZ-1216','周岚','顾衡',{author:'林澄',assigned:['林澄'],at:'09:31',internal:true});
-        register('复核值班交接记录','内部协作','XZ-1218','林澄','林澄',{at:'09:52',internal:true,fields:[['办理要求','核对值班记录，补充遗漏并反馈。']]});
+        const shift=register('复核值班交接记录','内部协作','XZ-1218','林澄','林澄',{at:'09:52',internal:true,fields:[['办理要求','核对值班记录，补充遗漏并反馈。']]});
+        // 各例使用同一份列表记录。只展示当前人员有权查看的预置样例。
+        const risk=fromBusiness('RBF 付款异常','XQ00024','handle',{
+            key:'GD20251222110000',id:'GD20251222110000',title:'跟进连续未付款，核实营业流水',owner:'林澄',handler:'王丽',
+            status:'待处置',url:'../RBT/rbt_risk_abnormal.html?handle=待处置',openLabel:'打开付款异常列表',noLabel:'需求单号',
+            fields:[['付款风险','异常 · 连续 11 天未付款'],['办理要求','核对门店营业流水，在原付款异常工单记录处置结果。']],
+            log:['原工单已电话提醒门店补报营业流水']
+        });
+        const dispute=fromBusiness('对账异议','RC20261203091500','verify',{
+            key:'YY-DEMO-PENDING-1',id:'YY-DEMO-PENDING-1',title:'核对佣金回退与退款单的差额',owner:'周岚',handler:'林澄',assigned:['周岚'],
+            status:'待平台处理',url:'./mdm_aftersale_reconcile.html?tab=cases&case=YY-DEMO-PENDING-1',openLabel:'打开原异议单',direct:true,noLabel:'对账单号',
+            fields:[['异议项目','佣金回退'],['门店反馈','这笔佣金回退和退款单金额对不上，请平台核对。']],
+            log:['门店已提交异议，等待平台财务在原单核查']
+        });
+        const assist=register('向仓库补取退件签收凭证','售后协办',after.no,'周岚','林澄',{
+            duty:'assist',origin:'Chatwoot 售后会话',author:'客服坐席',at:'10:09',url:afterUrl,direct:true,
+            fields:[['关联办理',after.id+' · 核实退件情况'],['办理要求','仓库补充签收凭证后，回原售后单反馈给客服。客服继续在原会话接待。']]
+        });
+        const missing=register('办理第二份商品开票申请','代采开票','JH20261128022','周岚','林澄',{
+            duty:'invoice',at:'10:13',url:invoiceUrl,author:'开票申请入列',origin:'业务接口 · 正式申请',
+            fields:[['商品金额','¥ 420.00'],['登记原因','正式申请已入列，尚无开票办理记录。只登记一次，资料核验另有职责。'],
+                ['同批申请','同一批次新增 2 份申请，企微汇总提醒 1 次。实际开票回原列表。']]
+        });
+        const waitCase=register('审批通过后回访门店','内部协作','XZ-1227','林澄','林澄',{
+            at:'10:15',wait:true,internal:true,origin:'门店入驻流程',fields:[['关联审批','SP-1135 · 门店入驻'],['审批人',approval.actor],['办理要求','审批通过后联系门店并反馈回访结果。转交回访工作不改变审批人。']]
+        });
+        const nextCase=register('独立复核上次门店反馈','内部协作',past.no,'林澄','顾衡',{
+            at:'10:17',internal:true,duty:'check',fields:[['历史记录',past.id+' · 已办结'],['本次职责','上次核对已完成。本次要求另行复核，独立指派和反馈。']]
+        });
+        const devOps=register('核实定时任务连续失败','研发告警','INC-2413','顾衡','林澄',{
+            at:'10:20',author:'监控规则',origin:'定时任务监控',assigned:[],fields:[['规则','连续失败后需要人工核实，直接派给林澄。'],['办理要求','排查失败原因，确认任务恢复并提交排查结果。']]
+        });
+        const fallbackCase=register('复核开票资料缺项','代采开票',invoice.no,'林澄','',{
+            at:'10:22',role:'研发运维',duty:'check',url:invoiceUrl,author:'流程规则',origin:'Flow 自动派发',
+            fields:[['派发说明','本例模拟角色配置错误。目标角色中无人具有开票权限，提醒负责人重新指定。']]
+        });
+        const examples=[
+            ['复用原业务记录',[
+                [risk,'RBF 已有本轮工单，沿用原处置人和状态'],
+                [after,'售后已有退件核实任务，保留原会话'],
+                [invoice,'商品和运费共用同一份开票申请'],
+                [dispute,'异议核查直接进入对账单的异议详情']
+            ]],
+            ['独立办理与协作',[
+                [assist,'同一售后单上新增补取凭证职责'],
+                [missing,'正式开票申请缺少办理记录，补登记一次'],
+                [review,'开票资料另行核验，财务经办角色认领'],
+                [devOps,'持续告警直接指派给个人'],
+                [alert,'同一故障合并信号，研发运维角色认领'],
+                [shift,'直接指派给个人，填写办理结果后办结'],
+                [collect,'手工发起，指定经办人，可连续转交'],
+                [waitCase,'等待审批时可转交，审批回执后恢复办理'],
+                [nextCase,'历史已办结，另有独立复核职责'],
+                [fallbackCase,'角色无人符合条件，由负责人补派'],
+                [past,'历史办结保留办理结果']
+            ]]
+        ];
+        let returnToExamples=false, sampleScroll=0;
+        function showExamples() {
+            const resume=returnToExamples;
+            returnToExamples=false;
+            if (!platform()) return;
+            rememberDetail('examples');
+            const sections=examples.map(([name,entries])=>{
+                const visible=entries.filter(([t])=>allowed(t));
+                return visible.length?`<h3>${name}（${visible.length}）</h3>${visible.map(([t,why])=>
+                    `<button type="button" class="sample" data-act="detail" data-key="${t.id}" data-version="${t.version}">
+                        <span class="lineup spread"><span class="lineup">${typeMark(t)}</span>${badge(t)}</span>
+                        <span>${why}</span><small>${t.id}　负责人 ${t.owner}　${t.handler?'经办人 '+t.handler:waiting(t)?'待认领 · '+t.role:'待指定经办人'}</small></button>`
+                ).join('')}`:'';
+            }).join('');
+            open('1.16 工单示例',`<div class="mdm-biz-tip">当前为<strong>${person}</strong>。点选示例查看同一条办理记录。切换演示人员可体验认领、转交和补派。</div>${sections||'暂无可见示例'}`);
+            if (resume) panel.scrollTop=sampleScroll;
+        }
+
+        notifyAssignment(fallbackCase,'10:22');
+        notifyAssignment(assist,'10:09');
+        notifyAssignment(missing,'10:13');
+        notifyAssignment(devOps,'10:20');
+        send(dispute,['林澄'],'门店已提交佣金回退异议','10:16');
+        send(risk,['林澄','王丽'],'门店连续未付款，请关注原处置进度','10:17');
         send(past,['林澄','周岚'],'核对门店反馈已办结','昨天');
         notifyAssignment(review,'09:20');
         notifyAssignment(alert,'09:28');
         send(collect,['林澄'],'顾衡已接手协办事项','09:31');
         send(after,['林澄'],'退件核实资料已补充','10:06');
-        send(invoice,['林澄'],'商品发票已回传','10:12');
+        send(invoice,['林澄'],'商品和运费开票申请已受理','10:12');
         messages[0].failed = true;
+        // 首页按示例重点展示在办项，各页签、铃铛和抽屉共享对象。
+        const order=[dispute,after,invoice,devOps,assist,missing,shift,waitCase,fallbackCase,risk,alert];
+        tasks.sort((a,b)=>(order.includes(a)?order.indexOf(a):order.length)-(order.includes(b)?order.indexOf(b):order.length));
         function state(t) {
             if (t.native) return t.status;
             return t.done?'已办结':t.invite?'待'+t.invite+'接手':waiting(t)?'待认领':!t.handler?'待指定经办人':t.wait?'等待审批':'办理中';
@@ -385,7 +653,7 @@
             timer=setTimeout(()=>feedback.textContent='',3200);
         }
         function badge(t) {
-            return `<span class="state ${t.done?'finished':t.wait||!t.handler||t.invite?'hold':''}">${state(t)}</span>`;
+            return tag(state(t),t.done?'done':t.wait||!t.handler||t.invite||t.status?.startsWith('待')?'pending':'refunding');
         }
         function draw() {
             const enabled=platform();
@@ -398,54 +666,79 @@
             const approvals=showApproval()?1:0;
             root.innerHTML=`
                 <div class="board">
-                    <section class="box">
-                        <div class="pad lineup spread"><h2>我的工单</h2><div class="lineup">
-                            <label class="person">演示人员　<select id="workPerson" aria-label="当前人员">${selection(people)}</select></label>
-                            ${button('create','＋ 快速建单','','primary')}</div></div>
+                    <section class="box erp-page__card">
+                        <div class="pad lineup spread">
+                            <div class="lineup heading"><h2>我的工单</h2>${button('examples','本期示例','','guide-link')}${button('types','类型说明','','guide-link')}</div>
+                            <div class="lineup controls">
+                                <label class="person">演示人员　<select id="workPerson" class="erp-select" aria-label="当前人员">${selection(people)}</select></label>
+                                ${button('create','＋ 快速建单','','erp-btn erp-btn--primary')}</div></div>
                         <div class="nav">${tabs.map((name,i)=>`<button type="button" data-act="tab" data-key="${i}" aria-pressed="${i===view}">${name}<b>${tasks.filter(filters[i]).length}</b></button>`).join('')}</div>
-                        <form id="workSearch" class="lineup pad"><input type="search" name="q" placeholder="办理编号、标题或原单号" aria-label="搜索工单" value="${esc(query)}"><button class="plain" type="submit">查询</button>${button('clear','重置')}</form>
+                        <form id="workSearch" class="aftersale-filter-grid pad">
+                            <label class="aftersale-filter-field"><span class="aftersale-filter-field__label">业务类型</span>
+                                <select name="business" class="aftersale-filter-field__select">${typeOptions(workKinds.map(([name])=>name).filter(name=>tasks.some(t=>t.source===name&&allowed(t))),kind)}</select></label>
+                            <label class="aftersale-filter-field"><span class="aftersale-filter-field__label">记录类型</span>
+                                <select name="record" class="aftersale-filter-field__select">${typeOptions(['原业务记录','独立工单'],record)}</select></label>
+                            <label class="aftersale-filter-field"><span class="aftersale-filter-field__label">关键词</span>
+                                <input class="aftersale-filter-field__input" type="search" name="q" placeholder="事项、编号或原单号" aria-label="搜索工单" value="${esc(query)}"></label>
+                            <div class="aftersale-filter-actions aftersale-filter-actions--inline">
+                                <button class="aftersale-filter-btn aftersale-filter-btn--primary" type="submit">查询</button>${button('clear','重置','','aftersale-filter-btn aftersale-filter-btn--default')}</div>
+                        </form>
                         <div id="workRows" class="items"></div>
                     </section>
                     <aside>
-                        <section class="box"><div class="lineup spread pad"><h2>待我审批<span class="total">${approvals}</span></h2>${link(approvalUrl,'审核中心')}</div>
-                        ${approvals?'<button class="feed" data-act="approval">门店入驻审核<small>SP-1135　·　待审核</small></button>':'<div class="empty">暂无待审批事项</div>'}</section>
+                        <section class="box erp-page__card"><div class="lineup spread pad"><h2>待我审批<span class="total">${approvals}</span></h2>${link(approvalUrl,'审核中心')}</div>
+                        ${approvals?`<button class="feed" data-act="approval"><span class="lineup spread"><strong>门店入驻</strong>${tag('审批任务','return')}</span><span class="approval-title">审核新门店入驻资料</span><small>${approval.id}　·　待审核</small></button>`:'<div class="empty">暂无待审批事项</div>'}</section>
                     </aside>
                 </div>`;
             rows();
         }
         function rows() {
             if (!platform()) return changeOrg();
-            const list=tasks.filter(filters[view]).filter(t=>[t.title,t.no,t.id].join(' ').toLowerCase().includes(query.toLowerCase()));
-            el('workRows').innerHTML=list.length?`<table><thead><tr><th>工单 / 来源</th><th>进度</th><th>负责人</th><th>经办人</th><th>操作</th></tr></thead>
+            const matches=t=>
+                (!kind||t.source===kind) && (!record||recordType(t)===record) &&
+                [t.title,t.no,t.id,t.source,recordType(t),dispatch(t),t.owner,t.handler].join(' ').toLowerCase().includes(query.toLowerCase());
+            const list=tasks.filter(t=>filters[view](t)&&matches(t));
+            const elsewhere=kind||record||query ? tabs.map((tab,i)=>{
+                if (view===i) return '';
+                const count=tasks.filter(t=>filters[i](t)&&matches(t)).length;
+                return count ? button('otherView',tab+'（'+count+'）',String(i)) : '';
+            }).join(''):'';
+            el('workRows').innerHTML=list.length?`<div class="aftersale-table-wrap"><table class="aftersale-table">
+                <thead><tr><th>业务类型</th><th>办理事项 / 编号</th><th>状态</th><th>负责人</th><th>经办人 / 派发方式</th><th class="aftersale-table__th--action">操作</th></tr></thead>
                 <tbody>${list.map(t=>`<tr>
-                <td class="subject">${action(t,'detail',esc(t.title))}<small>${t.id}　${t.source}${t.native?' · 原业务记录':''}</small><small>${esc(t.no)}</small></td>
-                <td>${badge(t)}${waiting(t)?'<small>角色 · '+t.role+'</small>':''}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler || '—'}</td>
-                <td>${claimable(t)?action(t,'claim','认领','primary')+'　':needsAssignment(t)?action(t,'assign','指定经办人')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table>
+                <td class="type-cell">${typeMark(t)}</td>
+                <td class="subject">${action(t,'detail',esc(t.title))}<small>${t.id}</small><small>${numberName(t)}　${esc(t.no)}</small></td>
+                <td>${badge(t)}</td><td data-label="负责人">${t.owner}</td><td data-label="经办人">${t.handler || (waiting(t)?'待认领':'待指定')}<small>${esc(dispatch(t))}</small></td>
+                <td class="aftersale-table__td--action">${claimable(t)?action(t,'claim','认领','primary')+'　':needsAssignment(t)?action(t,'assign','指定经办人')+'　':''}${action(t,'detail','详情')}</td></tr>`).join('')}</tbody></table></div>
                 <div class="lineup pad spread"><small>共 ${list.length} 项</small><small>按当前人员与职责统计</small></div>`:
-                `<div class="empty">${query?'没有匹配的工单'+button('clear','清空筛选'):'暂无'+tabs[view]+'的工单'}</div>`;
+                `<div class="empty">${query||kind||record?'当前页签没有匹配的工单'+button('clear','清空筛选')+(elsewhere?'<div class="elsewhere">其他页签中找到'+elsewhere+'</div>':''):'暂无'+tabs[view]+'的工单'}</div>`;
         }
+
         function open(title,body,actions='') {
             panel.innerHTML=`<header class="lineup spread"><h2 id="workTitle">${title}</h2>${button('close','关闭')}</header><article>${body}</article>${actions?'<footer class="lineup">'+actions+'</footer>':''}`;
+            if (returnToExamples && currentKey() && currentKey()!=='examples') panel.querySelector('header h2').insertAdjacentHTML('beforebegin',button('examples','‹ 本期示例'));
             hideBell();
             if (!panel.open) panel.showModal();
             panel.scrollTop=0;
         }
         function detail(t,tip='') {
             if (!allowed(t)) return open('工单已更新','当前没有查看权限，请联系负责人。');
+            if (currentKey()==='examples') {returnToExamples=true;sampleScroll=panel.scrollTop;}
             rememberDetail(t.id);
             if (t.native) {
-                const rows=[['原单号',t.no],['负责人',t.owner],['经办人',t.handler],...t.fields];
-                const openLabel=t.direct?'打开售后单':'打开开票列表';
+                const rows=[[t.noLabel||'原单号',t.no],['负责人',t.owner],['经办人',t.handler],...t.fields];
+                const openLabel=t.openLabel;
                 return open('原业务记录 · '+t.id,`
+                    <div class="lineup kind-summary">${typeMark(t)}</div>
                     <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div>
                     <div class="mdm-biz-tip">${tip?'已找到同一项办理记录，没有新增工单。':'沿用'+t.source+'的办理记录，进度和操作以原业务为准。'}</div>
-                    <dl>${rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+(k==='原单号'?'　'+action(t,'copy','复制'):'')+'</dd>').join('')}</dl>
+                    <dl>${rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+(k===(t.noLabel||'原单号')?'　'+action(t,'copy','复制'):'')+'</dd>').join('')}</dl>
                     <h3>原业务进度</h3><p>${esc(t.log[0])}</p>
-                    ${t.direct?'':'<p class="muted">请按原单号在开票申请列表定位。</p>'}`,
+                    ${t.direct?'':'<p class="muted">请在列表中按'+(t.noLabel||'原单号')+'定位。</p>'}`,
                     shareLinks(t.id)+link(t.url,openLabel));
             }
             const actor=t.handler===person;
-            const cols=[[t.source==='内部协作'?'事项编号':'原单号',t.no],['办理职责',duties[t.source][t.duty]],['负责人',t.owner],['派发方式',t.role?'按角色派发 · '+t.role:'直接指派'],['当前经办',t.handler||(waiting(t)?'待认领':'待负责人指定')],['发起人',t.author],['指派人',t.assigned.join(' → ')||t.author],...t.fields];
+            const cols=[[numberName(t),t.no],['登记来源',t.origin||'手工建单'],['办理职责',duties[t.source][t.duty]],['负责人',t.owner],['派发方式',t.role&&!t.fallback&&!t.transferred?'按角色派发 · '+t.role:dispatch(t)],['当前经办',t.handler||(waiting(t)?'待认领':'待负责人指定')],['发起人',t.author],['指派人',t.assigned.join(' → ')||t.author],...t.fields];
             let buttons=shareLinks(t.id);
             if (claimable(t)) buttons+=action(t,'claim','认领','primary');
             if (waiting(t) && t.owner===person) buttons+=action(t,'timeout','模拟认领超时','plain');
@@ -455,14 +748,19 @@
                 if (t.invite) buttons+=action(t,'withdraw','撤销转交','plain')+action(t,'expire','模拟邀请过期');
                 else {
                     buttons+=action(t,'handover','转交','plain');
-                    if (t.internal) buttons+=action(t,'result','提交办理结果','primary');
+                    if ((t.internal||t.source==='研发告警') && !t.wait) buttons+=action(t,'result','提交办理结果','primary');
                 }
             }
+            if (t===waitCase && t.wait && showApproval() && !t.invite) buttons+=button('approval','查看关联审批')+action(t,'approved','模拟收到审批通过回执','plain');
+            if (t===alert && !t.done && t.owner===person) buttons+=action(t,'signal','模拟重复告警','plain');
+            if (t===missing || t===assist || t===review) buttons+=action(t,'replay','模拟重复提交','plain');
             if (t.url) buttons+=link(t.url,t.direct?'打开售后单':'打开'+(t.source==='代采开票'?'开票':'业务')+'列表');
             open('工单详情 · '+t.id,`
                 ${tip?'<div class="mdm-biz-tip" role="status">'+tip+'</div>':''}
-                <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div><small>${t.source}</small>
-                <dl>${cols.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${['原单号','事项编号'].includes(k)?'　'+action(t,'copy','复制'):''}</dd>`).join('')}</dl>
+                <div class="lineup kind-summary">${typeMark(t)}</div>
+                <div class="lineup spread"><b>${esc(t.title)}</b>${badge(t)}</div>
+                ${t.wait?'<div class="mdm-biz-tip">审批中，只可转交跟进工作。原审批通过后恢复办理，仍需提交结果。</div>':''}
+                <dl>${cols.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${k===numberName(t)?'　'+action(t,'copy','复制'):''}</dd>`).join('')}</dl>
                 ${waiting(t)?'<div class="mdm-biz-tip">仅平台组织内有办理权限的「'+t.role+'」成员可认领。首位认领者办理，由'+t.owner+'跟进结果。</div>':''}
                 ${t.fallback&&!t.handler?'<div class="mdm-biz-tip">'+t.fallback+'，由负责人'+t.owner+'指定经办人。</div>':''}
                 ${t.invite?'<div class="mdm-biz-tip">等待'+t.invite+'确认，当前仍由'+t.handler+'办理。负责人保持为'+t.owner+'。</div>':''}
@@ -495,10 +793,10 @@
             const notes=notices(), pending=pendingItems();
             const items=inbox===0 ? notes.map(m=>`<div class="work-mail">
                 <button data-act="message" data-key="${m.key}"><span>${esc(m.title)}${m.read?'':'<em>未读</em>'}</span>
-                <small>${m.id}　${m.at}${m.resent?'　企微已补发':m.stopped?'　已停止补发':''}</small></button>
+                <small>${esc(m.source)} · ${m.kind==='watch'?'派发进度':m.record} · ${m.id}　${m.at}${m.resent?'　企微已补发':m.stopped?'　已停止补发':''}</small></button>
                 ${m.failed?'<div>企微发送失败　'+button('retry','仅重试企微',m.key)+'</div>':''}</div>`).join('') :
-                pending.map(t=>`<div class="work-mail">${action(t,'detail','<span>'+esc(t.title)+'<em>'+(claimable(t)?'待认领':needsAssignment(t)?'待指定':t.invite===person?'待接手':'待办理')+'</em></span><small>'+t.id+'　'+t.source+'</small>')}</div>`).join('')+
-                (showApproval()?'<div class="work-mail">'+button('approval','<span>门店入驻审核<em>待审批</em></span><small>SP-1135　审核中心</small>')+'</div>':'');
+                pending.map(t=>`<div class="work-mail">${action(t,'detail','<span>'+esc(t.title)+'<em>'+(claimable(t)?'待认领':needsAssignment(t)?'待指定':t.invite===person?'待接手':'待办理')+'</em></span><small>'+t.source+' · '+recordType(t)+' · '+t.id+'</small>')}</div>`).join('')+
+                (showApproval()?'<div class="work-mail">'+button('approval','<span>审核新门店入驻资料<em>待审批</em></span><small>门店入驻 · 审批任务 · SP-1135</small>')+'</div>':'');
             pop.innerHTML=`<div class="work-switch">
                 ${button('notes','通知 ('+notes.length+')','',inbox===0?'on':'')}
                 ${button('pending','待办 ('+(pending.length+Number(showApproval()))+')','',inbox===1?'on':'')}</div>
@@ -569,6 +867,7 @@
             } catch {control.textContent='请复制地址栏链接';}
         }
         function closePanel() {
+            returnToExamples=false;
             hideBell();
             panel.close();
             if (currentKey()) history.replaceState(null,'',detailUrl());
@@ -576,12 +875,15 @@
         function approvalDetail() {
             if (!showApproval()) return notice('当前没有此审批的查看权限');
             rememberDetail(approval.id);
-            open('待我审批 · '+approval.id,'<b>门店入驻审核</b><p class="mdm-biz-tip" style="margin-top:14px">审批详情只读，请在审核中心按原权限办理。</p>',shareLinks(approval.id)+link(approvalUrl,'打开审核列表'));
+            open('待我审批 · '+approval.id,'<div class="lineup kind-summary"><strong>门店入驻</strong>'+tag('审批任务','return')+'</div><b>审核新门店入驻资料</b><p class="mdm-biz-tip" style="margin-top:14px">审批详情只读，请在审核中心按原权限办理。</p>',shareLinks(approval.id)+link(approvalUrl,'打开审核列表'));
         }
         function restoreLink() {
             hideBell();
             const key=currentKey();
+            returnToExamples=false;
             if (!key) {panel.close();return;}
+            if (key==='types' && platform()) return typeGuide();
+            if (key==='examples' && platform()) return showExamples();
             if (showApproval() && key===approval.id) return approvalDetail();
             const target=tasks.find(t=>t.id===key);
             if (target && allowed(target)) return detail(target);
@@ -600,11 +902,21 @@
             const receiver=el('workReceiver')?.value;
             const old=t.handler;
             let summary;
-            if (act==='claim' && claimable(t)) {
+            if (act==='signal' && t===alert && t.owner===person) {
+                const total=t.fields.find(([k])=>k==='合并信号');
+                total[1]=(parseInt(total[1],10)+1)+' 次';
+                t.log.unshift(stamp()+'　同一故障再次触发，追加排查证据。');
+                return detail(t,'已合并至 '+t.id+'，原分派不变。');
+            }
+            if (act==='approved' && t===waitCase && t.wait && showApproval() && !t.invite) {
+                approval.finished=true;
+                t.wait=false;
+                summary='原审批已通过，恢复办理，等待经办人提交结果';
+            } else if (act==='claim' && claimable(t)) {
                 t.handler=person;
                 summary=person+' 已认领，成为经办人';
                 view=0;
-                query='';
+                resetSearch();
             } else if (act==='timeout' && waiting(t) && t.owner===person) {
                 t.fallback='认领超时';
                 summary='认领超时，已通知'+t.owner+'指定经办人';
@@ -619,12 +931,13 @@
                 t.history.push(old);
                 if (t.assigned.at(-1)!==old) t.assigned.push(old);
                 t.handler=person;
+                t.transferred=true;
                 t.invite=null;
                 summary=old+' 转交给 '+person+'，已确认接手';
             } else if ((act==='decline' && t.invite===person) || (['withdraw','expire'].includes(act) && t.invite && old===person)) {
                 summary=({decline:person+' 拒绝接手',withdraw:person+' 撤销转交',expire:'交接邀请已过期'})[act]+'，仍由 '+old+' 办理';
                 t.invite=null;
-            } else if (act==='finish' && t.internal && old===person && !t.invite && !t.wait) {
+            } else if (act==='finish' && (t.internal||t.source==='研发告警') && old===person && !t.invite && !t.wait) {
                 const result=el('workResult');
                 if (!result.value.trim()) { result.value=''; result.reportValidity(); return; }
                 t.done=true;
@@ -636,6 +949,7 @@
             t.log.unshift(stamp()+'　'+summary);
             const audience=act==='invite'?[t.invite]:[t.owner,t.author,...t.assigned,t.handler];
             if (act==='timeout') notifyAssignment(t);
+            else if (act==='approved') notifyAssignment(t);
             else if (act==='appoint') {
                 send(t,[t.handler],summary,stamp(),'handle');
                 send(t,audience.filter(n=>n!==person && n!==t.handler),summary);
@@ -652,10 +966,10 @@
             else notice(summary);
         }
         function quick() {
-            const sources=['内部协作','代采开票','售后协办','研发告警'].filter(s=>eligible(s).includes(person));
+            const sources=['内部协作','代采开票','售后协办','研发告警','RBF 付款异常','对账异议'].filter(s=>eligible(s).includes(person));
             open('快速建单',`<form id="workCreate">
                 <div class="mdm-biz-tip">先匹配原业务的办理记录。已有相同职责时，直接打开原记录。</div>
-                <label>来源<select id="workSource">${selection(sources)}</select></label>
+                <label>业务类型<select id="workSource">${selection(sources)}</select></label>
                 <label>原单号或事项编号<input name="no" required maxlength="60" placeholder="例如 XZ-1220"></label>
                 <label>办理职责<select name="duty" required></select></label>
                 <div id="workReuse" class="mdm-biz-tip" role="status" hidden></div>
@@ -688,16 +1002,17 @@
                 const source=el('workSource').value;
                 const t=lookup(source,fields.no.value,fields.duty.value);
                 const found=!!t;
+                const originalOnly=source==='RBF 付款异常'||source==='对账异议';
                 const hint=el('workReuse');
-                hint.hidden=!found;
-                hint.textContent=!found?'':!allowed(t)?'已有办理记录，请联系有权限的负责人。':
+                hint.hidden=!found&&!originalOnly;
+                hint.textContent=!found?(originalOnly?'请在原业务中核对办理记录，本例只演示复用原单。':''):!allowed(t)?'已有办理记录，请联系有权限的负责人。':
                     (t.native?'原业务记录 ':'已有工单 ')+t.id+' · '+t.title+' · '+state(t)+'。保留现有分派，不重复建单。';
-                el('workNew').hidden=found;
-                el('workNew').disabled=found;
+                el('workNew').hidden=found||originalOnly;
+                el('workNew').disabled=found||originalOnly;
                 el('workError').textContent='';
                 const submit=panel.querySelector('[form=workCreate]');
-                submit.disabled=found && !allowed(t);
-                submit.textContent=found?'查看已有记录':'确认建单';
+                submit.disabled=found?!allowed(t):originalOnly;
+                submit.textContent=found||originalOnly?'查看已有记录':'确认建单';
                 if (!found) routing();
             }
             fields.duty.onchange=checkExisting;
@@ -710,8 +1025,9 @@
                 form.elements.owner.value='';
                 form.elements.handler.innerHTML='<option value="">请选择经办人</option>'+selection(eligible(source));
                 form.elements.handler.value='';
-                const sample=source==='代采开票'?invoice:source==='售后协办'?after:null;
-                form.elements.no.value=sample?sample.no:'';
+                const sample=source==='代采开票'?invoice:source==='售后协办'?after:source==='RBF 付款异常'?risk:source==='对账异议'?dispute:null;
+                form.elements.no.value=sample?(sample.key||sample.no):'';
+                form.elements.no.previousSibling.textContent=sample===risk?'付款异常工单号':sample===dispute?'异议单号':'原单号或事项编号';
                 fields.duty.innerHTML=Object.entries(duties[source]).map(([k,label])=>'<option value="'+k+'">'+label+'</option>').join('');
                 fields.title.value='';
                 fields.role.value=source==='代采开票'?'财务经办':source==='售后协办'?'售后经办':'研发运维';
@@ -731,6 +1047,7 @@
                     detail(record,'已复用 '+record.id+'，保留原分派及进度，没有重复建单。');
                     return;
                 }
+                if (source==='RBF 付款异常'||source==='对账异议') return checkExisting();
                 if (!title?.trim()) {el('workError').textContent='请填写办理事项。';return;}
                 if (!sources.includes(source) || !eligible(source).includes(owner) ||
                     (mode==='person' ? !eligible(source).includes(handler) || role :
@@ -744,7 +1061,7 @@
                 });
                 notifyAssignment(item);
                 view=active(item)?0:claimable(item)?1:3;
-                query='';
+                resetSearch();
                 draw();
                 detail(item,'工单已登记。');
             };
@@ -759,8 +1076,11 @@
             if (act==='approval') return approvalDetail();
             if (act==='tab' || act==='clear') {
                 if(act==='tab') view=Number(key);
-                query=''; draw(); return;
+                resetSearch(); draw(); return;
             }
+            if (act==='otherView') {view=Number(key);draw();return;}
+            if (act==='examples') return showExamples();
+            if (act==='types') return typeGuide();
             if (act==='create') return quick();
             if (act==='message' || act==='retry') {
                 const m=messages.find(note=>note.key===key);
@@ -778,6 +1098,10 @@
                 return open('操作已失效','当前分派或权限已变化，请从工作台重新查看。');
             }
             if (act==='detail') return detail(t);
+            if (act==='replay' && [missing,assist,review].includes(t)) {
+                const current=register(t.title,t.source,t.no,t.owner,t.handler,{duty:t.duty,role:t.role});
+                return detail(current,'已复用 '+current.id+'，未新增工单、分派或通知。');
+            }
             if (act==='copy') {
                 if (!navigator.clipboard) {control.textContent='请选中单号复制'; return;}
                 navigator.clipboard.writeText(t.no).then(()=>control.textContent='已复制').catch(()=>control.textContent='请选中单号复制');
@@ -786,7 +1110,7 @@
             if (t.native) return;
             if (act==='assign' && needsAssignment(t)) return choose(t,false);
             if (act==='handover' && t.handler===person && !t.invite && !t.done) return choose(t,true);
-            if (act==='result' && t.handler===person && t.internal && !t.done && !t.wait && !t.invite) return open('提交办理结果','<label>办理结果<textarea id="workResult" required maxlength="300"></textarea></label>',action(t,'finish','确认办结','primary')+action(t,'detail','取消'));
+            if (act==='result' && t.handler===person && (t.internal||t.source==='研发告警') && !t.done && !t.wait && !t.invite) return open('提交办理结果','<label>办理结果<textarea id="workResult" required maxlength="300"></textarea></label>',action(t,'finish','确认办结','primary')+action(t,'detail','取消'));
             move(t,act);
         }
         root.addEventListener('click',handle);
@@ -794,17 +1118,17 @@
         root.addEventListener('submit',e=>{
             e.preventDefault();
             if (!platform()) return changeOrg();
-            query=e.target.elements.q.value.trim();
-            rows();
+            searchRows();
         });
         root.addEventListener('change',e=>{
             if (!platform()) return changeOrg();
+            if(e.target.matches('#workSearch select')) return searchRows();
             if(e.target.id==='workPerson') {
                 closePanel();
                 panel.replaceChildren();
                 feedback.textContent='';
                 person=e.target.value;
-                view=0; query=''; draw();
+                view=0; resetSearch(); draw();
             }
         });
         function changeOrg() {
@@ -812,7 +1136,7 @@
             panel.replaceChildren();
             feedback.textContent='';
             view=0;
-            query='';
+            resetSearch();
             draw();
         }
         window.addEventListener('lf-org-change', changeOrg);
