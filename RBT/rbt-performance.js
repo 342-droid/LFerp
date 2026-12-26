@@ -76,7 +76,13 @@
             ledger: dailyApi && typeof dailyApi.ledgerNo === 'function' ? dailyApi.ledgerNo(row) : '',
             settleRatios: ratioView.settleRatios,
             settleRatioTiers: ratioView.settleRatioTiers,
-            hasRatioSubs: ratioView.hasRatioSubs
+            hasRatioSubs: ratioView.hasRatioSubs,
+            guarantorStoreName: row.guarantorStoreName || '',
+            guarantorStoreCode: row.guarantorStoreCode || '',
+            arrears: '',
+            streak: '',
+            triggerText: '',
+            guaranteeOverlay: false
         });
     }
 
@@ -84,7 +90,14 @@
         setup: function () {
             var table = ref(null);
             /* 页内模板会把 v-slot 表达式转成小写，风险等级的键用 riskgrade。 */
-            var slots = { code: 'cell-code', ledger: 'cell-ledger', status: 'cell-status', riskgrade: 'cell-riskGrade', settleratios: 'cell-settleRatios' };
+            var slots = {
+                code: 'cell-code',
+                ledger: 'cell-ledger',
+                status: 'cell-status',
+                riskgrade: 'cell-riskGrade',
+                settleratios: 'cell-settleRatios',
+                triggertext: 'cell-triggerText'
+            };
             var gradeOptions = [
                 { label: '正常', value: '正常' },
                 { label: '关注', value: '关注' },
@@ -124,6 +137,7 @@
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'select', options: productOptions(), placeholder: '请选择' }, formatter: function (row) { return show(row.installmentName); } },
                 { dataIndex: 'storeCode', title: '门店编码', minWidth: 120 },
                 { dataIndex: 'storeName', title: '门店', minWidth: 160, align: 'left', search: { control: 'input' } },
+                { dataIndex: 'guarantorStoreName', title: '担保门店', minWidth: 160, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.guarantorStoreName); } },
                 { dataIndex: 'traderName', title: '贸易商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.traderName); } },
                 { dataIndex: 'providerName', title: '服务商', minWidth: 180, align: 'left', showOverflowTooltip: true, search: { control: 'input' }, formatter: function (row) { return show(row.providerName); } },
                 { dataIndex: 'accountNameQuery', title: '收款账户名称', hideInTable: true, search: { control: 'input' } },
@@ -131,6 +145,24 @@
                 { dataIndex: 'amount', title: '总金额', minWidth: 120, formatter: function (row) { return blank(row.amount) ? '—' : ('¥' + row.amount); } },
                 { dataIndex: 'fulfilledAmount', title: '已付款金额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfilledAmount); } },
                 { dataIndex: 'fulfillGap', title: '剩余付款额', minWidth: 120, align: 'right', formatter: function (row) { return yuan(row.fulfillGap); } },
+                { dataIndex: 'arrears', title: '欠款', minWidth: 110, align: 'right', formatter: function (row) { return yuan(row.arrears); } },
+                { dataIndex: 'streak', title: '连续未还清', minWidth: 110, formatter: function (row) { return blank(row.streak) && row.streak !== 0 ? '—' : (row.streak + ' 天'); } },
+                {
+                    dataIndex: 'triggerText',
+                    title: '触发结果',
+                    minWidth: 130,
+                    slot: 'cell-triggerText',
+                    search: {
+                        control: 'select',
+                        placeholder: '请选择',
+                        options: [
+                            { label: '未达触发', value: '未达触发' },
+                            { label: '已达触发', value: '已达触发' },
+                            { label: '已生成代偿单', value: '已生成代偿单' },
+                            { label: '代偿单已关闭', value: '代偿单已关闭' }
+                        ]
+                    }
+                },
                 { dataIndex: 'fulfillProgress', title: '日均付款额', minWidth: 120 },
                 { dataIndex: 'fulfillBaseline', title: '生效基准', minWidth: 180 },
                 {
@@ -168,6 +200,11 @@
                 });
             }
 
+            function overlayRows() {
+                var api = window.RbtGuaranteePay;
+                return api && typeof api.payListRows === 'function' ? api.payListRows() : [];
+            }
+
             function requestRows(params) {
                 var matched = (dataApi && dataApi.list ? dataApi.list() : []).filter(function (row) {
                     if (!row || !dailyApi.inPerformance(row.status)) return false;
@@ -179,23 +216,51 @@
                     if (!payeeHit(row, 'accountName', params.accountNameQuery)) return false;
                     if (!payeeHit(row, 'accountNo', params.accountNoQuery)) return false;
                     return true;
-                }).map(withRisk).filter(function (row) {
+                }).map(withRisk);
+                matched = matched.concat(overlayRows().filter(function (row) {
+                    if (!includesText(row.code, params.code)) return false;
+                    if (!blank(params.installmentName) && row.installmentName !== params.installmentName) return false;
+                    if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
+                    if (!includesText(row.traderName, params.traderName)) return false;
+                    if (!blank(params.providerName)) return false;
+                    if (!blank(params.accountNameQuery) || !blank(params.accountNoQuery)) return false;
+                    return true;
+                }));
+                matched = matched.filter(function (row) {
                     if (!blank(params.status)) {
                         var want = params.status === '已完成' ? '已完成' : '付款中';
                         if (row.fulfillPhase !== want) return false;
                     }
                     if (!blank(params.riskGrade) && row.riskGrade !== params.riskGrade) return false;
                     if (!includesText(row.ledger, params.ledger)) return false;
+                    if (!includesText(row.guarantorStoreName, params.guarantorStoreName) && !includesText(row.guarantorStoreCode, params.guarantorStoreName)) return false;
+                    if (!blank(params.triggerText) && row.triggerText !== params.triggerText) return false;
                     return true;
                 });
                 return Promise.resolve(paginate(matched, params));
+            }
+
+            function triggerType(text) {
+                if (text === '未达触发') return 'success';
+                if (text === '代偿单已关闭') return 'info';
+                return 'warning';
             }
 
             function demandItem(row) {
                 return dataApi && dataApi.get ? (dataApi.get(row && row.code) || row) : row;
             }
 
+            function openGuarantee(row) {
+                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openDetail === 'function') {
+                    window.RbtGuaranteeUi.openDetail(row && (row.ledger || row.code));
+                }
+            }
+
             function openDemand(row) {
+                if (row && row.guaranteeOverlay) {
+                    openGuarantee(row);
+                    return;
+                }
                 var item = demandItem(row);
                 if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
                     window.RbtDemandDetail.open(item);
@@ -203,6 +268,10 @@
             }
 
             function openDetail(row) {
+                if (row && row.guaranteeOverlay) {
+                    openGuarantee(row);
+                    return;
+                }
                 var item = demandItem(row);
                 if (window.RbtDemandDetail && typeof window.RbtDemandDetail.open === 'function') {
                     window.RbtDemandDetail.open(item, { performance: true });
@@ -215,6 +284,7 @@
                 columns: columns,
                 requestRows: requestRows,
                 statusType: statusType,
+                triggerType: triggerType,
                 phase: phase,
                 openDemand: openDemand,
                 openDetail: openDetail
