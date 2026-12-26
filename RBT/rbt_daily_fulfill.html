@@ -150,9 +150,7 @@
         .rbt-risk-tag.is-关注 { color: #d48806; background: #fffbe6; }
         .rbt-risk-tag.is-预警 { color: #d46b08; background: #fff7e6; }
         .rbt-risk-tag.is-异常 { color: #cf1322; background: #fff1f0; }
-        #rbtDailyPane[hidden],
-        #rbtGuaDailyPane[hidden] { display: none !important; }
-        #rbtGuaDailyPane { min-height: 480px; margin-top: 16px; }
+        #rbtDailyPane[hidden] { display: none !important; }
     </style>
 </head>
 <body>
@@ -164,10 +162,7 @@
 
     <div class="container">
         <main class="main-content">
-            <div class="content-tabs" id="rbtDailyTabs">
-                <button type="button" class="active" data-daily-tab="daily">每日付款</button>
-                <button type="button" data-daily-tab="guarantee">担保每日欠款</button>
-            </div>
+            <div class="content-tabs"><button type="button" class="active">每日付款</button></div>
             <hr class="content-divider">
             <div id="rbtDailyPane">
             <div class="mdm-biz-tip" role="note">每日付款只记<strong>门店还给贸易商</strong>的按日还款。门店收入比例从门店汇付商户号转到贸易商汇付商户号。贸易商付给冷丰的货款、冷丰采购、冷丰付给服务商的服务费，在<strong>结款台账</strong>里按付款方、收款方查看。</div>
@@ -220,6 +215,7 @@
                     <el-table-column prop="date" label="日期" min-width="108"></el-table-column>
                     <el-table-column prop="storeName" label="门店" min-width="140" show-overflow-tooltip></el-table-column>
                     <el-table-column prop="storeCode" label="门店编码" min-width="112"></el-table-column>
+                    <el-table-column prop="guarantorStoreName" label="担保门店" min-width="140" show-overflow-tooltip :formatter="textFormatter"></el-table-column>
                     <el-table-column label="需求单号" min-width="120">
                         <template #default="{ row }">
                             <doc-no-link :value="row.demandCode" @open="openDemand(row)"></doc-no-link>
@@ -289,31 +285,6 @@
                 </div>
             </div>
             </div>
-            <div id="rbtGuaDailyPane" class="rbt-daily-host" hidden>
-                <div id="rbtGuaDailyApp" v-cloak>
-                    <vab-schema-table
-                        :columns="columns"
-                        :request="requestRows"
-                        row-key="id"
-                        search-label-width="128px"
-                        action-column-width="88"
-                        :default-page-size="20"
-                        :auto-format-time="false">
-                        <template v-slot:[slots.ledger]="{row}">
-                            <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
-                        </template>
-                        <template v-slot:[slots.code]="{row}">
-                            <doc-no-link :value="row.demandCode" @open="openDetail(row)"></doc-no-link>
-                        </template>
-                        <template v-slot:[slots.status]="{row,elSize}">
-                            <el-tag :size="elSize" effect="light" :type="settleType(row.settleStatus)">{{ row.settleStatus }}</el-tag>
-                        </template>
-                        <template #actions="{row,elSize}">
-                            <el-button :size="elSize" text type="primary" @click="openDailyDetail(row)">查看</el-button>
-                        </template>
-                    </vab-schema-table>
-                </div>
-            </div>
         </main>
     </div>
 
@@ -329,9 +300,6 @@
     <script src="rbt-daily-fulfill.js?v=20261226-pos-label"></script>
     <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
     <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
-    <script src="rbt-daily-fulfill-page.js?v=20261226-no-goods"></script>
-    <script src="rbt-guarantee-pay.js?v=20261226-tabs-style"></script>
-    <script src="rbt-guarantee-ui.js?v=20261226-tabs-style"></script>
-    <script src="rbt-guarantee-tabs-page.js?v=20261226-tabs-style"></script>
+    <script src="rbt-daily-fulfill-page.js?v=20261226-pay-close"></script>
 </body>
 </html>

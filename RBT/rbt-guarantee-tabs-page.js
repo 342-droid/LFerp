@@ -168,6 +168,7 @@
                     { dataIndex: 'date', title: '日期', minWidth: 120, search: { control: 'input' } },
                     { dataIndex: 'storeName', title: '门店', minWidth: 150, align: 'left', search: { control: 'input' } },
                     { dataIndex: 'storeCode', title: '门店编码', minWidth: 120 },
+                    { dataIndex: 'guarantorStoreName', title: '担保门店', minWidth: 150, align: 'left', search: { control: 'input' }, formatter: function (row) { return show(row.guarantorStoreName); } },
                     { dataIndex: 'ledger', title: '付款单号', minWidth: 140, slot: 'cell-ledger', search: { control: 'input' } },
                     { dataIndex: 'demandCode', title: '需求单号', minWidth: 120, slot: 'cell-code', search: { control: 'input' } },
                     { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, formatter: function (row) { return show(row.installmentName); } },
@@ -212,6 +213,7 @@
                     var matched = (api.dailyRows() || []).filter(function (row) {
                         if (!includesText(row.date, params.date)) return false;
                         if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
+                        if (!includesText(row.guarantorStoreName, params.guarantorStoreName) && !includesText(row.guarantorStoreCode, params.guarantorStoreName)) return false;
                         if (!includesText(row.ledger, params.ledger)) return false;
                         if (!includesText(row.demandCode, params.demandCode)) return false;
                         if (!includesText(row.payNo, params.payNo)) return false;

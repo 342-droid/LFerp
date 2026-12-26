@@ -25,40 +25,11 @@
         <main class="main-content">
             <div id="rbtGuaManageApp" v-cloak>
                 <div class="content-tabs">
-                    <button type="button" :class="{ active: tab === 'watch' }" @click="setTab('watch')">在保付款单</button>
-                    <button type="button" :class="{ active: tab === 'ticket' }" @click="setTab('ticket')">已触发代偿单</button>
+                    <button type="button" :class="{ active: tab === 'ticket' }" @click="setTab('ticket')">代偿单</button>
                     <button type="button" :class="{ active: tab === 'ledger' }" @click="setTab('ledger')">担保代偿台账</button>
                 </div>
                 <hr class="content-divider">
-                <div class="mdm-biz-tip" role="note">这里查看<strong>在保付款单</strong>、<strong>已触发代偿单</strong>和<strong>担保代偿台账</strong>。代偿单按<strong>付款单</strong>生成。代偿触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>
-
-                <div v-if="tab === 'watch'" class="rbt-gua-manage-host">
-                    <vab-schema-table
-                        :columns="watchColumns"
-                        :request="requestWatch"
-                        row-key="ledger"
-                        search-label-width="128px"
-                        action-column-width="88"
-                        :default-page-size="20"
-                        :auto-format-time="false">
-                        <template v-slot:[slots.ledger]="{row}">
-                            <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
-                        </template>
-                        <template v-slot:[slots.code]="{row}">
-                            <doc-no-link :value="row.code" @open="openDetail(row)"></doc-no-link>
-                        </template>
-                        <template v-slot:[slots.trigger]="{row,elSize}">
-                            <el-tag :size="elSize" effect="light" :type="triggerType(row.triggerText)">{{ row.triggerText }}</el-tag>
-                        </template>
-                        <template v-slot:[slots.ticket]="{row,elSize}">
-                            <el-tag v-if="row.ticketStatus" :size="elSize" effect="light" :type="ticketType(row.ticketStatus)">{{ row.ticketStatus }}</el-tag>
-                            <span v-else>—</span>
-                        </template>
-                        <template #actions="{row,elSize}">
-                            <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
-                        </template>
-                    </vab-schema-table>
-                </div>
+                <div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按<strong>付款单</strong>生成。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>
 
                 <div v-if="tab === 'ticket'" class="rbt-gua-manage-host">
                     <vab-schema-table
@@ -70,7 +41,7 @@
                         :default-page-size="20"
                         :auto-format-time="false">
                         <template v-slot:[slots.ticketno]="{row}">
-                            <doc-no-link :value="row.id" @open="openDetail(row)"></doc-no-link>
+                            <doc-no-link :value="row.id" @open="openTicket(row)"></doc-no-link>
                         </template>
                         <template v-slot:[slots.ledger]="{row}">
                             <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
@@ -82,7 +53,7 @@
                             <el-tag :size="elSize" effect="light" :type="ticketType(row.status)">{{ row.status }}</el-tag>
                         </template>
                         <template #actions="{row,elSize}">
-                            <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                            <el-button :size="elSize" text type="primary" @click="openTicket(row)">查看</el-button>
                         </template>
                     </vab-schema-table>
                 </div>
@@ -97,7 +68,7 @@
                         :default-page-size="20"
                         :auto-format-time="false">
                         <template v-slot:[slots.ledgerno]="{row}">
-                            <doc-no-link :value="row.code" @open="openDetail(row)"></doc-no-link>
+                            <doc-no-link :value="row.code" @open="openTicket(row)"></doc-no-link>
                         </template>
                         <template v-slot:[slots.ledger]="{row}">
                             <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
@@ -109,7 +80,7 @@
                             <el-tag :size="elSize" effect="light" type="success">{{ row.status }}</el-tag>
                         </template>
                         <template #actions="{row,elSize}">
-                            <el-button :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
+                            <el-button :size="elSize" text type="primary" @click="openTicket(row)">查看</el-button>
                         </template>
                     </vab-schema-table>
                 </div>
@@ -120,8 +91,8 @@
     <script src="rbt-fresh.js"></script>
     <script src="../js/common.js"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="rbt-guarantee-pay.js?v=20261226-sys-approve"></script>
-    <script src="rbt-guarantee-ui.js?v=20261226-abn-tab"></script>
-    <script src="rbt-guarantee-manage-page.js?v=20261226-sys-approve"></script>
+    <script src="rbt-guarantee-pay.js?v=20261226-pay-close"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-ticket-confirm"></script>
+    <script src="rbt-guarantee-manage-page.js?v=20261226-ticket-confirm"></script>
 </body>
 </html>

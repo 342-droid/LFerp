@@ -86,15 +86,34 @@
                 };
             }
 
+            /* 担保门店跟需求单走，和付款详情同一口径。没有担保关系时列表和明细都显示 —。 */
+            function guarantorOf(code) {
+                var api = window.RbtDemandData;
+                var item = api && api.get ? api.get(code) : null;
+                return {
+                    guarantorStoreName: item && item.guarantorStoreName ? item.guarantorStoreName : '',
+                    guarantorStoreCode: item && item.guarantorStoreCode ? item.guarantorStoreCode : ''
+                };
+            }
+
+            function guarantorText(name, code) {
+                var value = name || code || '—';
+                if (name && code) value += '（' + code + '）';
+                return value;
+            }
+
             function collectRows(params) {
                 var source = dailyApi && dailyApi.partyRows ? dailyApi.partyRows() : [];
                 return source.map(function (row) {
                     var product = productOf(row.demandCode);
+                    var guarantor = guarantorOf(row.demandCode);
                     return {
                         id: row.id,
                         date: row.date,
                         storeName: row.storeName,
                         storeCode: row.storeCode,
+                        guarantorStoreName: guarantor.guarantorStoreName,
+                        guarantorStoreCode: guarantor.guarantorStoreCode,
                         demandCode: row.demandCode,
                         installmentName: product.installmentName,
                         installmentCode: product.installmentCode,
@@ -253,6 +272,7 @@
                 var source = dailyApi && dailyApi.partyRows ? dailyApi.partyRows() : [];
                 var detail = (source.filter(function (item) { return item.id === id; })[0]) || row || {};
                 var product = productOf(detail.demandCode);
+                var guarantor = guarantorOf(detail.demandCode);
                 return {
                     id: detail.id || (row && row.id) || '',
                     date: detail.date || '',
@@ -267,6 +287,8 @@
                     failReason: detail.failReason || '',
                     storeName: detail.storeName || '',
                     storeCode: detail.storeCode || '',
+                    guarantorStoreName: guarantor.guarantorStoreName,
+                    guarantorStoreCode: guarantor.guarantorStoreCode,
                     demandCode: detail.demandCode || '',
                     installmentName: product.installmentName || '',
                     payeeRole: detail.payeeRole || '',
@@ -391,6 +413,7 @@
                     field('支付方式', day.payWay || day.channel) +
                     field('付款账户', day.payAccount) +
                     field('门店', (day.storeName || '—') + '（' + (day.storeCode || '—') + '）') +
+                    field('担保门店', guarantorText(day.guarantorStoreName, day.guarantorStoreCode)) +
                     field('需求单号', day.demandCode) +
                     field('产品', day.installmentName) +
                     field('结算比例方式', day.ratioMode) +

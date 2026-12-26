@@ -167,13 +167,23 @@
                 else if (typeof tableVm.reload === 'function') tableVm.reload();
             }
 
-            function openDetail(row) {
+            function openPayDetail(row) {
                 if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openDetail === 'function') {
-                    window.RbtGuaranteeUi.openDetail(row && (row.ledger || row.demandCode || row.id));
+                    window.RbtGuaranteeUi.openDetail(row && (row.ledger || row.demandCode));
+                }
+            }
+
+            function openTicket(row) {
+                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openTicketDetail === 'function') {
+                    window.RbtGuaranteeUi.openTicketDetail(row && row.id, { approve: true, onDone: refreshTable });
                 }
             }
 
             function approve(row, pass) {
+                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openConfirm === 'function') {
+                    window.RbtGuaranteeUi.openConfirm(pass ? 'pass' : 'reject', row && row.id, refreshTable);
+                    return;
+                }
                 var issue = api.approveTicket(row && row.id, pass);
                 if (issue) toast(issue, 'error');
                 else toast(pass ? '已通过，待划款' : '已驳回', 'success');
@@ -181,6 +191,10 @@
             }
 
             function pay(row) {
+                if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.openConfirm === 'function') {
+                    window.RbtGuaranteeUi.openConfirm('pay', row && row.id, refreshTable);
+                    return;
+                }
                 var issue = api.payTicket(row && row.id);
                 toast(issue || '代偿已划给贸易商', issue ? 'error' : 'success');
                 refreshTable();
@@ -192,7 +206,8 @@
                 columns: columns,
                 requestRows: requestRows,
                 ticketType: ticketType,
-                openDetail: openDetail,
+                openDetail: openPayDetail,
+                openTicket: openTicket,
                 approve: approve,
                 pay: pay
             };

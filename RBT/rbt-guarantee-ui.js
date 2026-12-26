@@ -64,8 +64,9 @@
         document.querySelectorAll('[data-rbt-gua-drawer]').forEach(function (node) { node.remove(); });
     }
 
-    function openDrawer(title, bodyHtml) {
+    function openDrawer(title, bodyHtml, footHtml) {
         closeDrawer();
+        ensureCss();
         var backdrop = document.createElement('div');
         backdrop.className = 'store-drawer-backdrop';
         backdrop.setAttribute('data-rbt-gua-drawer', '1');
@@ -79,17 +80,200 @@
         drawer.innerHTML =
             '<div class="store-drawer__header"><h2 class="store-drawer__title">' + esc(title) + '</h2>' +
             '<button type="button" class="store-drawer__close" data-gua-close aria-label="关闭">&times;</button></div>' +
-            '<div class="store-drawer__body"><div class="rbt-day-sheet">' + bodyHtml + '</div></div>';
+            '<div class="store-drawer__body"><div class="rbt-day-sheet">' + bodyHtml + '</div></div>' +
+            (footHtml ? '<div class="store-drawer__footer">' + footHtml + '</div>' : '');
         document.body.appendChild(backdrop);
         document.body.appendChild(drawer);
         backdrop.addEventListener('click', closeDrawer);
-        drawer.querySelector('[data-gua-close]').addEventListener('click', closeDrawer);
+        drawer.querySelectorAll('[data-gua-close]').forEach(function (btn) {
+            btn.addEventListener('click', closeDrawer);
+        });
+        return drawer;
+    }
+
+    function packOf(code) {
+        if (!code) return null;
+        return api.snapshot().orders.filter(function (item) {
+            return item.order.code === code || item.order.ledger === code;
+        })[0] || null;
+    }
+
+    function ticketPack(id) {
+        if (!id) return null;
+        var snap = api.snapshot();
+        var ticket = (snap.tickets || []).filter(function (item) { return item && item.id === id; })[0];
+        if (ticket) return packOf(ticket.ledger) || packOf(ticket.demandCode);
+        return packOf(id);
+    }
+
+    function toast(text, type) {
+        if (typeof window.showToast === 'function') window.showToast(text, type || 'success');
+    }
+
+    function ticketFactsHtml(pack) {
+        var order = pack.order;
+        var ticket = pack.ticket || {};
+        var book = pack.book || {};
+        return '<div class="supplier-detail-grid">' +
+            field('代偿单号', ticket.id) +
+            field('状态', ticket.status) +
+            field('付款单号', order.ledger) +
+            field('需求单号', order.code) +
+            field('被担保门店', (order.storeName || '—') + '（' + (order.storeCode || '—') + '）') +
+            field('担保门店', (order.guarantorStoreName || '—') + '（' + (order.guarantorStoreCode || '—') + '）') +
+            field('贸易商', order.traderName) +
+            field('代偿金额', yuan(ticket.amount)) +
+            field('连续未还清', (ticket.streak != null ? ticket.streak : book.streak) + ' 天') +
+            field('当前欠款', yuan(book.arrears)) +
+            field('审批记录', showText(ticket.approver)) +
+            field('审批时间', showText(ticket.approvedAt)) +
+            field('划款结果', showText(ticket.failReason || ticket.closeReason || ticket.payResult)) +
+            field('生成时间', showText(ticket.createdAt)) +
+            '</div>';
+    }
+
+    /* 代偿单详情单独打开。付款详情仍从付款单号进入。 */
+    function openTicketDetail(id, options) {
+        var pack = ticketPack(id);
+        if (!pack || !pack.ticket) return;
+        var ticket = pack.ticket;
+        var approve = !!(options && options.approve);
+        var foot = '';
+        if (approve && ticket.status === '待审批') {
+            foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
+                '<button type="button" class="btn btn-secondary" data-gua-reject="' + esc(ticket.id) + '">驳回</button>' +
+                '<button type="button" class="btn btn-primary" data-gua-pass="' + esc(ticket.id) + '">通过</button>';
+        } else if (approve && (ticket.status === '待划款' || ticket.status === '异常付款')) {
+            foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
+                '<button type="button" class="btn btn-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button>';
+        }
+        var drawer = openDrawer('代偿单详情',
+            '<div class="supplier-detail-section-title">代偿单</div>' +
+            ticketFactsHtml(pack) +
+            '<div class="supplier-detail-section-title">关联付款</div>' +
+            '<div class="supplier-detail-grid">' +
+            field('应付总额', yuan(pack.order.amount)) +
+            field('累计还款', yuan(pack.book.repaid)) +
+            field('剩余应付', yuan(pack.book.remain)) +
+            field('触发结果', typeof api.triggerOf === 'function' ? api.triggerOf(pack, api.readConfig().streakDays) : '—') +
+            field('偿还情况', repaySituation(pack)) +
+            '</div>' +
+            '<p class="rbt-gua-panel__tip"><button type="button" class="rbt-gua-btn" data-gua-pay-detail="' + esc(pack.order.ledger) + '">查看付款详情</button></p>',
+            foot);
+        var payBtn = drawer.querySelector('[data-gua-pay-detail]');
+        if (payBtn) {
+            payBtn.addEventListener('click', function () {
+                openDetail(payBtn.getAttribute('data-gua-pay-detail'));
+            });
+        }
+        var passBtn = drawer.querySelector('[data-gua-pass]');
+        var rejectBtn = drawer.querySelector('[data-gua-reject]');
+        var payTicketBtn = drawer.querySelector('[data-gua-pay]');
+        if (passBtn) passBtn.addEventListener('click', function () {
+            openConfirm('pass', ticket.id, options && options.onDone);
+        });
+        if (rejectBtn) rejectBtn.addEventListener('click', function () {
+            openConfirm('reject', ticket.id, options && options.onDone);
+        });
+        if (payTicketBtn) payTicketBtn.addEventListener('click', function () {
+            openConfirm('pay', ticket.id, options && options.onDone);
+        });
+    }
+
+    function confirmCopy(kind) {
+        if (kind === 'pass') {
+            return { title: '确认通过', action: '确认通过', tip: '通过后进入待划款，仍需再划给贸易商。' };
+        }
+        if (kind === 'reject') {
+            return { title: '确认驳回', action: '确认驳回', tip: '驳回后欠款仍留在付款单，本次不划款。' };
+        }
+        return { title: '确认划给贸易商', action: '确认划款', tip: '确认后由担保门店付给贸易商。余额不足时整笔失败，记异常付款。' };
+    }
+
+    /* 通过、驳回、划款都先进入确认页，确认后才改代偿单状态。 */
+    function openConfirm(kind, id, onDone) {
+        var pack = ticketPack(id);
+        if (!pack || !pack.ticket) return;
+        var copy = confirmCopy(kind);
+        var drawer = openDrawer(copy.title,
+            '<div class="mdm-biz-tip" role="note">' + copy.tip + '</div>' +
+            '<div class="supplier-detail-section-title">代偿单</div>' +
+            ticketFactsHtml(pack),
+            '<button type="button" class="btn btn-secondary" data-gua-close>取消</button>' +
+            '<button type="button" class="btn btn-primary" data-gua-confirm>' + copy.action + '</button>');
+        drawer.querySelector('[data-gua-confirm]').addEventListener('click', function () {
+            var issue = '';
+            if (kind === 'pay') issue = api.payTicket(id);
+            else issue = api.approveTicket(id, kind === 'pass');
+            if (issue) {
+                toast(issue, 'error');
+                return;
+            }
+            toast(kind === 'pay' ? '代偿已划给贸易商' : (kind === 'pass' ? '已通过，待划款' : '已驳回'), 'success');
+            closeDrawer();
+            if (typeof onDone === 'function') onDone();
+        });
+    }
+
+    function showText(value) {
+        return value == null || String(value).trim() === '' ? '—' : String(value);
+    }
+
+    /* 偿还情况看担保门店有没有把这张付款单的欠款付给贸易商。追偿不在平台划回。 */
+    function repaySituation(pack) {
+        var ticket = pack && pack.ticket;
+        if (!ticket) return '尚未代偿';
+        if (ticket.status === '已代偿') return '担保门店已偿还欠款 ' + yuan(ticket.amount);
+        if (ticket.status === '已关闭') return (ticket.closeReason || '代偿单已关闭') + '，未发生代偿偿还';
+        if (ticket.status === '已驳回') return '代偿已驳回，欠款仍留在付款单';
+        if (ticket.status === '异常付款') return (ticket.failReason || '偿还失败') + '，欠款不变';
+        return '待担保门店偿还欠款';
+    }
+
+    function guaranteeSectionHtml(item) {
+        var code = '';
+        var ledger = '';
+        var guarantorName = '';
+        var guarantorCode = '';
+        if (typeof item === 'string') {
+            code = item;
+        } else if (item) {
+            code = item.code || '';
+            ledger = item.ledger || '';
+            guarantorName = item.guarantorStoreName || '';
+            guarantorCode = item.guarantorStoreCode || '';
+        }
+        var pack = packOf(ledger) || packOf(code);
+        if (pack) {
+            guarantorName = pack.order.guarantorStoreName || guarantorName;
+            guarantorCode = pack.order.guarantorStoreCode || guarantorCode;
+        }
+        if (!pack && !guarantorName && !guarantorCode) return '';
+        var cfg = api.readConfig();
+        var ticket = pack && pack.ticket;
+        var book = pack && pack.book;
+        var trigger = pack && typeof api.triggerOf === 'function'
+            ? api.triggerOf(pack, cfg.streakDays)
+            : '—';
+        return '<div class="supplier-detail-section-title">担保代偿</div>' +
+            '<div class="supplier-detail-grid">' +
+            field('连续未还清天数', cfg.streakDays + ' 天') +
+            field('自动审批金额上限', yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount)) +
+            field('自动审批天数上限', cfg.autoDays + ' 天') +
+            field('当前连续未还清', book ? (book.streak + ' 天') : '—') +
+            field('当前欠款', book ? yuan(book.arrears) : '—') +
+            field('触发结果', trigger) +
+            field('代偿单号', ticket ? ticket.id : '未生成') +
+            field('代偿单状态', ticket ? ticket.status : '—') +
+            field('代偿金额', ticket ? yuan(ticket.amount) : '—') +
+            field('审批记录', ticket ? showText(ticket.approver) : '—') +
+            field('划款结果', ticket ? showText(ticket.failReason || ticket.closeReason || ticket.payResult) : '—') +
+            field('偿还情况', pack ? repaySituation(pack) : '—') +
+            '</div>';
     }
 
     function openDetail(code) {
-        var pack = api.snapshot().orders.filter(function (item) {
-            return item.order.code === code || item.order.ledger === code;
-        })[0];
+        var pack = packOf(code);
         if (!pack) return;
         var order = pack.order;
         var book = pack.book;
@@ -113,8 +297,8 @@
             field('剩余应付', yuan(book.remain)) +
             field('连续未还清', book.streak + ' 天') +
             field('当前阶段', book.stage) +
-            field('代偿', pack.ticket ? pack.ticket.status : '—') +
             '</div>' +
+            guaranteeSectionHtml(order.ledger) +
             '<div class="supplier-detail-section-title">每日还款</div>' +
             '<table class="rbt-day-table"><thead><tr><th>日期</th><th>计算阶段</th><th>当日应还</th><th>实还</th><th>日终欠款</th><th>累计还款</th></tr></thead><tbody>' +
             days + '</tbody></table>');
@@ -131,6 +315,7 @@
             field('需求单号', row.demandCode) +
             field('产品', row.installmentName) +
             field('门店', (row.storeName || '—') + '（' + (row.storeCode || '—') + '）') +
+            field('担保门店', (row.guarantorStoreName || row.guarantorStoreCode || '—') + (row.guarantorStoreName && row.guarantorStoreCode ? '（' + row.guarantorStoreCode + '）' : '')) +
             field('付款方', row.payerName) +
             field('收款方名称', row.payeeName) +
             field('支付方式', row.payWay) +
@@ -467,7 +652,7 @@
 
     function riskConfigHtml(snap) {
         var cfg = snap.config;
-        return '<div class="mdm-biz-tip" role="note">代偿触发与<strong>付款风险评级</strong>分开配置。付款单日终欠款大于 0 计入连续未还清，达到配置天数后按这张<strong>付款单</strong>生成代偿单。金额和天数都不超过自动审批上限时，系统记自动审批，仍要再划款。在保付款单和已触发代偿单在<a href="rbt_guarantee_manage.html">代偿管理</a>查看，审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。</div>' +
+        return '<div class="mdm-biz-tip" role="note">代偿触发与<strong>付款风险评级</strong>分开配置。付款单日终欠款大于 0 计入连续未还清，达到配置天数后按这张<strong>付款单</strong>生成代偿单。金额和天数都不超过自动审批上限时，系统记自动审批，仍要再划款。是否触发在<a href="rbt_performance.html">付款单</a>查看，代偿单在<a href="rbt_guarantee_manage.html">代偿管理</a>查看，审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。</div>' +
             '<div class="pts-rule-card">' +
             '<div class="pts-rule-card__title">代偿触发条件</div>' +
             '<div class="pts-rule-card__body">' +
@@ -487,9 +672,8 @@
 
     function manageHtml(snap) {
         return '<section class="rbt-gua-panel">' +
-            '<div class="mdm-biz-tip" role="note">这里查看<strong>在保付款单</strong>、<strong>已触发代偿单</strong>和<strong>担保代偿台账</strong>。演示单都是金额阶梯并带每日最低还款，覆盖未触发、待审批、待划款、已代偿、已驳回、异常付款、欠款还清后关闭。代偿单按付款单生成。代偿触发条件在<a href="rbt_risk_config.html?tab=compensate">风控配置 · 代偿触发配置</a>。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>' +
-            '<div class="pts-rule-card"><div class="pts-rule-card__title">在保付款单</div><div class="pts-rule-card__body" id="guaWatchHost">' + watchTable(snap) + '</div></div>' +
-            '<div class="pts-rule-card"><div class="pts-rule-card__title">已触发代偿单</div><div class="pts-rule-card__body" id="guaTicketHost">' + triggerTicketTable(snap) + '</div></div>' +
+            '<div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按付款单生成。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>' +
+            '<div class="pts-rule-card"><div class="pts-rule-card__title">代偿单</div><div class="pts-rule-card__body" id="guaTicketHost">' + triggerTicketTable(snap) + '</div></div>' +
             '<div class="pts-rule-card"><div class="pts-rule-card__title">担保代偿台账</div><div class="pts-rule-card__body" id="guaLedgerHost">' + ledgerTable() + '</div></div>' +
             '</section>';
     }
@@ -654,7 +838,10 @@
 
     window.RbtGuaranteeUi = {
         openDetail: openDetail,
-        openDailyDetail: openDailyDetail
+        openTicketDetail: openTicketDetail,
+        openConfirm: openConfirm,
+        openDailyDetail: openDailyDetail,
+        guaranteeSectionHtml: guaranteeSectionHtml
     };
 
     if (document.readyState === 'loading') {

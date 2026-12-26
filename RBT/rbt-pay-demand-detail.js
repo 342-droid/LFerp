@@ -1947,6 +1947,14 @@
         return value;
     }
 
+    /* 付款详情里的担保代偿：触发条件、代偿单、偿还情况都在这里看。没有担保门店时不展示。 */
+    function guaranteeSection(item) {
+        if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.guaranteeSectionHtml === 'function') {
+            return window.RbtGuaranteeUi.guaranteeSectionHtml(item);
+        }
+        return '';
+    }
+
     function basePanel(item, performance, manage) {
         var statusText = displayStatus(item, performance);
         return (
@@ -1978,6 +1986,7 @@
             textCell('更新人', item.updater) +
             textCell('更新时间', item.updatedAt) +
             '</div>' +
+            (performance ? guaranteeSection(item) : '') +
             '<div class="supplier-detail-section-title">金额信息</div>' +
             amountTable(item, performance, manage) +
             (performance ? payeeSection(item) : '') +

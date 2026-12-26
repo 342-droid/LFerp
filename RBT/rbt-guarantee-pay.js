@@ -599,6 +599,58 @@
         return state;
     }
 
+    /* 有担保门店的付款单都算在保。是否触发代偿看日终欠款和连续未还清，不另做在保清单。 */
+    function triggerOf(pack, streakDays) {
+        var book = pack.book;
+        var ticket = pack.ticket;
+        var hasTicket = ticket && ticket.status !== '已关闭';
+        var closedTicket = ticket && ticket.status === '已关闭';
+        var reached = book.streak >= streakDays && Number(book.arrears) > 0;
+        if (hasTicket) return '已生成代偿单';
+        if (closedTicket) return '代偿单已关闭';
+        if (reached) return '已达触发';
+        return '未达触发';
+    }
+
+    /* 付款单列表用。演示单不写入需求单数据，只在付款列表并入展示。 */
+    function payListRows() {
+        var snap = snapshot();
+        return snap.orders.map(function (pack) {
+            var order = pack.order;
+            var book = pack.book;
+            return {
+                guaranteeOverlay: true,
+                ledger: order.ledger,
+                code: order.code,
+                installmentName: order.installmentName,
+                storeCode: order.storeCode,
+                storeName: order.storeName,
+                guarantorStoreCode: order.guarantorStoreCode,
+                guarantorStoreName: order.guarantorStoreName,
+                traderName: order.traderName,
+                providerName: '',
+                amount: order.amount,
+                fulfilledAmount: book.repaid,
+                fulfillGap: book.remain,
+                fulfillProgress: '—',
+                fulfillBaseline: '—',
+                riskGrade: '—',
+                repayCycle: '按日',
+                repayMethod: '比例付',
+                settleRatios: [],
+                settleRatioTiers: order.tiers || [],
+                hasRatioSubs: false,
+                status: '门店付款中',
+                fulfillPhase: '付款中',
+                updatedAt: order.agreement && order.agreement.signedAt ? order.agreement.signedAt : '',
+                arrears: book.arrears,
+                streak: book.streak,
+                triggerText: triggerOf(pack, snap.config.streakDays),
+                ticketStatus: pack.ticket ? pack.ticket.status : ''
+            };
+        });
+    }
+
     function snapshot() {
         var state = ensureTickets(readState());
         var cfg = readConfig();
@@ -718,6 +770,8 @@
                         date: day.date,
                         storeName: order.guarantorStoreName,
                         storeCode: order.guarantorStoreCode,
+                        guarantorStoreName: order.guarantorStoreName,
+                        guarantorStoreCode: order.guarantorStoreCode,
                         ledger: order.ledger,
                         demandCode: order.code,
                         installmentName: order.installmentName,
@@ -743,6 +797,8 @@
                         date: day.date,
                         storeName: order.storeName,
                         storeCode: order.storeCode,
+                        guarantorStoreName: order.guarantorStoreName,
+                        guarantorStoreCode: order.guarantorStoreCode,
                         ledger: order.ledger,
                         demandCode: order.code,
                         installmentName: order.installmentName,
@@ -767,6 +823,8 @@
                     date: day.date,
                     storeName: order.storeName,
                     storeCode: order.storeCode,
+                    guarantorStoreName: order.guarantorStoreName,
+                    guarantorStoreCode: order.guarantorStoreCode,
                     ledger: order.ledger,
                     demandCode: order.code,
                     installmentName: order.installmentName,
@@ -819,6 +877,8 @@
 
     global.RbtGuaranteePay = {
         snapshot: snapshot,
+        triggerOf: triggerOf,
+        payListRows: payListRows,
         orders: orders,
         orderOf: orderOf,
         readConfig: readConfig,

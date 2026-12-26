@@ -110,11 +110,11 @@
                         :request="requestRows"
                         row-key="id"
                         search-label-width="128px"
-                        action-column-width="168"
+                        action-column-width="240"
                         :default-page-size="20"
                         :auto-format-time="false">
                         <template v-slot:[slots.ticketno]="{row}">
-                            <doc-no-link :value="row.id" @open="openDetail(row)"></doc-no-link>
+                            <doc-no-link :value="row.id" @open="openTicket(row)"></doc-no-link>
                         </template>
                         <template v-slot:[slots.ledger]="{row}">
                             <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
@@ -126,10 +126,10 @@
                             <el-tag :size="elSize" effect="light" :type="ticketType(row.status)">{{ row.status }}</el-tag>
                         </template>
                         <template #actions="{row,elSize}">
+                            <el-button :size="elSize" text type="primary" @click="openTicket(row)">查看</el-button>
                             <el-button v-if="row.status === '待审批'" :size="elSize" text type="primary" @click="approve(row, true)">通过</el-button>
                             <el-button v-if="row.status === '待审批'" :size="elSize" text type="danger" @click="approve(row, false)">驳回</el-button>
                             <el-button v-if="row.status === '待划款' || row.status === '异常付款'" :size="elSize" text type="primary" @click="pay(row)">划给贸易商</el-button>
-                            <el-button v-if="row.status !== '待审批' && row.status !== '待划款' && row.status !== '异常付款'" :size="elSize" text type="primary" @click="openDetail(row)">查看</el-button>
                         </template>
                     </vab-schema-table>
                 </div>
@@ -200,7 +200,7 @@
     <script src="rbt-risk.js?v=20261206-first-hit"></script>
     <script src="rbt-risk-abnormal.js?v=20261206-date-order"></script>
     <script src="rbt-guarantee-pay.js?v=20261226-abn-tab"></script>
-    <script src="rbt-guarantee-ui.js?v=20261226-abn-tab"></script>
-    <script src="rbt-guarantee-abnormal-page.js?v=20261226-abn-tab"></script>
+    <script src="rbt-guarantee-ui.js?v=20261226-ticket-confirm"></script>
+    <script src="rbt-guarantee-abnormal-page.js?v=20261226-ticket-confirm"></script>
 </body>
 </html>
