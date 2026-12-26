@@ -1,10 +1,114 @@
 {
-  "latestSha": "efa5127719e35f39430909ad9896398e3594af8c",
-  "total": 898,
+  "latestSha": "0ac8a1364a6b95d6ca38d02ccca1da159c0a1718",
+  "total": 899,
   "days": [
     {
       "date": "2026-12-26",
       "items": [
+        {
+          "sha": "0ac8a13",
+          "type": "feat",
+          "text": "付款详情统一模板，担保代偿改为独立页签并支持多笔记录",
+          "author": "sisi",
+          "time": "12:02",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "付款详情统一用同一套模板；担保代偿改为独立页签，放在每日付款旁边；页签内展示代偿汇总和代偿明细；没有担保代偿时字段为空；同一付款单可先后有多笔代偿记录，演示单 FKDB13 可看到两笔"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "查看付款详情改为同一套付款详情；代偿单列表可看到同一付款单的多笔代偿"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "查看付款详情改为同一套付款详情，担保代偿在独立页签查看"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "付款详情脚本缓存更新"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "担保代偿脚本缓存更新"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "付款详情脚本缓存更新"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "付款详情脚本缓存更新"
+            }
+          ]
+        },
         {
           "sha": "efa5127",
           "type": "feat",
@@ -403,6 +507,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -530,6 +639,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -765,6 +879,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -1382,6 +1501,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -1424,6 +1548,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -2413,6 +2542,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -2748,6 +2882,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -3861,6 +4000,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -3969,6 +4113,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -4475,6 +4624,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -5407,6 +5561,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -7917,6 +8076,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -8882,6 +9046,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -9351,6 +9520,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -9458,6 +9632,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -9902,6 +10081,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -13074,6 +13258,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -16092,6 +16281,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -18847,6 +19041,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -19095,6 +19294,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -19361,6 +19565,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -21386,6 +21595,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_store.html",
               "module": "冷丰RBT-移动端",
               "title": "门店端"
@@ -21954,6 +22168,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -22259,6 +22478,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -22989,6 +23213,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -23348,6 +23577,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -24044,6 +24278,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -24808,6 +25047,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -25189,6 +25433,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -25273,6 +25522,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -25389,6 +25643,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -25821,6 +26080,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -26397,6 +26661,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -27915,6 +28184,11 @@
               "title": "每日付款"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -28002,6 +28276,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_index.html",
@@ -28161,6 +28440,11 @@
               "file": "RBT/rbt_daily_fulfill.html",
               "module": "冷丰RBT",
               "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -28328,6 +28612,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_h5_provider.html",
               "module": "冷丰RBT-移动端",
               "title": "服务商端"
@@ -28428,6 +28717,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -28755,6 +29049,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_store.html",
@@ -29482,6 +29781,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -31547,6 +31851,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -34674,6 +34983,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -34801,6 +35115,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_h5_provider.html",
@@ -41557,6 +41876,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -45635,6 +45959,11 @@
               "title": "需求单管理"
             },
             {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBT",
               "title": "首页"
@@ -46065,6 +46394,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -58952,6 +59286,11 @@
               "file": "RBT/rbt_demand.html",
               "module": "冷丰RBT",
               "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
             },
             {
               "file": "RBT/rbt_index.html",
