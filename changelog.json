@@ -1,10 +1,123 @@
 {
-  "latestSha": "eddc6e3a81484fab5b7303170fe67db8e4aeef4e",
-  "total": 900,
+  "latestSha": "246e91b94ff98a515f2450a9d228a7f8785a9ef9",
+  "total": 909,
   "days": [
+    {
+      "date": "2026-12-27",
+      "items": [
+        {
+          "sha": "246e91b",
+          "type": "fix",
+          "text": "首页操作列复用 ERP 文字链接，移除实心认领按钮",
+          "author": "Di Wu",
+          "time": "12:32",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ]
+        },
+        {
+          "sha": "c8058e7",
+          "type": "feat",
+          "text": "简化首页办理入口为去处理和认领并处理（#1117）",
+          "author": "Di Wu",
+          "time": "12:26",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": null,
+              "text": "区分查看与办理"
+            },
+            {
+              "file": null,
+              "text": "认领成功直接进入，打开失败保留经办关系"
+            },
+            {
+              "file": null,
+              "text": "精简五列，分开统计个人必办和可认领机会"
+            }
+          ]
+        },
+        {
+          "sha": "0684509",
+          "type": "feat",
+          "text": "简化首页分派操作并展示单一交付时限",
+          "author": "Di Wu",
+          "time": "11:42",
+          "pages": [
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": null,
+              "text": "转交立即生效，超时自动换责，保留原单进度和既有截止时间"
+            },
+            {
+              "file": null,
+              "text": "原单期限优先，展示当前动作与交付较早的时限，逾期保留办理入口"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "text": "工单分派设置增加交付时限及非阻塞预警，补充联动示例"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-26",
       "items": [
+        {
+          "sha": "0cdd90b",
+          "type": "feat",
+          "text": "统一平台首页待办和工单分派设置",
+          "author": "Di Wu",
+          "time": "21:24",
+          "pages": [
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "text": "工作台按当前动作展示工单和审批，沿用铃铛及原业务办理入口"
+            },
+            {
+              "file": null,
+              "text": "补齐代采开票、售后、贷后、对账异议及研发报警的分派与结果联动"
+            },
+            {
+              "file": null,
+              "text": "分派设置演示按已有权限筛选员工、直接指派、角色认领及主备补派"
+            }
+          ]
+        },
         {
           "sha": "eddc6e3",
           "type": "fix",
@@ -23,6 +136,80 @@
             {
               "file": "RBT/rbt_h5_trader.html",
               "text": "将需求大厅待贸易商接单页签改为待接单，需求单详情按门店端逻辑显示担保门店，并新增一条待接单 mock 数据"
+            }
+          ]
+        },
+        {
+          "sha": "9536068",
+          "type": "feat",
+          "text": "工作台标清业务类型并补齐本期工单示例",
+          "author": "Di Wu",
+          "time": "14:14",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "text": "按业务和记录类型筛选，点开本期示例抽屉查看原单与独立工单，铃铛和详情同步标明办理来源"
+            }
+          ]
+        },
+        {
+          "sha": "7af7ba5",
+          "type": "feat",
+          "text": "首页复用已有办理记录和顶栏铃铛",
+          "author": "Di Wu",
+          "time": "13:55",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "text": "汇总我的工单和待我审批，按原记录定位，移除重复通知入口"
+            }
+          ]
+        },
+        {
+          "sha": "b15c6a0",
+          "type": "feat",
+          "text": "仅平台工作台支持员工直派与角色认领",
+          "author": "Di Wu",
+          "time": "13:44",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "text": "角色候选人认领后由一名经办人办理，无人可领或超时提醒负责人补派"
+            }
+          ]
+        },
+        {
+          "sha": "db062e7",
+          "type": "fix",
+          "text": "工作台按员工指派，企微群仅接收通知",
+          "author": "Di Wu",
+          "time": "13:32",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ]
         },
@@ -127,6 +314,26 @@
             {
               "file": "RBT/rbt_ledger.html",
               "text": "付款详情脚本缓存更新"
+            }
+          ]
+        },
+        {
+          "sha": "0089867",
+          "type": "feat",
+          "text": "工作台汇总我的工单、待办和通知",
+          "author": "Di Wu",
+          "time": "11:30",
+          "pages": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            }
+          ],
+          "notes": [
+            {
+              "file": "MDM/mdm_workbench.html",
+              "text": "首页按职责查看工单，支持在详情抽屉领取、转交和查看回执，通知中心将消息已读与待办状态分开"
             }
           ]
         },
@@ -12217,7 +12424,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -17359,7 +17566,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -21477,7 +21684,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -21805,7 +22012,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -24202,7 +24409,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -26677,6 +26884,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             },
             {
               "file": "RBT/rbt_admit_store.html",
@@ -44232,6 +44449,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ]
         },
@@ -44311,6 +44538,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ]
         },
@@ -45796,6 +46033,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -45876,6 +46123,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -51591,6 +51848,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -53092,6 +53359,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -53370,6 +53647,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -54771,7 +55058,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -66488,6 +66775,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -69111,7 +69408,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -69847,7 +70144,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -70237,6 +70534,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -70415,6 +70722,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -71997,6 +72314,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -72296,6 +72623,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -72457,6 +72794,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -73590,6 +73937,16 @@
               "title": "代采开票管理"
             },
             {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
+            },
+            {
               "file": "store-app/h5/restock-aftersale-list.html",
               "module": "",
               "title": "退款/售后 · 丰银宝"
@@ -74417,7 +74774,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -74722,7 +75079,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -74852,7 +75209,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -75076,6 +75433,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -75209,7 +75576,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -75240,7 +75607,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -75456,6 +75823,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             },
             {
               "file": "store-app/h5/restock-aftersale-list.html",
@@ -77334,6 +77711,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "notes": [
@@ -77414,6 +77801,16 @@
               "file": "MDM/mdm_settle_purchase_invoice.html",
               "module": "冷丰结算",
               "title": "代采开票管理"
+            },
+            {
+              "file": "MDM/mdm_work_rules.html",
+              "module": "冷丰MDM",
+              "title": "工单分派设置"
+            },
+            {
+              "file": "MDM/mdm_workbench.html",
+              "module": "冷丰MDM",
+              "title": "工作台"
             }
           ],
           "global": true,
@@ -80662,7 +81059,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -81694,7 +82091,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -83839,7 +84236,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {
@@ -84100,7 +84497,7 @@
           "pages": [
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             }
           ],
@@ -84255,7 +84652,7 @@
             },
             {
               "file": "MDM/mdm_workbench.html",
-              "module": "冷丰WMS",
+              "module": "冷丰MDM",
               "title": "工作台"
             },
             {

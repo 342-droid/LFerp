@@ -1,4 +1,11 @@
 {
+  "0089867|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/0089867/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/0089867/MDM__mdm_workbench.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
   "02118bf|RBT/rbt_daily_fulfill.html": {
     "regions": 0,
     "status": "diff",
@@ -81,6 +88,20 @@
     "regions": 2,
     "status": "diff",
     "date": "2026-12-14"
+  },
+  "0684509|MDM/mdm_work_rules.html": {
+    "before": "changelog-assets/0684509/MDM__mdm_work_rules.html.before.jpg",
+    "after": "changelog-assets/0684509/MDM__mdm_work_rules.html.after.jpg",
+    "regions": 36,
+    "status": "diff",
+    "date": "2026-12-27"
+  },
+  "0684509|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/0684509/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/0684509/MDM__mdm_workbench.html.after.jpg",
+    "regions": 18,
+    "status": "diff",
+    "date": "2026-12-27"
   },
   "09c075c|RBT/rbt_daily_fulfill.html": {
     "before": "changelog-assets/09c075c/RBT__rbt_daily_fulfill.html.before.jpg",
@@ -191,6 +212,18 @@
   },
   "0ac8a13|RBT/rbt_risk_config.html": {
     "regions": 0,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
+  "0cdd90b|MDM/mdm_work_rules.html": {
+    "after": "changelog-assets/0cdd90b/MDM__mdm_work_rules.html.after.jpg",
+    "status": "added",
+    "date": "2026-12-26"
+  },
+  "0cdd90b|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/0cdd90b/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/0cdd90b/MDM__mdm_workbench.html.after.jpg",
+    "regions": 3,
     "status": "diff",
     "date": "2026-12-26"
   },
@@ -469,6 +502,13 @@
     "regions": 1,
     "status": "diff",
     "date": "2026-12-23"
+  },
+  "246e91b|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/246e91b/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/246e91b/MDM__mdm_workbench.html.after.jpg",
+    "regions": 39,
+    "status": "diff",
+    "date": "2026-12-27"
   },
   "2c34ae0|RBT/rbt_daily_fulfill.html": {
     "regions": 0,
@@ -1896,6 +1936,13 @@
     "status": "diff",
     "date": "2026-12-17"
   },
+  "7af7ba5|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/7af7ba5/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/7af7ba5/MDM__mdm_workbench.html.after.jpg",
+    "regions": 3,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
   "86977f5|MDM/mdm_aftersale_reconcile.html": {
     "regions": 0,
     "status": "diff",
@@ -2328,6 +2375,13 @@
     "status": "diff",
     "date": "2026-12-15"
   },
+  "9536068|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/9536068/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/9536068/MDM__mdm_workbench.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-26"
+  },
   "9f22dea|SCM/purchase_order.html": {
     "before": "changelog-assets/9f22dea/SCM__purchase_order.html.before.jpg",
     "after": "changelog-assets/9f22dea/SCM__purchase_order.html.after.jpg",
@@ -2570,6 +2624,13 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-15"
+  },
+  "b15c6a0|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/b15c6a0/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/b15c6a0/MDM__mdm_workbench.html.after.jpg",
+    "regions": 32,
+    "status": "diff",
+    "date": "2026-12-26"
   },
   "b26616f|MDM/mdm_aftersale_reconcile.html": {
     "regions": 0,
@@ -2877,6 +2938,13 @@
     "status": "added",
     "date": "2026-12-23"
   },
+  "c8058e7|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/c8058e7/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/c8058e7/MDM__mdm_workbench.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-27"
+  },
   "cdedb5f|SCM/basic_settings_pay_route.html": {
     "before": "changelog-assets/cdedb5f/SCM__basic_settings_pay_route.html.before.jpg",
     "after": "changelog-assets/cdedb5f/SCM__basic_settings_pay_route.html.after.jpg",
@@ -2964,6 +3032,13 @@
     "regions": 0,
     "status": "diff",
     "date": "2026-12-17"
+  },
+  "db062e7|MDM/mdm_workbench.html": {
+    "before": "changelog-assets/db062e7/MDM__mdm_workbench.html.before.jpg",
+    "after": "changelog-assets/db062e7/MDM__mdm_workbench.html.after.jpg",
+    "regions": 29,
+    "status": "diff",
+    "date": "2026-12-26"
   },
   "eaea344|MDM/mdm_aftersale_ticket.html": {
     "regions": 0,
