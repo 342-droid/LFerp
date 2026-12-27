@@ -33,9 +33,9 @@
         /* 工作台专用，复用站点顶栏、侧栏和原首页说明。 */
         #desk, #workPanel { --accent: var(--color-primary-hover); --line: #e8eaed; --hint: #697383; color: #242932; font-size: 14px; line-height: 1.55; }
         #desk { padding: 0 0 26px; }
-        :is(#desk,#workPanel) :is(button,input,select,textarea,a):not(.erp-select,.erp-btn,[class*="aftersale-filter-"]) { font: inherit; }
-        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn) { cursor: pointer; color: var(--accent); border: none; background: none; text-decoration: none; }
-        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn):hover { color: #b24806; text-decoration: underline; }
+        :is(#desk,#workPanel) :is(button,input,select,textarea,a):not(.erp-select,.erp-btn,.aftersale-link,[class*="aftersale-filter-"]) { font: inherit; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn,.aftersale-link) { cursor: pointer; color: var(--accent); border: none; background: none; text-decoration: none; }
+        :is(#desk,#workPanel) :is(button,a):not(.erp-btn,.aftersale-filter-btn,.aftersale-link):hover { color: #b24806; text-decoration: underline; }
         :is(#desk,#workPanel) :is(input,select,textarea,.plain,.primary):not(.erp-select,.erp-input,[class*="aftersale-filter-"]) { border: 1px solid #d6dbe2; background: white; padding: 7px 12px; border-radius: 4px; color: #303640; max-width: 100%; }
         :is(#desk,#workPanel) .primary { background: var(--color-primary); border-color: var(--color-primary); color: white; font-weight: 500; }
         :is(#desk,#workPanel) .primary:hover { background: var(--accent); color: white; text-decoration: none; }
@@ -105,7 +105,6 @@
         }
 
         #workPanel #workHint { margin: 8px 0 12px; }
-        #desk .items td .primary { padding: 4px 12px; }
         #desk .person { color: #697383; font-size: 13px; }
         #desk .box .person select { color: #242932; }
         #workNew { min-width: 0; border: none; padding: 0; margin: 0; }
@@ -238,11 +237,10 @@
         @media(max-width:650px){#desk .aftersale-table .subject,#desk .aftersale-table .type-cell,#desk td[data-label="业务进度"]{max-width:none;min-width:0}#desk .subject button{font-size:14px!important}#desk .heading h2{margin-right:0}#desk .heading{width:auto!important}#desk .board .controls{width:auto!important}#desk .board > .box:first-child > .pad:first-child{gap:8px}#desk .board > .box:first-child > .pad h2{width:auto}#desk .heading .guide-link{font-size:13px}}
         .pg-prd-float,#lfFabDock{display:none!important}
         #desk .board .box>.pad:first-child{padding-right:18px!important}
-        #workPanel footer .primary:not([disabled]),#desk .items button.primary{background:#ff731a!important;color:#fff!important;border-color:#ff731a!important}
+        #workPanel footer .primary:not([disabled]){background:#ff731a!important;color:#fff!important;border-color:#ff731a!important}
         #workPanel footer button.primary[disabled]{background:#f4f5f6;color:#778393}
-        #workPanel footer .primary:hover,#desk .items button.primary:hover{background:#f2630f!important}
+        #workPanel footer .primary:hover{background:#f2630f!important}
         #desk .aftersale-table .aftersale-table__td--action {white-space:normal;min-width:62px}
-        #desk .aftersale-table .aftersale-table__td--action button {white-space:nowrap}
         #workPanel .refLinks button{text-align:left;overflow-wrap:anywhere}
         #workPanel #workMatches {display:grid;gap:6px}
         #workPanel #workMatches button{padding:8px 12px;background:#f7f8fa;border:1px solid #ebeef5;color:#344459}
@@ -255,7 +253,6 @@
         #desk .aftersale-table .subject small{overflow-wrap:anywhere}
         #workPanel article {overflow-wrap:anywhere}
         #desk .nav button{white-space:nowrap}
-        @media(min-width:651px){#desk .aftersale-table__td--action button+button{margin-top:4px}}
         #desk .lookup h3{font-size:14px;font-weight:600;margin:0 0 12px}
         #desk .lookup .lineup{padding:12px 0;border-top:1px solid #e7eaf0;font-size:13px}
         #desk .lookup .lineup small{display:block;line-height:1.8;color:#707d90}
@@ -312,7 +309,6 @@
         #desk #workRows .subject { min-width: 205px; max-width: 410px; }
         #desk #workRows .subject small { line-height: 1.55; color: #6b7484; }
         #desk #workRows .aftersale-table__td--action { min-width: 104px; }
-        #desk #workRows .aftersale-table__td--action button { font-weight: 500; }
         #desk .work-count { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 24px; }
         #desk .work-count span { white-space:nowrap; }
         #desk .work-count strong { font-weight:600; }
@@ -978,14 +974,16 @@
             if(t&&t.id!==t.no)ids.push(numberName(t)+' '+t.no);
             if(entry.hint)ids.push(entry.hint);
             const stage=a?(a.fields.find(([k])=>k==='当前环节')?.[1]||'待审批'):progress(t);
-            const run=t&&!historyOnly&&claimable(t)?action(t,'claim','认领并处理','primary'):
-                entry.kind?(a?button('process','去处理',id):action(t,'process','去处理')):'';
+            // 复用 ERP 表格的文字操作，认领和普通办理使用同一种链接。
+            const claim=t&&!historyOnly&&claimable(t);
+            const run=claim||entry.kind?
+                `<div class="aftersale-action"><a class="aftersale-link" href="#" data-act="${claim?'claim':'process'}" data-key="${esc(id)}"${t?' data-version="'+t.version+'"':''}>${claim?'认领并处理':'去处理'}</a></div>`:'';
             return `<tr data-work-id="${esc(id)}">
                 <td class="type-cell"><strong class="work-kind">${esc(type)}</strong></td>
                 <td class="subject">${subject}<small>${esc(ids.join(' · '))}</small></td>
                 <td data-label="业务进度">${esc(stage)}</td>
                 <td data-label="时限"${a?' class="unassigned"':''}>${a?'—':clockCell(t)}</td>
-                <td class="aftersale-table__td--action">${run}</td></tr>`;
+                <td class="aftersale-table__td aftersale-table__td--action">${run}</td></tr>`;
         }
         function currentRows(scopeName=scope){
             const entries=[];
@@ -1609,6 +1607,7 @@
         function handle(e) {
             const control=e.target.closest('[data-act]');
             if (!control) return;
+            if (control.matches('a.aftersale-link')) e.preventDefault();
             if (!platform()) return changeOrg();
             const {act,key,version}=control.dataset;
             if (act==='close') return closePanel();
