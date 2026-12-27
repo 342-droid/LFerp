@@ -89,6 +89,8 @@
         #workPanel footer button:last-child { min-width:90px; }
         #workPanel .error { color:#c03828; font-size:13px; margin:0 0 8px; }
         #workPanel .error:empty { display:none; }
+        #workPanel .rule-warning:not(:empty) { margin:0 0 12px; padding:8px 12px; border-radius:4px; font-size:13px; background:#fff8f2; color:#96500f; }
+        #desk .rule-warning { color:#96500f; }
         #workPanel dl { margin:0 0 12px; font-size:13px; }
         #workPanel h3 { margin-top:16px; }
         #workPanel dd { margin:0; }
@@ -187,12 +189,12 @@
             });
         }
         function defaults() {
-            const rule=(name,owner,backup,minutes)=>({name,owner,backup,minutes,reassignMinutes:15,enabled:true,version:1});
+            const rule=(name,owner,backup,minutes,handleMinutes)=>({name,owner,backup,minutes,reassignMinutes:15,handleMinutes,enabled:true,version:1});
             return {
-                finance:rule('财务办理','林澄','周岚',30),
-                loan:rule('贷后跟进','林澄','王丽',30),
-                service:rule('客服协办','周岚','林澄',15),
-                tech:rule('技术故障处理','顾衡','江宁',10)
+                finance:rule('财务办理','林澄','周岚',30,120),
+                loan:rule('贷后跟进','林澄','王丽',30,1440),
+                service:rule('客服协办','周岚','林澄',15,240),
+                tech:rule('技术故障处理','顾衡','江宁',10,30)
             };
         }
         function defaultDispatch() {
@@ -213,7 +215,8 @@
                 if(!/^(finance|loan|service|tech)(_[0-9]+)?$/.test(key)) throw Error();
                 const area=areaOf(key), base=defaults()[area];
                 const {name,owner,backup,minutes,reassignMinutes=15,enabled=true,version}=old;
-                rules[key]={name,owner,backup,minutes,reassignMinutes,enabled,version};
+                const handleMinutes=positiveMinutes(old.handleMinutes)?old.handleMinutes:base.handleMinutes;
+                rules[key]={name,owner,backup,minutes,reassignMinutes,handleMinutes,enabled,version};
                 if(area==='loan' && old.mode) {
                     if(!minutes) rules[key].minutes=base.minutes;
                     if(!areas.loan.people.includes(owner)||!areas.loan.people.includes(backup)) {
@@ -332,7 +335,7 @@
             const list=isRule?Object.keys(rules).filter(k=>!scope||areaOf(k)===scope):
                 allDuties.filter(id=>(!scope||(sourceDuties[id]?.area||duties[id][0])===scope)
                     && (!management||managedBy(id)===management));
-            const headers=isRule?['责任规则','主负责人','备用负责人','认领 / 补派时限','启用状态','引用职责','操作']:
+            const headers=isRule?['责任规则','主负责人','备用负责人','认领 / 补派时限','交付时限','启用状态','引用职责','操作']:
                 ['业务类型','办理职责','分派设置','责任规则','办理方式','操作'];
             const rows=list.map(k=>{
                 if(isRule) {
@@ -340,6 +343,7 @@
                     return `<tr><td class="subject">${button('edit',r.name,k)}<small>${areas[areaOf(k)].label}</small></td>
                         <td data-label="主负责人">${esc(r.owner)}<small>可用</small></td><td data-label="备用">${esc(r.backup)}<small>可用</small></td>
                         <td data-label="认领 / 补派">${r.minutes} 分钟 / ${r.reassignMinutes} 分钟</td>
+                        <td data-label="交付时限">${r.handleMinutes} 分钟${timeWarning(r)?'<small class="rule-warning">分派用时可能过长</small>':''}</td>
                         <td><span class="aftersale-tag aftersale-tag--${r.enabled?'done':'info'}">${r.enabled?'启用':'停用'}</span></td>
                         <td>${button('references',refs(k).length+' 项职责',k)}</td>
                         <td class="actions">${button('edit','编辑',k)}${r.enabled && ruleDuties(k).length?button('preview','试算',k):''}</td></tr>`;
@@ -355,12 +359,12 @@
                 const mode=dispatchLabel(k);
                 return `<tr><td class="subject">${type}</td><td class="scope-cell">${name}<small>${right}</small></td>
                     <td class="configurable" data-label="分派设置">可设置</td>
-                    <td class="scope-cell" data-label="责任规则">${button('edit',r.name,bindings[k])}</td><td class="scope-cell" data-label="办理方式">${esc(mode)}</td>
+                    <td class="scope-cell" data-label="责任规则">${button('edit',r.name,bindings[k])}<small>交付时限 ${r.handleMinutes} 分钟</small></td><td class="scope-cell" data-label="办理方式">${esc(mode)}</td>
                     <td class="actions">${button('bind','查看与设置',k)}${button('trial','试算',k)}</td></tr>`;
             }).join('');
             desk.innerHTML=`<div class="lineup spread heading"><h2>工单分派设置</h2>
                 <a href="${HOME}">返回工作台</a></div>
-                <div class="mdm-biz-tip" role="note">本页人员、角色和权限均为演示数据。责任规则可供多项业务共用。调整仅用于新受理的事项，在办分派和原业务权限保持不变。</div>
+                <div class="mdm-biz-tip" role="note">人员、角色、权限和时限均为演示数据。多项职责可共用规则。调整仅对新受理的事项生效，在办事项沿用原分派与截止时间。</div>
                 <section class="box erp-page__card">
                     <div class="nav"><button data-act="rules" aria-pressed="${isRule}">责任规则<b>${Object.keys(rules).length}</b></button>
                     <button data-act="duties" aria-pressed="${!isRule}">办理职责<b>${allDuties.length}</b></button></div>
@@ -413,6 +417,17 @@
             feedback.textContent=message;
             timer=setTimeout(()=>feedback.textContent='',3200);
         }
+        const positiveMinutes=value=>Number.isSafeInteger(value) && value>0;
+        const deadlineNote='优先采用原业务截止时间。原业务未指定时，从本轮产生办理需求起算。分派、转交或等待均不顺延。';
+        const timeSummary=r=>`认领 ${r.minutes} 分钟　补派 ${r.reassignMinutes} 分钟　交付时限 ${r.handleMinutes} 分钟`;
+        function timeWarning(r) {
+            if(![r.minutes,r.reassignMinutes,r.handleMinutes].every(positiveMinutes)) return '';
+            const total=r.minutes+r.reassignMinutes;
+            return total>=r.handleMinutes?`认领和补派时限合计 ${total} 分钟，已达到或超过交付时限。建议为实际办理留出时间，仍可保存。`:'';
+        }
+        function updateWarning() {
+            if(edit?.kind==='rule') $('timeWarning').textContent=timeWarning(draft());
+        }
         function validate(r,area,key) {
             const a=areas[area];
             if(!r.name || !r.name.trim() || r.name.length>24) return '请输入 1 至 24 个字的规则名称。';
@@ -422,6 +437,7 @@
             for(const [value,label] of [[r.minutes,'认领'],[r.reassignMinutes,'补派']]) {
                 if(!Number.isInteger(value)||value<1||value>1440) return label+'时限应为 1 至 1440 的整数分钟。';
             }
+            if(!positiveMinutes(r.handleMinutes)) return '交付时限应为正整数分钟。';
             if(typeof r.enabled!=='boolean'||!Number.isSafeInteger(r.version)||r.version<1) return '规则数据异常，请重新加载。';
             if(!r.enabled && key && refs(key).length) return '此规则仍被 '+refs(key).length+' 项职责引用，请先在「办理职责」更换引用，再停用。';
             return '';
@@ -439,19 +455,22 @@
                     ${select('owner','主负责人',people,r.owner)}${select('backup','备用负责人',people,r.backup)}
                     <label>认领时限（分钟）<input id="minutes" type="number" min="1" max="1440" value="${r.minutes}"></label>
                     <label>补派时限（分钟）<input id="reassignMinutes" type="number" min="1" max="1440" value="${r.reassignMinutes}"></label>
+                    <label>交付时限（分钟）<input id="handleMinutes" type="number" min="1" step="1" value="${r.handleMinutes}" aria-describedby="timeWarning deadlineNote"></label>
                     ${select('enabled','启用状态',[['true','启用'],['false','停用']],String(r.enabled))}
                 </div>
-                <div class="mdm-biz-tip" role="note">时限可按业务调整。认领超时由主负责人补派。补派超时通知备用负责人，经授权确认后接管。分派方式在「办理职责」分别设置。</div>
+                <div id="timeWarning" class="rule-warning" role="status">${timeWarning(r)}</div>
+                <div class="sheet" role="note">认领超时由主负责人补派。补派超时自动切换至有资格的备用负责人，本轮仅切换一次，不回切，也不再转给第三人。经办人转交立即生效。
+                    <p id="deadlineNote" class="muted">${deadlineNote}</p></div>
                 <h3>影响范围 · ${ids.length} 项职责</h3>
                 <div class="sheet">${ids.length?ids.map(id=>'<p>'+title(id)+' · '+esc(dispatchLabel(id))+'</p>').join(''):
                     availableDuties.length?'暂无引用。启用后，可在「办理职责」选择此规则。':'此范围的办理职责由原业务管理，暂不使用责任规则。'}
-                <p class="muted">在办事项保留原分派。</p></div>
+                <p class="muted">在办事项保留原分派和截止时间。</p></div>
                 ${availableDuties.length?trialTools(availableDuties):''}`,
                 cancel()+(availableDuties.length?button('simulate','试算','','plain'):'')+save());
         }
         function draft() {
             return {name:$('name').value.trim(),owner:$('owner').value,backup:$('backup').value,
-                minutes:Number($('minutes').value),reassignMinutes:Number($('reassignMinutes').value),
+                minutes:Number($('minutes').value),reassignMinutes:Number($('reassignMinutes').value),handleMinutes:Number($('handleMinutes').value),
                 enabled:$('enabled').value==='true',version:(rules[edit.key]?.version||0)+1};
         }
         function validateRoute(id,route) {
@@ -494,7 +513,7 @@
         function selectedRule() {
             const r=rules[$('binding').value];
             const before=rules[bindings[edit.id]];
-            $('selectedRule').textContent=`主负责人 ${r.owner}　备用 ${r.backup}　认领 ${r.minutes} 分钟　补派 ${r.reassignMinutes} 分钟。`+
+            $('selectedRule').textContent=`主负责人 ${r.owner}　备用 ${r.backup}。${timeSummary(r)}。`+
                 (before===r?'':' 本职责将从「'+before.name+'」改用「'+r.name+'」，其他引用不变。');
         }
         const samples={
@@ -515,7 +534,7 @@
             if(!ids.length || !r.enabled) return;
             edit={kind:'preview',key};
             show('分派试算',`<div class="sheet"><strong>${esc(r.name)}</strong>
-                <p>主负责人　${esc(r.owner)}　　备用　${esc(r.backup)}</p><p>认领 ${r.minutes} 分钟　补派 ${r.reassignMinutes} 分钟　引用 ${refs(key).length} 项职责</p></div>
+                <p>主负责人　${esc(r.owner)}　　备用　${esc(r.backup)}</p><p>${timeSummary(r)}</p><p class="muted">引用 ${refs(key).length} 项职责</p></div>
                 ${trialTools(ids,id)}`,
                 button('close','关闭','','plain')+button('simulate','重新试算','','primary'));
             simulate();
@@ -563,9 +582,10 @@
                     decision+='无符合条件的经办人，由负责人补派。';
                 } else if(d.mode==='user') decision+='直接指派给 '+d.handler+'。';
                 else decision+=modeLabel(d)+'。'+r.minutes+' 分钟未认领交负责人补派。';
-                if(!accepted.length || d.mode!=='user') decision+='补派超过 '+r.reassignMinutes+' 分钟通知 '+r.backup+'，确认后接管。';
+                if(!accepted.length || d.mode!=='user') decision+='补派满 '+r.reassignMinutes+' 分钟仍未指定经办人，若 '+r.backup+' 仍有分派资格，自动切换为负责人。本轮只切换一次，不回切、不再升级。';
             }
             $('out').innerHTML=`<div class="sheet trial"><strong>${type} · 新单分派结果</strong><p>${esc(decision)}</p>
+                ${r.enabled?'<p>交付时限 '+r.handleMinutes+' 分钟。'+deadlineNote+'</p>':''}
                 ${detail?'<p>'+esc(detail)+'</p>':''}<p class="muted">试算不会保存设置或创建工单。</p></div>
                 <div class="sheet"><strong>原单分派不变</strong><p>${esc(snapshot)}</p></div>`;
             $('out').scrollIntoView({block:'nearest'});
@@ -592,7 +612,7 @@
                     const key=edit.key||edit.area+'_'+Date.now();
                     saveSettings({...rules,[key]:r},bindings,dispatch);
                     if(scope) scope=edit.area;
-                    notify('已保存「'+r.name+'」，在办事项不变');
+                    notify('已保存「'+r.name+'」。'+(timeWarning(r)?'认领和补派时限合计已达到或超过交付时限。':'在办事项不变。'));
                 } else if(edit.kind==='bind') {
                     const {id}=edit, key=$('binding').value;
                     if(!rules[key]?.enabled || areaOf(key)!==duties[id][0]) throw Error();
@@ -648,6 +668,7 @@
             }
             if(e.target.id==='mode') modeFields();
             if(e.target.id==='binding') selectedRule();
+            updateWarning();
             if(e.target.id==='enabled' && $('enabled').value==='false' && edit.key && refs(edit.key).length) {
                 $('error').textContent='此规则仍被 '+refs(edit.key).length+' 项职责引用，请先在「办理职责」更换引用，再停用。';
             }
@@ -658,7 +679,7 @@
             if(['duty','sample'].includes(e.target.id)) simulate();
             else $('out')?.replaceChildren();
         });
-        panel.addEventListener('input',()=>{ $('out')?.replaceChildren(); });
+        panel.addEventListener('input',()=>{ updateWarning(); $('out')?.replaceChildren(); });
         panel.addEventListener('cancel',close);
         window.addEventListener('lf-org-change',boot);
         window.addEventListener('storage',e=>{if([LF_ORG_STORAGE_KEY,'spSettleSupplierId','lf1117.person',null].includes(e.key)) boot();});
