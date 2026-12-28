@@ -1,6 +1,8 @@
 /* RBT 门店列表演示数据。详情含基础信息、进件信息、操作记录，不含收货信息、运营评估、商户进件。 */
 (function () {
     var KEY = 'rbt_store_list_v5';
+    var GUARANTEE_LEVEL_KEY = 'rbt_guarantee_level';
+    var LEVELS = ['A', 'B', 'C', 'D'];
 
     function toAmount(value) {
         var num = Number(value);
@@ -920,10 +922,26 @@
         });
     }
 
-    function canLinkGuarantor(store) {
-        if (!store) return false;
+    function getGuaranteeLevel() {
+        var level = localStorage.getItem(GUARANTEE_LEVEL_KEY);
+        return LEVELS.includes(level) ? level : 'B';
+    }
+
+    function setGuaranteeLevel(level) {
+        if (!LEVELS.includes(level)) return false;
+        localStorage.setItem(GUARANTEE_LEVEL_KEY, level);
+        return true;
+    }
+
+    function requiresGuarantor(code, store) {
         var tags = window.BusinessTagPrototypeStore;
-        return ['B', 'C', 'D'].includes(store.rbtLevel) || !!(tags && tags.getBinding('RBT_STORE', store.code).includes('rbt-guarantee-required-store'));
+        if (tags && tags.getBinding('RBT_STORE', code).includes('rbt-guarantee-required-store')) return true;
+        var row = store || get(code);
+        return !!row && LEVELS.indexOf(row.rbtLevel) >= LEVELS.indexOf(getGuaranteeLevel());
+    }
+
+    function canLinkGuarantor(store) {
+        return !!store && requiresGuarantor(store.code, store);
     }
 
     function linkGuarantor(code, guarantorCode) {
@@ -953,7 +971,10 @@
 
     window.RbtStoreData = {
         KEY: KEY,
-        levels: ['A', 'B', 'C', 'D'],
+        levels: LEVELS,
+        getGuaranteeLevel: getGuaranteeLevel,
+        setGuaranteeLevel: setGuaranteeLevel,
+        requiresGuarantor: requiresGuarantor,
         partnerTypes: ['直营店', '加盟店', '联营店'],
         storeTypes: ['社区生鲜店', '团购自提点', '快闪零售', '社区便利店'],
         list: list,

@@ -100,6 +100,8 @@
             var occupiedTitle = ref('已占用需求单');
             var occupiedRows = ref([]);
             var demandListEmpty = ref('暂无占用中的需求单');
+            var guaranteeLevelVisible = ref(false);
+            var guaranteeLevel = ref('');
             var guarantorVisible = ref(false);
             var guarantorCode = ref('');
             var guarantorOptions = ref([]);
@@ -493,6 +495,26 @@
                 }));
             }
 
+            function openGuaranteeLevel() {
+                guaranteeLevel.value = dataApi.getGuaranteeLevel();
+                guaranteeLevelVisible.value = true;
+            }
+
+            function saveGuaranteeLevel() {
+                try {
+                    if (!dataApi.setGuaranteeLevel(guaranteeLevel.value)) {
+                        ElMessage.error('请选择 RBF 等级');
+                        return;
+                    }
+                } catch (error) {
+                    ElMessage.error('RBF 等级配置保存失败');
+                    return;
+                }
+                guaranteeLevelVisible.value = false;
+                if (table.value) table.value.fetchData();
+                ElMessage.success('RBF 等级配置已保存');
+            }
+
             function openGuarantor(row) {
                 var store = dataApi.get(row.code) || row;
                 if (!dataApi.canLinkGuarantor(store)) return;
@@ -537,7 +559,7 @@
 
             function saveGuarantor() {
                 if (!dataApi.canLinkGuarantor(dataApi.get(linkedStoreCode))) {
-                    ElMessage.error('仅被担保门店或 B 级及以下门店可关联担保门店');
+                    ElMessage.error('仅被担保门店或达到担保等级门槛的门店可关联担保门店');
                     return;
                 }
                 var demandApi = window.RbtDemandData;
@@ -747,6 +769,11 @@
                 openDetail: openDetail,
                 openAdd: openAdd,
                 openEdit: openEdit,
+                guaranteeLevelVisible: guaranteeLevelVisible,
+                guaranteeLevel: guaranteeLevel,
+                guaranteeLevels: dataApi.levels,
+                openGuaranteeLevel: openGuaranteeLevel,
+                saveGuaranteeLevel: saveGuaranteeLevel,
                 openGuarantor: openGuarantor,
                 canLinkGuarantor: dataApi.canLinkGuarantor,
                 saveGuarantor: saveGuarantor,
