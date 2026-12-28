@@ -57,7 +57,7 @@
 
     var FIELD_LABELS = {
         name: '门店名称',
-        rbtLevel: 'RBT等级',
+        rbtLevel: 'RBF等级',
         partnerType: '门店合作类型',
         storeType: '门店类型',
         contact: '联系人',

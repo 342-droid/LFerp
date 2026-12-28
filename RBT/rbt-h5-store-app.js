@@ -1031,7 +1031,7 @@
             shown(toolIcon(stock, blue), '库存查询') +
             shown(toolIcon(aftersale, blue), '售后') +
             shown(toolIcon(onboard, blue), '商户进件') +
-            '<button type="button" class="rbt-h5-tool" data-entry="rbt">' + toolIcon(rbt, orange) + '<span>RBT</span></button>' +
+            '<button type="button" class="rbt-h5-tool" data-entry="rbt">' + toolIcon(rbt, orange) + '<span>RBF</span></button>' +
             '</div></section></div>';
     }
 

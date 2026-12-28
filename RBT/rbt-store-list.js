@@ -124,11 +124,11 @@
                 { dataIndex: 'code', title: '门店编码', minWidth: 140, fixed: 'left', search: { control: 'input' } },
                 { dataIndex: 'name', title: '门店名称', minWidth: 160, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
                 { dataIndex: 'guarantorLabel', title: '担保门店', minWidth: 180, align: 'left', showOverflowTooltip: true },
-                { dataIndex: 'rbtLevel', title: 'RBT等级', width: 100, search: { control: 'select', options: optionList(dataApi.levels) } },
+                { dataIndex: 'rbtLevel', title: 'RBF等级', width: 100, search: { control: 'select', options: optionList(dataApi.levels) } },
                 { dataIndex: 'enabled', title: '状态', width: 100 },
                 { dataIndex: 'contactQuery', title: '联系人姓名', hideInTable: true, search: { control: 'input' } },
                 { dataIndex: 'contactPhone', title: '联系人手机号', hideInTable: true, search: { control: 'input' } },
-                { dataIndex: 'storeTags', title: 'RBT标签', minWidth: 180, align: 'left' },
+                { dataIndex: 'storeTags', title: 'RBF标签', minWidth: 180, align: 'left' },
                 {
                     dataIndex: 'storeQuota',
                     title: '门店总额度',
@@ -190,7 +190,7 @@
                 { dataIndex: 'phone', title: '联系人手机号', minWidth: 150 },
                 { dataIndex: 'legalName', title: '法人姓名', minWidth: 100, search: { control: 'input' } },
                 { dataIndex: 'legalPhone', title: '法人手机号', minWidth: 150, search: { control: 'input' } },
-                { dataIndex: 'tagQuery', title: 'RBT标签', hideInTable: true, search: { control: 'select', options: tagOptions, placeholder: '请选择' } },
+                { dataIndex: 'tagQuery', title: 'RBF标签', hideInTable: true, search: { control: 'select', options: tagOptions, placeholder: '请选择' } },
                 { dataIndex: 'warehouse', title: '配送仓库', minWidth: 140, align: 'left', showOverflowTooltip: true },
                 { dataIndex: 'region', title: '省市区', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: regionText },
                 { dataIndex: 'address', title: '详细地址', minWidth: 200, align: 'left', showOverflowTooltip: true },
@@ -230,7 +230,7 @@
                         }
                     }
                 },
-                { field: 'rbtLevel', label: 'RBT等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
+                { field: 'rbtLevel', label: 'RBF等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
                 { field: 'status', label: '状态', control: 'select', required: true, defaultValue: '启用', options: optionList(['启用', '禁用']), placeholder: '请选择' },
                 {
                     field: 'storequota',
@@ -264,7 +264,7 @@
                     defaultValue: null,
                     colSpan: 24
                 },
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
                 lockedField('code', '门店编码'),
                 lockedField('name', '门店名称'),
                 lockedField('partnerType', '门店合作类型'),
@@ -290,7 +290,7 @@
                     options: archiveOptions,
                     placeholder: '请选择门店档案中的门店'
                 },
-                { field: 'rbtLevel', label: 'RBT等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
+                { field: 'rbtLevel', label: 'RBF等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
                 { field: 'status', label: '状态', control: 'select', required: true, defaultValue: '启用', options: optionList(['启用', '禁用']), placeholder: '请选择' },
                 {
                     field: 'storequota',
@@ -324,7 +324,7 @@
                     defaultValue: null,
                     colSpan: 24
                 },
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
                 lockedField('code', '门店编码'),
                 lockedField('name', '门店名称'),
                 lockedField('partnerType', '门店合作类型'),
@@ -341,7 +341,7 @@
                 lockedField('address', '详细地址', { colSpan: 24 })
             ];
             var batchFields = [
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, required: true, defaultValue: [], options: tagOptions, placeholder: '请选择标签' }
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, required: true, defaultValue: [], options: tagOptions, placeholder: '请选择标签' }
             ];
 
             function requestRows(params) {
@@ -601,7 +601,7 @@
             function beforeSubmitBatch(values) {
                 var picked = values.storeTags || [];
                 if (!picked.length) {
-                    ElMessage.error('请选择RBT标签');
+                    ElMessage.error('请选择RBF标签');
                     return false;
                 }
                 return values;
@@ -629,7 +629,7 @@
 
             function logTagChange(code, before, after) {
                 if (!dataApi || typeof dataApi.appendLog !== 'function' || sameTagIds(before, after)) return;
-                dataApi.appendLog(code, 'RBT标签：' + tagNames(before) + ' → ' + tagNames(after));
+                dataApi.appendLog(code, 'RBF标签：' + tagNames(before) + ' → ' + tagNames(after));
             }
 
             function applyBatchTags(values) {
@@ -651,7 +651,7 @@
                     return false;
                 }
                 if (!values.rbtLevel) {
-                    ElMessage.error('请选择RBT等级');
+                    ElMessage.error('请选择RBF等级');
                     return false;
                 }
                 if (values.status !== '启用' && values.status !== '禁用') {
@@ -669,7 +669,7 @@
 
             function beforeSubmitEdit(values) {
                 if (!values.rbtLevel) {
-                    ElMessage.error('请选择RBT等级');
+                    ElMessage.error('请选择RBF等级');
                     return false;
                 }
                 if (values.status !== '启用' && values.status !== '禁用') {

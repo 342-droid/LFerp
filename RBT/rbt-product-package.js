@@ -724,7 +724,7 @@
             syncRbtTagOptions();
             var addFields = [
                 { field: 'name', label: '商品包名称', required: true, placeholder: '请输入商品包名称' },
-                { field: 'scopeType', label: '配置方式', control: 'radio', required: true, defaultValue: 'store', options: [{ label: '门店', value: 'store' }, { label: 'RBT标签', value: 'tag' }] },
+                { field: 'scopeType', label: '配置方式', control: 'radio', required: true, defaultValue: 'store', options: [{ label: '门店', value: 'store' }, { label: 'RBF标签', value: 'tag' }] },
                 { field: 'scopepick', label: '适用对象', control: 'slot', defaultValue: '' },
                 { field: 'status', label: '状态', control: 'select', required: true, defaultValue: '启用', options: [{ label: '启用', value: '启用' }, { label: '禁用', value: '禁用' }], placeholder: '请选择' },
                 { field: 'packageTags', label: '商品包标签', control: 'select', multiple: true, defaultValue: [], options: packageTagOptions, placeholder: '可不选' },
@@ -945,7 +945,7 @@
                 var tagIds = Array.isArray(values.tagIds) ? values.tagIds.filter(Boolean) : [];
                 if (scopeType === 'tag') {
                     if (!tagIds.length) {
-                        ElMessage.error('请选择RBT标签');
+                        ElMessage.error('请选择RBF标签');
                         return false;
                     }
                     storeCodes = [];
