@@ -1,7 +1,124 @@
 {
-  "latestSha": "246e91b94ff98a515f2450a9d228a7f8785a9ef9",
-  "total": 909,
+  "latestSha": "881d7619841593ef1800d8fa96a807b1ebcaf1a6",
+  "total": 910,
   "days": [
+    {
+      "date": "2026-12-28",
+      "items": [
+        {
+          "sha": "881d761",
+          "type": "feat",
+          "text": "支持配置门店担保等级并统一按金额阶梯设置结算比例",
+          "author": "342-droid",
+          "time": "14:51",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBT",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBT",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBT",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBT",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBT",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBT-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBT-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBT-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBT",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBT",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBT",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBT",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_product_package.html",
+              "module": "冷丰RBT",
+              "title": "商品包"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBT",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBT",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBT",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "新增 RBF 等级配置弹窗，可设置发布需求时必须有担保门店的等级门槛"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "平台代发按担保等级门槛校验；改比例只维护金额阶梯，每日最低还款必填且默认 0 元，必填项以红色星号标记"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "发布需求时按担保等级门槛校验担保门店；需求详情显示单据记录的担保门店"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "text": "结算比例只维护金额阶梯，新增默认显示 0 元至无上限；每日最低还款必填且默认 0 元，必填项以红色星号标记"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-27",
       "items": [
