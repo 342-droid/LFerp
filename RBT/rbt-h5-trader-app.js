@@ -9,8 +9,9 @@
     var collectFilter = 'open';
     var collectCode = '';
     var fundTab = 'base';
-    /* 门店经营：渠道、总览／自定义时段、点选单日 */
+    /* 门店经营：渠道、总览／自定义时段、点选单日。有担保门店时可切换看门店或担保门店。 */
     var bizChannel = 'all';
+    var bizStoreSide = 'store';
     var bizRangeMode = 'overview';
     var bizFrom = '';
     var bizTo = '';
@@ -177,6 +178,26 @@
         });
     }
 
+    /* 担保代偿演示单不进需求大厅，收款里按贸易商并入，便于核对自付和代偿。 */
+    function overlayCollectRows() {
+        var api = window.RbtGuaranteePay;
+        if (!api || typeof api.payListRows !== 'function' || typeof api.payDemandItem !== 'function') return [];
+        var name = traderName();
+        return api.payListRows().filter(function (row) {
+            return row && row.traderName === name;
+        }).map(function (row) {
+            return api.payDemandItem(row.ledger || row.code) || row;
+        }).filter(Boolean);
+    }
+
+    function collectBillOf(code) {
+        var found = acceptedDemands().filter(function (item) { return item.code === code; })[0];
+        if (found) return found;
+        return overlayCollectRows().filter(function (item) {
+            return item && (item.code === code || item.ledger === code);
+        })[0] || null;
+    }
+
     function lineAmount(line) {
         var qty = Number(line && line.qty);
         var price = Number(line && line.salePrice);
@@ -259,7 +280,7 @@
             hallCell('应付', yuanText(amounts.paid)) +
             hallCell('应收', yuanText(amounts.total)) +
             hallCell('结算周期', item.repayCycle || '—') +
-            hallCell('结算方式', item.repayMethod || '—') +
+            hallCell('结算方式', settleMethodText(item)) +
             '</div>';
     }
 
@@ -289,13 +310,40 @@
         }).join('');
     }
 
-    /* 比例付不展示结算比例。其他结算方式在详情里展示期数。 */
+    /* 旧单只有渠道比例时收成 0 到无上限的一档，仍按比例付展示。多档或配了金额区间、每日最低还款的，按金额阶梯展示。 */
+    function amountTierSettle(item) {
+        var method = item && item.repayMethod;
+        if (method === '金额阶梯') return true;
+        if (method && method !== '比例付') return false;
+        var tiers = (item && item.settleRatioTiers) || [];
+        if (tiers.length > 1) return true;
+        var tier = tiers[0];
+        if (!tier) return false;
+        if (tier.max != null && tier.max !== '') return true;
+        if (Number(tier.min) > 0) return true;
+        var minimum = Number(tier.dailyMinimum);
+        return isFinite(minimum) && minimum > 0;
+    }
+
+    function settleMethodText(item) {
+        if (!item) return '—';
+        if (amountTierSettle(item)) return '金额阶梯';
+        return item.repayMethod || '—';
+    }
+
+    function guarantorText(item) {
+        if (!item) return '';
+        var name = String(item.guarantorStoreName || '').trim();
+        var code = String(item.guarantorStoreCode || '').trim();
+        if (!name && !code) return '';
+        return [name, code].filter(Boolean).join(' · ');
+    }
+
+    /* 比例付、金额阶梯不展示结算期数。其他结算方式在详情里展示期数。 */
     function renderHallSettle(item) {
-        if (item && item.repayMethod && item.repayMethod !== '比例付') {
-            return '<section class="rbt-hall-sheet"><h3>结算期数</h3>' +
-                '<p class="rbt-hall-sheet__text">' + esc(item.repayPeriod || '—') + '期</p></section>';
-        }
-        return '';
+        if (!item || !item.repayMethod || item.repayMethod === '比例付' || amountTierSettle(item)) return '';
+        return '<section class="rbt-hall-sheet"><h3>结算期数</h3>' +
+            '<p class="rbt-hall-sheet__text">' + esc(item.repayPeriod || '—') + '期</p></section>';
     }
 
     /* 待签署及之后展示关联合同；已签署可查看正文，待签署可去签署。 */
@@ -417,12 +465,94 @@
         return '¥' + value;
     }
 
-    /* 已结款是门店已经到账、整笔记给贸易商的金额。已冻结和在途仍是待结款。最近一天结算单未确定，明细行仍记待结款。
-       结款不按渠道拆开：同一天多渠道合成一笔。平台服务费、服务商服务费在划转时一次结清，不进这里。 */
+    function payerOf(item, kind) {
+        if (kind === 'compensate') {
+            return (item && (item.guarantorStoreName || item.guarantorStoreCode)) || '担保门店';
+        }
+        return (item && (item.storeName || item.storeCode)) || '门店';
+    }
+
+    function overlaySettled(item) {
+        var api = window.RbtGuaranteePay;
+        var rows = api && typeof api.payDailyRows === 'function' ? api.payDailyRows(item.ledger || item.code) : [];
+        var shares = [];
+        var settledCents = 0;
+        var pendingCents = 0;
+        rows.forEach(function (row) {
+            if (!row) return;
+            var amount = row.actual !== '' && row.actual != null ? row.actual : row.due;
+            var cents = centsOf(amount);
+            if (cents == null || cents <= 0) return;
+            var kind = row.kind === 'manual' ? 'manual' : (row.kind === 'compensate' ? 'compensate' : '');
+            var pending = row.fundStatus === 'inflight';
+            shares.push({
+                date: row.date,
+                time: row.time || '',
+                channel: '',
+                kind: kind,
+                amount: amount,
+                turnover: kind ? '' : (row.turnover || ''),
+                commission: '',
+                ratio: '',
+                actual: amount,
+                payMethod: kind === 'manual' ? (row.payMethod || '') : (kind === 'compensate' ? '' : '营业收入'),
+                payNo: row.payNo || '',
+                payerName: payerOf(item, kind),
+                fundStatus: row.fundStatus || '',
+                stage: pending ? 'pending' : 'due'
+            });
+            if (pending) pendingCents += cents;
+            else settledCents += cents;
+        });
+        return {
+            total: shares.length ? (settledCents / 100).toFixed(2) : '',
+            pending: shares.length ? (pendingCents / 100).toFixed(2) : '',
+            shares: shares
+        };
+    }
+
+    function compensateSharesOf(item) {
+        var api = window.RbtGuaranteePay;
+        if (!api || typeof api.payDailyRows !== 'function' || !item || item.guaranteeOverlay) return [];
+        var rows = api.payDailyRows(item.ledger || item.code) || [];
+        return rows.filter(function (row) {
+            return row && row.kind === 'compensate' && centsOf(row.actual || row.due) > 0;
+        }).map(function (row) {
+            var amount = row.actual !== '' && row.actual != null ? row.actual : row.due;
+            return {
+                date: row.date,
+                time: row.time || '',
+                channel: '',
+                kind: 'compensate',
+                amount: amount,
+                turnover: '',
+                commission: '',
+                ratio: '',
+                actual: amount,
+                payMethod: '',
+                payNo: row.payNo || '',
+                payerName: payerOf(item, 'compensate'),
+                fundStatus: row.fundStatus || 'arrived',
+                stage: row.fundStatus === 'inflight' ? 'pending' : 'due'
+            };
+        });
+    }
+
+    /* 已结款是已经到账、整笔记给贸易商的金额，含门店自付和担保代偿。已冻结和在途仍是待结款。最近一天结算单未确定，明细行仍记待结款。
+       结款不按渠道拆开：同一天多渠道合成一笔。担保代偿单独成笔，结款方为担保门店。平台服务费、服务商服务费在划转时一次结清，不进这里。 */
     function traderSettled(item) {
+        if (item && item.guaranteeOverlay) return overlaySettled(item);
         var daily = window.RbtDailyFulfill;
         var rows = daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(item) : [];
-        if (!rows.length) return { total: '', pending: '', shares: [] };
+        if (!rows.length) {
+            var onlyComp = compensateSharesOf(item);
+            if (!onlyComp.length) return { total: '', pending: '', shares: [] };
+            var onlyCents = 0;
+            onlyComp.forEach(function (row) {
+                if (row.stage !== 'pending') onlyCents += centsOf(row.amount) || 0;
+            });
+            return { total: (onlyCents / 100).toFixed(2), pending: '', shares: onlyComp };
+        }
         var facts = {};
         if (typeof daily.daysOf === 'function') {
             daily.daysOf(item).forEach(function (row) {
@@ -443,6 +573,7 @@
                 ratio: manual ? '' : (fact.ratio || ''),
                 actual: fact.actual || fact.due || '',
                 payMethod: fact.payMethod || '',
+                payerName: payerOf(item, manual ? 'manual' : ''),
                 fundStatus: manual ? 'arrived' : (fact.fundStatus || '')
             };
         });
@@ -456,6 +587,7 @@
                     amount: row.due || '',
                     turnover: '',
                     payMethod: row.payMethod || '',
+                    payerName: payerOf(item, 'manual'),
                     fundStatus: 'failed',
                     stage: 'failed'
                 });
@@ -479,6 +611,13 @@
             if (row.stage === 'pending') pendingCents += cents;
             else settledCents += cents;
         });
+        var extra = compensateSharesOf(item);
+        extra.forEach(function (row) {
+            var cents = centsOf(row.amount) || 0;
+            if (row.stage === 'pending') pendingCents += cents;
+            else settledCents += cents;
+            shares.push(row);
+        });
         return {
             total: (settledCents / 100).toFixed(2),
             pending: (pendingCents / 100).toFixed(2),
@@ -491,7 +630,7 @@
         var grouped = {};
         var order = [];
         rows.forEach(function (row) {
-            if (!row || row.kind === 'manual') {
+            if (!row || row.kind === 'manual' || row.kind === 'compensate') {
                 order.push(row);
                 return;
             }
@@ -528,6 +667,7 @@
                     turnoverCents: 0,
                     commissionCents: 0,
                     actualCents: 0,
+                    payerName: row.payerName || '',
                     stage: row.stage || 'due'
                 };
                 order.push(grouped[key]);
@@ -540,7 +680,7 @@
             if (row.stage === 'pending') bucket.stage = 'pending';
         });
         return order.map(function (row) {
-            if (!row || row.kind === 'manual') return row;
+            if (!row || row.kind === 'manual' || row.kind === 'compensate') return row;
             return {
                 date: row.date,
                 time: row.time,
@@ -552,6 +692,7 @@
                 ratio: '',
                 actual: fromCents(row.actualCents),
                 payMethod: '营业收入',
+                payerName: row.payerName || '',
                 stage: row.stage,
                 fundStatus: row.fundStatus || ''
             };
@@ -613,9 +754,11 @@
     }
 
     function collectDemands(closed) {
-        return acceptedDemands().filter(function (item) {
+        var rows = acceptedDemands().filter(function (item) {
             return closed ? closedBid(item) : fulfillingBid(item);
         });
+        if (closed) return rows;
+        return rows.concat(overlayCollectRows().filter(fulfillingBid));
     }
 
     function sumMoney(rows, field) {
@@ -640,7 +783,7 @@
             '</div>';
     }
 
-    /* 付款子单：同一张付款主单、同一天的自动扣款合成一笔；手动付款单独一笔。结款失败也是一笔子单。 */
+    /* 付款子单：同一张付款主单、同一天的自动扣款合成一笔；手动付款、担保代偿单独一笔。结款失败也是一笔子单。 */
     function settleShares(item) {
         return (fundOf(item).shares || []).filter(function (share) {
             return centsOf(share.amount) != null;
@@ -659,8 +802,8 @@
             count: 0,
             due: 0, pending: 0, failed: 0,
             dueCents: 0, pendingCents: 0, failedCents: 0,
-            auto: 0, manual: 0,
-            autoCents: 0, manualCents: 0
+            auto: 0, manual: 0, compensate: 0,
+            autoCents: 0, manualCents: 0, compensateCents: 0
         };
         items.forEach(function (item) {
             settleShares(item).forEach(function (share) {
@@ -672,6 +815,9 @@
                 if (share.kind === 'manual') {
                     stat.manual += 1;
                     stat.manualCents += cents;
+                } else if (share.kind === 'compensate') {
+                    stat.compensate += 1;
+                    stat.compensateCents += cents;
                 } else {
                     stat.auto += 1;
                     stat.autoCents += cents;
@@ -835,6 +981,8 @@
             '<div><span>自动扣款金额</span><b>' + esc(moneyText(tally.autoCents)) + '</b></div>' +
             '<div><span>手动付款子单</span><b>' + tally.manual + ' 笔</b></div>' +
             '<div><span>手动付款金额</span><b>' + esc(moneyText(tally.manualCents)) + '</b></div>' +
+            '<div><span>担保代偿子单</span><b>' + tally.compensate + ' 笔</b></div>' +
+            '<div><span>担保代偿金额</span><b>' + esc(moneyText(tally.compensateCents)) + '</b></div>' +
             '</div></section></div></div>';
     }
 
@@ -1046,6 +1194,7 @@
     function shareTitle(row) {
         var day = monthDay(row && row.date);
         if (row && row.kind === 'manual') return day + ' · 手动付款';
+        if (row && row.kind === 'compensate') return day + ' · 担保代偿';
         if (row && row.kind === 'refreeze') return day + ' · 重新冻结';
         return day + ' · 自动扣款';
     }
@@ -1064,6 +1213,7 @@
                 var failedRow = row.stage === 'failed' || row.fundStatus === 'failed';
                 var pendingRow = row.stage === 'pending';
                 var manual = row.kind === 'manual';
+                var compensate = row.kind === 'compensate';
                 var when = failedRow || pendingRow ? '-' : (paidClock(row.time) || '-');
                 var account = '钱包余额';
                 if (manual) {
@@ -1071,12 +1221,14 @@
                     if (account === '余额账户') account = '钱包';
                     if (account !== '支付宝' && account !== '微信' && account !== '钱包') account = '';
                 }
-                var facts = (manual ? '' : opsFact('营业额', opsMoney(row.turnover), 'amount')) +
+                if (compensate) account = '';
+                var facts = (!manual && !compensate ? opsFact('营业额', opsMoney(row.turnover), 'amount') : '') +
                     (account ? opsFact('付款账户', account, 'pay') : '');
                 return '<article class="rbt-ops">' +
                     '<header class="rbt-ops__head"><b>' + esc(shareTitle(row)) + '</b>' +
                     '<em class="' + (failedRow ? 'is-fail' : (pendingRow ? '' : 'is-due')) + '">' + (failedRow ? '结款失败' : (pendingRow ? '在途' : '已结款')) + '</em></header>' +
-                    (facts ? '<div class="rbt-ops__grid">' + facts + '</div>' : '') +
+                    '<p class="rbt-ops__payer"><i>结款方</i><b>' + esc(row.payerName || '—') + '</b></p>' +
+                    (facts ? '<div class="rbt-ops__grid' + (manual ? ' is-single' : '') + '">' + facts + '</div>' : '') +
                     '<footer class="rbt-ops__foot">' +
                     '<span><i>结款时间</i><b>' + esc(when) + '</b></span>' +
                     '<span><i>我的结款</i><b class="is-mine">' + esc(yuan(row.amount)) + '</b></span>' +
@@ -1097,16 +1249,51 @@
         return hit ? hit.series || [] : [];
     }
 
+    function bizViewStore(item) {
+        if (bizStoreSide === 'guarantor' && item && item.guarantorStoreCode) {
+            return {
+                side: 'guarantor',
+                storeCode: item.guarantorStoreCode,
+                storeName: item.guarantorStoreName || item.guarantorStoreCode
+            };
+        }
+        return {
+            side: 'store',
+            storeCode: (item && item.storeCode) || '',
+            storeName: (item && item.storeName) || ''
+        };
+    }
+
+    function bizStoreOption(side, name, code) {
+        var role = side === 'guarantor' ? '担保门店' : '门店';
+        var text = role + ' · ' + (name || '—') + (code ? '（' + code + '）' : '');
+        return '<option value="' + side + '"' + (bizStoreSide === side || (side === 'store' && bizStoreSide !== 'guarantor') ? ' selected' : '') + '>' +
+            esc(text) + '</option>';
+    }
+
+    function bizStoreSwitch(item) {
+        if (!item || !item.guarantorStoreCode) return '';
+        return '<div class="rbt-biz-store">' +
+            '<label for="rbtBizStoreSelect">经营对象</label>' +
+            '<select id="rbtBizStoreSelect" data-biz-store-select aria-label="经营对象">' +
+            bizStoreOption('store', item.storeName, item.storeCode) +
+            bizStoreOption('guarantor', item.guarantorStoreName, item.guarantorStoreCode) +
+            '</select></div>';
+    }
+
     function bizPackOf(item) {
         var api = window.RbtTraderStoreBiz;
         if (!api || typeof api.buildCollectStoreBiz !== 'function') {
             return { ready: false, tip: '门店经营数据不可用', channels: [] };
         }
+        var view = bizViewStore(item);
         return api.buildCollectStoreBiz(item, {
             rangeMode: bizRangeMode,
             from: bizFrom,
             to: bizTo,
-            focusDate: bizFocusDate
+            focusDate: bizFocusDate,
+            storeCode: view.storeCode,
+            storeName: view.storeName
         });
     }
 
@@ -1298,8 +1485,10 @@
     function renderCollectBiz(item) {
         var api = window.RbtTraderStoreBiz;
         var pack = bizPackOf(item);
+        var storeSwitch = bizStoreSwitch(item);
         if (!pack.ready) {
             return '<section class="rbt-biz">' +
+                storeSwitch +
                 '<p class="rbt-ops__note">' + esc(pack.tip || '暂无门店经营数据') + '</p>' +
                 '<p class="rbt-bill__empty">暂无门店经营数据</p></section>';
         }
@@ -1433,10 +1622,15 @@
             ? '<button type="button" class="rbt-biz-clear" data-biz-clear-day>清除单日高亮</button>'
             : '';
         var tipHtml = pack.tip ? '<p class="rbt-ops__note">' + esc(pack.tip) + '</p>' : '';
+        var viewingGuarantor = bizStoreSide === 'guarantor' && item && item.guarantorStoreCode;
+        var heroLabel = bizRangeMode === 'custom'
+            ? '时段营业额'
+            : (viewingGuarantor ? '担保门店营业额' : '门店营业额');
         return '<section class="rbt-biz">' +
+            storeSwitch +
             tipHtml +
             rangeChips + rangePick +
-            '<div class="rbt-biz-hero"><span>' + (bizRangeMode === 'custom' ? '时段营业额' : '门店营业额') + '</span><b>' +
+            '<div class="rbt-biz-hero"><span>' + heroLabel + '</span><b>' +
             esc(bizMoney(pack.turnoverTotal)) + '</b></div>' +
             '<div class="rbt-biz-channels">' + channelCards + '</div>' +
             '<div class="rbt-biz-focus">' +
@@ -1523,8 +1717,10 @@
         var fund = fundOf(item);
         var payee = fund.account || { accountName: '—', accountNo: '—' };
         setHead('资金明细');
+        var guarantor = guarantorText(item);
         var baseSheet =
             billLine('门店', item.storeName || '—') +
+            (guarantor ? billLine('担保门店', guarantor) : '') +
             billLine('商品金额（原价）', yuan(fund.goods)) +
             billLine('应收', fund.receivable && fund.receivable !== '—' ? yuan(fund.receivable) : '—') +
             billLine('支付方式', payWayText(item)) +
@@ -1554,7 +1750,7 @@
             '<p class="rbt-bill__amt">' + esc(fund.receivable && fund.receivable !== '—' ? fund.receivable : '—') + '</p>' +
             '<div class="rbt-bill__stats">' +
             '<div><span>结算周期</span><b>' + esc(item.repayCycle || '—') + '</b></div>' +
-            '<div><span>结算方式</span><b>' + esc(item.repayMethod || '—') + '</b></div>' +
+            '<div><span>结算方式</span><b>' + esc(settleMethodText(item)) + '</b></div>' +
             '<div><span>支付方式</span><b>' + esc(payWayText(item)) + '</b></div>' +
             '</div>' +
             '</section>' +
@@ -1580,12 +1776,14 @@
         var pendingCents = 0;
         var dailyCents = 0;
         var manualCents = 0;
+        var compensateCents = 0;
         shown.forEach(function (share) {
             var cents = centsOf(share.amount);
             if (cents == null) return;
             if (share.stage === 'failed' || share.fundStatus === 'failed') return;
             if (share.stage === 'pending') pendingCents += cents;
             else if (share.kind === 'manual') manualCents += cents;
+            else if (share.kind === 'compensate') compensateCents += cents;
             else dailyCents += cents;
         });
         function money(cents) {
@@ -1612,10 +1810,11 @@
             '</div>' +
             '<section class="rbt-share-board">' +
             '<div class="rbt-share-board__metrics">' +
-            '<div><span>已结款</span><b>' + esc(money(dailyCents + manualCents)) + '</b></div>' +
+            '<div><span>已结款</span><b>' + esc(money(dailyCents + manualCents + compensateCents)) + '</b></div>' +
             '<div><span>待结款</span><b>' + esc(money(pendingCents)) + '</b></div>' +
             '<div><span>自动扣款</span><b>' + esc(money(dailyCents)) + '</b></div>' +
             '<div><span>手动付款</span><b>' + esc(money(manualCents)) + '</b></div>' +
+            '<div><span>担保代偿</span><b>' + esc(money(compensateCents)) + '</b></div>' +
             '</div></section>' +
             '<section class="rbt-share-detail"><h3>结款明细</h3>' + cards + '</section></section>';
     }
@@ -2015,7 +2214,7 @@
         }
         if (tab === 'hall' && screen === 'collect-bill') {
             setHead('资金明细');
-            var collectBill = acceptedDemands().filter(function (item) { return item.code === collectCode; })[0];
+            var collectBill = collectBillOf(collectCode);
             scroll.innerHTML = collectBill
                 ? renderCollectBill(collectBill)
                 : '<div class="rbt-h5-empty">账单不存在</div>';
@@ -2374,10 +2573,19 @@
         syncBindSubmit();
     });
 
+    document.getElementById('rbtH5App').addEventListener('change', function (event) {
+        var storeSelect = event.target.closest('[data-biz-store-select]');
+        if (!storeSelect || screen !== 'collect-bill') return;
+        bizStoreSide = storeSelect.value === 'guarantor' ? 'guarantor' : 'store';
+        bizFocusDate = '';
+        fundTab = 'biz';
+        render();
+    });
+
     document.getElementById('rbtH5App').addEventListener('click', function (event) {
         var voucherView = event.target.closest('[data-trader-voucher-view]');
         if (voucherView && screen === 'collect-bill') {
-            var voucherItem = acceptedDemands().filter(function (item) { return item.code === collectCode; })[0];
+            var voucherItem = collectBillOf(collectCode);
             openTraderVoucherPreview(voucherItem);
             return;
         }
@@ -2523,6 +2731,7 @@
             collectCode = collectId;
             fundTab = 'base';
             bizChannel = 'all';
+            bizStoreSide = 'store';
             bizRangeMode = 'overview';
             bizFrom = '';
             bizTo = '';

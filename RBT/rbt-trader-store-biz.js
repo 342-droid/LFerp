@@ -431,6 +431,30 @@
     return d;
   }
 
+  /* 担保门店经营按门店自己的营业流水，不跟本笔需求单的还款流水混在一起。 */
+  function storeOpsScale(storeCode) {
+    var text = String(storeCode || '');
+    var n = 0;
+    var i;
+    for (i = 0; i < text.length; i++) n += text.charCodeAt(i);
+    return 0.88 + (n % 7) * 0.07;
+  }
+
+  function storeOpsFacts(storeCode) {
+    var daily = global.RbtDailyFulfill;
+    var rows = daily && typeof daily.revenueFacts === 'function' ? daily.revenueFacts() : [];
+    var scale = storeOpsScale(storeCode);
+    return rows.filter(function (fact) {
+      return fact && fact.date && fact.channel;
+    }).map(function (fact) {
+      return {
+        date: fact.date,
+        channel: fact.channel,
+        turnover: Math.round((Number(fact.turnover) || 0) * scale * 100) / 100
+      };
+    });
+  }
+
   /**
    * 收款单据 · 门店经营情况（本笔）
    * 营业额＝POS／直播／商城渠道营业流水。贸易商端不展示收入。
@@ -484,8 +508,15 @@
     if (status !== '门店付款中' && status !== '还款中' && status !== '已完成') {
       return empty;
     }
-    var facts = daily && typeof daily.opsFacts === 'function' ? daily.opsFacts(demand) : [];
-    var splits = daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(demand) : [];
+    var viewStoreCode = String(opts.storeCode || demand.storeCode || '');
+    var viewStoreName = String(opts.storeName || (viewStoreCode === demand.storeCode ? demand.storeName : '') || '');
+    var viewingOtherStore = !!(viewStoreCode && demand.storeCode && viewStoreCode !== demand.storeCode);
+    var facts = viewingOtherStore
+      ? storeOpsFacts(viewStoreCode)
+      : (daily && typeof daily.opsFacts === 'function' ? daily.opsFacts(demand) : []);
+    var splits = viewingOtherStore
+      ? []
+      : (daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(demand) : []);
     var byDate = {};
     function ensureDate(date) {
       if (!byDate[date]) byDate[date] = emptyChannelPack();
@@ -504,7 +535,7 @@
       ensureDate(row.date)[ch].credit = round2(ensureDate(row.date)[ch].credit + numOf(row.trader));
     });
     var allDates = Object.keys(byDate).sort();
-    var frozen = demandEnded(demand);
+    var frozen = viewingOtherStore ? false : demandEnded(demand);
     var dataEnd = allDates.length ? allDates[allDates.length - 1] : '';
     var windowFrom = contractDoneDate(demand) || (allDates[0] || '');
     var windowTo = frozen ? dataEnd || windowFrom : DEMO_AS_OF;
@@ -623,8 +654,8 @@
       windowTo: windowTo,
       from: from,
       to: to,
-      storeCode: demand.storeCode || '',
-      storeName: demand.storeName || '',
+      storeCode: viewStoreCode,
+      storeName: viewStoreName || demand.storeName || '',
       turnoverTotal: series.length ? turnoverTotal : 0,
       creditTotal: series.length ? creditTotal : 0,
       focusLabel: focusLabel,

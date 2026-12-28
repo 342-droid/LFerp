@@ -100,24 +100,39 @@
         ]
     };
 
+    function repaidCentsOf(item) {
+        var daily = window.RbtDailyFulfill;
+        if (!daily || typeof daily.daysOf !== 'function') return 0;
+        var repaid = 0;
+        daily.daysOf(item).forEach(function (row) {
+            if (!row || row.fundStatus === 'failed' || row.fundStatus === 'inflight') return;
+            if (row.actual === '' || row.actual == null) return;
+            repaid += Math.round((Number(row.actual) || 0) * 100);
+        });
+        return repaid;
+    }
+
     function applyTierDemo(item) {
         var tiers = item && PAY_TIER_DEMOS[item.code];
         if (!tiers) return item;
         var ratioApi = window.RbtSettleRatio;
-        var cents = Math.round((Number(item.amount) || 0) * 100);
-        var picked = ratioApi && typeof ratioApi.ratiosForAmount === 'function'
-            ? ratioApi.ratiosForAmount(tiers, cents)
-            : (tiers[tiers.length - 1] && tiers[tiers.length - 1].ratios);
+        var first = (tiers[0] && tiers[0].ratios) || [];
         item.settleRatioTiers = JSON.parse(JSON.stringify(tiers));
-        item.settleRatios = JSON.parse(JSON.stringify(picked || []));
+        item.settleRatios = JSON.parse(JSON.stringify(first));
         item.settleRatioVersions = [{
             effectiveFrom: '',
-            ratios: JSON.parse(JSON.stringify(picked || [])),
+            ratios: JSON.parse(JSON.stringify(first)),
             tiers: JSON.parse(JSON.stringify(tiers)),
             reason: '',
             operator: '',
             createdAt: item.createdAt || ''
         }];
+        /* 当前比例按累计已还取档，日付款仍按每天计算前的累计已还取档。 */
+        var picked = ratioApi && typeof ratioApi.ratiosForAmount === 'function'
+            ? ratioApi.ratiosForAmount(tiers, repaidCentsOf(item))
+            : first;
+        item.settleRatios = JSON.parse(JSON.stringify(picked || first));
+        item.settleRatioVersions[0].ratios = JSON.parse(JSON.stringify(picked || first));
         return item;
     }
 

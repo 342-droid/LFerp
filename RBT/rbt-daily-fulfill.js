@@ -1,7 +1,7 @@
 /* 每日付款：每天一条。POS、直播、商城的收入各自乘结算比例得到还款额，再汇总成这一条。
    次日按这一条结款，只产生一条通道流水。
    商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
-   结算比例统一按金额阶梯。旧单只有渠道比例时，收成 0 到无上限的一档，每日最低还款按 0。金额阶梯按付款单应付总额取档，再用该档渠道比例。
+   结算比例统一按金额阶梯。旧单只有渠道比例时，收成 0 到无上限的一档，每日最低还款按 0。金额阶梯按当日计算前的累计已还取档，再用该档渠道比例和每日最低还款。
    POS 若配置了堂食、外卖、团购，已配置的二级渠道用自己的比例，没单独配置的金额用 POS 默认比例。
    该档填写每日最低还款时，当日应付取比例应付与每日最低还款的较高值，且不超过剩余应付。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
@@ -296,11 +296,11 @@
         return asAmountTiers(item && item.settleRatios, item && item.settleRatioTiers);
     }
 
-    /* 金额阶梯按付款单应付总额取档。区间右端与下一档左端重合时，归入下一档。 */
-    function pickTier(item, date) {
+    /* 金额阶梯按当日计算前的累计已还取档。区间右端与下一档左端重合时，归入下一档。最后一档没有上限。 */
+    function pickTier(item, date, repaid) {
         var tiers = tiersForDate(item, date);
         if (!tiers.length) return null;
-        var amountCents = Math.round(amountOf(item && item.amount) * 100);
+        var amountCents = Math.round(amountOf(repaid) * 100);
         var picked = null;
         tiers.forEach(function (tier, index) {
             if (!tier) return;
@@ -326,12 +326,12 @@
         return minimum > 0 ? (range + ' · 每日最低还款 ' + money(minimum) + ' 元') : range;
     }
 
-    function ratioModeOf(item, date) {
-        return pickTier(item, date) ? '金额阶梯' : '';
+    function ratioModeOf(item, date, repaid) {
+        return pickTier(item, date, repaid) ? '金额阶梯' : '';
     }
 
-    function ratioMeta(item, date) {
-        var tier = pickTier(item, date);
+    function ratioMeta(item, date, repaid) {
+        var tier = pickTier(item, date, repaid);
         var minimum = dailyMinimumOf(tier);
         return {
             ratioMode: tier ? '金额阶梯' : '',
@@ -341,16 +341,16 @@
         };
     }
 
-    function ratiosForDate(item, date) {
-        var tier = pickTier(item, date);
+    function ratiosForDate(item, date, repaid) {
+        var tier = pickTier(item, date, repaid);
         if (tier && tier.ratios && tier.ratios.length) return tier.ratios;
         var version = versionForDate(item, date);
         if (version) return (version.ratios && version.ratios.length) ? version.ratios : (item && item.settleRatios);
         return item && item.settleRatios;
     }
 
-    function channelRatio(item, channel, date) {
-        var list = (date ? ratiosForDate(item, date) : (item && item.settleRatios)) || [];
+    function channelRatio(item, channel, date, repaid) {
+        var list = (date ? ratiosForDate(item, date, repaid) : (item && item.settleRatios)) || [];
         var fallback = 0;
         var i;
         for (i = 0; i < list.length; i++) {
@@ -362,8 +362,8 @@
         return fallback || 10;
     }
 
-    function posChannelOf(item, date) {
-        var list = (date ? ratiosForDate(item, date) : (item && item.settleRatios)) || [];
+    function posChannelOf(item, date, repaid) {
+        var list = (date ? ratiosForDate(item, date, repaid) : (item && item.settleRatios)) || [];
         var found = null;
         list.forEach(function (row) {
             if (row && row.channel === 'POS') found = row;
@@ -371,8 +371,8 @@
         return found;
     }
 
-    function posSubsOf(item, date) {
-        var channel = posChannelOf(item, date);
+    function posSubsOf(item, date, repaid) {
+        var channel = posChannelOf(item, date, repaid);
         return ((channel && channel.subs) || []).filter(function (sub) {
             var ratio = Number(String(sub && sub.ratio || '').replace('%', ''));
             return sub && sub.name && isFinite(ratio) && ratio > 0;
@@ -403,10 +403,10 @@
     }
 
     /* 已配置比例的堂食、外卖、团购按各自比例计算，并从 POS 所得里拆出。没单独配置的金额用 POS 默认比例。 */
-    function posSettle(item, date, turnover) {
+    function posSettle(item, date, turnover, repaid) {
         var commission = postedBase('POS', turnover);
-        var defaultRatio = channelRatio(item, 'POS', date);
-        var subs = posSubsOf(item, date);
+        var defaultRatio = channelRatio(item, 'POS', date, repaid);
+        var subs = posSubsOf(item, date, repaid);
         if (!subs.length) {
             return {
                 commission: money(commission),
@@ -542,9 +542,9 @@
         });
         var auto = facts.map(function (fact) {
             var turnover = Math.round(fact.turnover * scale * 100) / 100;
-            var posPack = fact.channel === 'POS' ? posSettle(item, fact.date, turnover) : null;
+            var posPack = fact.channel === 'POS' ? posSettle(item, fact.date, turnover, 0) : null;
             var commission = posPack ? Number(posPack.commission) : postedBase(fact.channel, turnover);
-            var ratio = channelRatio(item, fact.channel, fact.date);
+            var ratio = channelRatio(item, fact.channel, fact.date, 0);
             var due = posPack ? Number(posPack.due) : Math.round(commission * ratio) / 100;
             /* 需求已完成时，结清日前的批次都已到账，不再留一个在途日。 */
             var inflight = item.status !== '已完成' && fact.date === latest;
@@ -610,7 +610,50 @@
         });
     }
 
-    /* 金额阶梯先按该档渠道比例算出比例应付。填写了每日最低还款时，当日应付取较高值，且不超过剩余应付。 */
+    function stampTier(row, tier) {
+        if (!row) return;
+        var minimum = dailyMinimumOf(tier);
+        row.ratioMode = tier ? '金额阶梯' : '';
+        row.tierLabel = tier ? tierLabel(tier) : '';
+        row.dailyMinimum = minimum > 0 ? money(minimum) : '';
+    }
+
+    /* 按当日累计已还重算该档渠道比例应付。在途和结款失败不改实付。 */
+    function recomputeRowDue(item, row, repaid) {
+        if (!row) return;
+        var turnover = amountOf(row.turnover);
+        if (row.channel === 'POS') {
+            var posPack = posSettle(item, row.date, turnover, repaid);
+            row.commission = posPack.commission;
+            row.ratio = posPack.ratioText;
+            row.due = posPack.due;
+            row.posLines = posPack.lines;
+        } else {
+            var commission = postedBase(row.channel, turnover);
+            var ratio = channelRatio(item, row.channel, row.date, repaid);
+            row.commission = money(commission);
+            row.ratio = ratio.toFixed(2) + '%';
+            row.due = money(Math.round(commission * ratio) / 100);
+        }
+        if (row.actual !== '' && row.actual != null) row.actual = row.due;
+        row.ratioDue = row.due;
+    }
+
+    function arrivedCents(list) {
+        var arrived = (list || []).every(function (row) {
+            return row && row.fundStatus === 'arrived' && row.actual !== '' && row.actual != null;
+        });
+        if (!arrived) return 0;
+        var total = 0;
+        (list || []).forEach(function (row) {
+            total += cents(row.actual);
+        });
+        return total;
+    }
+
+    /* 金额阶梯按当日计算前的累计已还取档，再用该档渠道比例。
+       填写了每日最低还款时，当日应付取较高值，且不超过剩余应付。
+       同一天的自动扣款和重新冻结共用当天开始时的累计已还；手动付款计入之后各日。 */
     function applyDailyMinimum(item, rows) {
         (rows || []).forEach(function (row) {
             if (row && row.kind !== 'manual') row.ratioDue = row.due;
@@ -633,24 +676,64 @@
             if (left !== right) return left < right ? -1 : 1;
             return a < b ? -1 : 1;
         });
+        var manuals = manualLedgerRows(item).slice().sort(function (a, b) {
+            var left = (a && a.date) || '';
+            var right = (b && b.date) || '';
+            if (left !== right) return left < right ? -1 : 1;
+            return 0;
+        });
+        var manualIndex = 0;
+        var repaidCents = 0;
         var remainCents = Math.round(amountOf(item && item.amount) * 100);
+        function takeManuals(date, inclusive) {
+            while (manualIndex < manuals.length) {
+                var manual = manuals[manualIndex];
+                var manualDate = (manual && manual.date) || '';
+                if (inclusive ? manualDate > date : manualDate >= date) break;
+                var pay = cents(manual && manual.actual);
+                repaidCents += pay;
+                remainCents = Math.max(0, remainCents - pay);
+                manualIndex += 1;
+            }
+        }
+        var dates = [];
+        var byDate = {};
         order.forEach(function (key) {
-            var list = groups[key];
-            var date = list[0] && list[0].date;
-            var tier = pickTier(item, date);
-            var ratioDueCents = 0;
-            list.forEach(function (row) {
-                ratioDueCents += cents(row.ratioDue);
+            var date = (groups[key][0] && groups[key][0].date) || '';
+            if (!byDate[date]) {
+                byDate[date] = [];
+                dates.push(date);
+            }
+            byDate[date].push(key);
+        });
+        dates.forEach(function (date) {
+            takeManuals(date, false);
+            var repaid = repaidCents / 100;
+            var tier = pickTier(item, date, repaid);
+            var added = 0;
+            byDate[date].forEach(function (key) {
+                var list = groups[key];
+                list.forEach(function (row) {
+                    recomputeRowDue(item, row, repaid);
+                    stampTier(row, tier);
+                });
+                var ratioDueCents = 0;
+                list.forEach(function (row) {
+                    ratioDueCents += cents(row.ratioDue);
+                });
+                var target = ratioDueCents;
+                var minimum = dailyMinimumOf(tier);
+                if (minimum > 0) target = Math.max(target, Math.round(minimum * 100));
+                if (remainCents >= 0) target = Math.min(target, remainCents);
+                setGroupDue(list, target);
+                var paid = arrivedCents(list);
+                if (paid > 0) {
+                    added += paid;
+                    remainCents = Math.max(0, remainCents - paid);
+                }
             });
-            var target = ratioDueCents;
-            var minimum = dailyMinimumOf(tier);
-            if (minimum > 0) target = Math.max(target, Math.round(minimum * 100));
-            if (remainCents >= 0) target = Math.min(target, remainCents);
-            setGroupDue(list, target);
-            var arrived = list.every(function (row) {
-                return row.fundStatus === 'arrived' && row.actual !== '' && row.actual != null;
-            });
-            if (arrived) remainCents = Math.max(0, remainCents - target);
+            repaidCents += added;
+            takeManuals(date, true);
         });
         return rows;
     }
@@ -830,7 +913,24 @@
             if (!date && row.date) date = row.date;
             if (row.channel === 'POS' && row.posLines && row.posLines.length) posLines = row.posLines;
         });
-        var meta = daily ? ratioMeta(item, date) : { ratioMode: '', tierLabel: '', dailyMinimum: '', settleRatioTiers: [] };
+        var stamped = null;
+        (list || []).some(function (row) {
+            if (row && row.tierLabel) {
+                stamped = row;
+                return true;
+            }
+            return false;
+        });
+        var meta = daily
+            ? (stamped
+                ? {
+                    ratioMode: stamped.ratioMode || '金额阶梯',
+                    tierLabel: stamped.tierLabel,
+                    dailyMinimum: stamped.dailyMinimum || '',
+                    settleRatioTiers: tiersForDate(item, date)
+                }
+                : ratioMeta(item, date, 0))
+            : { ratioMode: '', tierLabel: '', dailyMinimum: '', settleRatioTiers: [] };
         var ratioDue = '';
         if (daily) {
             var ratioDueCents = 0;
@@ -862,13 +962,25 @@
     }
 
     /* 同一天的 POS、直播、商城合成一条，次日只按这一条结款，一条通道流水。手动付款、重新冻结各单独成行。 */
+    function repaidBefore(rows, date) {
+        var total = 0;
+        (rows || []).forEach(function (row) {
+            if (!row || !row.date || row.date >= date) return;
+            if (row.fundStatus === 'failed' || row.fundStatus === 'inflight') return;
+            if (row.actual === '' || row.actual == null) return;
+            total += cents(row.actual);
+        });
+        return total / 100;
+    }
+
     function traderDayRows(item) {
         var groups = {};
         var order = [];
         var manuals = [];
         var refreezeGroups = {};
         var refreezeOrder = [];
-        daysOf(item).forEach(function (row) {
+        var days = daysOf(item);
+        days.forEach(function (row) {
             if (!row) return;
             if (row.kind === 'manual') {
                 manuals.push(row);
@@ -1027,7 +1139,7 @@
                 providerPay: ''
             };
         }).map(function (row) {
-            return Object.assign(row, channelFields(item, [], false), ratioMeta(item, row.date), { ratioDue: '' });
+            return Object.assign(row, channelFields(item, [], false), ratioMeta(item, row.date, repaidBefore(days, row.date)), { ratioDue: '' });
         }));
     }
 

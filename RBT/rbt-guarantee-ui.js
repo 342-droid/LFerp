@@ -144,11 +144,11 @@
         var ticket = pack.ticket;
         var approve = !!(options && options.approve);
         var foot = '';
-        /* 审批页详情按状态出按钮：待审批进审核，待结款和异常付款划给贸易商，终态只关闭。 */
+        /* 审批页详情按状态出按钮：待审批进审核，异常付款可再结款，终态只关闭。 */
         if (approve && ticket.status === '待审批') {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-audit="' + esc(ticket.id) + '">审核</button>';
-        } else if (approve && (ticket.status === '待结款' || ticket.status === '异常付款')) {
+        } else if (approve && ticket.status === '异常付款') {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button>';
         } else if (approve) {
@@ -193,7 +193,7 @@
             return;
         }
         var drawer = openDrawer('审核',
-            '<div class="mdm-biz-tip" role="note">通过后进入待结款，仍需再划给贸易商。驳回后欠款仍留在付款单，本次不划款。</div>' +
+            '<div class="mdm-biz-tip" role="note">通过后自动结款给贸易商。余额不足时整笔失败，记异常付款。驳回后欠款仍留在付款单，本次不结款。</div>' +
             '<div class="supplier-detail-section-title">代偿单</div>' +
             ticketFactsHtml(pack) +
             auditPanelHtml(pack.ticket, true),
@@ -206,7 +206,8 @@
                 toast(issue, 'error');
                 return;
             }
-            toast('已通过，待结款', 'success');
+            var passToast = passSettleToast(id);
+            toast(passToast.text, passToast.type);
             closeDrawer();
             if (typeof onDone === 'function') onDone();
         });
@@ -270,14 +271,24 @@
         return node ? String(node.value || '').trim().slice(0, 100) : '';
     }
 
+    function passSettleToast(id) {
+        var pack = ticketPack(id);
+        var ticket = pack && pack.ticket;
+        if (ticket && ticket.status === '已代偿') return { text: '已通过，已结款给贸易商', type: 'success' };
+        if (ticket && ticket.status === '异常付款') {
+            return { text: '已通过，' + (ticket.failReason || '结款失败') + '，已报异常', type: 'error' };
+        }
+        return { text: '已通过', type: 'success' };
+    }
+
     function confirmCopy(kind) {
         if (kind === 'pass') {
-            return { title: '确认通过', action: '确认通过', tip: '通过后进入待结款，仍需再划给贸易商。' };
+            return { title: '确认通过', action: '确认通过', tip: '通过后自动结款给贸易商。余额不足时整笔失败，记异常付款。' };
         }
         if (kind === 'reject') {
-            return { title: '确认驳回', action: '确认驳回', tip: '驳回后欠款仍留在付款单，本次不划款。' };
+            return { title: '确认驳回', action: '确认驳回', tip: '驳回后欠款仍留在付款单，本次不结款。' };
         }
-        return { title: '确认划给贸易商', action: '确认划款', tip: '确认后由担保门店付给贸易商。余额不足时整笔失败，记异常付款。' };
+        return { title: '确认划给贸易商', action: '确认结款', tip: '确认后由担保门店付给贸易商。余额不足时整笔失败，记异常付款。' };
     }
 
     /* 通过、驳回、划款都先进入确认页，确认后才改代偿单状态。 */
@@ -299,7 +310,12 @@
                 toast(issue, 'error');
                 return;
             }
-            toast(kind === 'pay' ? '代偿已划给贸易商' : (kind === 'pass' ? '已通过，待结款' : '已驳回'), 'success');
+            if (kind === 'pass') {
+                var passToast = passSettleToast(id);
+                toast(passToast.text, passToast.type);
+            } else {
+                toast(kind === 'pay' ? '代偿已结款给贸易商' : '已驳回', 'success');
+            }
             closeDrawer();
             if (typeof onDone === 'function') onDone();
         });
@@ -644,7 +660,7 @@
             if (withOps && ticket.status === '待审批') {
                 ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-approve="' + esc(ticket.id) + '">通过</button>' +
                     '<button type="button" class="rbt-gua-btn is-danger" data-gua-reject="' + esc(ticket.id) + '">驳回</button></div>';
-            } else if (withOps && (ticket.status === '待结款' || ticket.status === '异常付款')) {
+            } else if (withOps && ticket.status === '异常付款') {
                 ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button></div>';
             }
             return '<tr><td>' + esc(ticket.id) + '</td><td>' + esc(ticket.ledger) + '</td><td>' + esc(ticket.demandCode) +
@@ -675,7 +691,7 @@
                 '</td><td>' + esc(row.payeeName) + '</td><td class="is-money">' + yuan(row.amount) +
                 '</td><td>' + esc(row.payWay) + '</td><td>' + esc(row.status) + '</td></tr>';
         }).join('');
-        if (!rows) rows = '<tr><td class="is-empty" colspan="8">还没有代偿入账。审批并划款成功后，付款方记担保门店，收款方记贸易商。</td></tr>';
+        if (!rows) rows = '<tr><td class="is-empty" colspan="8">还没有代偿入账。审批通过并结款成功后，付款方记担保门店，收款方记贸易商。</td></tr>';
         return '<table class="rbt-gua-table"><thead><tr><th>台账号</th><th>付款单号</th><th>需求单号</th><th>付款方</th><th>收款方</th><th>金额</th><th>方式</th><th>状态</th></tr></thead><tbody>' +
             rows + '</tbody></table>';
     }
@@ -704,7 +720,7 @@
             if (pay) {
                 var issue = api.payTicket(pay.getAttribute('data-gua-pay'));
                 if (typeof window.showToast === 'function') {
-                    window.showToast(issue || '代偿已划给贸易商', issue ? 'error' : 'success');
+                    window.showToast(issue || '代偿已结款给贸易商', issue ? 'error' : 'success');
                 }
                 render();
                 return;
@@ -1035,7 +1051,7 @@
             '<div class="pts-rule-field__control"><div class="pts-rule-switch-row">' +
             '<button type="button" class="pts-rule-switch' + (manualOn ? ' is-on' : '') + '" id="guaManualAfterAuto" data-gua-manual-switch aria-pressed="' + (manualOn ? 'true' : 'false') + '" aria-label="连续自动代偿后人工审核"></button>' +
             '<span class="pts-rule-switch__text" id="guaManualAfterAutoText">' + (manualOn ? '开' : '关') + '</span></div>' +
-            '<div class="pts-rule-tip">打开后，同一付款单连续自动代偿达到下方次数，下一笔需人工审核。关闭后一直自动触发代偿。全产品共用。</div></div></div>' +
+            '<div class="pts-rule-tip">打开后，同一付款单连续自动代偿达到下方次数，下一笔需人工审核。关闭后一直自动触发代偿。系统审批或人工审核通过后，都自动结款给贸易商。全产品共用。</div></div></div>' +
             '<div class="pts-rule-field" id="guaAutoTimesField"' + (manualOn ? '' : ' hidden') + '><label class="pts-rule-field__label" for="guaAutoTimes">连续自动代偿次数</label>' +
             '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoTimes" type="number" min="1" step="1" value="' + esc(cfg.autoTimes) + '"><span>次</span></div>' +
             '<div class="pts-rule-tip">例如填 1，第 1 次自动代偿后，下一笔改人工审核。</div></div></div>' +
@@ -1047,7 +1063,7 @@
 
     function manageHtml(snap) {
         return '<section class="rbt-gua-panel">' +
-            '<div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按付款单生成。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>' +
+            '<div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按付款单生成。审批在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理，通过后自动结款给贸易商。代偿入账后，台账记担保门店付给贸易商。</div>' +
             '<div class="pts-rule-card"><div class="pts-rule-card__title">代偿单</div><div class="pts-rule-card__body" id="guaTicketHost">' + triggerTicketTable(snap) + '</div></div>' +
             '<div class="pts-rule-card"><div class="pts-rule-card__title">担保代偿台账</div><div class="pts-rule-card__body" id="guaLedgerHost">' + ledgerTable() + '</div></div>' +
             '</section>';
@@ -1143,7 +1159,7 @@
                 html += '<button type="button" data-gua-manual="' + esc(order.ledger) + '">手动补还欠款</button>';
             }
         });
-        if (isGuarantor) html += '<p>担保门店余额 ' + yuan(snap.balance) + '。代偿由平台审批后划给贸易商。</p>';
+        if (isGuarantor) html += '<p>担保门店余额 ' + yuan(snap.balance) + '。代偿由平台审批后自动结款给贸易商。</p>';
         html += '</section>';
         scroll.insertAdjacentHTML('afterbegin', html);
         scroll.querySelectorAll('[data-gua-manual]').forEach(function (btn) {
