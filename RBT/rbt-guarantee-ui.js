@@ -24,7 +24,7 @@
     function ticketTone(status) {
         if (status === '已代偿') return 'ok';
         if (status === '异常付款' || status === '已驳回') return 'bad';
-        if (status === '待审批' || status === '待划款') return 'warn';
+        if (status === '待审批' || status === '待结款') return 'warn';
         return '';
     }
 
@@ -33,7 +33,7 @@
         var link = document.createElement('link');
         link.id = 'rbtGuaCss';
         link.rel = 'stylesheet';
-        link.href = '../css/lf-rbt-guarantee.css?v=20261226-comp-tab';
+        link.href = '../css/lf-rbt-guarantee.css?v=20261228-gua-align';
         document.head.appendChild(link);
     }
 
@@ -144,11 +144,11 @@
         var ticket = pack.ticket;
         var approve = !!(options && options.approve);
         var foot = '';
-        /* 审批页详情按状态出按钮：待审批进审核，待划款和异常付款划给贸易商，终态只关闭。 */
+        /* 审批页详情按状态出按钮：待审批进审核，待结款和异常付款划给贸易商，终态只关闭。 */
         if (approve && ticket.status === '待审批') {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-audit="' + esc(ticket.id) + '">审核</button>';
-        } else if (approve && (ticket.status === '待划款' || ticket.status === '异常付款')) {
+        } else if (approve && (ticket.status === '待结款' || ticket.status === '异常付款')) {
             foot = '<button type="button" class="btn btn-secondary" data-gua-close>关闭</button>' +
                 '<button type="button" class="btn btn-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button>';
         } else if (approve) {
@@ -162,7 +162,7 @@
             field('应付总额', yuan(pack.order.amount)) +
             field('累计还款', yuan(pack.book.repaid)) +
             field('剩余应付', yuan(pack.book.remain)) +
-            field('触发结果', typeof api.triggerOf === 'function' ? api.triggerOf(pack, api.readConfig().streakDays) : '—') +
+            field('触发结果', typeof api.triggerOf === 'function' ? api.triggerOf(pack, api.readConfig()) : '—') +
             field('偿还情况', repaySituation(pack)) +
             '</div>' +
             '<p class="rbt-gua-panel__tip"><button type="button" class="rbt-gua-btn" data-gua-pay-detail="' + esc(pack.order.ledger) + '">查看付款详情</button></p>' +
@@ -193,7 +193,7 @@
             return;
         }
         var drawer = openDrawer('审核',
-            '<div class="mdm-biz-tip" role="note">通过后进入待划款，仍需再划给贸易商。驳回后欠款仍留在付款单，本次不划款。</div>' +
+            '<div class="mdm-biz-tip" role="note">通过后进入待结款，仍需再划给贸易商。驳回后欠款仍留在付款单，本次不划款。</div>' +
             '<div class="supplier-detail-section-title">代偿单</div>' +
             ticketFactsHtml(pack) +
             auditPanelHtml(pack.ticket, true),
@@ -206,7 +206,7 @@
                 toast(issue, 'error');
                 return;
             }
-            toast('已通过，待划款', 'success');
+            toast('已通过，待结款', 'success');
             closeDrawer();
             if (typeof onDone === 'function') onDone();
         });
@@ -272,7 +272,7 @@
 
     function confirmCopy(kind) {
         if (kind === 'pass') {
-            return { title: '确认通过', action: '确认通过', tip: '通过后进入待划款，仍需再划给贸易商。' };
+            return { title: '确认通过', action: '确认通过', tip: '通过后进入待结款，仍需再划给贸易商。' };
         }
         if (kind === 'reject') {
             return { title: '确认驳回', action: '确认驳回', tip: '驳回后欠款仍留在付款单，本次不划款。' };
@@ -299,7 +299,7 @@
                 toast(issue, 'error');
                 return;
             }
-            toast(kind === 'pay' ? '代偿已划给贸易商' : (kind === 'pass' ? '已通过，待划款' : '已驳回'), 'success');
+            toast(kind === 'pay' ? '代偿已划给贸易商' : (kind === 'pass' ? '已通过，待结款' : '已驳回'), 'success');
             closeDrawer();
             if (typeof onDone === 'function') onDone();
         });
@@ -320,6 +320,17 @@
         return '待担保门店偿还欠款';
     }
 
+    function effectiveCfg(item, pack) {
+        var target = (pack && pack.order) || item;
+        if (api && typeof api.configFor === 'function') return api.configFor(target);
+        return api.readConfig();
+    }
+
+    function sourceLabel(cfg) {
+        if (cfg && cfg.source === '独立') return (cfg.productName || '该产品') + '独立';
+        return '通用阈值';
+    }
+
     function guaranteeSectionHtml(item) {
         var code = '';
         var ledger = '';
@@ -338,19 +349,22 @@
             guarantorName = pack.order.guarantorStoreName || guarantorName;
             guarantorCode = pack.order.guarantorStoreCode || guarantorCode;
         }
-        var cfg = api.readConfig();
+        var cfg = effectiveCfg(typeof item === 'string' ? { code: item, ledger: ledger, installmentCode: pack && pack.order && pack.order.installmentCode } : item, pack);
         var ticket = pack && pack.ticket;
         var book = pack && pack.book;
         var hasGuarantee = !!(pack || guarantorName || guarantorCode);
         var trigger = pack && typeof api.triggerOf === 'function'
-            ? api.triggerOf(pack, cfg.streakDays)
+            ? api.triggerOf(pack, api.readConfig())
             : '—';
         /* 付款详情始终带担保代偿。没有担保门店、也没有代偿单时，字段留空。 */
         return '<div class="supplier-detail-section-title">担保代偿</div>' +
             '<div class="supplier-detail-grid">' +
+            field('生效规则', hasGuarantee ? sourceLabel(cfg) : '—') +
             field('连续未还清天数', hasGuarantee ? (cfg.streakDays + ' 天') : '—') +
-            field('自动审批金额上限', hasGuarantee ? yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount) : '—') +
-            field('自动审批天数上限', hasGuarantee ? (cfg.autoDays + ' 天') : '—') +
+            field('欠款金额', hasGuarantee ? yuan(api.money ? api.money(cfg.triggerAmount) : Number(cfg.triggerAmount).toFixed(2)) : '—') +
+            field('条件关系', hasGuarantee ? (cfg.triggerJoin || '或') : '—') +
+            field('连续自动代偿后人工审核', hasGuarantee ? (cfg.manualAfterAuto ? '开' : '关') : '—') +
+            field('连续自动代偿次数', hasGuarantee ? (cfg.manualAfterAuto ? (cfg.autoTimes + ' 次') : '—') : '—') +
             field('当前连续未还清', book ? (book.streak + ' 天') : '—') +
             field('当前欠款', book ? yuan(book.arrears) : '—') +
             field('触发结果', hasGuarantee ? trigger : '—') +
@@ -394,20 +408,20 @@
             guarantorName = pack.order.guarantorStoreName || guarantorName;
             guarantorCode = pack.order.guarantorStoreCode || guarantorCode;
         }
-        var cfg = api.readConfig();
+        var cfg = effectiveCfg(item, pack);
         var book = pack && pack.book;
         var tickets = (pack && pack.tickets) || [];
         var hasGuarantee = !!(pack || guarantorName || guarantorCode);
         var trigger = pack && typeof api.triggerOf === 'function'
-            ? api.triggerOf(pack, cfg.streakDays)
+            ? api.triggerOf(pack, api.readConfig())
             : '—';
         var pending = tickets.filter(function (ticket) {
-            return ticket && (ticket.status === '待审批' || ticket.status === '待划款' || ticket.status === '异常付款');
+            return ticket && (ticket.status === '待审批' || ticket.status === '待结款' || ticket.status === '异常付款');
         }).length;
         var summaryHead = '<tr>' +
             '<th>担保门店</th><th class="is-money">当前欠款</th><th>当前连续未还清</th><th>触发结果</th>' +
             '<th>代偿笔数</th><th class="is-money">已代偿金额</th><th>待处理笔数</th>' +
-            '<th>连续未还清天数</th><th class="is-money">自动审批金额上限</th><th>自动审批天数上限</th>' +
+            '<th>生效规则</th><th>连续未还清天数</th><th class="is-money">欠款金额</th><th>条件关系</th><th>连续自动代偿后人工审核</th><th>连续自动代偿次数</th>' +
             '</tr>';
         var summaryBody = '<tr>' +
             '<td>' + esc(hasGuarantee ? ((guarantorName || '—') + (guarantorCode ? '（' + guarantorCode + '）' : '')) : '—') + '</td>' +
@@ -417,9 +431,12 @@
             '<td>' + (hasGuarantee ? String(tickets.length) : '—') + '</td>' +
             '<td class="is-money">' + (hasGuarantee ? yuan(api.money ? api.money(paidAmountOf(tickets)) : paidAmountOf(tickets).toFixed(2)) : '—') + '</td>' +
             '<td>' + (hasGuarantee ? String(pending) : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? esc(sourceLabel(cfg)) : '—') + '</td>' +
             '<td>' + (hasGuarantee ? (cfg.streakDays + ' 天') : '—') + '</td>' +
-            '<td class="is-money">' + (hasGuarantee ? yuan(typeof api.money === 'function' ? api.money(cfg.autoAmount) : cfg.autoAmount) : '—') + '</td>' +
-            '<td>' + (hasGuarantee ? (cfg.autoDays + ' 天') : '—') + '</td>' +
+            '<td class="is-money">' + (hasGuarantee ? yuan(api.money ? api.money(cfg.triggerAmount) : Number(cfg.triggerAmount).toFixed(2)) : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? esc(cfg.triggerJoin || '或') : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? (cfg.manualAfterAuto ? '开' : '关') : '—') + '</td>' +
+            '<td>' + (hasGuarantee ? (cfg.manualAfterAuto ? (cfg.autoTimes + ' 次') : '—') : '—') + '</td>' +
             '</tr>';
         var detailHead = '<tr>' +
             '<th>代偿单号</th><th>状态</th><th class="is-money">代偿金额</th><th>连续未还清</th>' +
@@ -526,7 +543,7 @@
     }
 
     function payFilterHtml() {
-        var statuses = ['未触发', '待审批', '待划款', '已代偿', '已驳回', '异常付款', '已关闭'];
+        var statuses = ['未触发', '待审批', '待结款', '已代偿', '已驳回', '异常付款', '已关闭'];
         return '<div class="rbt-gua-search">' +
             '<label>付款单号<input class="erp-input" id="guaPayLedger" value="' + esc(payFilter.ledger) + '" placeholder="请输入"></label>' +
             '<label>需求单号<input class="erp-input" id="guaPayCode" value="' + esc(payFilter.code) + '" placeholder="请输入"></label>' +
@@ -627,7 +644,7 @@
             if (withOps && ticket.status === '待审批') {
                 ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-approve="' + esc(ticket.id) + '">通过</button>' +
                     '<button type="button" class="rbt-gua-btn is-danger" data-gua-reject="' + esc(ticket.id) + '">驳回</button></div>';
-            } else if (withOps && (ticket.status === '待划款' || ticket.status === '异常付款')) {
+            } else if (withOps && (ticket.status === '待结款' || ticket.status === '异常付款')) {
                 ops = '<div class="rbt-gua-ops"><button type="button" class="rbt-gua-btn is-primary" data-gua-pay="' + esc(ticket.id) + '">划给贸易商</button></div>';
             }
             return '<tr><td>' + esc(ticket.id) + '</td><td>' + esc(ticket.ledger) + '</td><td>' + esc(ticket.demandCode) +
@@ -706,16 +723,68 @@
                 render();
                 return;
             }
+            var manualSwitch = event.target.closest('[data-gua-manual-switch]');
+            if (manualSwitch) {
+                var on = manualSwitch.getAttribute('aria-pressed') !== 'true';
+                setManualAfterAuto(on);
+                return;
+            }
             if (event.target.closest('[data-gua-cancel-config]')) {
                 window.location.href = 'rbt_risk_abnormal.html';
                 return;
             }
+            var scopeBtn = event.target.closest('[data-gua-scope]');
+            if (scopeBtn) {
+                var nextScope = scopeBtn.getAttribute('data-gua-scope');
+                if (nextScope === guaEditing) return;
+                commitGuaEditing();
+                guaEditing = nextScope;
+                renderRiskConfig(api.snapshot());
+                return;
+            }
+            if (event.target.closest('[data-gua-own]')) {
+                if (guaEditing === '*') return;
+                commitGuaEditing();
+                var draftOwn = ensureGuaDraft();
+                if (draftOwn.productRules[guaEditing]) delete draftOwn.productRules[guaEditing];
+                else draftOwn.productRules[guaEditing] = {
+                    streakDays: draftOwn.streakDays,
+                    triggerAmount: draftOwn.triggerAmount,
+                    triggerJoin: draftOwn.triggerJoin
+                };
+                renderRiskConfig(api.snapshot());
+                return;
+            }
             if (event.target.closest('[data-gua-save-config]')) {
+                commitGuaEditing();
+                var draft = ensureGuaDraft();
+                var issue = triggerIssue(draft, '通用阈值：');
+                if (!issue) {
+                    var codes = Object.keys(draft.productRules || {});
+                    for (var i = 0; i < codes.length; i++) {
+                        issue = triggerIssue(draft.productRules[codes[i]], productTitle(codes[i]) + '：');
+                        if (issue) break;
+                    }
+                }
+                var switchBtn = document.getElementById('guaManualAfterAuto');
+                var manualOn = !!(switchBtn && switchBtn.getAttribute('aria-pressed') === 'true');
+                var timesInput = document.getElementById('guaAutoTimes');
+                if (!issue && manualOn && (!timesInput || !/^\d+$/.test(String(timesInput.value).trim()) || Number(timesInput.value) < 1)) {
+                    issue = '请填写连续自动代偿次数，须为大于 0 的整数';
+                }
+                if (issue) {
+                    if (typeof window.showToast === 'function') window.showToast(issue, 'error');
+                    return;
+                }
                 api.saveConfig({
-                    streakDays: document.getElementById('guaStreakDays').value,
-                    autoAmount: document.getElementById('guaAutoAmount').value,
-                    autoDays: document.getElementById('guaAutoDays').value
+                    streakDays: draft.streakDays,
+                    triggerAmount: draft.triggerAmount,
+                    triggerJoin: draft.triggerJoin,
+                    manualAfterAuto: manualOn,
+                    autoTimes: timesInput ? timesInput.value : draft.autoTimes,
+                    productRules: draft.productRules
                 });
+                guaDraft = cloneGuaCfg(api.readConfig());
                 if (typeof window.showToast === 'function') window.showToast('担保代偿配置已保存', 'success');
                 render();
             }
@@ -728,7 +797,8 @@
             var book = pack.book;
             var hasTicket = pack.ticket && pack.ticket.status !== '已关闭';
             var closedTicket = pack.ticket && pack.ticket.status === '已关闭';
-            var reached = book.streak >= snap.config.streakDays && Number(book.arrears) > 0;
+            var rule = typeof api.configFor === 'function' ? api.configFor(order, snap.config) : snap.config;
+            var reached = typeof api.reachedTrigger === 'function' ? api.reachedTrigger(book, rule) : (book.streak >= rule.streakDays && Number(book.arrears) > 0);
             var triggerText = hasTicket ? '已生成代偿单' : (closedTicket ? '代偿单已关闭' : (reached ? '已达触发' : '未达触发'));
             var triggerTone = hasTicket || reached || closedTicket ? 'warn' : '';
             return '<tr>' +
@@ -803,20 +873,172 @@
         });
     }
 
+    function setManualAfterAuto(on) {
+        var btn = document.getElementById('guaManualAfterAuto');
+        var text = document.getElementById('guaManualAfterAutoText');
+        var timesField = document.getElementById('guaAutoTimesField');
+        if (btn) {
+            btn.classList.toggle('is-on', !!on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        if (text) text.textContent = on ? '开' : '关';
+        if (timesField) timesField.hidden = !on;
+    }
+
+    var guaEditing = '*';
+    var guaDraft = null;
+
+    function cloneGuaCfg(cfg) {
+        return JSON.parse(JSON.stringify(cfg || api.readConfig()));
+    }
+
+    function ensureGuaDraft() {
+        if (!guaDraft) guaDraft = cloneGuaCfg(api.readConfig());
+        if (!guaDraft.productRules) guaDraft.productRules = {};
+        return guaDraft;
+    }
+
+    function guaProducts() {
+        var map = {};
+        var order = [];
+        function add(code, name) {
+            code = String(code || '');
+            if (!code || map[code]) return;
+            map[code] = { code: code, name: name || code };
+            order.push(code);
+        }
+        var risk = window.RbtRisk;
+        if (risk && typeof risk.products === 'function') {
+            risk.products().forEach(function (item) {
+                if (item) add(item.code, item.name);
+            });
+        }
+        (typeof api.orders === 'function' ? api.orders() : []).forEach(function (item) {
+            if (item) add(item.installmentCode, item.installmentName);
+        });
+        return order.map(function (code) { return map[code]; });
+    }
+
+    function productTitle(code) {
+        var name = code;
+        guaProducts().some(function (item) {
+            if (item.code === code) {
+                name = item.name;
+                return true;
+            }
+            return false;
+        });
+        return name || code;
+    }
+
+    function triggerIssue(pack, prefix) {
+        prefix = prefix || '';
+        if (!pack || !/^\d+$/.test(String(pack.streakDays).trim()) || Number(pack.streakDays) < 1) {
+            return prefix + '请填写连续未还清天数，须为大于 0 的整数';
+        }
+        var amountRaw = pack.triggerAmount == null ? '' : String(pack.triggerAmount).trim();
+        if (!/^\d+(\.\d{1,2})?$/.test(amountRaw) || Number(amountRaw) <= 0) {
+            return prefix + '请填写欠款金额，须大于 0，最多两位小数';
+        }
+        if (pack.triggerJoin !== '或' && pack.triggerJoin !== '且') {
+            return prefix + '请选择条件关系';
+        }
+        return '';
+    }
+
+    function commitGuaEditing() {
+        var draft = ensureGuaDraft();
+        var daysInput = document.getElementById('guaStreakDays');
+        if (daysInput) {
+            var pack = {
+                streakDays: daysInput.value,
+                triggerAmount: (document.getElementById('guaTriggerAmount') || {}).value,
+                triggerJoin: (document.getElementById('guaTriggerJoin') || {}).value
+            };
+            if (guaEditing === '*') {
+                draft.streakDays = pack.streakDays;
+                draft.triggerAmount = pack.triggerAmount;
+                draft.triggerJoin = pack.triggerJoin;
+            } else if (draft.productRules[guaEditing]) {
+                draft.productRules[guaEditing] = pack;
+            }
+        }
+        var switchBtn = document.getElementById('guaManualAfterAuto');
+        if (switchBtn) draft.manualAfterAuto = switchBtn.getAttribute('aria-pressed') === 'true';
+        var timesInput = document.getElementById('guaAutoTimes');
+        if (timesInput) draft.autoTimes = timesInput.value;
+    }
+
+    function guaNavHtml(draft) {
+        var items = [{ id: '*', name: '通用阈值', meta: '默认', own: false }];
+        guaProducts().forEach(function (product) {
+            var own = !!(draft.productRules && draft.productRules[product.code]);
+            items.push({ id: product.code, name: product.name, meta: own ? '独立' : '通用', own: own });
+        });
+        return items.map(function (item) {
+            return '<button type="button" class="rbt-risk-nav__item' + (item.id === guaEditing ? ' is-active' : '') + '" data-gua-scope="' + esc(item.id) + '">' +
+                '<span>' + esc(item.name) + '</span><span class="rbt-risk-nav__meta' + (item.own ? ' is-own' : '') + '">' + item.meta + '</span></button>';
+        }).join('');
+    }
+
+    function triggerTableHtml(rule) {
+        var join = rule.triggerJoin === '且' ? '且' : '或';
+        var amountText = api.money ? api.money(rule.triggerAmount) : Number(rule.triggerAmount || 300).toFixed(2);
+        return '<table class="rbt-gua-trigger">' +
+            '<thead><tr><th>连续未还清天数</th><th>条件关系</th><th>欠款金额</th></tr></thead>' +
+            '<tbody><tr>' +
+            '<td><div class="rbt-gua-trigger__unit"><input class="erp-input" id="guaStreakDays" type="number" min="1" step="1" value="' + esc(rule.streakDays) + '" aria-label="连续未还清天数"><span>天</span></div></td>' +
+            '<td><div class="rbt-gua-trigger__unit"><select class="erp-select" id="guaTriggerJoin" aria-label="条件关系">' +
+            '<option value="或"' + (join === '或' ? ' selected' : '') + '>或</option>' +
+            '<option value="且"' + (join === '且' ? ' selected' : '') + '>且</option>' +
+            '</select></div></td>' +
+            '<td><div class="rbt-gua-trigger__unit"><input class="erp-input" id="guaTriggerAmount" type="number" min="0.01" step="0.01" value="' + esc(amountText) + '" aria-label="欠款金额"><span>元</span></div></td>' +
+            '</tr></tbody></table>';
+    }
+
     function riskConfigHtml(snap) {
-        var cfg = snap.config;
-        return '<div class="mdm-biz-tip" role="note">代偿触发与<strong>付款风险评级</strong>分开配置。付款单日终欠款大于 0 计入连续未还清，达到配置天数后按这张<strong>付款单</strong>生成代偿单。金额和天数都不超过自动审批上限时，系统记自动审批，仍要再划款。是否触发在<a href="rbt_performance.html">付款单</a>查看，代偿单在<a href="rbt_guarantee_manage.html">代偿管理</a>查看，审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。</div>' +
-            '<div class="pts-rule-card">' +
+        var cfg = ensureGuaDraft();
+        var manualOn = cfg.manualAfterAuto !== false;
+        var own = guaEditing !== '*' && !!(cfg.productRules && cfg.productRules[guaEditing]);
+        var showForm = guaEditing === '*' || own;
+        var rule = own ? cfg.productRules[guaEditing] : cfg;
+        var title = guaEditing === '*' ? '' : productTitle(guaEditing);
+        var tip = guaEditing === '*'
+            ? '通用阈值。标记「通用」的产品均用这套。某产品独配，先点产品，再点「独立配置」。'
+            : (own
+                ? '正在配置' + title + '。保存后只影响这一产品的付款单。'
+                : title + '还没有独立触发条件，付款单按通用阈值判断。支持产品独立配置。');
+        var ownBtn = guaEditing === '*'
+            ? ''
+            : '<button type="button" class="btn ' + (own ? 'btn-secondary' : 'btn-primary') + '" data-gua-own>' + (own ? '改回通用' : '独立配置') + '</button>';
+        return '<div class="pts-rule-card">' +
             '<div class="pts-rule-card__title">代偿触发条件</div>' +
             '<div class="pts-rule-card__body">' +
-            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaStreakDays">连续未还清天数</label>' +
-            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaStreakDays" type="number" min="1" step="1" value="' + cfg.streakDays + '"><span>天</span></div>' +
-            '<div class="pts-rule-tip">付款单日终欠款大于 0 连续达到该天数后，按付款单生成代偿单。</div></div></div>' +
-            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaAutoAmount">自动审批金额上限</label>' +
-            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoAmount" type="number" min="0" step="0.01" value="' + cfg.autoAmount + '"><span>元</span></div>' +
-            '<div class="pts-rule-tip">代偿金额不超过该上限，且连续未还清不超过天数上限时，系统审批。</div></div></div>' +
-            '<div class="pts-rule-field"><label class="pts-rule-field__label" for="guaAutoDays">自动审批天数上限</label>' +
-            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoDays" type="number" min="1" step="1" value="' + cfg.autoDays + '"><span>天</span></div></div></div>' +
+            '<div class="pts-rule-field">' +
+            '<label class="pts-rule-field__label">配置对象</label>' +
+            '<div class="pts-rule-field__control">' +
+            '<nav class="rbt-risk-nav rbt-gua-product-nav" id="guaTriggerNav" aria-label="配置对象">' + guaNavHtml(cfg) + '</nav>' +
+            '<div class="rbt-risk-pane__bar" id="guaTriggerScopeBar">' +
+            '<p id="guaTriggerScopeTip">' + esc(tip) + '</p>' + ownBtn +
+            '</div></div></div>' +
+            '<div id="guaTriggerForm"' + (showForm ? '' : ' hidden') + '>' +
+            '<div class="pts-rule-field rbt-gua-trigger-field">' +
+            '<label class="pts-rule-field__label">触发条件</label>' +
+            '<div class="pts-rule-field__control">' +
+            '<div class="pts-rule-tip rbt-gua-trigger-tip">付款单日终欠款大于 0 后，连续未还清天数和欠款金额按条件关系判断是否生成代偿单。<strong>或</strong>是满足一个就触发，<strong>且</strong>是两个都要满足。</div>' +
+            triggerTableHtml(rule) +
+            '</div></div></div></div></div>' +
+            '<div class="pts-rule-card">' +
+            '<div class="pts-rule-card__title">人工审核开关</div>' +
+            '<div class="pts-rule-card__body">' +
+            '<div class="pts-rule-field"><label class="pts-rule-field__label">连续自动代偿后人工审核</label>' +
+            '<div class="pts-rule-field__control"><div class="pts-rule-switch-row">' +
+            '<button type="button" class="pts-rule-switch' + (manualOn ? ' is-on' : '') + '" id="guaManualAfterAuto" data-gua-manual-switch aria-pressed="' + (manualOn ? 'true' : 'false') + '" aria-label="连续自动代偿后人工审核"></button>' +
+            '<span class="pts-rule-switch__text" id="guaManualAfterAutoText">' + (manualOn ? '开' : '关') + '</span></div>' +
+            '<div class="pts-rule-tip">打开后，同一付款单连续自动代偿达到下方次数，下一笔需人工审核。关闭后一直自动触发代偿。全产品共用。</div></div></div>' +
+            '<div class="pts-rule-field" id="guaAutoTimesField"' + (manualOn ? '' : ' hidden') + '><label class="pts-rule-field__label" for="guaAutoTimes">连续自动代偿次数</label>' +
+            '<div class="pts-rule-field__control"><div class="pts-rule-unit"><input class="erp-input" id="guaAutoTimes" type="number" min="1" step="1" value="' + esc(cfg.autoTimes) + '"><span>次</span></div>' +
+            '<div class="pts-rule-tip">例如填 1，第 1 次自动代偿后，下一笔改人工审核。</div></div></div>' +
             '</div></div>' +
             '<div class="mdm-edit-page__footer">' +
             '<button type="button" class="btn btn-secondary" data-gua-cancel-config>取消</button>' +
@@ -834,6 +1056,7 @@
     function renderRiskConfig(snap) {
         var pane = document.getElementById('rbtGuaTriggerPane');
         if (!pane) return;
+        if (!guaDraft) guaDraft = cloneGuaCfg(snap && snap.config ? snap.config : api.readConfig());
         pane.innerHTML = riskConfigHtml(snap);
         if (!pane._guaBound) {
             bindPanel(pane);
@@ -861,7 +1084,7 @@
         var html = '';
         if (page === 'rbt_index') {
             html = '<section class="rbt-gua-panel"><h3>担保代偿待处理</h3>' +
-                '<p class="rbt-gua-panel__tip">付款单连续未还清达到配置天数后，按付款单生成代偿单。担保门店余额 <strong>' + yuan(snap.balance) + '</strong>。</p>' +
+                '<p class="rbt-gua-panel__tip">付款单按连续未还清天数和欠款金额的条件关系触发后，按付款单生成代偿单。担保门店余额 <strong>' + yuan(snap.balance) + '</strong>。</p>' +
                 ticketTable(snap, false) +
                 '<p class="rbt-gua-panel__tip"><a href="rbt_guarantee_manage.html">去代偿管理</a>　<a href="rbt_risk_config.html?tab=compensate">去代偿触发配置</a>　<a href="rbt_risk_abnormal.html?tab=compensate">去异常付款数据审批和划款</a></p></section>';
         } else if (page === 'rbt_performance') {

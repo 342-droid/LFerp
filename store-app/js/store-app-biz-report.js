@@ -659,7 +659,7 @@
         if (key === 'members') showSheet('会员数', tips.members || '本店会员人数。');
         if (key === 'repurchase') showSheet('复购说明', tips.repurchase || '');
         if (key === 'lost') showSheet('流失会员说明', tips.lost || '');
-        if (key === 'rbt') showSheet('RBT 说明', tips.rbt || '');
+        if (key === 'rbt') showSheet('RBF 说明', tips.rbt || '');
         if (key === 'credited') showSheet('实际入账佣金', tips.credited || '');
         if (key === 'pending') showSheet('待结算佣金', (ov.commission && ov.commission.pendingSettleHint) || '');
         if (key === 'aftersale') {
@@ -688,7 +688,7 @@
           window.StoreAppBizSession.isBd();
         /* BD 仅开放营业额／顾客分析／RBT；佣金与进货相关下钻关闭 */
         if (isBd && (drill === 'pending' || drill === 'credited' || drill === 'orders')) {
-          toast('BD 视角只看营业额、顾客分析与 RBT');
+          toast('BD 视角只看营业额、顾客分析与 RBF');
           return;
         }
         if (drill === 'pending') {

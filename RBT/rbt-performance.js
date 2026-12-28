@@ -48,6 +48,7 @@
         var rules = typeof api.rulesOf === 'function' ? api.rulesOf(row) : null;
         var ratios = rules ? (rules.effectiveRatios || []) : (row.settleRatios || []);
         var tiers = rules ? (rules.effectiveTiers || []) : (row.settleRatioTiers || []);
+        if (typeof api.asTiers === 'function') tiers = api.asTiers(ratios, tiers);
         return {
             settleRatios: ratios,
             settleRatioTiers: tiers,
@@ -79,8 +80,8 @@
             hasRatioSubs: ratioView.hasRatioSubs,
             guarantorStoreName: row.guarantorStoreName || '',
             guarantorStoreCode: row.guarantorStoreCode || '',
-            arrears: '',
-            streak: '',
+            arrears: fact.arrears || '',
+            streak: fact.arrearsDays == null ? '' : fact.arrearsDays,
             triggerText: '',
             guaranteeOverlay: false
         });

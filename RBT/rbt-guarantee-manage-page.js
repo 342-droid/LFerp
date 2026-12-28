@@ -108,7 +108,7 @@
                         placeholder: '请选择',
                         options: [
                             { label: '待审批', value: '待审批' },
-                            { label: '待划款', value: '待划款' },
+                            { label: '待结款', value: '待结款' },
                             { label: '已代偿', value: '已代偿' },
                             { label: '已驳回', value: '已驳回' },
                             { label: '异常付款', value: '异常付款' },
@@ -172,7 +172,7 @@
             function ticketType(status) {
                 if (status === '已代偿') return 'success';
                 if (status === '异常付款' || status === '已驳回') return 'danger';
-                if (status === '待审批' || status === '待划款') return 'warning';
+                if (status === '待审批' || status === '待结款') return 'warning';
                 return 'info';
             }
 

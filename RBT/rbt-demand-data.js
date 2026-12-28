@@ -276,6 +276,7 @@
             }, xianDa)),
             rowSeed({
                 code: 'XQ00022', storeCode: 'ONS00004', storeName: '五角场体验店',
+                guarantorStoreCode: 'ONS00006', guarantorStoreName: '滨江星光生鲜店',
                 pkg: fresh, plan: freshPlan, status: '待门店确认发布',
                 skus: linesOf(freshLines), packageAmount: '50000.00', amount: '60480.00',
                 creator: '平台', createdAt: '2026-12-15 09:30:00', updater: '平台', updatedAt: '2026-12-15 09:30:00'
@@ -375,6 +376,7 @@
             /* 门店付款中：形象包已交付，门店按日还款。担保金凭证供详情和履约查看。 */
             rowSeed(Object.assign({
                 code: 'XQ00016', storeCode: 'ONS00002', storeName: '东城和平里生鲜店',
+                guarantorStoreCode: 'ONS00006', guarantorStoreName: '滨江星光生鲜店',
                 pkg: image, plan: imagePlan, status: '门店付款中',
                 skus: linesOf(TAIL_DEMOS.negative.skus), packageAmount: TAIL_DEMOS.negative.packageAmount,
                 goodsAmount: TAIL_DEMOS.negative.goodsAmount, serviceFee: TAIL_DEMOS.negative.serviceFee,
@@ -1133,8 +1135,12 @@
             }
             /* 付款中的演示单补几段已过期比例。已有版本的单不覆盖，避免冲掉手工改过的待生效。 */
             if (ensureRatioHistoryMock(item)) changed = true;
+            /* 旧单只有渠道比例时，收成一档金额阶梯，供改比例、每日付款和详情按同一口径读取。 */
+            if (ensureAmountTiers(item)) changed = true;
             /* 到生效日把待生效写入当前比例。生效日前当前比例仍是已生效那版。 */
             if (normalizeSettleRatioVersions(item)) changed = true;
+            /* 有无担保以付款单为准。达到担保等级却还没挂担保门店的在途单，补上演示担保门店。 */
+            if (ensureDemandGuarantor(item)) changed = true;
             if (item.repayCycle === '日付' || item.repayCycle === '日还') {
                 item.repayCycle = '日结';
                 changed = true;
@@ -2145,6 +2151,45 @@
                 createdAt: version.createdAt
             };
         });
+        return true;
+    }
+
+    /* 旧需求单和历史版本若只有渠道比例，收成 0 到无上限的一档金额阶梯。 */
+    function ensureAmountTiers(item) {
+        var ratioApi = window.RbtSettleRatio;
+        if (!item || item.repayMethod !== '比例付' || !ratioApi || typeof ratioApi.asTiers !== 'function') return false;
+        var changed = false;
+        var tiers = ratioApi.asTiers(item.settleRatios, item.settleRatioTiers);
+        if (tiers.length && JSON.stringify(item.settleRatioTiers || []) !== JSON.stringify(tiers)) {
+            item.settleRatioTiers = copyRatios(tiers);
+            changed = true;
+        }
+        (item.settleRatioVersions || []).forEach(function (version) {
+            if (!version) return;
+            var next = ratioApi.asTiers(version.ratios, version.tiers);
+            if (!next.length) return;
+            if (JSON.stringify(version.tiers || []) !== JSON.stringify(next)) {
+                version.tiers = copyRatios(next);
+                changed = true;
+            }
+        });
+        return changed;
+    }
+
+    function inTransitDemand(status) {
+        return status !== '已作废' && status !== '已完成';
+    }
+
+    /* 付款单有没有担保门店，决定欠款达到代偿触发条件后是否出代偿单。在途单按当前担保等级补齐。 */
+    function ensureDemandGuarantor(item) {
+        var storeApi = window.RbtStoreData;
+        if (!item || item.guarantorStoreCode || !inTransitDemand(item.status)) return false;
+        if (!storeApi || typeof storeApi.requiresGuarantor !== 'function' || typeof storeApi.guarantorsFor !== 'function') return false;
+        if (!storeApi.requiresGuarantor(item.storeCode)) return false;
+        var guarantor = (storeApi.guarantorsFor(item.storeCode) || [])[0];
+        if (!guarantor) return false;
+        item.guarantorStoreCode = guarantor.code;
+        item.guarantorStoreName = guarantor.name;
         return true;
     }
 

@@ -1,7 +1,7 @@
 /* 每日付款：每天一条。POS、直播、商城的收入各自乘结算比例得到还款额，再汇总成这一条。
    次日按这一条结款，只产生一条通道流水。
    商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
-   结算比例支持渠道比例和金额阶梯。金额阶梯按付款单应付总额取档，再用该档渠道比例。
+   结算比例统一按金额阶梯。旧单只有渠道比例时，收成 0 到无上限的一档，每日最低还款按 0。金额阶梯按付款单应付总额取档，再用该档渠道比例。
    POS 若配置了堂食、外卖、团购，已配置的二级渠道用自己的比例，没单独配置的金额用 POS 默认比例。
    该档填写每日最低还款时，当日应付取比例应付与每日最低还款的较高值，且不超过剩余应付。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
@@ -284,10 +284,16 @@
         return chosen;
     }
 
+    function asAmountTiers(ratios, tiers) {
+        var api = global.RbtSettleRatio;
+        if (api && typeof api.asTiers === 'function') return api.asTiers(ratios, tiers) || [];
+        return (tiers && tiers.length) ? tiers : [];
+    }
+
     function tiersForDate(item, date) {
         var version = versionForDate(item, date);
-        if (version && Array.isArray(version.tiers) && version.tiers.length) return version.tiers;
-        return (item && item.settleRatioTiers) || [];
+        if (version) return asAmountTiers(version.ratios, version.tiers);
+        return asAmountTiers(item && item.settleRatios, item && item.settleRatioTiers);
     }
 
     /* 金额阶梯按付款单应付总额取档。区间右端与下一档左端重合时，归入下一档。 */
@@ -321,14 +327,14 @@
     }
 
     function ratioModeOf(item, date) {
-        return pickTier(item, date) ? '金额阶梯' : '渠道比例';
+        return pickTier(item, date) ? '金额阶梯' : '';
     }
 
     function ratioMeta(item, date) {
         var tier = pickTier(item, date);
         var minimum = dailyMinimumOf(tier);
         return {
-            ratioMode: tier ? '金额阶梯' : '渠道比例',
+            ratioMode: tier ? '金额阶梯' : '',
             tierLabel: tier ? tierLabel(tier) : '',
             dailyMinimum: minimum > 0 ? money(minimum) : '',
             settleRatioTiers: tiersForDate(item, date)
@@ -597,10 +603,10 @@
     }
 
     function hasAmountTiers(item) {
-        if (item && Array.isArray(item.settleRatioTiers) && item.settleRatioTiers.length) return true;
+        if (tiersForDate(item).length) return true;
         var versions = item && item.settleRatioVersions;
         return Array.isArray(versions) && versions.some(function (version) {
-            return version && Array.isArray(version.tiers) && version.tiers.length;
+            return version && asAmountTiers(version.ratios, version.tiers).length;
         });
     }
 

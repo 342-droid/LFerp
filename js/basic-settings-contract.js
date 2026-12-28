@@ -16,7 +16,7 @@
     { id: 'store', name: '门店合作', partyType: '门店', partyKind: 'corp', partyHint: '企业/个体户', fill: ['门店名称', '统一社会信用代码', '经营负责人', '门店地址', '联系电话'] },
     { id: 'supplier', name: '供应商合作', partyType: '供应商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['供应商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
     { id: 'trader', name: '贸易商合作', partyType: '贸易商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['贸易商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] },
-    { id: 'demand', name: 'RBT需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] },
+    { id: 'demand', name: 'RBF需求签署', partyType: '需求双方', partyKind: 'corp', partyHint: '按合同区分', manual: false, fill: ['需求单号', '门店名称', '贸易商名称', '商品金额'] },
     { id: 'provider', name: '服务商合作', partyType: '服务商', partyKind: 'corp', partyHint: '企业/个体户', fill: ['服务商名称', '统一社会信用代码', '法定代表人', '注册地址', '联系电话'] }
   ];
 

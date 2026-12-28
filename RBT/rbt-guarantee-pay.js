@@ -1,9 +1,9 @@
-/* 担保还款演示：按远端比例付下的渠道比例、金额阶梯计算当日应还。
-   金额阶梯取档后先算该档渠道比例；该档若填写每日最低还款，当日应还取两者较高值。
+/* 担保还款演示：按金额阶梯计算当日应还。
+   取档后先算该档渠道比例；该档若填写每日最低还款，当日应还取两者较高值。
    不改需求单、交易单、产品配置。付款页用独立演示单跑闭环。 */
 (function (global) {
-    var STATE_KEY = 'rbt_guarantee_pay_v7';
-    var CONFIG_KEY = 'rbt_guarantee_risk_v1';
+    var STATE_KEY = 'rbt_guarantee_pay_v10';
+    var CONFIG_KEY = 'rbt_guarantee_risk_v2';
     var COMMISSION_RATE = 0.1;
     var POS_FEE_RATE = 0.1;
     var TRADER = '杭州鲜达贸易有限公司';
@@ -41,32 +41,150 @@
     function defaultConfig() {
         return {
             streakDays: 3,
-            autoAmount: 300,
-            autoDays: 3
+            /* 付款单当前欠款达到该金额后，可按条件关系触发代偿。 */
+            triggerAmount: 300,
+            /* 或：天数或金额满足一个就触发。且：两个都要满足。 */
+            triggerJoin: '或',
+            /* 打开后，同一付款单连续自动代偿达到次数，下一笔改人工审核。关闭后一直自动触发。 */
+            manualAfterAuto: true,
+            autoTimes: 1,
+            /* 产品独立触发条件。没有写入的产品跟通用阈值走。 */
+            productRules: {}
         };
+    }
+
+    function triggerFields(src, fallback) {
+        var next = {
+            streakDays: fallback.streakDays,
+            triggerAmount: fallback.triggerAmount,
+            triggerJoin: fallback.triggerJoin
+        };
+        if (!src) return next;
+        var streakDays = Number(src.streakDays);
+        if (isFinite(streakDays) && streakDays >= 1) next.streakDays = Math.round(streakDays);
+        var triggerAmount = Number(src.triggerAmount);
+        if (isFinite(triggerAmount) && triggerAmount > 0) next.triggerAmount = Math.round(triggerAmount * 100) / 100;
+        if (src.triggerJoin === '且' || src.triggerJoin === '或') next.triggerJoin = src.triggerJoin;
+        return next;
+    }
+
+    function readProductRules(raw, fallback) {
+        var rules = {};
+        var src = raw && typeof raw === 'object' ? raw : {};
+        Object.keys(src).forEach(function (code) {
+            if (!code) return;
+            rules[code] = triggerFields(src[code], fallback);
+        });
+        return rules;
     }
 
     function readConfig() {
         var saved = readJson(CONFIG_KEY, null);
         var next = defaultConfig();
         if (!saved) return next;
-        ['streakDays', 'autoAmount', 'autoDays'].forEach(function (key) {
-            var num = Number(saved[key]);
-            if (isFinite(num) && num >= 0) next[key] = key === 'autoAmount' ? num : Math.round(num);
-        });
-        if (next.streakDays < 1) next.streakDays = 1;
-        if (next.autoDays < 1) next.autoDays = 1;
+        var generic = triggerFields(saved, next);
+        next.streakDays = generic.streakDays;
+        next.triggerAmount = generic.triggerAmount;
+        next.triggerJoin = generic.triggerJoin;
+        if (saved.manualAfterAuto === false) next.manualAfterAuto = false;
+        var autoTimes = Number(saved.autoTimes);
+        if (isFinite(autoTimes) && autoTimes >= 1) next.autoTimes = Math.round(autoTimes);
+        next.productRules = readProductRules(saved.productRules, generic);
         return next;
     }
 
     function saveConfig(cfg) {
         var next = defaultConfig();
         var src = cfg || {};
-        next.streakDays = Math.max(1, Math.round(Number(src.streakDays) || 3));
-        next.autoDays = Math.max(1, Math.round(Number(src.autoDays) || 3));
-        next.autoAmount = Math.max(0, Number(src.autoAmount) || 0);
+        var generic = triggerFields({
+            streakDays: Math.max(1, Math.round(Number(src.streakDays) || 3)),
+            triggerAmount: src.triggerAmount,
+            triggerJoin: src.triggerJoin
+        }, next);
+        next.streakDays = generic.streakDays;
+        next.triggerAmount = generic.triggerAmount;
+        next.triggerJoin = src.triggerJoin === '且' ? '且' : '或';
+        next.manualAfterAuto = src.manualAfterAuto !== false && src.manualAfterAuto !== 'false' && src.manualAfterAuto !== 0 && src.manualAfterAuto !== '0';
+        next.autoTimes = Math.max(1, Math.round(Number(src.autoTimes) || 1));
+        next.productRules = readProductRules(src.productRules, generic);
         writeJson(CONFIG_KEY, next);
         return next;
+    }
+
+    function productCodeOf(item) {
+        if (!item) return '';
+        if (typeof item === 'string') return item;
+        return String(item.installmentCode || item.productCode || '');
+    }
+
+    function productNameOf(code) {
+        if (!code) return '';
+        var risk = global.RbtRisk;
+        var name = '';
+        if (risk && typeof risk.products === 'function') {
+            risk.products().some(function (item) {
+                if (item && item.code === code) {
+                    name = item.name || '';
+                    return true;
+                }
+                return false;
+            });
+        }
+        if (name) return name;
+        orders().some(function (order) {
+            if (order && order.installmentCode === code) {
+                name = order.installmentName || '';
+                return true;
+            }
+            return false;
+        });
+        return name || code;
+    }
+
+    /* 付款单先看产品有没有独立触发条件，没有就用通用阈值。人工审核开关全产品共用。 */
+    function configFor(item, cfg) {
+        cfg = cfg && typeof cfg === 'object' ? cfg : readConfig();
+        var code = productCodeOf(item);
+        var extra = cfg.productRules && code ? cfg.productRules[code] : null;
+        var rule = extra || cfg;
+        return {
+            streakDays: rule.streakDays,
+            triggerAmount: rule.triggerAmount,
+            triggerJoin: rule.triggerJoin === '且' ? '且' : '或',
+            manualAfterAuto: cfg.manualAfterAuto !== false,
+            autoTimes: cfg.autoTimes,
+            source: extra ? '独立' : '通用',
+            productCode: code,
+            productName: productNameOf(code)
+        };
+    }
+
+    /* 日终欠款大于 0 后，按连续未还清天数和欠款金额，用或/且判断是否触发代偿。 */
+    function reachedTrigger(book, cfg) {
+        cfg = cfg && cfg.streakDays != null ? cfg : configFor(null, cfg);
+        var arrearsCents = cents(book && book.arrears);
+        if (arrearsCents <= 0) return false;
+        var dayHit = (Number(book && book.streak) || 0) >= cfg.streakDays;
+        var amountHit = arrearsCents >= cents(cfg.triggerAmount);
+        if (cfg.triggerJoin === '且') return dayHit && amountHit;
+        return dayHit || amountHit;
+    }
+
+    /* 从最近一笔往前数连续自动代偿。人工审核、驳回或欠款还清关闭后重新计数。 */
+    function consecutiveAutoCount(tickets) {
+        var count = 0;
+        for (var i = (tickets || []).length - 1; i >= 0; i--) {
+            var ticket = tickets[i];
+            if (!ticket) continue;
+            if (ticket.status === '已关闭' || !ticket.auto) break;
+            count += 1;
+        }
+        return count;
+    }
+
+    function shouldAutoApprove(cfg, tickets) {
+        if (!cfg || !cfg.manualAfterAuto) return true;
+        return consecutiveAutoCount(tickets) < cfg.autoTimes;
     }
 
     function postedBase(channel, turnover) {
@@ -132,20 +250,17 @@
         return (order && order.ratios) || {};
     }
 
-    /* 当日应还沿用远端比例付：渠道比例或金额阶梯取档后的渠道比例。
-       金额阶梯该档若填写每日最低还款，当日应还取比例应还与每日最低还款的较高值，且不超过剩余应付。 */
+    /* 当日应还按金额阶梯取档后的渠道比例。
+       该档若填写每日最低还款，当日应还取比例应还与每日最低还款的较高值，且不超过剩余应付。 */
     function dueOf(order, day, repaid) {
         var bases = basesOf(day);
         var base = sumBases(bases);
         var remain = Math.max(0, Number(order.amount) - Number(repaid));
         var due = ratioDue(ratiosOf(order), bases);
-        var stage = '渠道比例';
-        if (order && order.repayKind === 'tier') {
-            var tier = tierOf(order);
-            var minimum = dailyMinimumOf(tier);
-            stage = '金额阶梯 ' + tierLabel(tier);
-            if (minimum > 0) due = Math.max(due, minimum);
-        }
+        var tier = order && order.repayKind === 'tier' ? tierOf(order) : null;
+        var stage = tier ? ('金额阶梯 ' + tierLabel(tier)) : '金额阶梯';
+        var minimum = dailyMinimumOf(tier);
+        if (minimum > 0) due = Math.max(due, minimum);
         due = Math.min(remain, Math.round(due * 100) / 100);
         return { bases: bases, base: base, due: due, minGap: 0, stage: stage, remain: remain };
     }
@@ -163,6 +278,7 @@
         return {
             code: cfg.code,
             ledger: cfg.ledger,
+            installmentCode: 'FQ00006',
             installmentName: '金额阶梯日结示例',
             storeCode: cfg.storeCode,
             storeName: cfg.storeName,
@@ -214,13 +330,29 @@
                     { date: '2026-11-10', POS: 800, '直播': 300, '商城': 200, available: 100, inflight: true }
                 ]
             }),
+            /* 连续未还清未到天数，但欠款已到配置金额，默认或关系下仍触发代偿。 */
+            demoOrder({
+                code: 'XQDB14',
+                ledger: 'FKDB14',
+                storeCode: 'ONS00010',
+                storeName: '临平银泰生鲜店',
+                amount: '20000.00',
+                scene: '欠款达到 300、连续未还清 2 天，按或触发待结款',
+                signedAt: '2026-11-06 16:25:00',
+                days: [
+                    { date: '2026-11-07', POS: 1000, '直播': 500, '商城': 400, available: 150 },
+                    { date: '2026-11-08', POS: 1000, '直播': 500, '商城': 400, available: 0 },
+                    { date: '2026-11-09', POS: 900, '直播': 400, '商城': 300, available: 0 },
+                    { date: '2026-11-10', POS: 1000, '直播': 500, '商城': 400, available: 150, inflight: true }
+                ]
+            }),
             demoOrder({
                 code: 'XQDB01',
                 ledger: 'FKDB01',
                 storeCode: 'ONS00007',
                 storeName: '拱墅运河生鲜店',
                 amount: '8000.00',
-                scene: '第一档连续未还清 3 天，自动审批待划款',
+                scene: '第一档连续未还清 3 天，自动审批待结款',
                 signedAt: '2026-11-06 16:30:00',
                 days: [
                     { date: '2026-11-07', POS: 800, '直播': 300, '商城': 200, available: 80 },
@@ -236,7 +368,7 @@
                 storeCode: 'ONS00008',
                 storeName: '上城钱江生鲜店',
                 amount: '20000.00',
-                scene: '第三档最低还款取高，连续 4 天待人工审批',
+                scene: '第三档最低还款取高，连续 4 天自动审批待结款',
                 signedAt: '2026-11-06 16:40:00',
                 days: [
                     { date: '2026-11-07', POS: 1000, '直播': 500, '商城': 400, available: 150 },
@@ -333,7 +465,7 @@
                 storeCode: 'ONS00007',
                 storeName: '拱墅运河生鲜店',
                 amount: '20000.00',
-                scene: '第三档连续 4 天待人工审批',
+                scene: '第三档连续 4 天自动审批待结款',
                 signedAt: '2026-11-06 17:40:00',
                 days: [
                     { date: '2026-11-07', POS: 1000, '直播': 500, '商城': 400, available: 150 },
@@ -350,7 +482,7 @@
                 storeCode: 'ONS00008',
                 storeName: '上城钱江生鲜店',
                 amount: '20000.00',
-                scene: '第三档连续未还清，待人工审批',
+                scene: '第三档连续未还清，自动审批待结款',
                 signedAt: '2026-11-06 17:50:00',
                 days: [
                     { date: '2026-11-07', POS: 1200, '直播': 600, '商城': 500, available: 150 },
@@ -367,7 +499,7 @@
                 storeCode: 'ONS00009',
                 storeName: '萧山市心生鲜店',
                 amount: '15000.00',
-                scene: '第二档连续 4 天待人工审批',
+                scene: '第二档连续 4 天自动审批待结款',
                 signedAt: '2026-11-06 18:00:00',
                 days: [
                     { date: '2026-11-07', POS: 900, '直播': 400, '商城': 300, available: 100 },
@@ -385,7 +517,7 @@
                 storeCode: 'ONS00007',
                 storeName: '拱墅运河生鲜店',
                 amount: '8000.00',
-                scene: '同一付款单先后两笔代偿',
+                scene: '同一付款单连续自动代偿 1 次后，第二笔待人工审核',
                 signedAt: '2026-11-06 18:10:00',
                 days: [
                     { date: '2026-11-07', POS: 800, '直播': 300, '商城': 200, available: 40 },
@@ -438,12 +570,13 @@
         return {
             DC01: seedTicket({
                 id: 'DC01', demandCode: 'XQDB01', ledger: 'FKDB01', amount: '170.00', streak: 3,
-                status: '待划款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                status: '待结款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC02: seedTicket({
                 id: 'DC02', demandCode: 'XQDB02', ledger: 'FKDB02', amount: '430.00', streak: 4,
-                status: '待审批'
+                status: '待结款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC06: seedTicket({
                 id: 'DC06', demandCode: 'XQDB06', ledger: 'FKDB06', amount: '170.00', streak: 3,
@@ -459,9 +592,9 @@
             }),
             DC03: seedTicket({
                 id: 'DC03', demandCode: 'XQDB03', ledger: 'FKDB03', amount: '420.00', streak: 3,
-                status: '异常付款', approvedAt: '2026-11-11 11:00:00', approver: '风控岗',
+                status: '异常付款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
                 payResult: '失败', failReason: '担保门店余额不足',
-                auditLogs: [seedAuditLog('风控岗', '2026-11-11 11:00:00', '通过', '')]
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC08: seedTicket({
                 id: 'DC08', demandCode: 'XQDB08', ledger: 'FKDB08', amount: '170.00', streak: 3,
@@ -471,15 +604,18 @@
             }),
             DC10: seedTicket({
                 id: 'DC10', demandCode: 'XQDB10', ledger: 'FKDB10', amount: '500.00', streak: 4,
-                status: '待审批'
+                status: '待结款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC11: seedTicket({
                 id: 'DC11', demandCode: 'XQDB11', ledger: 'FKDB11', amount: '520.00', streak: 4,
-                status: '待审批'
+                status: '待结款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC12: seedTicket({
                 id: 'DC12', demandCode: 'XQDB12', ledger: 'FKDB12', amount: '340.00', streak: 4,
-                status: '待审批'
+                status: '待结款', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
+                auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC13: seedTicket({
                 id: 'DC13', demandCode: 'XQDB13', ledger: 'FKDB13', amount: '170.00', streak: 3,
@@ -540,6 +676,7 @@
         Object.keys(next.tickets).forEach(function (id) {
             var ticket = next.tickets[id];
             if (ticket && ticket.approver === '系统自动审批') ticket.approver = '系统审批';
+            if (ticket && ticket.status === '待划款') ticket.status = '待结款';
         });
         return next;
     }
@@ -591,7 +728,7 @@
     }
 
     function isOpenTicket(ticket) {
-        return !!(ticket && (ticket.status === '待审批' || ticket.status === '待划款' || ticket.status === '异常付款'));
+        return !!(ticket && (ticket.status === '待审批' || ticket.status === '待结款' || ticket.status === '异常付款'));
     }
 
     function ticketsOfLedger(state, ledger) {
@@ -753,18 +890,19 @@
         };
     }
 
-    /* 代偿单挂在付款单上。同一付款单同时只保留一张未关闭代偿单；再次达到配置天数时另开一笔，旧单留作记录。 */
+    /* 代偿单挂在付款单上。同一付款单同时只保留一张未关闭代偿单；再次达到触发条件时另开一笔，旧单留作记录。 */
     function ensureTickets(state) {
-        var cfg = readConfig();
         var changed = false;
         if (!state.rejectHold) state.rejectHold = {};
         orders().forEach(function (order) {
+            if (!order || (!order.guarantorStoreCode && !order.guarantorStoreName)) return;
+            var cfg = configFor(order);
             var book = ledgerOf(order, state);
             var list = ticketsOfLedger(state, order.ledger);
             var key = payKey(order);
             if (Number(book.arrears) <= 0) {
                 list.forEach(function (current) {
-                    if (current && (current.status === '待审批' || current.status === '待划款')) {
+                    if (current && (current.status === '待审批' || current.status === '待结款')) {
                         current.status = '已关闭';
                         current.closeReason = '欠款已还清';
                         changed = true;
@@ -776,11 +914,11 @@
                 }
                 return;
             }
-            if (book.streak < cfg.streakDays) return;
+            if (!reachedTrigger(book, cfg)) return;
             if (list.some(isOpenTicket)) return;
             if (state.rejectHold[key]) return;
             var amount = Number(book.arrears);
-            var auto = amount <= cfg.autoAmount && book.streak <= cfg.autoDays;
+            var auto = shouldAutoApprove(cfg, list);
             var id = nextTicketId(order.ledger, list);
             state.tickets[id] = {
                 id: id,
@@ -788,7 +926,7 @@
                 ledger: order.ledger,
                 amount: money(amount),
                 streak: book.streak,
-                status: auto ? '待划款' : '待审批',
+                status: auto ? '待结款' : '待审批',
                 auto: auto,
                 createdAt: '2026-11-11 09:00:00',
                 approvedAt: auto ? '2026-11-11 09:00:00' : '',
@@ -805,13 +943,14 @@
         return state;
     }
 
-    /* 有担保门店的付款单都算在保。是否触发代偿看日终欠款和连续未还清，不另做在保清单。 */
-    function triggerOf(pack, streakDays) {
+    /* 有担保门店的付款单都算在保。是否触发代偿看日终欠款、连续未还清和欠款金额，不另做在保清单。 */
+    function triggerOf(pack, cfg) {
         var book = pack.book;
         var ticket = pack.ticket;
         var open = ticket && isOpenTicket(ticket);
         var closedTicket = ticket && ticket.status === '已关闭';
-        var reached = book.streak >= streakDays && Number(book.arrears) > 0;
+        var rule = pack && pack.order ? configFor(pack.order, cfg && cfg.productRules ? cfg : null) : (cfg && cfg.streakDays != null ? cfg : configFor(null, cfg));
+        var reached = reachedTrigger(book, rule);
         if (open || (ticket && ticket.status !== '已关闭' && !reached)) return '已生成代偿单';
         if (ticket && ticket.status !== '已关闭') return '已生成代偿单';
         if (closedTicket) return '代偿单已关闭';
@@ -861,7 +1000,7 @@
             ledger: order.ledger,
             code: order.code,
             installmentName: order.installmentName,
-            installmentCode: '',
+            installmentCode: order.installmentCode || 'FQ00006',
             packageName: '',
             packageCode: '',
             storeCode: order.storeCode,
@@ -947,7 +1086,7 @@
                 incomePos: day.manual || day.compensate ? '' : money(bases.POS),
                 incomeLive: day.manual || day.compensate ? '' : money(bases['直播']),
                 incomeMall: day.manual || day.compensate ? '' : money(bases['商城']),
-                ratioMode: day.manual || day.compensate ? '—' : (order.repayKind === 'tier' ? '金额阶梯' : '渠道比例'),
+                ratioMode: day.manual || day.compensate ? '—' : '金额阶梯',
                 ratioPos: day.manual || day.compensate ? '' : ((Number(ratios.POS) || 0).toFixed(2) + '%'),
                 ratioLive: day.manual || day.compensate ? '' : ((Number(ratios['直播']) || 0).toFixed(2) + '%'),
                 ratioMall: day.manual || day.compensate ? '' : ((Number(ratios['商城']) || 0).toFixed(2) + '%'),
@@ -958,6 +1097,7 @@
                 actual: day.actual,
                 settleAmount: day.inflight ? '' : day.actual,
                 arrears: day.inflight ? '' : day.arrears,
+                streak: day.inflight ? '' : day.streak,
                 kind: day.manual ? 'manual' : (day.compensate ? 'compensate' : ''),
                 fundStatus: day.inflight ? 'inflight' : 'arrived'
             };
@@ -971,10 +1111,22 @@
                 date: row.date,
                 due: row.due,
                 actual: row.actual,
-                kind: row.kind === 'manual' ? 'manual' : '',
+                arrears: row.arrears,
+                streak: row.streak,
+                kind: row.kind === 'manual' ? 'manual' : (row.kind === 'compensate' ? 'compensate' : ''),
                 fundStatus: row.fundStatus
             };
         });
+    }
+
+    function overlayRiskGrade(order) {
+        var risk = global.RbtRisk;
+        var item = payDemandItem(order && order.ledger);
+        if (!risk || typeof risk.assessDays !== 'function' || !item) return '—';
+        var daily = global.RbtDailyFulfill;
+        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : payDaysOf(item);
+        var fact = risk.assessDays(days, 0, order.amount, item);
+        return fact && fact.grade ? fact.grade : '—';
     }
 
     /* 付款单列表用。演示单不写入需求单数据，只在付款列表并入展示。 */
@@ -999,7 +1151,7 @@
                 fulfillGap: book.remain,
                 fulfillProgress: '—',
                 fulfillBaseline: '—',
-                riskGrade: '—',
+                riskGrade: overlayRiskGrade(order),
                 repayCycle: '按日',
                 repayMethod: '比例付',
                 settleRatios: [],
@@ -1010,7 +1162,7 @@
                 updatedAt: order.agreement && order.agreement.signedAt ? order.agreement.signedAt : '',
                 arrears: book.arrears,
                 streak: book.streak,
-                triggerText: triggerOf(pack, snap.config.streakDays),
+                triggerText: triggerOf(pack, snap.config),
                 ticketStatus: pack.ticket ? pack.ticket.status : ''
             };
         });
@@ -1075,7 +1227,7 @@
             if (!state.rejectHold) state.rejectHold = {};
             state.rejectHold[ticket.ledger] = true;
         } else {
-            ticket.status = '待划款';
+            ticket.status = '待结款';
             ticket.approvedAt = '2026-11-11 11:00:00';
             ticket.approver = '风控岗';
             ticket.passReason = opinion;
@@ -1090,7 +1242,7 @@
         var state = ensureTickets(readState());
         var ticket = state.tickets[id];
         if (!ticket) return '找不到代偿单';
-        if (ticket.status !== '待划款' && ticket.status !== '异常付款') return '当前状态不能划款';
+        if (ticket.status !== '待结款' && ticket.status !== '异常付款') return '当前状态不能划款';
         var book = ledgerOf(orderOf(ticket.ledger), state);
         if (Number(book.arrears) <= 0) {
             ticket.status = '已关闭';
@@ -1254,6 +1406,7 @@
     global.RbtGuaranteePay = {
         snapshot: snapshot,
         triggerOf: triggerOf,
+        reachedTrigger: reachedTrigger,
         payListRows: payListRows,
         payDemandItem: payDemandItem,
         payDailyRows: payDailyRows,
@@ -1262,6 +1415,10 @@
         orderOf: orderOf,
         readConfig: readConfig,
         saveConfig: saveConfig,
+        configFor: configFor,
+        productNameOf: productNameOf,
+        consecutiveAutoCount: consecutiveAutoCount,
+        shouldAutoApprove: shouldAutoApprove,
         signAgreement: signAgreement,
         approveTicket: approveTicket,
         payTicket: payTicket,

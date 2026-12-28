@@ -147,9 +147,9 @@
 
     root.querySelector('[data-ldb-tip]').innerHTML =
       '<p class="ldb-tip">' +
-      '<strong>RBT</strong> 独立统计。贸易商投入从<strong>划拨成功进入发货中</strong>起计。' +
+      '<strong>RBF</strong> 独立统计。贸易商投入从<strong>划拨成功进入发货中</strong>起计。' +
       '门店应付总额在<strong>发布成功</strong>时按「商品金额 × 门店结算系数」固化。' +
-      '累计已支付按冷丰实得、贸易商实收和服务商实收拆分。渠道比例可改至门店付款中，修改后适用于后续应扣金额。' +
+      '累计已支付按冷丰实得、贸易商实收和服务商实收拆分。金额阶梯可改至门店付款中，修改后适用于后续应扣金额。' +
       '</p>';
 
     var kpis = root.querySelector('[data-ldb-kpis]');
@@ -271,7 +271,7 @@
         ),
       '<a class="ldb-link-all" href="' +
         Ui.esc(window.wmsPath ? window.wmsPath.page('rbt_performance.html') : '../RBT/rbt_performance.html') +
-        '" target="_blank" rel="noopener">查看 RBT 付款记录</a>'
+        '" target="_blank" rel="noopener">查看 RBF 付款记录</a>'
     );
     Ui.bindPagedTable(fulfillHost, fulfillPager, render);
   }

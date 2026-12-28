@@ -128,7 +128,7 @@
                         placeholder: '请选择',
                         options: [
                             { label: '待审批', value: '待审批' },
-                            { label: '待划款', value: '待划款' },
+                            { label: '待结款', value: '待结款' },
                             { label: '已代偿', value: '已代偿' },
                             { label: '已驳回', value: '已驳回' },
                             { label: '异常付款', value: '异常付款' },
@@ -156,17 +156,17 @@
             function ticketType(status) {
                 if (status === '已代偿') return 'success';
                 if (status === '异常付款' || status === '已驳回') return 'danger';
-                if (status === '待审批' || status === '待划款') return 'warning';
+                if (status === '待审批' || status === '待结款') return 'warning';
                 return 'info';
             }
 
-            /* 待审批显示审核；待划款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
+            /* 待审批显示审核；待结款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
             function canApprove(row) {
                 return !!(row && row.status === '待审批');
             }
 
             function canPay(row) {
-                return !!(row && (row.status === '待划款' || row.status === '异常付款'));
+                return !!(row && (row.status === '待结款' || row.status === '异常付款'));
             }
 
             function refreshTable() {

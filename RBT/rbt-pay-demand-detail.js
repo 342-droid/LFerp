@@ -1975,7 +1975,7 @@
             textCell('结算周期', item.repayCycle) +
             textCell('结算方式', item.repayMethod) +
             textCell('付款方式', item.paymentMethod) +
-            (performance || (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length) ? '' : textCell(periodLabel(item), periodValue(item))) +
+            (performance || (item.repayMethod === '比例付' && ((item.settleRatioTiers && item.settleRatioTiers.length) || (item.settleRatios && item.settleRatios.length))) ? '' : textCell(periodLabel(item), periodValue(item))) +
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +

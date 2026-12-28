@@ -1,7 +1,7 @@
 /* 风控配置：基准开关、预期时长档位和阈值写入本地。异常付款数据和首页按保存后的规则评级。 */
 (function () {
     var api = window.RbtRisk;
-    var fields = ['watchStreak', 'warnStreak', 'badStreak', 'watchJoin', 'warnJoin', 'badJoin', 'watchProgress', 'warnProgress', 'badProgress', 'watchAlert', 'warnAlert', 'badAlert'];
+    var fields = ['watchStreak', 'warnStreak', 'badStreak', 'watchProgress', 'warnProgress', 'badProgress', 'watchArrearsDays', 'warnArrearsDays', 'badArrearsDays', 'watchArrearsJoin', 'warnArrearsJoin', 'badArrearsJoin', 'watchArrearsAmount', 'warnArrearsAmount', 'badArrearsAmount', 'watchAlert', 'warnAlert', 'badAlert'];
     function cloneProfile(pack) {
         return JSON.parse(JSON.stringify(pack));
     }
@@ -200,7 +200,7 @@
             paintBaseline();
             return;
         }
-        fillFields(productRules[editing]);
+        fillFields(Object.assign({}, shared, productRules[editing]));
         form.hidden = false;
         tip.textContent = '正在配置' + modeLabel() + '的' + title + '。保存后只影响这一边的' + title + '。';
         paintBaseline();

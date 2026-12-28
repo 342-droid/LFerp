@@ -161,14 +161,16 @@
     }
 
     function configSummary(ratios, tiers) {
-        return tiers && tiers.length ? tiers.map(function (tier) {
+        var next = asTiers(ratios, tiers);
+        return next.length ? next.map(function (tier) {
             return tierLabel(tier) + ' ' + summary(tier.ratios);
         }).join('；') : summary(ratios);
     }
 
     function configTable(ratios, tiers) {
-        if (!tiers || !tiers.length) return tableHtml({ repayMethod: '比例付', settleRatios: ratios });
-        return tiers.map(function (tier) {
+        var next = asTiers(ratios, tiers);
+        if (!next.length) return tableHtml({ repayMethod: '比例付', settleRatios: ratios });
+        return next.map(function (tier) {
             return '<section class="rbt-ratio-rule"><div class="rbt-ratio-rule__title">' + esc(tierLabel(tier)) + '</div>' +
                 tableHtml({ repayMethod: '比例付', settleRatios: tier.ratios }) + '</section>';
         }).join('');
@@ -353,13 +355,24 @@
             if (!from || from <= today) effectiveVersion = version;
             else pendingVersion = version;
         });
+        var effectiveRatios = effectiveVersion ? effectiveVersion.ratios || [] : ((item && item.settleRatios) || []);
+        var effectiveTiers = asTiers(
+            effectiveRatios,
+            effectiveVersion ? effectiveVersion.tiers || [] : ((item && item.settleRatioTiers) || [])
+        );
+        var pending = pendingVersion;
+        if (pending) {
+            pending = Object.assign({}, pendingVersion, {
+                tiers: asTiers(pendingVersion.ratios, pendingVersion.tiers)
+            });
+        }
         return {
             today: today,
             effectiveVersion: effectiveVersion,
-            effectiveRatios: effectiveVersion ? effectiveVersion.ratios || [] : ((item && item.settleRatios) || []),
-            effectiveTiers: effectiveVersion ? effectiveVersion.tiers || [] : ((item && item.settleRatioTiers) || []),
+            effectiveRatios: effectiveRatios,
+            effectiveTiers: effectiveTiers,
             effectiveFrom: effectiveVersion ? String(effectiveVersion.effectiveFrom || '') : '',
-            pendingVersion: pendingVersion
+            pendingVersion: pending
         };
     }
 

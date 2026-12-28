@@ -211,6 +211,54 @@
   background: #ff7019;
   color: #fff;
 }
+.rbt-gua-trigger-tip { margin: 0 0 12px; }
+.rbt-gua-product-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.rbt-gua-product-nav .rbt-risk-nav__item {
+  width: 100%;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.rbt-gua-trigger-field > .pts-rule-field__label { line-height: 36px; }
+.rbt-gua-trigger {
+  width: auto;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  table-layout: auto;
+}
+.rbt-gua-trigger th,
+.rbt-gua-trigger td {
+  border: 1px solid #e5e7eb;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.rbt-gua-trigger th {
+  background: #f7f8fa;
+  font-weight: 600;
+  color: #303133;
+}
+.rbt-gua-trigger__unit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rbt-gua-trigger__unit .erp-input,
+.rbt-gua-trigger__unit .erp-select {
+  width: 120px;
+  height: 36px;
+  min-width: 0;
+  flex: none;
+  box-sizing: border-box;
+}
+.rbt-gua-trigger__unit .erp-select { width: 88px; }
+#guaTriggerForm[hidden] { display: none !important; }
 .rbt-day-sheet { padding: 16px 20px 24px; }
 .rbt-day-sheet .supplier-detail-section-title { margin: 4px 0 10px; }
 .rbt-day-table { width: 100%; border-collapse: collapse; font-size: 13px; }
