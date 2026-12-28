@@ -1,10 +1,253 @@
 {
-  "latestSha": "67540b6f33d342cc4729951baf58725f2fcbe2c5",
-  "total": 912,
+  "latestSha": "d1a10fb0dfcff89dc96260d4c0173b2c6cf40eec",
+  "total": 914,
   "days": [
+    {
+      "date": "2026-12-29",
+      "items": [
+        {
+          "sha": "d1a10fb",
+          "type": "feat",
+          "text": "担保代偿审批后自动结款，并补齐门店端和贸易商端展示",
+          "author": "sisi",
+          "time": "01:05",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBF",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBF",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBF",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBF-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBF",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBF",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBF",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBF",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBF",
+              "title": "风控配置"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "金额阶梯按当日计算前的累计已还取档；担保付款单可查看代偿进度"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "当日应还按累计已还命中的金额阶梯计算"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "审批通过后自动结款给贸易商，页面说明改为通过后自动结款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "系统审批或人工审核通过后自动结款；异常付款仍可再划给贸易商"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "代偿演示按累计已还取档计算应还"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "区分担保门店和被担保门店；担保门店可查看在保需求和代偿结果；被担保门店付款页补上欠款和代偿状态"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "旧单保留比例付，新单显示金额阶梯；资金明细有担保门店时展示担保门店；结款明细标注结款方并增加担保代偿；门店经营可用下拉切换门店和担保门店"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "担保代偿按累计已还取档，审批通过后自动结款"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "每日付款按累计已还取档"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "text": "每日付款按累计已还取档"
+            },
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "text": "每日付款按累计已还取档"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "text": "每日付款按累计已还取档"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "每日付款按累计已还取档"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-28",
       "items": [
+        {
+          "sha": "c2e072d",
+          "type": "feat",
+          "text": "风控等级改为分层规则，并增加进度观察和治愈观察",
+          "author": "sisi",
+          "time": "23:48",
+          "pages": [
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBF",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBF",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBF",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBF",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBF",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBF",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBF",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBF",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBF",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBF",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "等级规则改成按等级分卡片；关注任一信号命中即进入；预警和异常分成单独进入与进度进入；可配置进度观察天数和治愈观察天数；各档底部按当前填写值给出进入说明"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "付款风险按分层规则重算；信号回落后须连续好转满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表按分层规则展示等级；付款详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "列表按分层规则展示等级；信号回落后仍在治愈观察时保持原等级"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "按分层规则重算付款风险等级；付款详情历史预警说明补上治愈观察"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求单详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "需求单详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "text": "需求单详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "需求单详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "付款详情历史预警说明信号回落后须满治愈观察天数才降级"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "付款详情历史预警说明信号回落后须满治愈观察天数才降级"
+            }
+          ]
+        },
         {
           "sha": "67540b6",
           "type": "feat",
@@ -867,6 +1110,16 @@
               "title": "代偿管理"
             },
             {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            },
+            {
               "file": "RBT/rbt_index.html",
               "module": "冷丰RBF",
               "title": "首页"
@@ -921,6 +1174,16 @@
               "file": "RBT/rbt_guarantee_manage.html",
               "module": "冷丰RBF",
               "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
@@ -982,6 +1245,16 @@
               "file": "RBT/rbt_guarantee_manage.html",
               "module": "冷丰RBF",
               "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
             },
             {
               "file": "RBT/rbt_index.html",
