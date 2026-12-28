@@ -1,10 +1,240 @@
 {
-  "latestSha": "2e63f08bee2194e53587b9d96f36cb333c5b0253",
-  "total": 911,
+  "latestSha": "67540b6f33d342cc4729951baf58725f2fcbe2c5",
+  "total": 912,
   "days": [
     {
       "date": "2026-12-28",
       "items": [
+        {
+          "sha": "67540b6",
+          "type": "feat",
+          "text": "风控等级纳入欠款条件，代偿触发支持按产品配置",
+          "author": "sisi",
+          "time": "18:57",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "MDM/mdm_data_biz_overview.html",
+              "module": "冷丰WMS",
+              "title": "经营总览 · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_data_biz_rbt.html",
+              "module": "冷丰WMS",
+              "title": "RBF · 经营数据中台"
+            },
+            {
+              "file": "MDM/mdm_order_live.html",
+              "module": "冷丰WMS",
+              "title": "直播订单"
+            },
+            {
+              "file": "MDM/mdm_order_proxy.html",
+              "module": "冷丰WMS",
+              "title": "代采订单"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "module": "冷丰WMS",
+              "title": "零售订单"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBF",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_contract_sign.html",
+              "module": "冷丰RBF",
+              "title": "合同签署"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBF",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBF",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBF",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBF-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBF",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_installment.html",
+              "module": "冷丰RBF",
+              "title": "产品配置"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBF",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBF",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBF",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBF",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBF",
+              "title": "交易单"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "module": "冷丰WMS",
+              "title": "发起签署"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template.html",
+              "module": "冷丰WMS",
+              "title": "合同模板"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "module": "冷丰WMS",
+              "title": "合同模板配置"
+            },
+            {
+              "file": "store-app/h5/biz-bd-alerts.html",
+              "module": "",
+              "title": "经营提醒 · BD"
+            },
+            {
+              "file": "store-app/h5/biz-order-goods.html",
+              "module": "",
+              "title": "订单商品明细 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-restock-report.html",
+              "module": "",
+              "title": "进货概况 · 丰银宝"
+            },
+            {
+              "file": "store-app/h5/biz-revenue.html",
+              "module": "",
+              "title": "营业额 · 丰银宝"
+            }
+          ],
+          "global": true,
+          "notes": [
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "等级规则增加连续欠款天数和欠款金额；代偿触发先配通用阈值，产品可独立配置；人工审核开关全产品共用；付款风险等级只按本页条件计算"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表增加欠款、连续未还清和触发结果；详情担保代偿页签展示当前生效规则"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "列表增加连续欠款天数和欠款；担保代偿审批中待划款改为待结款"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "代偿单状态待划款改为待结款"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "付款风险按欠款条件重算关注、预警、异常"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "在途且需担保的需求补上担保门店；比例付统一按金额阶梯展示"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "当日应付统一按金额阶梯计算"
+            },
+            {
+              "file": "MDM/mdm_order_retail.html",
+              "text": "微信通道结算方式改为线下汇款"
+            },
+            {
+              "file": "MDM/mdm_data_biz_overview.html",
+              "text": "快捷入口和说明中的 RBT 改为 RBF"
+            },
+            {
+              "file": "MDM/mdm_data_biz_rbt.html",
+              "text": "页面名称改为 RBF，结算说明改为金额阶梯"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "text": "面包屑改为 RBF审核"
+            },
+            {
+              "file": "SCM/basic_settings_contract_task_form.html",
+              "text": "说明中的 RBT 改为 RBF"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template.html",
+              "text": "说明中的 RBT 改为 RBF"
+            },
+            {
+              "file": "SCM/basic_settings_contract_template_form.html",
+              "text": "说明中的 RBT 改为 RBF"
+            },
+            {
+              "file": "MDM/mdm_data_biz_overview.html",
+              "text": "经营总览 · 丰银宝: RBT 文案改为 RBF"
+            },
+            {
+              "file": "MDM/mdm_data_biz_rbt.html",
+              "text": "门店详情 · BD: RBT 文案改为 RBF"
+            },
+            {
+              "file": null,
+              "text": "经营数据中台侧栏 RBT 改为 RBF"
+            }
+          ]
+        },
         {
           "sha": "2e63f08",
           "type": "fix",
@@ -39,7 +269,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -209,7 +439,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -529,7 +759,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -633,7 +863,7 @@
           "pages": [
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -689,7 +919,7 @@
           "pages": [
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -750,7 +980,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -845,7 +1075,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -1023,7 +1253,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -1157,7 +1387,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -1397,7 +1627,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -2032,7 +2262,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -2081,7 +2311,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -2174,7 +2404,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -3073,7 +3303,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -3415,7 +3645,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -4531,7 +4761,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -4646,7 +4876,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -5157,7 +5387,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -6094,7 +6324,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -8607,7 +8837,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -9577,7 +9807,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -10051,7 +10281,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -10165,7 +10395,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -10321,7 +10551,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -10614,7 +10844,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -11415,7 +11645,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -12741,7 +12971,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -13789,7 +14019,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -16812,7 +17042,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -17267,7 +17497,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -19572,7 +19802,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -19827,7 +20057,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -20098,7 +20328,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -21947,7 +22177,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -22126,7 +22356,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -22275,7 +22505,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -22699,7 +22929,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -23011,7 +23241,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -23140,7 +23370,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -23744,7 +23974,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -24110,7 +24340,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -24273,7 +24503,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -24441,7 +24671,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -24519,7 +24749,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -24578,7 +24808,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -24677,7 +24907,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -24811,7 +25041,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -25578,7 +25808,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -25746,7 +25976,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -25905,7 +26135,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -25964,7 +26194,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -26055,7 +26285,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -26176,7 +26406,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -26440,7 +26670,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -26567,10 +26797,6 @@
               "text": "经营数据明细 · 门店APP: 进货说明标题改为采购支出，经营指标文案对齐"
             },
             {
-              "file": "MDM/mdm_data_biz_rbt.html",
-              "text": "经营数据 · RBT商家端: 去掉收入与累计收入"
-            },
-            {
               "file": "store-app/h5/biz-ops.html",
               "text": "经营数据 · RBT商家端: 去掉收入与累计收入"
             },
@@ -26613,7 +26839,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -26725,7 +26951,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -27204,7 +27430,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -27470,7 +27696,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_retail.html",
@@ -27528,7 +27754,7 @@
               "text": "导出可到文件中心下载示例表"
             },
             {
-              "file": "MDM/mdm_data_biz_rbt.html",
+              "file": null,
               "text": "RBT联营 · 经营数据中心: 新增联营专题页与侧栏入口"
             },
             {
@@ -27928,7 +28154,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -28046,7 +28272,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_retail.html",
@@ -28130,7 +28356,7 @@
               "text": "导出可提交到文件中心下载示例表"
             },
             {
-              "file": "MDM/mdm_data_biz_rbt.html",
+              "file": null,
               "text": "RBT联营 · 经营数据中心: 新增联营专题页与侧栏入口，按履约口径展示演示数据"
             },
             {
@@ -28567,7 +28793,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -28725,7 +28951,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -28819,7 +29045,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -28983,7 +29209,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -29153,7 +29379,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -29260,7 +29486,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -29348,7 +29574,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_store_detail.html",
@@ -29592,7 +29818,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -30030,7 +30256,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_retail.html",
@@ -30170,7 +30396,7 @@
             {
               "file": "MDM/mdm_data_biz_rbt.html",
               "module": "冷丰WMS",
-              "title": "RBT · 经营数据中台"
+              "title": "RBF · 经营数据中台"
             },
             {
               "file": "MDM/mdm_data_biz_retail.html",
@@ -30324,7 +30550,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -31609,7 +31835,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -31729,7 +31955,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -32394,7 +32620,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -32809,7 +33035,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -33948,7 +34174,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -34199,7 +34425,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -34739,7 +34965,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -35343,7 +35569,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -35524,7 +35750,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -35658,7 +35884,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -36377,7 +36603,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -38143,7 +38369,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -38984,7 +39210,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -39168,7 +39394,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -42422,7 +42648,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -45036,7 +45262,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -46545,7 +46771,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -46982,7 +47208,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
@@ -59914,7 +60140,7 @@
             },
             {
               "file": "RBT/rbt_guarantee_manage.html",
-              "module": "冷丰RBT",
+              "module": "冷丰RBF",
               "title": "代偿管理"
             },
             {
