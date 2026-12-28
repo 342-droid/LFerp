@@ -25,8 +25,8 @@
     sidebarContainer.innerHTML =
         '<aside class="sidebar" id="sidebar">' +
         '<div class="sidebar-header">' +
-        '<img src="' + assetHref('image/冷丰图标.png') + '" alt="冷丰RBT">' +
-        '<span>冷丰RBT</span>' +
+        '<img src="' + assetHref('image/冷丰图标.png') + '" alt="冷丰RBF">' +
+        '<span>冷丰RBF</span>' +
         '</div>' +
         '<ul class="sidebar-menu">' +
         '<li class="menu-item">' +

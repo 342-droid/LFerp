@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰RBT - 商品包</title>
+    <title>冷丰RBF - 商品包</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
@@ -146,7 +146,7 @@
                         <el-select v-if="form.scopeType !== 'tag'" class="rbt-package-scope" v-model="form.storeCodes" multiple filterable clearable placeholder="请选择门店">
                             <el-option v-for="item in storeChoices" :key="item.value" :label="item.label" :value="item.value"></el-option>
                         </el-select>
-                        <el-select v-else class="rbt-package-scope" v-model="form.tagIds" multiple filterable clearable placeholder="请选择RBT标签">
+                        <el-select v-else class="rbt-package-scope" v-model="form.tagIds" multiple filterable clearable placeholder="请选择RBF标签">
                             <el-option v-for="item in rbtTagChoices" :key="item.value" :label="item.label" :value="item.value"></el-option>
                         </el-select>
                     </template>

@@ -67,7 +67,7 @@
         document.getElementById('rbtBaselineDynamic').classList.toggle('is-on', dynamic);
         document.getElementById('rbtDurationField').hidden = dynamic;
         document.getElementById('rbtBaselineFormula').textContent = dynamic
-            ? '动态基准日均 = RBT门店的已结款合计 ÷ 对应营业天数总和。'
+            ? '动态基准日均 = RBF门店的已结款合计 ÷ 对应营业天数总和。'
             : '静态基准日均 = 该产品金额 ÷（该档预期月数 × 30）。';
         paintBaseline();
     }

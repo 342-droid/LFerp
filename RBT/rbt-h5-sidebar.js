@@ -19,8 +19,8 @@
     sidebarContainer.innerHTML =
         '<aside class="sidebar" id="sidebar">' +
         '<div class="sidebar-header">' +
-        '<img src="' + assetHref('image/冷丰图标.png') + '" alt="冷丰RBT-移动端">' +
-        '<span style="white-space:nowrap;font-size:16px;">冷丰RBT-移动端</span>' +
+        '<img src="' + assetHref('image/冷丰图标.png') + '" alt="冷丰RBF-移动端">' +
+        '<span style="white-space:nowrap;font-size:16px;">冷丰RBF-移动端</span>' +
         '</div>' +
         '<ul class="sidebar-menu">' +
         '<li class="menu-item">' +
