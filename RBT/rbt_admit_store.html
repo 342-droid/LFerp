@@ -102,6 +102,7 @@
                     <template #toolbar-left="{elSize}">
                         <el-button type="primary" :size="elSize" @click="openAdd">新增准入门店</el-button>
                         <el-button :size="elSize" @click="openTags">标签管理</el-button>
+                        <el-button :size="elSize" @click="openGuaranteeLevel">RBF等级配置</el-button>
                     </template>
                     <template #selection-actions="{rows}">
                         <el-button type="primary" @click="openBatch('add', rows)">添加标签</el-button>
@@ -257,6 +258,21 @@
                     :add-success-message="batchSuccessText"
                     @saved="refreshTable">
                 </vab-schema-form-dialog>
+                <el-dialog v-model="guaranteeLevelVisible" title="RBF等级配置" width="min(520px, 94vw)" append-to-body>
+                    <el-form label-position="top">
+                        <el-form-item label="强制担保等级" required>
+                            <el-select v-model="guaranteeLevel" placeholder="请选择 RBF 等级" style="width: 100%">
+                                <el-option v-for="level in guaranteeLevels" :key="level" :label="level + ' 级及以下'" :value="level"></el-option>
+                            </el-select>
+                        </el-form-item>
+                    </el-form>
+                    <p>所选等级及以下的门店须有担保门店方可发布需求。带有「被担保门店」标签的门店始终需要担保。</p>
+                    <template #footer>
+                        <el-button @click="guaranteeLevelVisible = false">取消</el-button>
+                        <el-button type="primary" @click="saveGuaranteeLevel">保存</el-button>
+                    </template>
+                </el-dialog>
+
                 <el-dialog v-model="guarantorVisible" title="关联担保门店" width="min(760px, 94vw)" append-to-body>
                     <div class="rbt-guarantor-editor">
                         <el-form class="rbt-guarantor-editor__form" label-position="top">
@@ -331,7 +347,7 @@
     <script src="../js/common.js"></script>
     <script src="../js/business-tag-prototype-store.js?v=guarantee-tag-names"></script>
     <script src="../js/business-tag-prototype-ui.js"></script>
-    <script src="rbt-store-data.js?v=demo-guarantor-history"></script>
+    <script src="rbt-store-data.js?v=rbf-guarantee-level"></script>
     <script src="../js/contract-bodies.js?v=20261120-rbt-read"></script>
     <script src="../js/basic-settings-contract.js?v=20261120-rbt-read"></script>
     <script src="rbt-settle-ratio.js?v=demand-tier-daily-minimum"></script>
@@ -340,6 +356,6 @@
     <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
     <script src="rbt-store-detail.js?v=linked-guarantor"></script>
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
-    <script src="rbt-store-list.js?v=guarantor-list-column"></script>
+    <script src="rbt-store-list.js?v=rbf-guarantee-level"></script>
 </body>
 </html>

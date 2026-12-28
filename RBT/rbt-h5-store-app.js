@@ -432,8 +432,8 @@
     }
 
     function needsGuarantor(code) {
-        var tagStore = window.BusinessTagPrototypeStore;
-        return !!tagStore && tagStore.tagsFor('RBT_STORE', code).some(function (tag) { return tag.id === 'rbt-guarantee-required-store'; });
+        var stores = window.RbtStoreData;
+        return !!stores && stores.requiresGuarantor(code);
     }
 
     function guarantorChoices() {
@@ -950,7 +950,7 @@
 
     function renderDemandDetail(item) {
         setHead('需求详情');
-        var requiresGuarantor = needsGuarantor(item.storeCode);
+        var requiresGuarantor = !!item.guarantorStoreCode;
         var guarantor = [item.guarantorStoreName, item.guarantorStoreCode].filter(Boolean).join(' · ');
         var statusClass = item.status === '已完成'
             ? ' is-done'
