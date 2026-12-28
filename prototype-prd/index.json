@@ -1,6 +1,17 @@
 {
   "prds": [
     {
+      "id": "管理端个人中心",
+      "title": "管理端个人中心",
+      "file": "管理端个人中心.md",
+      "pages": [
+        "MDM/mdm_workbench.html?view=personal",
+        "MDM/mdm_workbench.html?view=personal&action=password",
+        "MDM/mdm_workbench.html?view=personal&tab=org",
+        "MDM/mdm_workbench.html?view=personal&tab=preference"
+      ]
+    },
+    {
       "id": "303-虚拟点赞数",
       "title": "【303】虚拟点赞数",
       "file": "303-虚拟点赞数.md",

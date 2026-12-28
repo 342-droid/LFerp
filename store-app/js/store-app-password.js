@@ -174,7 +174,7 @@
     }
     var caret = focused ? '<span class="sa-pwd-caret" aria-hidden="true"></span>' : '';
     var ph = !val
-      ? '<span class="sa-pwd-text-face__ph">' + escapeHtml(loginPlaceholder) + '</span>'
+      ? '<span class="sa-pwd-text-face__ph">' + escapeHtml(f.key === 'old' ? '请输入原密码' : loginPlaceholder) + '</span>'
       : '';
     return (
       '<div class="sa-pwd-text-wrap">' +
@@ -301,12 +301,16 @@
     renderFields();
   }
 
+  function fieldMaxLength(f) {
+    if (!isLogin) return 6;
+    return f.key === 'old' ? 64 : 16;
+  }
+
   /** 键盘输入时若无选中行，落到第一个未填满字段 */
   function ensureFocus() {
     if (focusIdx >= 0 && focusIdx < fields.length) return;
-    var maxLen = isLogin ? 16 : 6;
     for (var i = 0; i < fields.length; i++) {
-      if (fields[i].value.length < maxLen) {
+      if (fields[i].value.length < fieldMaxLength(fields[i])) {
         focusIdx = i;
         return;
       }
@@ -318,7 +322,11 @@
     if (!loginPwd || !loginPwd.isAllowedChar(ch)) return;
     ensureFocus();
     var f = fields[focusIdx];
-    if (!f || f.value.length >= 16) return;
+    if (!f) return;
+    if (f.value.length >= fieldMaxLength(f)) {
+      toast(f.label + '最多输入 ' + fieldMaxLength(f) + ' 位');
+      return;
+    }
     f.value += ch;
     renderFields();
   }
@@ -380,14 +388,10 @@
     }
     var ruleErr =
       loginPwd && typeof loginPwd.validateNewPassword === 'function'
-        ? loginPwd.validateNewPassword(next)
-        : '';
+        ? loginPwd.validateNewPassword(next, oldVal)
+        : '密码规则加载失败，请刷新页面';
     if (ruleErr) {
       toast(ruleErr);
-      return;
-    }
-    if (next === oldVal) {
-      toast('新密码不能与原密码相同');
       return;
     }
     if (!confirm) {

@@ -1,0 +1,307 @@
+/* 工作台沿用原壳，内容使用 MDM 详情、规则表单与公共弹窗。 */
+.personal-page #workDesk,
+.personal-page #originalWorkbench,
+#pcSaveBar[hidden],
+#pcPassword [hidden],
+#personalCenter [hidden] {
+  display: none !important;
+}
+#personalCenter .pts-rule-card:last-child {
+  margin-bottom: 0;
+}
+#personalCenter .pts-rule-card__body {
+  padding-bottom: var(--space-md);
+}
+#personalCenter .store-detail-grid {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+#personalCenter .store-detail-grid__item {
+  overflow-wrap: anywhere;
+}
+#personalCenter .store-detail-grid + .pts-rule-tip {
+  margin-top: var(--space-md);
+}
+#personalCenter .pc-context,
+#personalCenter .pc-safe {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: space-between;
+}
+#personalCenter .pc-context {
+  flex-wrap: wrap;
+}
+#personalCenter .pc-context .aftersale-link {
+  flex-shrink: 0;
+}
+#personalCenter .pc-safe + .pc-safe {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-md);
+  margin-top: var(--space-md);
+}
+#personalCenter .pc-safe b {
+  font-weight: 500;
+}
+#personalCenter .pc-description {
+  color: var(--color-text-secondary);
+  margin-top: var(--space-xs);
+}
+#personalCenter .aftersale-link,
+#pcPassword .aftersale-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  white-space: nowrap;
+  font: inherit;
+  color: var(--color-primary);
+}
+#personalCenter .pc-safe button {
+  flex-shrink: 0;
+}
+#personalCenter .mdm-biz-tip:last-child {
+  margin-bottom: 0;
+}
+#personalCenter #resetHelp {
+  margin-top: var(--space-md);
+}
+#personalCenter .erp-table {
+  width: 100%;
+}
+#personalCenter .erp-table :is(th, td) {
+  text-align: center;
+}
+#personalCenter .erp-table th:first-child {
+  width: 12%;
+}
+#personalCenter .erp-table th:last-child {
+  width: 24%;
+}
+#desk #personalCenter .pts-rule-check-label input[type='radio'] {
+  margin: 0;
+  padding: 0;
+  width: auto;
+  height: auto;
+  accent-color: var(--color-primary);
+}
+#personalCenter .pts-rule-field:last-child {
+  margin-bottom: var(--space-xs);
+}
+#pcPassword .input-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+#pcPassword .input-wrapper input {
+  width: 100%;
+  padding-right: 3.5em;
+}
+#pcPassword .pc-eye {
+  position: absolute;
+  right: 1em;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#pcPassword #pcRule {
+  margin: -0.55em 0 1.2em calc(8 * 14px + 10px);
+  overflow-wrap: anywhere;
+}
+#pcPassword #pcResult {
+  padding: var(--space-lg);
+  text-align: center;
+}
+#pcPassword #pcResult p {
+  margin-top: var(--space-sm);
+  color: var(--color-text-muted);
+}
+/* 密度只改变尺寸和间距。正文、操作及输入沿用工作台的基准字号，标题和图标保留原样。 */
+.personal-page,
+#pcPassword {
+  --pc-text-size: 0.875rem;
+}
+#desk
+  #personalCenter
+  :is(
+    .store-detail-grid,
+    dt,
+    dd,
+    .pc-description,
+    .pc-safe b,
+    .aftersale-link,
+    .erp-btn,
+    .erp-table th,
+    .erp-table td,
+    .erp-tag,
+    .mdm-biz-tip,
+    .pts-rule-field__label,
+    .pts-rule-check-label,
+    .pts-rule-tip
+  ),
+#pcSaveBar .btn,
+#pcPassword :is(.modal-form-group label, input, .btn, .pc-eye, .pts-rule-tip, .mdm-biz-tip, #pcResult p) {
+  font-size: var(--pc-text-size);
+}
+.pc-compact #desk #personalCenter :is(.pts-rule-field__label, .pts-rule-check-row) {
+  min-height: var(--space-lg);
+  line-height: var(--space-lg);
+}
+.pc-compact #desk #personalCenter .erp-btn,
+.pc-compact #pcSaveBar .btn,
+.pc-compact #pcPassword .btn {
+  min-height: var(--space-lg);
+  height: auto;
+  line-height: 1.45;
+  padding-block: var(--space-xs);
+}
+.pc-compact #pcPassword .modal-form {
+  row-gap: var(--space-md);
+}
+.pc-compact #pcPassword .input-wrapper input {
+  min-height: var(--space-lg);
+  padding-block: var(--space-xs);
+}
+.pc-compact #desk #personalCenter .pts-rule-card__body {
+  padding-block: var(--space-sm);
+}
+.pc-compact #desk #personalCenter .pts-rule-card:not(:last-child),
+.pc-compact #desk #personalCenter .pts-rule-field {
+  margin-bottom: var(--space-sm);
+}
+.pc-compact #desk #personalCenter .erp-table td {
+  padding-block: var(--space-xs);
+}
+body.pc-dark {
+  --color-text: #f0f1f4;
+  --color-text-muted: #adb7c4;
+  --color-text-secondary: #c0cad6;
+  --color-bg-page: #191d24;
+  --color-bg-content: #262b33;
+  --color-border: #464e58;
+}
+body.pc-dark .personal-page,
+body.pc-dark .personal-page .content-tabs {
+  background: #191d24;
+}
+.pc-dark #desk {
+  --line: var(--color-border);
+  color: var(--color-text);
+}
+.pc-dark #desk #personalCenter :is(.box, .pts-rule-card, .erp-table, .erp-table td),
+.pc-dark #pcSaveBar,
+.pc-dark #pcPassword .modal-content,
+.pc-dark .personal-page .content-tabs button {
+  background: var(--color-bg-content);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.pc-dark #desk #personalCenter :is(.pts-rule-card__title, .erp-table th) {
+  background: #323943;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.pc-dark
+  #desk
+  #personalCenter
+  :is(.pts-rule-field__label, .pts-rule-check-label, .nav button[aria-pressed='false']) {
+  color: var(--color-text);
+}
+.pc-dark #personalCenter .pts-rule-tip {
+  color: var(--color-text-muted);
+}
+.pc-dark .personal-page .content-tabs button.active {
+  background: #323943;
+  color: var(--color-primary);
+}
+.pc-dark #pcPassword :is(.modal-header, .modal-title, .modal-form-group label, .close, input) {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.pc-dark #pcPassword input {
+  background: var(--color-bg-page);
+}
+.pc-dark #pcPassword input:focus {
+  border-color: var(--color-primary);
+}
+.pc-dark #pcPassword .pts-rule-tip,
+.pc-dark #pcPassword input::placeholder {
+  color: var(--color-text-muted);
+}
+.pc-dark #pcPassword .mdm-biz-tip,
+.pc-dark #personalCenter .mdm-biz-tip {
+  background: #3e3027;
+  border-color: #714826;
+  color: #ffd0aa;
+}
+@media (max-width: 840px) {
+  .personal-page #pcSaveBar {
+    left: 0;
+    width: 100%;
+  }
+  #personalCenter .store-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #personalCenter .pc-context {
+    display: block;
+  }
+  #personalCenter .pc-context .aftersale-link {
+    margin-top: var(--space-sm);
+  }
+}
+@media (max-width: 650px) {
+  #desk #personalCenter .nav {
+    gap: var(--space-md);
+    padding-inline: 0;
+  }
+  #desk #personalCenter .pc-content {
+    padding: var(--space-sm);
+  }
+  #personalCenter .pc-safe {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+  }
+  #personalCenter .pts-rule-field {
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  #personalCenter .pts-rule-field__label {
+    flex: auto;
+    width: auto;
+  }
+  #pcPassword .modal-form-group label {
+    width: 6.5em !important;
+    flex: 0 0 6.5em;
+  }
+  #pcPassword #pcRule {
+    margin-left: 0;
+  }
+}
+/* 仅在个人中心恢复原型站的 PRD 入口，工作台维持原设置。 */
+body:has(.personal-page):not(:has(#pcPassword[style*='block'])) .pg-prd-float {
+  display: block !important;
+}
+body:has(.personal-page) .pg-prd-float:not(.pg-prd-float--c) .pg-prd-float__panel {
+  top: 0;
+  transform: none;
+}
+body:has(.personal-page) .pg-prd-float .pg-prd-float__panel {
+  max-width: calc(100vw - 84px);
+}
+#pcPassword .mdm-biz-tip {
+  flex: 0 0 100%;
+  width: 100%;
+  margin-bottom: 0;
+}
+#pcPassword #pcRule {
+  margin-left: calc(8 * 16px);
+  margin-bottom: 0;
+}
+@media (max-width: 650px) {
+  #pcPassword #pcRule {
+    margin-left: 0;
+  }
+  #pcPassword .modal-content {
+    min-width: 0;
+  }
+}

@@ -5,6 +5,8 @@
   /* 与键盘可输入特殊字符对齐 */
   var SPECIAL =
     '!@#$%^&*()_+-=[]{}|;:\'",.<>?/\\¥。、~`€£•·°™\u201c\u201d';
+  // 保留键盘对历史密码的支持，仅新设密码限制符号。
+  var NEW_PASSWORD_SYMBOLS = '!@#$%^&*()_-+=';
   var PLACEHOLDER = '6-16位，支持数字、字母、特殊字符';
   var LETTERS_TOP = 'qwertyuiop';
   var LETTERS_MID = 'asdfghjkl';
@@ -45,13 +47,12 @@
     var run = 1;
     var dir = 0;
     for (var i = 0; i < s.length - 1; i++) {
-      var a = s.charAt(i).toLowerCase();
-      var b = s.charAt(i + 1).toLowerCase();
-      var ca = a.charCodeAt(0);
-      var cb = b.charCodeAt(0);
+      var ca = s.charCodeAt(i);
+      var cb = s.charCodeAt(i + 1);
       var bothDigit = ca >= 48 && ca <= 57 && cb >= 48 && cb <= 57;
-      var bothLetter = ca >= 97 && ca <= 122 && cb >= 97 && cb <= 122;
-      if (!bothDigit && !bothLetter) {
+      var bothLower = ca >= 97 && ca <= 122 && cb >= 97 && cb <= 122;
+      var bothUpper = ca >= 65 && ca <= 90 && cb >= 65 && cb <= 90;
+      if (!bothDigit && !bothLower && !bothUpper) {
         run = 1;
         dir = 0;
         continue;
@@ -99,18 +100,21 @@
   /**
    * @returns {string} 空字符串表示通过
    */
-  function validateNewPassword(pwd) {
+  function validateNewPassword(pwd, oldValue) {
     var s = String(pwd || '');
     if (!s) return '请输入新密码';
     if (s.length < 6 || s.length > 16) return '密码长度为6～16位';
     for (var i = 0; i < s.length; i++) {
-      if (!isAllowedChar(s.charAt(i))) {
-        return '密码需包含字母、数字、特殊字符中的至少2类';
+      var ch = s.charAt(i);
+      if (!/[A-Za-z0-9]/.test(ch) && NEW_PASSWORD_SYMBOLS.indexOf(ch) === -1) {
+        return '仅支持英文字母、数字和符号 ' + NEW_PASSWORD_SYMBOLS;
       }
     }
     if (isAllSameChar(s)) return '密码不能全部为相同字符';
     if (typeCount(s) < 2) return '密码需包含字母、数字、特殊字符中的至少2类';
-    if (hasConsecutiveRun(s)) return '密码不能包含连续的数字或字母';
+    if (hasConsecutiveRun(s)) return '不能连续使用 4 位及以上递增或递减的数字、大写字母或小写字母';
+    if (/(.)\1{3}/.test(s)) return '不能连续使用 4 个及以上相同字符';
+    if (s === oldValue) return '新密码不能与原密码相同';
     return '';
   }
 
@@ -222,6 +226,8 @@
     function onClick(e) {
       var keyBtnEl = e.target.closest('[data-key]');
       if (!keyBtnEl) return;
+      // 切换键盘会替换按钮。阻止外层将已脱离键盘的按钮误判为点击空白并清空焦点。
+      e.stopPropagation();
       var key = keyBtnEl.getAttribute('data-key');
       if (key === 'to-letter') {
         state.mode = 'letter';
