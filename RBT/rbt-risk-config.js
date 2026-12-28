@@ -1,7 +1,7 @@
 /* 风控配置：基准开关、预期时长档位和阈值写入本地。异常付款数据和首页按保存后的规则评级。 */
 (function () {
     var api = window.RbtRisk;
-    var fields = ['watchStreak', 'warnStreak', 'badStreak', 'watchProgress', 'warnProgress', 'badProgress', 'watchArrearsDays', 'warnArrearsDays', 'badArrearsDays', 'watchArrearsJoin', 'warnArrearsJoin', 'badArrearsJoin', 'watchArrearsAmount', 'warnArrearsAmount', 'badArrearsAmount', 'watchAlert', 'warnAlert', 'badAlert'];
+    var fields = ['watchStreak', 'warnStreak', 'badStreak', 'warnObserveDays', 'badObserveDays', 'watchProgress', 'warnProgress', 'badProgress', 'watchArrearsDays', 'warnArrearsDays', 'badArrearsDays', 'watchArrearsJoin', 'warnArrearsJoin', 'badArrearsJoin', 'watchArrearsAmount', 'warnArrearsAmount', 'badArrearsAmount', 'watchAlert', 'warnAlert', 'badAlert'];
     function cloneProfile(pack) {
         return JSON.parse(JSON.stringify(pack));
     }
@@ -55,10 +55,47 @@
         return cfg;
     }
 
+    function fieldValue(key) {
+        var node = document.getElementById(key);
+        return node ? String(node.value || '').trim() : '';
+    }
+
+    function arrearsSentence(days, join, amount) {
+        var dayText = days ? ('连续欠款满 ' + days + ' 天') : '连续欠款满 — 天';
+        var amountText = amount ? ('欠款达到 ' + amount + ' 元') : '欠款达到 — 元';
+        return join === '且' ? (dayText + '且' + amountText) : (dayText + '或' + amountText);
+    }
+
+    function paintSummaries() {
+        var watch = document.getElementById('watchSummary');
+        var warn = document.getElementById('warnSummary');
+        var bad = document.getElementById('badSummary');
+        if (watch) {
+            watch.textContent = '进入关注：连续未付款满 ' + (fieldValue('watchStreak') || '—') +
+                ' 天，或日均付款低于基准 ' + (fieldValue('watchProgress') || '—') +
+                '%，或' + arrearsSentence(fieldValue('watchArrearsDays'), fieldValue('watchArrearsJoin'), fieldValue('watchArrearsAmount')) +
+                '。任一命中即可。';
+        }
+        if (warn) {
+            warn.textContent = '进入预警：连续未付款满 ' + (fieldValue('warnStreak') || '—') +
+                ' 天，或' + arrearsSentence(fieldValue('warnArrearsDays'), fieldValue('warnArrearsJoin'), fieldValue('warnArrearsAmount')) +
+                '，可单独进入。或者日均付款低于基准 ' + (fieldValue('warnProgress') || '—') +
+                '%，同时有未付款或欠款，并观察满 ' + (fieldValue('warnObserveDays') || '—') + ' 个营业日。';
+        }
+        if (bad) {
+            bad.textContent = '进入异常：连续未付款满 ' + (fieldValue('badStreak') || '—') +
+                ' 天，或' + arrearsSentence(fieldValue('badArrearsDays'), fieldValue('badArrearsJoin'), fieldValue('badArrearsAmount')) +
+                '，可单独进入。或者日均付款低于基准 ' + (fieldValue('badProgress') || '—') +
+                '%，同时有未付款或欠款，并观察满 ' + (fieldValue('badObserveDays') || '—') +
+                ' 个营业日。日均单独低于本档且没有未付款、欠款为 0 时，最高记预警。';
+        }
+    }
+
     function fillFields(cfg) {
         fields.forEach(function (key) {
             document.getElementById(key).value = cfg && cfg[key] != null ? cfg[key] : '';
         });
+        paintSummaries();
     }
 
     function paintMode() {
@@ -211,6 +248,7 @@
         return {
             enabled: document.getElementById('rbtRiskEnabled').getAttribute('aria-pressed') === 'true',
             baselineMode: mode,
+            cureDays: document.getElementById('cureDays').value.trim(),
             profiles: profiles
         };
     }
@@ -231,6 +269,7 @@
     paintMode();
     paintTiers();
     setEnabled(saved.enabled !== false);
+    document.getElementById('cureDays').value = saved.cureDays != null ? saved.cureDays : 3;
     showEditing();
 
     document.getElementById('rbtRiskEnabled').addEventListener('click', function () {
@@ -285,8 +324,14 @@
         showEditing();
         showError('');
     });
-    document.getElementById('rbtRiskConfigForm').addEventListener('input', function () { showError(''); });
-    document.getElementById('rbtRiskConfigForm').addEventListener('change', function () { showError(''); });
+    document.getElementById('rbtRiskConfigForm').addEventListener('input', function () {
+        showError('');
+        paintSummaries();
+    });
+    document.getElementById('rbtRiskConfigForm').addEventListener('change', function () {
+        showError('');
+        paintSummaries();
+    });
     document.getElementById('rbtRiskCancel').addEventListener('click', function () {
         window.location.href = 'rbt_risk_abnormal.html';
     });
@@ -300,6 +345,7 @@
         editing = '*';
         useMode();
         setEnabled(true);
+        document.getElementById('cureDays').value = base.cureDays != null ? base.cureDays : 3;
         paintMode();
         paintTiers();
         showEditing();
@@ -320,6 +366,7 @@
         };
         mode = saved.baselineMode === 'dynamic' ? 'dynamic' : 'static';
         useMode();
+        document.getElementById('cureDays').value = saved.cureDays != null ? saved.cureDays : 3;
         paintMode();
         paintTiers();
         showEditing();

@@ -979,7 +979,7 @@
         ensureAmountGroupStyle();
         return '<div class="supplier-detail-tab">' +
             '<div class="supplier-detail-section-title">历史预警</div>' +
-            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。' +
+            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。信号回落后，连续好转满治愈观察天数才降级。' +
             currentText + '</p>' +
             '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
             '<th>开始日期</th><th>结束日期</th><th>付款风险等级</th><th>连续未付款天数</th><th>日均付款额</th><th class="is-money">剩余应付</th>' +
