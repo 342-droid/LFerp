@@ -30,7 +30,7 @@
                     <button type="button" :class="{ active: tab === 'ledger' }" @click="setTab('ledger')">担保代偿台账</button>
                 </div>
                 <hr class="content-divider">
-                <div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按<strong>付款单</strong>生成。审批和划款在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理。代偿入账后，台账记担保门店付给贸易商。</div>
+                <div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按<strong>付款单</strong>生成。审批在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理，通过后自动结款给贸易商。代偿入账后，台账记担保门店付给贸易商。</div>
 
                 <div v-if="tab === 'ticket'" class="rbt-gua-manage-host">
                     <vab-schema-table
@@ -98,13 +98,13 @@
     <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
     <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
-    <script src="rbt-pay-offline-data.js?v=20261226-daily-tier"></script>
+    <script src="rbt-pay-offline-data.js?v=20261229-repaid-tier"></script>
     <script src="rbt-pay-demand-detail.js?v=20261228-grade-layer"></script>
-    <script src="rbt-daily-fulfill.js?v=20261228-rbf-align"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-repaid-tier"></script>
     <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
-    <script src="rbt-guarantee-pay.js?v=20261228-risk-only"></script>
+    <script src="rbt-guarantee-pay.js?v=20261229-repaid-tier"></script>
     <script src="rbt-risk.js?v=20261228-grade-layer-ui"></script>
-    <script src="rbt-guarantee-ui.js?v=20261228-gua-product"></script>
+    <script src="rbt-guarantee-ui.js?v=20261228-auto-settle"></script>
     <script src="rbt-guarantee-manage-page.js?v=20261228-pending-settle"></script>
 </body>
 </html>

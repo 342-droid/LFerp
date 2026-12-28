@@ -160,13 +160,13 @@
                 return 'info';
             }
 
-            /* 待审批显示审核；待结款和异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。 */
+            /* 待审批显示审核；异常付款显示划给贸易商；已代偿、已驳回、已关闭只查看。审批通过后系统自动结款。 */
             function canApprove(row) {
                 return !!(row && row.status === '待审批');
             }
 
             function canPay(row) {
-                return !!(row && (row.status === '待结款' || row.status === '异常付款'));
+                return !!(row && row.status === '异常付款');
             }
 
             function refreshTable() {
@@ -202,7 +202,7 @@
                     return;
                 }
                 var issue = api.payTicket(row && row.id);
-                toast(issue || '代偿已划给贸易商', issue ? 'error' : 'success');
+                toast(issue || '代偿已结款给贸易商', issue ? 'error' : 'success');
                 refreshTable();
             }
 

@@ -74,6 +74,10 @@
     var repayFilter = 'pending';
     var billCode = '';
     var billTab = 'base';
+    var guaLedger = '';
+    var guaPayLedger = '';
+    var guaView = 'demand';
+    var guaTicketId = '';
     var signCode = '';
     var receiveCode = '';
     var detailCode = '';
@@ -362,7 +366,7 @@
                 ? '需求列表'
                 : (screen === 'detail'
                     ? '需求详情'
-                    : (screen === 'skus' ? '选择商品' : (screen === 'installment' ? '确认发布信息' : storeName)));
+                    : (screen === 'skus' ? '选择商品' : (screen === 'installment' ? '确认发布信息' : (screen === 'guaDetail' ? '在保需求' : (screen === 'guaTicket' ? '代偿结果' : (screen === 'guaPay' || screen === 'bill' ? '付款明细' : storeName))))));
         }
         if (head) head.textContent = title;
     }
@@ -1012,6 +1016,7 @@
             '<header class="rbt-h5-home__bar">' +
             '<span class="rbt-h5-home__avatar">' + esc(mark) + '</span>' +
             '<strong class="rbt-h5-home__name">' + esc(storeName) + '</strong>' +
+            (roleLabel() ? '<span class="rbt-h5-home__role">' + esc(roleLabel()) + '</span>' : '') +
             '<span class="rbt-h5-home__tools">' + bell + gear + '</span>' +
             '</header>' +
             '<div class="rbt-h5-home__quick">' +
@@ -1032,7 +1037,22 @@
             shown(toolIcon(aftersale, blue), '售后') +
             shown(toolIcon(onboard, blue), '商户进件') +
             '<button type="button" class="rbt-h5-tool" data-entry="rbt">' + toolIcon(rbt, orange) + '<span>RBF</span></button>' +
+            (isGuarantorAccount() ? '<button type="button" class="rbt-h5-tool" data-entry="guarantee">' + toolIcon(wallet, orange) + '<span>担保代偿</span></button>' : '') +
             '</div></section></div>';
+    }
+
+    function guaranteeApi() {
+        return window.RbtH5StoreGuarantee;
+    }
+
+    function isGuarantorAccount() {
+        var api = guaranteeApi();
+        return !!(api && typeof api.isGuarantorStore === 'function' && api.isGuarantorStore(account));
+    }
+
+    function roleLabel() {
+        var api = guaranteeApi();
+        return api && typeof api.roleText === 'function' ? api.roleText(account) : '';
     }
 
     function ratioPercent(value) {
@@ -1331,10 +1351,12 @@
     function syncTabbar() {
         var bar = document.getElementById('rbtH5Tabbar');
         if (!bar) return;
-        var show = screen === 'list' || screen === 'repay' || screen === 'mine';
+        var show = screen === 'list' || screen === 'repay' || screen === 'mine' || screen === 'guarantee';
         bar.hidden = !show;
         Array.prototype.forEach.call(bar.querySelectorAll('[data-tab]'), function (btn) {
-            btn.classList.toggle('is-on', show && btn.getAttribute('data-tab') === tab);
+            var id = btn.getAttribute('data-tab');
+            if (id === 'guarantee') btn.hidden = !isGuarantorAccount();
+            btn.classList.toggle('is-on', show && id === tab);
         });
     }
 
@@ -1385,6 +1407,13 @@
                 estimateSum += next.cents;
             }
         });
+        var guaPayRows = guaranteeApi() && typeof guaranteeApi().guaranteedPayRows === 'function'
+            ? guaranteeApi().guaranteedPayRows(account)
+            : [];
+        guaPayRows.forEach(function (row) {
+            remainSum += Math.round((Number(row.remain) || 0) * 100);
+            fulfilledSum += Math.round((Number(row.repaid) || 0) * 100);
+        });
         setHead('付款');
         return '<section class="rbt-pay__hero">' +
             '<p class="rbt-pay__label">剩余应付金额</p>' +
@@ -1417,7 +1446,11 @@
                     '</span>' +
                     '<span class="rbt-pay__chevron" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
                     '</button>';
-            }).join('') : '<div class="rbt-pay__empty">暂无付款中的合作</div>') +
+            }).join('') : '') +
+            (guaranteeApi() && typeof guaranteeApi().renderGuaranteedPayRows === 'function' ? guaranteeApi().renderGuaranteedPayRows(account) : '') +
+            (!rows.length && !(guaranteeApi() && guaranteeApi().guaranteedPayRows && guaranteeApi().guaranteedPayRows(account).length)
+                ? '<div class="rbt-pay__empty">暂无付款中的合作</div>'
+                : '') +
             '</div>';
     }
 
@@ -1922,6 +1955,10 @@
                 ['预计应付金额', '未计算'],
                 ['应付款', '未产生']
             ].concat(settled).concat(nodeTimeLines(item));
+        var guaLines = guaranteeApi() && typeof guaranteeApi().guaranteedLines === 'function'
+            ? guaranteeApi().guaranteedLines(item)
+            : [];
+        if (guaLines.length) lines = lines.concat(guaLines);
         return '<section class="rbt-bill__head">' +
             '<div class="rbt-bill__top"><span class="rbt-bill__code">' + esc(item.code) + '</span><span class="rbt-bill__tag">' + phase + '</span></div>' +
             '<p class="rbt-bill__label">总金额</p>' +
@@ -2145,6 +2182,7 @@
         return '<section class="rbt-h5-card"><h2>' + esc(account && account.name ? account.name : '门店') + '</h2>' +
             '<p>门店编码：' + esc(account && account.code) + '</p>' +
             '<p>手机号：' + esc(account && account.phone) + '</p>' +
+            (roleLabel() ? '<p>本店角色：' + esc(roleLabel()) + '</p>' : '') +
             '<button type="button" class="rbt-h5-action" data-switch-store>切换门店</button></section>';
     }
 
@@ -2164,7 +2202,10 @@
     /* 返回放在门店名左侧。首页、付款、我的没有上一级。 */
     function backTarget() {
         if (screen === 'bill') return 'repay';
+        if (screen === 'guaDetail' || screen === 'guaTicket') return 'guarantee';
+        if (screen === 'guaPay') return 'repay';
         if (screen === 'list') return 'home';
+        if (screen === 'guarantee') return '';
         if (screen === 'packages' || screen === 'sign' || screen === 'receive' || screen === 'detail') return 'list';
         if (screen === 'skus') return 'packages';
         if (screen === 'installment') return 'skus';
@@ -2181,6 +2222,9 @@
         if (target === 'repay') {
             tab = 'repay';
             screen = 'repay';
+        } else if (target === 'guarantee') {
+            tab = 'guarantee';
+            screen = 'guarantee';
         } else if (target === 'home') {
             tab = 'home';
             screen = 'home';
@@ -2290,7 +2334,7 @@
         closeContract();
         if (account) syncSettledFlags();
         scroll.classList.remove('is-bill-blank');
-        scroll.classList.toggle('is-repay', screen === 'repay');
+        scroll.classList.toggle('is-repay', screen === 'repay' || screen === 'guarantee' || screen === 'guaDetail' || screen === 'guaTicket' || screen === 'guaPay');
         syncHomeChrome();
         syncTabbar();
         syncHeadBack();
@@ -2409,12 +2453,40 @@
                 : '<div class="rbt-h5-empty">付款明细不存在</div>';
             return;
         }
+        if (screen === 'guaDetail') {
+            setHead('在保需求');
+            scroll.innerHTML = guaranteeApi() && typeof guaranteeApi().renderGuarantorDemand === 'function'
+                ? guaranteeApi().renderGuarantorDemand(account, guaLedger)
+                : '<div class="rbt-h5-empty">在保需求不存在</div>';
+            return;
+        }
+        if (screen === 'guaTicket') {
+            setHead('代偿结果');
+            scroll.innerHTML = guaranteeApi() && typeof guaranteeApi().renderGuarantorTicket === 'function'
+                ? guaranteeApi().renderGuarantorTicket(account, guaTicketId)
+                : '<div class="rbt-h5-empty">代偿结果不存在</div>';
+            return;
+        }
+        if (screen === 'guaPay') {
+            setHead('付款明细');
+            scroll.innerHTML = guaranteeApi() && typeof guaranteeApi().renderGuaranteedBill === 'function'
+                ? guaranteeApi().renderGuaranteedBill(account, guaPayLedger)
+                : '<div class="rbt-h5-empty">付款明细不存在</div>';
+            return;
+        }
         if (tab === 'mine') {
             scroll.innerHTML = renderMine();
             return;
         }
         if (tab === 'repay') {
             scroll.innerHTML = renderRepay();
+            return;
+        }
+        if (tab === 'guarantee' || screen === 'guarantee') {
+            setHead('担保代偿');
+            scroll.innerHTML = guaranteeApi() && typeof guaranteeApi().renderGuarantorHome === 'function'
+                ? guaranteeApi().renderGuarantorHome(account, guaView)
+                : '<div class="rbt-h5-empty">暂无担保代偿数据</div>';
             return;
         }
         if (screen === 'detail') {
@@ -2587,7 +2659,7 @@
         var switchStore = event.target.closest('[data-switch-store]');
         if (tabBtn) {
             tab = tabBtn.getAttribute('data-tab') || 'home';
-            screen = tab === 'repay' ? 'repay' : (tab === 'mine' ? 'mine' : 'list');
+            screen = tab === 'repay' ? 'repay' : (tab === 'mine' ? 'mine' : (tab === 'guarantee' ? 'guarantee' : 'list'));
             render();
             return;
         }
@@ -2625,6 +2697,40 @@
         }
         if (switchStore && window.RbtH5StoreLogin) {
             window.RbtH5StoreLogin.logout();
+            return;
+        }
+        var guaViewBtn = event.target.closest('[data-gua-view]');
+        if (guaViewBtn) {
+            guaView = guaViewBtn.getAttribute('data-gua-view') === 'result' ? 'result' : 'demand';
+            tab = 'guarantee';
+            screen = 'guarantee';
+            render();
+            return;
+        }
+        var guaDemandBtn = event.target.closest('[data-gua-demand], [data-gua-ledger]');
+        if (guaDemandBtn) {
+            guaLedger = guaDemandBtn.getAttribute('data-gua-demand') || guaDemandBtn.getAttribute('data-gua-ledger') || '';
+            guaView = 'demand';
+            tab = 'guarantee';
+            screen = 'guaDetail';
+            render();
+            return;
+        }
+        var guaTicketBtn = event.target.closest('[data-gua-ticket]');
+        if (guaTicketBtn) {
+            guaTicketId = guaTicketBtn.getAttribute('data-gua-ticket') || '';
+            guaView = 'result';
+            tab = 'guarantee';
+            screen = 'guaTicket';
+            render();
+            return;
+        }
+        var guaPayBtn = event.target.closest('[data-gua-pay]');
+        if (guaPayBtn) {
+            guaPayLedger = guaPayBtn.getAttribute('data-gua-pay') || '';
+            tab = 'repay';
+            screen = 'guaPay';
+            render();
             return;
         }
         var entry = event.target.closest('[data-entry]');
@@ -2670,6 +2776,12 @@
         });
         if (entry && entry.getAttribute('data-entry') === 'rbt') {
             screen = 'list';
+            render();
+            return;
+        }
+        if (entry && entry.getAttribute('data-entry') === 'guarantee') {
+            tab = 'guarantee';
+            screen = 'guarantee';
             render();
             return;
         }
