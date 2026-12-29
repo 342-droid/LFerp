@@ -1,4 +1,4 @@
-/* 付款风险：从第一笔营收开始观察。一旦开始，到观察结束之间没有流水的日子也计入营业日天数。在途那天先不计入。当天实际付款为 0 才连续计数。日终欠款大于 0 的连续天数记为连续欠款，部分还款也算。单店日均付款额 = 实际付款合计 ÷ 营业日天数，再和生效基准比。不使用百分比进度。每档三个信号：连续未付款、低于基准、欠款。关注任一信号命中即记入。预警、异常里连续未付款和欠款可单独进入；低于基准须同时有未付款或欠款，并观察满该档进度观察天数。日均单独低于异常线时最高记预警。欠款组里连续欠款天数和欠款金额按该档条件关系判断，默认关注为或、预警和异常为且。信号回落后，连续好转满治愈观察天数才降级。自己还或代偿还之后，按还款后的欠款和其余条件重算等级。 */
+/* 付款风险：从第一笔营收开始观察。一旦开始，到观察结束之间没有流水的日子也计入营业日天数。在途那天先不计入。当天还款为 0 才连续计数。担保代偿算门店还款，类目是代偿，不算门店自付，但计入日均，并打断连续未付款。日终欠款大于 0 的连续天数记为连续欠款，部分还款也算。单店日均付款额 = 还款合计 ÷ 营业日天数，还款合计含门店自付和担保代偿，再和生效基准比。不使用百分比进度。每档三个信号：连续未付款、低于基准、欠款。关注任一信号命中即记入。预警、异常里连续未付款和欠款可单独进入；低于基准须同时有未付款或欠款，并观察满该档进度观察天数。日均单独低于异常线时最高记预警，同样要观察满预警进度观察天数。欠款组里连续欠款天数和欠款金额按该档条件关系判断，默认关注为或、预警和异常为且。信号回落后，连续好转满治愈观察天数才降级。自己还或代偿还之后，按还款后的欠款和其余条件重算等级。 */
 (function (global) {
     var GRADES = ['正常', '关注', '预警', '异常'];
     var CONFIG_KEY = 'rbt_risk_config_v4';
@@ -394,8 +394,9 @@
             grade = '异常';
         } else if (warnHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount)) {
             grade = '预警';
-        } else if (rateHits(daily, elapsed, rule.badProgress) && !confirmed(streak, arrearsAmount)) {
-            /* 日均单独跌到异常线，先停在预警，等未付款或欠款一起出现再升异常。 */
+        } else if (rateHits(daily, elapsed, rule.badProgress) && !confirmed(streak, arrearsAmount) &&
+            Number(elapsed) >= Number(rule.warnObserveDays)) {
+            /* 日均单独跌到异常线，先停在预警。纯低进度和有欠款共用预警进度观察天数。 */
             grade = '预警';
         } else if (watchHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount)) {
             grade = '关注';
@@ -497,7 +498,8 @@
         if (byDay && byRate) payText = dayText + '，' + progressText;
         else if (byDay) payText = dayText;
         else if (byRate) payText = progressText;
-        else if (grade === '预警' && belowProgress(daily, rule.badProgress) && !confirmed(streak, arrearsAmount)) {
+        else if (grade === '预警' && belowProgress(daily, rule.badProgress) && !confirmed(streak, arrearsAmount) &&
+            Number(elapsed) >= Number(rule.warnObserveDays)) {
             payText = progressText;
         }
         var byArrearsDay = arrearsAmount > 0 && arrearsDays >= arrearsDaysLine(grade, rule);
@@ -784,10 +786,19 @@
         });
         var due = 0;
         var actual = 0;
+        var repaid = 0;
         var early = 0;
         var byDate = {};
         sorted.forEach(function (row) {
             if (!row || !row.date) return;
+            /* 担保代偿计入累计还款和日均，不算门店自付，成功日打断连续未付款。 */
+            if (row.kind === 'compensate') {
+                var compPay = Number(row.actual) || 0;
+                actual += compPay;
+                if (byDate[row.date] == null) byDate[row.date] = 0;
+                byDate[row.date] += compPay;
+                return;
+            }
             due += Number(row.due) || 0;
             if (row.kind === 'manual') {
                 early += Number(row.actual) || Number(row.due) || 0;
@@ -809,8 +820,10 @@
             byDate[row.date] += Number(row.actual) || Number(row.due) || 0;
         });
         actual += early;
+        repaid += actual;
         due = Math.round(due * 100) / 100;
         actual = Math.round(actual * 100) / 100;
+        repaid = Math.round(repaid * 100) / 100;
         var streak = 0;
         var lastMiss = '';
         var i;
@@ -825,7 +838,7 @@
         }
         var dueByDate = {};
         sorted.forEach(function (row) {
-            if (!row || !row.date || row.kind === 'manual' || fundOpen(row)) return;
+            if (!row || !row.date || row.kind === 'manual' || row.kind === 'compensate' || fundOpen(row)) return;
             if (dueByDate[row.date] == null) dueByDate[row.date] = 0;
             dueByDate[row.date] += Number(row.due) || 0;
         });
@@ -847,7 +860,7 @@
         return {
             due: money(due),
             actual: money(actual),
-            gap: remainingOf(totalAmount, actual),
+            gap: remainingOf(totalAmount, repaid),
             progress: storeDaily == null ? '—' : ('¥' + money(storeDaily)),
             progressRate: ratio,
             baseline: baselineText(item, rule, baseline),
@@ -863,8 +876,33 @@
     }
 
     function assessDays(days, receivable, totalAmount, item, asOf) {
-        /* 原型列表和详情用当前结果，不按观察日逐日回放。 */
-        return assessDaysRaw(days, receivable, totalAmount, item, asOf);
+        var current = assessDaysRaw(days, receivable, totalAmount, item, asOf);
+        var daily = global.RbtDailyFulfill;
+        if (item && daily && typeof daily.isSettled === 'function' && daily.isSettled(item.code)) {
+            current.grade = '正常';
+            current.rawGrade = '正常';
+            return current;
+        }
+        var cfg = readConfig();
+        var dates = watchDates(item, days);
+        if (asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+            dates = dates.filter(function (date) { return date <= asOf; });
+        }
+        if (!dates.length) {
+            current.rawGrade = current.grade;
+            return current;
+        }
+        var rawGrades = dates.map(function (date) {
+            return assessDaysRaw(days, receivable, totalAmount, item, date).grade;
+        });
+        var held = applyCure(rawGrades, cfg.cureDays);
+        var lastRaw = rawGrades[rawGrades.length - 1] || '正常';
+        var lastHeld = held[held.length - 1] || lastRaw;
+        current.rawGrade = lastRaw;
+        current.grade = lastHeld;
+        current.extra = current.extra || {};
+        current.extra.held = gradeRank(lastHeld) > gradeRank(lastRaw);
+        return current;
     }
 
     /* 担保演示日账已经记了日终欠款和连续欠款。有这些字段时直接用，避免代偿入账被当成当日应还。 */
@@ -1034,7 +1072,7 @@
             },
             {
                 grade: '预警',
-                rule: '连续未付款达到 ' + rule.warnStreak + ' 天，或' + arrearsText(rule.warnArrearsDays, rule.warnArrearsJoin, rule.warnArrearsAmount) + '，可单独进入。日均付款比' + mode + '低 ' + rule.warnProgress + '% 时，须同时有未付款或欠款，并观察满 ' + rule.warnObserveDays + ' 天。日均单独低于异常线时最高记预警',
+                rule: '连续未付款达到 ' + rule.warnStreak + ' 天，或' + arrearsText(rule.warnArrearsDays, rule.warnArrearsJoin, rule.warnArrearsAmount) + '，可单独进入。日均付款比' + mode + '低 ' + rule.warnProgress + '% 时，须同时有未付款或欠款，并观察满 ' + rule.warnObserveDays + ' 天。日均单独低于异常线时最高记预警，同样观察满 ' + rule.warnObserveDays + ' 天',
                 alert: rule.warnAlert
             },
             {
@@ -1252,7 +1290,8 @@
     /* 付款单上的历史预警：按每日付款逐日回放。连续几天同一等级并成一段，等级变了或回到正常就断开。 */
     function alertHistory(item) {
         var demo = global.RbtDemoTables;
-        if (demo && typeof demo.alertHistoryOf === 'function') {
+        /* 担保演示单按当前日账回放，代偿计入日均并打断连续未付款，日均和等级跟付款详情同一口径。 */
+        if (!(item && item.guaranteeOverlay) && demo && typeof demo.alertHistoryOf === 'function') {
             return demo.alertHistoryOf(item && (item.code || item.demandCode));
         }
         var daily = global.RbtDailyFulfill;

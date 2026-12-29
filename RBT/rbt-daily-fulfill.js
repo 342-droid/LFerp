@@ -3,7 +3,7 @@
    商城、直播应付 = 已入账佣金 × 结算比例。POS 应付 =（经营流水 − 平台服务费）× 结算比例。
    结算比例统一按金额阶梯。旧单只有渠道比例时，收成 0 到无上限的一档，每日最低还款按 0。金额阶梯按当日计算前的累计已还取档，再用该档渠道比例和每日最低还款。
    POS 若配置了堂食、外卖、团购，已配置的二级渠道用自己的比例，没单独配置的金额用 POS 默认比例。
-   该档填写每日最低还款时，当日应付取比例应付与每日最低还款的较高值，且不超过剩余应付。
+   该档填写每日最低还款时，当日应付取比例应付与每日最低还款的较高值。当日新增应付先扣掉欠款，再不超过剩余应付。实还保持核销成功金额，不随应付改写。
    扣率：门店按日只还给贸易商。平台服务费、服务商服务费在贸易商划转时一次结清，不从每日付款里拆。 */
 (function (global) {
     /* 每个营业日都带齐三个渠道。原来落在某一渠道上的流水保留，另外两个渠道补上当天收入。 */
@@ -589,7 +589,6 @@
         if (extra > 0) {
             var last = list[list.length - 1];
             last.due = money((cents(last.due) + extra) / 100);
-            if (last.actual !== '' && last.actual != null) last.actual = last.due;
             return;
         }
         for (i = list.length - 1; i >= 0 && extra < 0; i--) {
@@ -597,7 +596,6 @@
             var have = cents(row.due);
             var cut = Math.min(have, -extra);
             row.due = money((have - cut) / 100);
-            if (row.actual !== '' && row.actual != null) row.actual = row.due;
             extra += cut;
         }
     }
@@ -635,7 +633,6 @@
             row.ratio = ratio.toFixed(2) + '%';
             row.due = money(Math.round(commission * ratio) / 100);
         }
-        if (row.actual !== '' && row.actual != null) row.actual = row.due;
         row.ratioDue = row.due;
     }
 
@@ -685,6 +682,7 @@
         var manualIndex = 0;
         var repaidCents = 0;
         var remainCents = Math.round(amountOf(item && item.amount) * 100);
+        var arrearsCents = 0;
         function takeManuals(date, inclusive) {
             while (manualIndex < manuals.length) {
                 var manual = manuals[manualIndex];
@@ -693,8 +691,21 @@
                 var pay = cents(manual && manual.actual);
                 repaidCents += pay;
                 remainCents = Math.max(0, remainCents - pay);
+                arrearsCents = Math.max(0, arrearsCents - pay);
                 manualIndex += 1;
             }
+        }
+        function groupTurnover(list) {
+            var total = 0;
+            (list || []).forEach(function (row) {
+                total += amountOf(row && row.turnover);
+            });
+            return total;
+        }
+        function groupPaused(list) {
+            return (list || []).some(function (row) {
+                return row && (row.fundStatus === 'inflight' || row.fundStatus === 'failed' || row.fundStatus === 'frozen' || row.fundStatus === 'missing' || row.fundStatus === 'pending_freeze');
+            });
         }
         var dates = [];
         var byDate = {};
@@ -723,10 +734,18 @@
                 });
                 var target = ratioDueCents;
                 var minimum = dailyMinimumOf(tier);
-                if (minimum > 0) target = Math.max(target, Math.round(minimum * 100));
-                if (remainCents >= 0) target = Math.min(target, remainCents);
+                var paused = groupPaused(list);
+                if (!paused && groupTurnover(list) <= 0) target = 0;
+                else if (minimum > 0) target = Math.max(target, Math.round(minimum * 100));
+                var openCents = Math.max(0, remainCents - arrearsCents);
+                if (openCents >= 0) target = Math.min(target, openCents);
                 setGroupDue(list, target);
                 var paid = arrivedCents(list);
+                if (!paused) {
+                    var takeDue = Math.min(paid, target);
+                    var takeArrears = Math.min(Math.max(0, paid - takeDue), arrearsCents);
+                    arrearsCents = Math.max(0, arrearsCents - takeArrears + Math.max(0, target - takeDue));
+                }
                 if (paid > 0) {
                     added += paid;
                     remainCents = Math.max(0, remainCents - paid);

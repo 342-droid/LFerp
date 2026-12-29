@@ -133,7 +133,9 @@
             field('审批时间', showText(ticket.approvedAt)) +
             field('驳回理由', showText(ticket.rejectReason)) +
             field('划款结果', showText(ticket.failReason || ticket.closeReason || ticket.payResult)) +
-            field('生成时间', showText(ticket.createdAt)) +
+            field('欠款所属日', showText(ticket.arrearsDate)) +
+            field('申请日', showText(ticket.createdAt)) +
+            field('成功日', showText(ticket.paidAt)) +
             '</div>';
     }
 
@@ -456,7 +458,7 @@
             '</tr>';
         var detailHead = '<tr>' +
             '<th>代偿单号</th><th>状态</th><th class="is-money">代偿金额</th><th>连续未还清</th>' +
-            '<th>生成时间</th><th>审批记录</th><th>驳回理由</th><th>划款结果</th>' +
+            '<th>欠款所属日</th><th>申请日</th><th>成功日</th><th>审批记录</th><th>驳回理由</th><th>划款结果</th>' +
             '</tr>';
         var detailBody = tickets.length
             ? tickets.map(function (ticket) {
@@ -465,13 +467,15 @@
                     '<td>' + esc(ticket.status || '—') + '</td>' +
                     '<td class="is-money">' + yuan(ticket.amount) + '</td>' +
                     '<td>' + (ticket.streak != null ? ticket.streak + ' 天' : '—') + '</td>' +
+                    '<td>' + esc(showText(ticket.arrearsDate)) + '</td>' +
                     '<td>' + esc(showText(ticket.createdAt)) + '</td>' +
+                    '<td>' + esc(showText(ticket.paidAt)) + '</td>' +
                     '<td>' + esc(showText(ticket.approver)) + '</td>' +
                     '<td>' + esc(showText(ticket.rejectReason)) + '</td>' +
                     '<td>' + esc(ticketResultText(ticket)) + '</td>' +
                     '</tr>';
             }).join('')
-            : '<tr><td class="is-empty" colspan="8">暂无代偿记录</td></tr>';
+            : '<tr><td class="is-empty" colspan="10">暂无代偿记录</td></tr>';
         return '<div class="supplier-detail-tab">' +
             '<div class="supplier-detail-section-title">代偿汇总</div>' +
             '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead>' + summaryHead +
@@ -847,10 +851,11 @@
                 '</td><td>' + esc(order.storeName || '—') + '</td><td>' + esc(order.guarantorStoreName || '—') +
                 '</td><td class="is-money">' + yuan(ticket.amount) + '</td><td>' + ticket.streak + ' 天</td><td>' +
                 tag(ticket.status, ticketTone(ticket.status)) +
-                '</td><td>' + esc(ticket.approver || '—') + '</td><td>' + esc(ticket.failReason || ticket.closeReason || ticket.payResult || '—') + '</td></tr>';
+                '</td><td>' + esc(ticket.arrearsDate || '—') + '</td><td>' + esc(ticket.createdAt || '—') +
+                '</td><td>' + esc(ticket.paidAt || '—') + '</td><td>' + esc(ticket.approver || '—') + '</td><td>' + esc(ticket.failReason || ticket.closeReason || ticket.payResult || '—') + '</td></tr>';
         }).join('');
-        if (!rows) rows = '<tr><td class="is-empty" colspan="10">暂无代偿单</td></tr>';
-        return '<table class="rbt-gua-table"><thead><tr><th>代偿单号</th><th>付款单号</th><th>需求单号</th><th>被担保门店</th><th>担保门店</th><th>代偿金额</th><th>连续未还清</th><th>状态</th><th>审批记录</th><th>划款结果</th></tr></thead><tbody>' +
+        if (!rows) rows = '<tr><td class="is-empty" colspan="13">暂无代偿单</td></tr>';
+        return '<table class="rbt-gua-table"><thead><tr><th>代偿单号</th><th>付款单号</th><th>需求单号</th><th>被担保门店</th><th>担保门店</th><th>代偿金额</th><th>连续未还清</th><th>状态</th><th>欠款所属日</th><th>申请日</th><th>成功日</th><th>审批记录</th><th>划款结果</th></tr></thead><tbody>' +
             rows + '</tbody></table>';
     }
 
@@ -1041,7 +1046,7 @@
             '<div class="pts-rule-field rbt-gua-trigger-field">' +
             '<label class="pts-rule-field__label">触发条件</label>' +
             '<div class="pts-rule-field__control">' +
-            '<div class="pts-rule-tip rbt-gua-trigger-tip">付款单日终欠款大于 0 后，连续未还清天数和欠款金额按条件关系判断是否生成代偿单。<strong>或</strong>是满足一个就触发，<strong>且</strong>是两个都要满足。</div>' +
+            '<div class="pts-rule-tip rbt-gua-trigger-tip">付款单日终欠款大于 0 后，连续未还清天数和欠款金额按条件关系判断是否生成代偿单。<strong>或</strong>是满足一个就触发，只靠连续未还清天数也可以出单，没有另加金额下限。<strong>且</strong>是两个都要满足，欠款金额就是代偿下限。</div>' +
             triggerTableHtml(rule) +
             '</div></div></div></div></div>' +
             '<div class="pts-rule-card">' +

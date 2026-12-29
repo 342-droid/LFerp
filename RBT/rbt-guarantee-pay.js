@@ -1,8 +1,11 @@
 /* 担保还款演示：按金额阶梯计算当日应还。
    每日按当日计算前的累计已还取档，再算该档渠道比例；该档若填写每日最低还款，当日应还取两者较高值。
+   当日新增应还先扣掉欠款，再不超过剩余应付。先冻结当日应还，余额充足时再扣欠款。
+   没有流水的日子不新增最低额，欠款保持，欠款仍大于 0 就继续连续计数。
+   代偿按成功日冲减欠款。当天应还按昨天收入测算，当天代偿不改当天应还，次日取档才计入这笔代偿。
    不改需求单、交易单、产品配置。付款页用独立演示单跑闭环。 */
 (function (global) {
-    var STATE_KEY = 'rbt_guarantee_pay_v12';
+    var STATE_KEY = 'rbt_guarantee_pay_v14';
     var CONFIG_KEY = 'rbt_guarantee_risk_v2';
     var COMMISSION_RATE = 0.1;
     var POS_FEE_RATE = 0.1;
@@ -251,20 +254,87 @@
         return (order && order.ratios) || {};
     }
 
+    function shiftIso(iso, days) {
+        var parts = String(iso || '').split('-');
+        if (parts.length < 3) return '';
+        var date = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+        if (isNaN(date.getTime())) return '';
+        date.setUTCDate(date.getUTCDate() + Number(days) || 0);
+        var month = date.getUTCMonth() + 1;
+        var day = date.getUTCDate();
+        return date.getUTCFullYear() + '-' + (month < 10 ? '0' : '') + month + '-' + (day < 10 ? '0' : '') + day;
+    }
+
+    function dayTurnover(day) {
+        if (!day) return 0;
+        return (Number(day.POS) || 0) + (Number(day['直播']) || 0) + (Number(day['商城']) || 0);
+    }
+
+    /* 已确认无流水：三个渠道收入都是 0，且不是在途、缺报、冻结。 */
+    function isNoFlow(day) {
+        if (!day || day.inflight) return false;
+        if (day.missing || day.frozen || day.fundStatus === 'missing' || day.fundStatus === 'frozen' || day.fundStatus === 'pending_freeze') {
+            return false;
+        }
+        return dayTurnover(day) <= 0;
+    }
+
+    function isPausedDay(day) {
+        return !!(day && (day.inflight || day.missing || day.frozen || day.fundStatus === 'missing' || day.fundStatus === 'frozen' || day.fundStatus === 'pending_freeze' || day.fundStatus === 'inflight'));
+    }
+
+    function lastSettledDate(order) {
+        var last = '';
+        (order && order.days || []).forEach(function (day) {
+            if (day && day.date && !day.inflight && (!last || day.date > last)) last = day.date;
+        });
+        return last;
+    }
+
+    /* 演示日账按日历补齐。缺行按已确认无流水处理，避免少一行就不计连续未还清。 */
+    function calendarDays(order) {
+        var source = ((order && order.days) || []).slice().sort(function (a, b) {
+            return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+        });
+        if (!source.length) return [];
+        var byDate = {};
+        source.forEach(function (day) {
+            if (day && day.date) byDate[day.date] = day;
+        });
+        var start = source[0].date;
+        var end = source[source.length - 1].date;
+        var filled = [];
+        var cursor = start;
+        var guard = 0;
+        while (cursor && cursor <= end && guard < 400) {
+            filled.push(byDate[cursor] || { date: cursor, POS: 0, '直播': 0, '商城': 0, available: 0 });
+            cursor = shiftIso(cursor, 1);
+            guard += 1;
+        }
+        return filled;
+    }
+
     /* 当日应还按当日计算前的累计已还取档，再用该档渠道比例。
-       该档若填写每日最低还款，当日应还取比例应还与每日最低还款的较高值，且不超过剩余应付。 */
-    function dueOf(order, day, repaid) {
-        var bases = basesOf(day);
+       该档若填写每日最低还款，当日应还取比例应还与每日最低还款的较高值。
+       当日新增应还不超过剩余应付减去欠款。没有流水的日子当日应还为 0。 */
+    function dueOf(order, day, repaid, arrears) {
+        var bases = basesOf(day || {});
         var base = sumBases(bases);
         var remain = Math.max(0, Number(order.amount) - Number(repaid));
+        var open = Math.max(0, Math.round((remain - (Number(arrears) || 0)) * 100) / 100);
         var ratios = ratiosOf(order, repaid);
         var ratioAmount = ratioDue(ratios, bases);
         var due = ratioAmount;
         var tier = order && order.repayKind === 'tier' ? tierOf(order, repaid) : null;
         var stage = tier ? ('金额阶梯 ' + tierLabel(tier)) : '金额阶梯';
         var minimum = dailyMinimumOf(tier);
-        if (minimum > 0) due = Math.max(due, minimum);
-        due = Math.min(remain, Math.round(due * 100) / 100);
+        if (isNoFlow(day)) {
+            due = 0;
+            stage = '无流水';
+        } else if (minimum > 0) {
+            due = Math.max(due, minimum);
+        }
+        due = Math.min(open, Math.round(due * 100) / 100);
         return {
             bases: bases,
             base: base,
@@ -272,10 +342,12 @@
             minGap: 0,
             stage: stage,
             remain: remain,
+            open: open,
             ratios: ratios,
             tierLabel: tier ? tierLabel(tier) : '',
             dailyMinimum: minimum > 0 ? money(minimum) : '',
-            ratioDue: money(Math.min(remain, ratioAmount))
+            ratioDue: money(Math.min(open, ratioAmount)),
+            noFlow: isNoFlow(day)
         };
     }
 
@@ -583,6 +655,7 @@
             status: cfg.status,
             auto: !!cfg.auto,
             createdAt: cfg.createdAt || '2026-11-11 09:00:00',
+            arrearsDate: cfg.arrearsDate || '',
             approvedAt: cfg.approvedAt || '',
             approver: cfg.approver || '',
             payResult: cfg.payResult || '',
@@ -611,19 +684,19 @@
             DC01: seedTicket({
                 id: 'DC01', demandCode: 'XQDB01', ledger: 'FKDB01', amount: '170.00', streak: 3,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00', arrearsDate: '2026-11-10',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC02: seedTicket({
                 id: 'DC02', demandCode: 'XQDB02', ledger: 'FKDB02', amount: '150.60', streak: 4,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00', arrearsDate: '2026-11-11',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC06: seedTicket({
                 id: 'DC06', demandCode: 'XQDB06', ledger: 'FKDB06', amount: '170.00', streak: 3,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC07: seedTicket({
@@ -647,31 +720,31 @@
             DC10: seedTicket({
                 id: 'DC10', demandCode: 'XQDB10', ledger: 'FKDB10', amount: '220.60', streak: 4,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC11: seedTicket({
                 id: 'DC11', demandCode: 'XQDB11', ledger: 'FKDB11', amount: '247.80', streak: 4,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC12: seedTicket({
                 id: 'DC12', demandCode: 'XQDB12', ledger: 'FKDB12', amount: '260.00', streak: 4,
                 status: '已代偿', auto: true, approvedAt: '2026-11-11 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-11 09:00:00',
+                payResult: '成功', paidAt: '2026-11-11 11:20:00',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-11 09:00:00', '通过', '')]
             }),
             DC13: seedTicket({
                 id: 'DC13', demandCode: 'XQDB13', ledger: 'FKDB13', amount: '170.00', streak: 3,
                 status: '已代偿', auto: true, createdAt: '2026-11-09 09:00:00',
                 approvedAt: '2026-11-09 09:00:00', approver: '系统审批',
-                payResult: '成功', paidAt: '2026-11-09 11:20:00',
+                payResult: '成功', paidAt: '2026-11-09 11:20:00', arrearsDate: '2026-11-09',
                 auditLogs: [seedAuditLog('系统审批', '2026-11-09 09:00:00', '通过', '')]
             }),
             'DC13-2': seedTicket({
                 id: 'DC13-2', demandCode: 'XQDB13', ledger: 'FKDB13', amount: '210.00', streak: 3,
-                status: '待审批', createdAt: '2026-11-13 09:00:00'
+                status: '待审批', createdAt: '2026-11-13 09:00:00', arrearsDate: '2026-11-13'
             })
         };
     }
@@ -699,7 +772,7 @@
     function readState() {
         var saved = readJson(STATE_KEY, null);
         var next = defaultState();
-        if (!saved) return next;
+        if (!saved) return fillTicketDates(next);
         next.agreements = saved.agreements || {};
         next.tickets = saved.tickets || {};
         next.manuals = saved.manuals || {};
@@ -721,14 +794,27 @@
                 if (seeded[id].auditLogs && seeded[id].auditLogs.length && !(next.tickets[id].auditLogs && next.tickets[id].auditLogs.length)) {
                     next.tickets[id].auditLogs = seeded[id].auditLogs.slice();
                 }
+                if (seeded[id].arrearsDate && !next.tickets[id].arrearsDate) {
+                    next.tickets[id].arrearsDate = seeded[id].arrearsDate;
+                }
+                if (seeded[id].paidAt && !next.tickets[id].paidAt) {
+                    next.tickets[id].paidAt = seeded[id].paidAt;
+                }
             }
         });
-        Object.keys(next.tickets).forEach(function (id) {
-            var ticket = next.tickets[id];
+        return fillTicketDates(next);
+    }
+
+    function fillTicketDates(state) {
+        Object.keys((state && state.tickets) || {}).forEach(function (id) {
+            var ticket = state.tickets[id];
             if (ticket && ticket.approver === '系统自动审批') ticket.approver = '系统审批';
             if (ticket && ticket.status === '待划款') ticket.status = '待结款';
+            if (ticket && !ticket.arrearsDate) {
+                ticket.arrearsDate = lastSettledDate(orderOf(ticket.ledger)) || String(ticket.createdAt || '').slice(0, 10);
+            }
         });
-        return next;
+        return state;
     }
 
     function writeState(state) {
@@ -832,8 +918,10 @@
             arrears = Math.round((arrears - useComp) * 100) / 100;
             repaid = Math.round((repaid + pay) * 100) / 100;
             if (arrears <= 0) streak = 0;
+            var ticket = id && state.tickets ? state.tickets[id] : null;
             rows.push({
                 date: date || '2026-11-11',
+                time: (ticket && ticket.paidAt) || ((date || '2026-11-11') + ' 11:20:00'),
                 compensate: true,
                 ticketId: id || '',
                 due: money(pay),
@@ -879,13 +967,13 @@
                 manualIndex += 1;
             }
         }
-        (order.days || []).forEach(function (day) {
+        calendarDays(order).forEach(function (day) {
             takeManuals(day.date, false);
-            var calc = dueOf(order, day, repaid);
-            if (day.inflight) {
+            var calc = dueOf(order, day, repaid, arrears);
+            if (isPausedDay(day)) {
                 rows.push({
                     date: day.date,
-                    inflight: true,
+                    inflight: !!day.inflight,
                     bases: calc.bases,
                     base: calc.base,
                     due: money(calc.due),
@@ -893,7 +981,7 @@
                     actual: '',
                     arrears: money(arrears),
                     repaid: money(repaid),
-                    stage: calc.stage + ' · 在途',
+                    stage: calc.stage + (day.inflight ? ' · 在途' : ' · 暂缓'),
                     unpaid: false,
                     streak: streak,
                     ratios: calc.ratios,
@@ -904,6 +992,7 @@
                 takeManuals(day.date, true);
                 return;
             }
+            /* 先冻结并扣当日应还，余额充足时再扣欠款。 */
             var available = Number(day.available) || 0;
             var takeDue = Math.min(available, calc.due);
             var left = Math.max(0, available - takeDue);
@@ -928,8 +1017,9 @@
                 streak: streak,
                 ratios: calc.ratios,
                 tierLabel: calc.tierLabel,
-                dailyMinimum: calc.dailyMinimum,
-                ratioDue: calc.ratioDue
+                dailyMinimum: calc.noFlow ? '' : calc.dailyMinimum,
+                ratioDue: calc.ratioDue,
+                noFlow: !!calc.noFlow
             });
             ticketsOfLedger(state, order.ledger).forEach(function (ticket) {
                 if (!ticket || ticket.status !== '已代偿') return;
@@ -1010,6 +1100,7 @@
                 status: auto ? '待结款' : '待审批',
                 auto: auto,
                 createdAt: '2026-11-11 09:00:00',
+                arrearsDate: lastSettledDate(order) || '2026-11-10',
                 approvedAt: auto ? '2026-11-11 09:00:00' : '',
                 approver: auto ? '系统审批' : '',
                 payResult: '',
@@ -1157,6 +1248,7 @@
             return {
                 id: order.code + ':' + (day.date || index) + ':' + index,
                 date: day.date,
+                time: day.time || '',
                 demandCode: order.code,
                 payNo: payNo,
                 settleStatus: settleStatus,
@@ -1165,7 +1257,7 @@
                 payeeName: order.traderName,
                 payWay: payWay,
                 payAccount: payAccountOf(day.compensate ? order.guarantorStoreCode : order.storeCode),
-                turnover: turnover === '' ? '' : money(turnover),
+                turnover: day.manual || day.compensate || turnover === '' ? '' : money(turnover),
                 commission: day.manual || day.compensate ? '' : money(sumBases(bases)),
                 incomePos: day.manual || day.compensate ? '' : money(bases.POS),
                 incomeLive: day.manual || day.compensate ? '' : money(bases['直播']),
@@ -1333,6 +1425,7 @@
     function settleTicket(state, ticket) {
         if (!ticket) return '找不到代偿单';
         if (ticket.status !== '待结款' && ticket.status !== '异常付款') return '当前状态不能结款';
+        var retry = ticket.status === '异常付款';
         var book = ledgerOf(orderOf(ticket.ledger), state);
         if (Number(book.arrears) <= 0) {
             ticket.status = '已关闭';
@@ -1352,8 +1445,10 @@
         ticket.status = '已代偿';
         ticket.payResult = '成功';
         ticket.failReason = '';
-        /* 结款日记在代偿单生成日，避免审批日早于欠款累计日时，后面几天又滚出欠款。 */
-        ticket.paidAt = ticket.createdAt || ticket.approvedAt || '2026-11-11 11:20:00';
+        /* 按成功日冲减欠款。当天应还已按昨天收入测算，当天代偿不改当天应还。 */
+        if (retry) ticket.paidAt = '2026-11-12 11:20:00';
+        else if (ticket.approvedAt) ticket.paidAt = String(ticket.approvedAt).slice(0, 10) + ' 11:20:00';
+        else ticket.paidAt = '2026-11-11 11:20:00';
         return '';
     }
 

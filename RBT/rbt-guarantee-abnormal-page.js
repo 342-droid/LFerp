@@ -87,6 +87,9 @@
                 amount: ticket.amount,
                 streak: ticket.streak,
                 status: ticket.status,
+                arrearsDate: ticket.arrearsDate || '',
+                createdAt: ticket.createdAt || '',
+                paidAt: ticket.paidAt || '',
                 approver: ticket.approver === '系统自动审批' ? '系统审批' : (ticket.approver || ''),
                 payResult: ticket.rejectReason || ticket.failReason || ticket.closeReason || ticket.payResult || ''
             };
@@ -136,6 +139,9 @@
                         ]
                     }
                 },
+                { dataIndex: 'arrearsDate', title: '欠款所属日', minWidth: 120, formatter: function (row) { return show(row.arrearsDate); } },
+                { dataIndex: 'createdAt', title: '申请日', minWidth: 160, formatter: function (row) { return show(row.createdAt); } },
+                { dataIndex: 'paidAt', title: '成功日', minWidth: 160, formatter: function (row) { return show(row.paidAt); } },
                 { dataIndex: 'approver', title: '审批记录', minWidth: 110, formatter: function (row) { return show(row.approver); } },
                 { dataIndex: 'payResult', title: '划款结果', minWidth: 160, formatter: function (row) { return show(row.payResult); } }
             ];

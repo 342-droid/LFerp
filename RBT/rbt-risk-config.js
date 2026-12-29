@@ -80,7 +80,8 @@
             warn.textContent = '进入预警：连续未付款满 ' + (fieldValue('warnStreak') || '—') +
                 ' 天，或' + arrearsSentence(fieldValue('warnArrearsDays'), fieldValue('warnArrearsJoin'), fieldValue('warnArrearsAmount')) +
                 '，可单独进入。或者日均付款低于基准 ' + (fieldValue('warnProgress') || '—') +
-                '%，同时有未付款或欠款，并观察满 ' + (fieldValue('warnObserveDays') || '—') + ' 个营业日。';
+                '%，同时有未付款或欠款，并观察满 ' + (fieldValue('warnObserveDays') || '—') +
+                ' 个营业日。日均单独低于异常线时，也要观察满这些营业日，最高记预警。';
         }
         if (bad) {
             bad.textContent = '进入异常：连续未付款满 ' + (fieldValue('badStreak') || '—') +
