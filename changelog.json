@@ -1,10 +1,141 @@
 {
-  "latestSha": "d1a10fb0dfcff89dc96260d4c0173b2c6cf40eec",
-  "total": 914,
+  "latestSha": "00b55000534aa5e5b3c5bce31b878383b2e6744f",
+  "total": 915,
   "days": [
     {
       "date": "2026-12-29",
       "items": [
+        {
+          "sha": "00b5500",
+          "type": "feat",
+          "text": "RBF 付款相关列表改为默认演示数据，并去掉页面版头说明",
+          "author": "sisi",
+          "time": "11:03",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "MDM/mdm_audit_rbt_demand.html",
+              "module": "冷丰WMS",
+              "title": "需求单审核"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBF",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBF",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBF",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBF",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBF-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBF",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBF",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBF",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBF",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBF",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBF",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "付款风险、异常提醒和当天付款中改为固定演示数据；担保代偿待处理只保留余额和跳转"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "列表直接展示付款中、已完成和各风险等级的默认数据；付款详情的每日付款、风险记录同步用演示数据"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "列表直接展示在途、已结款、结款失败的默认明细，并去掉页头说明"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "text": "列表直接展示待结款、结款中、已结款、结款失败的默认结款，并去掉页头说明"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "列表直接展示待处置、处置中、已关闭的默认工单；担保代偿审批去掉页头说明，审核页仍可取消、通过、驳回"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "去掉代偿单和担保代偿台账的页头说明"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "去掉页头评级说明，各档进入条件仍留在配置卡片里"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "text": "需求详情里的每日付款和风险记录改为默认演示数据"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "text": "详情里的每日付款和风险记录改为默认演示数据"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "资金明细的门店显示门店名称和门店编码"
+            }
+          ]
+        },
         {
           "sha": "d1a10fb",
           "type": "feat",
