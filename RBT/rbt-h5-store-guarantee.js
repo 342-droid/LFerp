@@ -309,7 +309,9 @@
         if (ticket.failReason) lines.push(['失败原因', ticket.failReason]);
         if (ticket.rejectReason) lines.push(['驳回原因', ticket.rejectReason]);
         if (ticket.closeReason) lines.push(['关闭原因', ticket.closeReason]);
-        if (ticket.paidAt) lines.push(['结款时间', ticket.paidAt]);
+        if (ticket.arrearsDate) lines.push(['欠款所属日', ticket.arrearsDate]);
+        if (ticket.createdAt) lines.push(['申请日', ticket.createdAt]);
+        if (ticket.paidAt) lines.push(['成功日', ticket.paidAt]);
         return lines.map(function (line) {
             return '<div class="rbt-bill__line"><span>' + esc(line[0]) + '</span><b>' + esc(line[1]) + '</b></div>';
         }).join('');
@@ -359,7 +361,9 @@
             ['连续未还清', (ticket.streak || 0) + ' 天'],
             ['结款结果', resultText(ticket)]
         ];
-        if (ticket.paidAt) lines.push(['结款时间', ticket.paidAt]);
+        if (ticket.arrearsDate) lines.push(['欠款所属日', ticket.arrearsDate]);
+        if (ticket.createdAt) lines.push(['申请日', ticket.createdAt]);
+        if (ticket.paidAt) lines.push(['成功日', ticket.paidAt]);
         if (ticket.failReason) lines.push(['失败原因', ticket.failReason]);
         if (ticket.rejectReason) lines.push(['驳回原因', ticket.rejectReason]);
         if (ticket.closeReason) lines.push(['关闭原因', ticket.closeReason]);

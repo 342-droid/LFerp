@@ -802,9 +802,12 @@
 
     function dailyPanel(item) {
         var demo = window.RbtDemoTables;
-        var rows = demo && typeof demo.dailyOf === 'function'
-            ? demo.dailyOf(item && item.code)
-            : [];
+        var gua = window.RbtGuaranteePay;
+        var rows = item && item.guaranteeOverlay && gua && typeof gua.payDailyRows === 'function'
+            ? gua.payDailyRows(item.ledger || item.code)
+            : (demo && typeof demo.dailyOf === 'function'
+                ? demo.dailyOf(item && item.code)
+                : []);
         var days = rows;
         var partyCents = { trader: 0, lengfeng: 0, provider: 0 };
         var hops = window.RbtLedger && typeof window.RbtLedger.settledHops === 'function'
@@ -901,14 +904,21 @@
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
     function dailySummary(item, rows, partyCents) {
         var demo = demoPayOf(item);
+        var live = null;
+        if (item && item.guaranteeOverlay && window.RbtRisk && typeof window.RbtRisk.assessDays === 'function') {
+            var liveDays = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
+                ? window.RbtDailyFulfill.daysOf(item)
+                : [];
+            live = window.RbtRisk.assessDays(liveDays, window.RbtRisk.receivableOf(item), item.amount, item);
+        }
         var fact = demo
             ? {
                 due: demo.fulfilledAmount,
                 actual: demo.fulfilledAmount,
                 gap: demo.fulfillGap,
-                progress: demo.fulfillProgress,
+                progress: live && live.progress ? live.progress : demo.fulfillProgress,
                 baseline: demo.fulfillBaseline,
-                grade: demo.riskGrade
+                grade: live && live.grade ? live.grade : demo.riskGrade
             }
             : { due: '0.00', actual: '0.00', gap: '0.00', progress: '—', baseline: '—', grade: '—' };
         var grades = { '正常': 1, '关注': 1, '预警': 1, '异常': 1 };
@@ -966,6 +976,13 @@
         var risk = window.RbtRisk;
         var demo = demoPayOf(item);
         var now = { grade: demo && demo.riskGrade ? demo.riskGrade : '—' };
+        if (item && item.guaranteeOverlay && risk && typeof risk.assessDays === 'function') {
+            var liveDays = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
+                ? window.RbtDailyFulfill.daysOf(item)
+                : [];
+            var liveFact = risk.assessDays(liveDays, risk.receivableOf(item), item.amount, item);
+            if (liveFact && liveFact.grade) now.grade = liveFact.grade;
+        }
         var episodes = risk && typeof risk.alertHistory === 'function' ? risk.alertHistory(item) : [];
         var tickets = risk && typeof risk.handleHistory === 'function'
             ? risk.handleHistory('ledger:' + (item && item.code ? item.code : '')).slice().reverse()

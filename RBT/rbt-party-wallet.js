@@ -129,7 +129,7 @@
     /* 已结款按到账日，待结款按营业日，提前支付按支付日。 */
     function queryDate(share) {
         if (!share) return '';
-        if (share.kind === 'manual') {
+        if (share.kind === 'manual' || share.kind === 'compensate') {
             var matched = String(share.time || '').match(/(\d{4}-\d{2}-\d{2})/);
             return (matched && matched[1]) || share.date || '';
         }

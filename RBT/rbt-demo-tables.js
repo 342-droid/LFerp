@@ -81,8 +81,8 @@
             storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
             guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
             traderName: '杭州鲜达贸易有限公司', amount: '8000.00',
-            fulfilledAmount: '620.00', fulfillGap: '7380.00', arrears: '0.00', streak: 0,
-            triggerText: '未达触发', riskGrade: '正常',
+            fulfilledAmount: '320.60', fulfillGap: '7679.40', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥80.15', triggerText: '未达触发', riskGrade: '正常',
             status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 16:20:00'
         }),
         pay({
@@ -92,7 +92,7 @@
             guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
             traderName: '杭州鲜达贸易有限公司', amount: '8000.00',
             fulfilledAmount: '350.00', fulfillGap: '7650.00', arrears: '210.00', streak: 3,
-            triggerText: '已生成代偿单', riskGrade: '关注',
+            fulfillProgress: '¥50.00', triggerText: '已生成代偿单', riskGrade: '关注',
             status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 18:10:00'
         }),
         pay({
@@ -101,8 +101,8 @@
             storeCode: 'ONS00009', storeName: '萧山市心生鲜店',
             guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
             traderName: '杭州鲜达贸易有限公司', amount: '20000.00',
-            fulfilledAmount: '480.00', fulfillGap: '19520.00', arrears: '210.60', streak: 3,
-            triggerText: '已生成代偿单', riskGrade: '异常',
+            fulfilledAmount: '110.60', fulfillGap: '19889.40', arrears: '210.60', streak: 3,
+            fulfillProgress: '¥27.65', triggerText: '已生成代偿单', riskGrade: '关注',
             status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 17:10:00'
         }),
         pay({
@@ -111,8 +111,8 @@
             storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
             guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
             traderName: '杭州鲜达贸易有限公司', amount: '8000.00',
-            fulfilledAmount: '910.00', fulfillGap: '7090.00', arrears: '0.00', streak: 0,
-            triggerText: '代偿单已关闭', riskGrade: '正常',
+            fulfilledAmount: '320.00', fulfillGap: '7680.00', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥80.00', triggerText: '代偿单已关闭', riskGrade: '关注',
             status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 17:20:00'
         }),
         pay({
@@ -121,9 +121,39 @@
             storeCode: 'ONS00007', storeName: '拱墅运河生鲜店',
             guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
             traderName: '杭州鲜达贸易有限公司', amount: '8000.00',
-            fulfilledAmount: '540.00', fulfillGap: '7460.00', arrears: '0.00', streak: 0,
-            triggerText: '已生成代偿单', riskGrade: '关注',
+            fulfilledAmount: '320.00', fulfillGap: '7680.00', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥80.00', triggerText: '已生成代偿单', riskGrade: '关注',
             status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 16:10:00'
+        }),
+        pay({
+            guaranteeOverlay: true,
+            ledger: 'FKDB02', code: 'XQDB02', installmentName: '金额阶梯日结示例',
+            storeCode: 'ONS00008', storeName: '上城钱江生鲜店',
+            guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
+            traderName: '杭州鲜达贸易有限公司', amount: '20000.00',
+            fulfilledAmount: '401.20', fulfillGap: '19598.80', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥80.24', triggerText: '已生成代偿单', riskGrade: '关注',
+            status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 16:40:00'
+        }),
+        pay({
+            guaranteeOverlay: true,
+            ledger: 'FKDB06', code: 'XQDB06', installmentName: '金额阶梯日结示例',
+            storeCode: 'ONS00009', storeName: '萧山市心生鲜店',
+            guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
+            traderName: '杭州鲜达贸易有限公司', amount: '8000.00',
+            fulfilledAmount: '320.00', fulfillGap: '7680.00', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥80.00', triggerText: '已生成代偿单', riskGrade: '关注',
+            status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 16:50:00'
+        }),
+        pay({
+            guaranteeOverlay: true,
+            ledger: 'FKDB14', code: 'XQDB14', installmentName: '金额阶梯日结示例',
+            storeCode: 'ONS00010', storeName: '临平银泰生鲜店',
+            guarantorStoreName: '滨江星光生鲜店', guarantorStoreCode: 'ONS00006',
+            traderName: '杭州鲜达贸易有限公司', amount: '20000.00',
+            fulfilledAmount: '472.20', fulfillGap: '19527.80', arrears: '0.00', streak: 0,
+            fulfillProgress: '¥118.05', triggerText: '已生成代偿单', riskGrade: '关注',
+            status: '门店付款中', fulfillPhase: '付款中', updatedAt: '2026-11-06 16:25:00'
         })
     ];
 
@@ -418,7 +448,7 @@
             ledger: 'FKDB13', demandCode: 'XQDB13', installmentName: '金额阶梯日结示例',
             guaranteeOverlay: true,
             grade: '关注', streak: 0, arrearsDays: 3, arrears: '210.00',
-            due: '560.00', actual: '350.00', gap: '7650.00', progress: '¥70.00',
+            due: '560.00', actual: '350.00', gap: '7650.00', progress: '¥50.00',
             gradeSince: '2026-11-12', firstHit: '2026-11-12',
             handleStatus: '已关闭', handleCount: 1, handleHandler: '周倩',
             alert: '拱墅运河生鲜店 XQDB13 连续欠款 3 天，欠款 ¥210.00。'
