@@ -8,10 +8,8 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
-    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <style>
-        .rbt-risk-config-tip { margin: 0 0 12px; }
         .rbt-risk-error { margin: 0 0 12px; color: #cf1322; font-size: 13px; }
         .rbt-risk-grade__unit { display: flex; align-items: center; gap: 8px; }
         .rbt-risk-grade__unit .erp-input,
@@ -107,9 +105,6 @@
             <hr class="content-divider">
 
             <div id="rbtRiskOriginPane">
-            <div class="mdm-biz-tip rbt-risk-config-tip" role="note">
-                只按<strong>已发生营业日</strong>评级，日均付款额 = 实际付款合计 ÷ 营业日天数。连续欠款按日终欠款大于 0 连续计数，部分还款也算。每个等级按下面卡片里的进入条件判断，多档同时命中时取更重的等级。有担保门店的付款单，欠款达到<a href="rbt_risk_config.html?tab=compensate">代偿触发配置</a>时另出代偿单。自己还或代偿还之后，无论还清还是还一部分，都按新命中的条件重算等级；信号回落后须连续好转满治愈观察天数才降级。上线用<strong>静态基准</strong>，可切换<strong>动态基准</strong>。先配<strong>通用阈值</strong>，产品要单独规则再点<strong>独立配置</strong>。保存后，<a href="rbt_risk_abnormal.html">异常付款数据</a>、付款列表和首页按产品重算。
-            </div>
             <p class="rbt-risk-error" id="rbtRiskError" hidden></p>
 
             <form id="rbtRiskConfigForm">
@@ -373,10 +368,11 @@
     <script src="rbt-store-data.js"></script>
     <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
     <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
-    <script src="rbt-daily-fulfill.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-risk.js?v=20261228-grade-layer-ui"></script>
+    <script src="rbt-demo-tables.js?v=20261229-static2"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-static2"></script>
+    <script src="rbt-risk.js?v=20261229-static2"></script>
     <script src="rbt-risk-config.js?v=20261228-grade-layer-ui"></script>
-    <script src="rbt-guarantee-pay.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-guarantee-ui.js?v=20261228-auto-settle"></script>
+    <script src="rbt-guarantee-pay.js?v=20261229-static2"></script>
+    <script src="rbt-guarantee-ui.js?v=20261229-no-header-tip"></script>
 </body>
 </html>

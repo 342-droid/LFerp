@@ -7,10 +7,13 @@
     var DEMO_HANDLES = {
         'ledger:XQ00023': [
             { no: 'GD20261108101500', status: '待处置', measure: '已联系门店核对流水', result: '', handler: '张敏', note: '门店反馈周末流水未入账', pauseNew: false, at: '2026-11-08T10:15:00', grade: '预警', streak: 1, gap: '60416.53' },
-            { no: 'GD20261118143000', status: '处置中', measure: '已要求贸易商复核结算比例', result: '贸易商复核中', handler: '李强', note: '', pauseNew: false, at: '2026-11-18T14:30:00', grade: '异常', streak: 8, gap: '60104.77' }
+            { no: 'GD20261121143000', status: '处置中', measure: '已要求贸易商复核结算比例', result: '贸易商复核中', handler: '李强', note: '', pauseNew: false, at: '2026-11-21T14:30:00', grade: '异常', streak: 3, gap: '59641.29' }
         ],
         'ledger:XQ00024': [
-            { no: 'GD20251222110000', status: '待处置', measure: '已电话提醒门店补报营业流水', result: '', handler: '王丽', note: '连续多日未付款，先由门店核对', pauseNew: false, at: '2025-12-22T11:00:00', grade: '异常', streak: 11, gap: '59909.72' }
+            { no: 'GD20251222110000', status: '待处置', measure: '已电话提醒门店补报营业流水', result: '', handler: '王丽', note: '连续多日未付款，先由门店核对', pauseNew: false, at: '2025-12-22T11:00:00', grade: '异常', streak: 7, gap: '59205.54' }
+        ],
+        'ledger:XQDB13': [
+            { no: 'GD20261113100000', status: '已关闭', measure: '门店已补足欠款', result: '欠款已还清，工单关闭', handler: '周倩', note: '', pauseNew: false, at: '2026-11-13T10:00:00', grade: '关注', streak: 0, gap: '7650.00' }
         ]
     };
     var HANDLE_STATUSES = ['待处置', '处置中', '已关闭'];
@@ -860,24 +863,8 @@
     }
 
     function assessDays(days, receivable, totalAmount, item, asOf) {
-        var fact = assessDaysRaw(days, receivable, totalAmount, item, asOf);
-        var cap = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : '';
-        var sorted = (days || []).filter(function (row) {
-            return !cap || !row || !row.date || row.date <= cap;
-        });
-        var dates = watchDates(item, sorted);
-        if (cap) dates = dates.filter(function (date) { return date <= cap; });
-        if (!dates.length) return fact;
-        var raws = dates.map(function (date) {
-            return assessDaysRaw(days, receivable, totalAmount, item, date).grade;
-        });
-        var held = applyCure(raws, readConfig().cureDays);
-        var last = held.length ? held[held.length - 1] : fact.grade;
-        fact.rawGrade = fact.grade;
-        fact.grade = last;
-        fact.extra = fact.extra || {};
-        fact.extra.held = last !== fact.rawGrade;
-        return fact;
+        /* 原型列表和详情用当前结果，不按观察日逐日回放。 */
+        return assessDaysRaw(days, receivable, totalAmount, item, asOf);
     }
 
     /* 担保演示日账已经记了日终欠款和连续欠款。有这些字段时直接用，避免代偿入账被当成当日应还。 */
@@ -940,6 +927,8 @@
     }
 
     function liveRows() {
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.liveRows === 'function') return demo.liveRows();
         var daily = global.RbtDailyFulfill;
         return activeDemands().concat(overlayDemands()).map(function (item) {
             var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
@@ -1262,6 +1251,10 @@
 
     /* 付款单上的历史预警：按每日付款逐日回放。连续几天同一等级并成一段，等级变了或回到正常就断开。 */
     function alertHistory(item) {
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.alertHistoryOf === 'function') {
+            return demo.alertHistoryOf(item && (item.code || item.demandCode));
+        }
         var daily = global.RbtDailyFulfill;
         var rows = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
         var dates = watchDates(item, rows);
@@ -1389,6 +1382,22 @@
 
     function exceptionRows() {
         if (!readConfig().enabled) return [];
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.abnormalRows === 'function') {
+            return demo.abnormalRows().map(function (row) {
+                var handle = handleOf(row.handleId, row.grade, row.gradeSince);
+                var history = handleHistory(row.handleId);
+                row.handleStatus = handle.status;
+                row.handleNote = handle.note;
+                row.handleMeasure = handle.measure;
+                row.handleResult = handle.result;
+                row.handleHandler = handle.handler;
+                row.handlePause = handle.pauseNew;
+                row.handleAt = handle.at;
+                row.handleCount = history.length;
+                return row;
+            });
+        }
         return ledgerRows().concat(sampleRows());
     }
 

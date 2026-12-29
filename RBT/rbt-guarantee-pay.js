@@ -1207,17 +1207,19 @@
     }
 
     function overlayRiskGrade(order) {
-        var risk = global.RbtRisk;
-        var item = payDemandItem(order && order.ledger);
-        if (!risk || typeof risk.assessDays !== 'function' || !item) return '—';
-        var daily = global.RbtDailyFulfill;
-        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : payDaysOf(item);
-        var fact = risk.assessDays(days, 0, order.amount, item);
-        return fact && fact.grade ? fact.grade : '—';
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.gradeOf === 'function') {
+            return demo.gradeOf(order && (order.ledger || order.code));
+        }
+        return '—';
     }
 
     /* 付款单列表用。演示单不写入需求单数据，只在付款列表并入展示。 */
     function payListRows() {
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.payRows === 'function') {
+            return demo.payRows().filter(function (row) { return row && row.guaranteeOverlay; });
+        }
         var snap = snapshot();
         return snap.orders.map(function (pack) {
             var order = pack.order;

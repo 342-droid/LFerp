@@ -492,12 +492,17 @@
     }
 
     function list() {
-        var api = global.RbtDemandData;
-        var demands = api && typeof api.list === 'function' ? api.list() : [];
+        var demo = global.RbtDemoTables;
         var out = [];
-        (demands || []).forEach(function (item) {
-            out = out.concat(hopsOf(item));
-        });
+        if (demo && typeof demo.ledgerRows === 'function') {
+            out = demo.ledgerRows();
+        } else {
+            var api = global.RbtDemandData;
+            var demands = api && typeof api.list === 'function' ? api.list() : [];
+            (demands || []).forEach(function (item) {
+                out = out.concat(hopsOf(item));
+            });
+        }
         out = out.map(applySettleOverlay);
         out.sort(function (a, b) {
             var left = String(a.time || a.date || '');
