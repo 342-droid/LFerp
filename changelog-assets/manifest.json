@@ -60,6 +60,18 @@
     "status": "diff",
     "date": "2026-12-29"
   },
+  "00b5500|RBT/rbt_risk_config.html": {
+    "before": "changelog-assets/00b5500/RBT__rbt_risk_config.html.before.jpg",
+    "after": "changelog-assets/00b5500/RBT__rbt_risk_config.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "00b5500|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
   "02118bf|RBT/rbt_daily_fulfill.html": {
     "regions": 0,
     "status": "diff",
@@ -265,6 +277,13 @@
     "regions": 2,
     "status": "diff",
     "date": "2026-12-22"
+  },
+  "1c00a32|RBT/rbt_h5_trader.html": {
+    "before": "changelog-assets/1c00a32/RBT__rbt_h5_trader.html.before.jpg",
+    "after": "changelog-assets/1c00a32/RBT__rbt_h5_trader.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-29"
   },
   "1ccbaa4|MDM/mdm_audit_rbt_demand.html": {
     "regions": 0,

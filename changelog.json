@@ -1,10 +1,30 @@
 {
-  "latestSha": "00b55000534aa5e5b3c5bce31b878383b2e6744f",
-  "total": 915,
+  "latestSha": "1c00a3263506ba528f8ee896c0017f44e0daa2dc",
+  "total": 916,
   "days": [
     {
       "date": "2026-12-29",
       "items": [
+        {
+          "sha": "1c00a32",
+          "type": "fix",
+          "text": "贸易商端结算方式改回比例付",
+          "author": "sisi",
+          "time": "11:27",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "需求大厅和资金明细的结算方式全部显示比例付"
+            }
+          ]
+        },
         {
           "sha": "00b5500",
           "type": "feat",
