@@ -310,25 +310,10 @@
         }).join('');
     }
 
-    /* 旧单只有渠道比例时收成 0 到无上限的一档，仍按比例付展示。多档或配了金额区间、每日最低还款的，按金额阶梯展示。 */
-    function amountTierSettle(item) {
-        var method = item && item.repayMethod;
-        if (method === '金额阶梯') return true;
-        if (method && method !== '比例付') return false;
-        var tiers = (item && item.settleRatioTiers) || [];
-        if (tiers.length > 1) return true;
-        var tier = tiers[0];
-        if (!tier) return false;
-        if (tier.max != null && tier.max !== '') return true;
-        if (Number(tier.min) > 0) return true;
-        var minimum = Number(tier.dailyMinimum);
-        return isFinite(minimum) && minimum > 0;
-    }
-
+    /* 贸易商端结算方式只展示比例付，不透出结算比例。 */
     function settleMethodText(item) {
         if (!item) return '—';
-        if (amountTierSettle(item)) return '金额阶梯';
-        return item.repayMethod || '—';
+        return '比例付';
     }
 
     function storeText(item) {
@@ -347,11 +332,9 @@
         return [name, code].filter(Boolean).join(' · ');
     }
 
-    /* 比例付、金额阶梯不展示结算期数。其他结算方式在详情里展示期数。 */
-    function renderHallSettle(item) {
-        if (!item || !item.repayMethod || item.repayMethod === '比例付' || amountTierSettle(item)) return '';
-        return '<section class="rbt-hall-sheet"><h3>结算期数</h3>' +
-            '<p class="rbt-hall-sheet__text">' + esc(item.repayPeriod || '—') + '期</p></section>';
+    /* 贸易商端结算方式为比例付，详情不展示结算期数。 */
+    function renderHallSettle() {
+        return '';
     }
 
     /* 待签署及之后展示关联合同；已签署可查看正文，待签署可去签署。 */
