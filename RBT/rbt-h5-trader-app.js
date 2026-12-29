@@ -331,6 +331,14 @@
         return item.repayMethod || '—';
     }
 
+    function storeText(item) {
+        if (!item) return '—';
+        var name = String(item.storeName || '').trim();
+        var code = String(item.storeCode || '').trim();
+        if (!name && !code) return '—';
+        return [name, code].filter(Boolean).join(' · ');
+    }
+
     function guarantorText(item) {
         if (!item) return '';
         var name = String(item.guarantorStoreName || '').trim();
@@ -1719,7 +1727,7 @@
         setHead('资金明细');
         var guarantor = guarantorText(item);
         var baseSheet =
-            billLine('门店', item.storeName || '—') +
+            billLine('门店', storeText(item)) +
             (guarantor ? billLine('担保门店', guarantor) : '') +
             billLine('商品金额（原价）', yuan(fund.goods)) +
             billLine('应收', fund.receivable && fund.receivable !== '—' ? yuan(fund.receivable) : '—') +

@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
-    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
     <style>
@@ -165,7 +164,6 @@
             <div class="content-tabs"><button type="button" class="active">每日付款</button></div>
             <hr class="content-divider">
             <div id="rbtDailyPane">
-            <div class="mdm-biz-tip" role="note">每日付款只记<strong>门店还给贸易商</strong>的按日还款。门店收入比例从门店汇付商户号转到贸易商汇付商户号。贸易商付给冷丰的货款、冷丰采购、冷丰付给服务商的服务费，在<strong>结款台账</strong>里按付款方、收款方查看。</div>
             <div id="rbtDailyApp" class="rbt-daily-host" v-cloak>
                 <el-form class="rbt-daily-search" inline label-width="112px" @submit.prevent>
                     <el-form-item label="日期">
@@ -295,11 +293,12 @@
     <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
     <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demo-tables.js?v=20261229-static2"></script>
     <script src="rbt-pay-offline-data.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261228-grade-layer"></script>
-    <script src="rbt-daily-fulfill.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
-    <script src="rbt-risk.js?v=20261228-grade-layer-ui"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261229-static2"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-static2"></script>
+    <script src="rbt-ledger.js?v=20261229-static2"></script>
+    <script src="rbt-risk.js?v=20261229-static2"></script>
     <script src="rbt-daily-fulfill-page.js?v=20261226-pay-close"></script>
 </body>
 </html>

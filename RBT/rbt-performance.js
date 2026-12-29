@@ -207,26 +207,19 @@
             }
 
             function requestRows(params) {
-                var matched = (dataApi && dataApi.list ? dataApi.list() : []).filter(function (row) {
-                    if (!row || !dailyApi.inPerformance(row.status)) return false;
+                var demo = window.RbtDemoTables;
+                var matched = (demo && typeof demo.payRows === 'function' ? demo.payRows() : []).filter(function (row) {
+                    if (!row) return false;
                     if (!includesText(row.code, params.code)) return false;
                     if (!blank(params.installmentName) && row.installmentName !== params.installmentName) return false;
                     if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
                     if (!includesText(row.traderName, params.traderName)) return false;
                     if (!includesText(row.providerName, params.providerName)) return false;
-                    if (!payeeHit(row, 'accountName', params.accountNameQuery)) return false;
-                    if (!payeeHit(row, 'accountNo', params.accountNoQuery)) return false;
+                    if (!row.guaranteeOverlay && !payeeHit(row, 'accountName', params.accountNameQuery)) return false;
+                    if (!row.guaranteeOverlay && !payeeHit(row, 'accountNo', params.accountNoQuery)) return false;
+                    if (row.guaranteeOverlay && (!blank(params.accountNameQuery) || !blank(params.accountNoQuery))) return false;
                     return true;
-                }).map(withRisk);
-                matched = matched.concat(overlayRows().filter(function (row) {
-                    if (!includesText(row.code, params.code)) return false;
-                    if (!blank(params.installmentName) && row.installmentName !== params.installmentName) return false;
-                    if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
-                    if (!includesText(row.traderName, params.traderName)) return false;
-                    if (!blank(params.providerName)) return false;
-                    if (!blank(params.accountNameQuery) || !blank(params.accountNoQuery)) return false;
-                    return true;
-                }));
+                });
                 matched = matched.filter(function (row) {
                     if (!blank(params.status)) {
                         var want = params.status === '已完成' ? '已完成' : '付款中';

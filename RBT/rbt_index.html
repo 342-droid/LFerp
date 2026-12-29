@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-contract.css?v=20261210-contract-no">
+    <link rel="stylesheet" href="../css/lf-rbt-guarantee.css?v=20261228-gua-align">
     <style>
         .rbt-risk-block { margin: 0 0 20px; }
         .rbt-risk-block:first-of-type { margin-top: 16px; }
@@ -52,6 +53,9 @@
         <main class="main-content">
             <div class="content-tabs"><button type="button" class="active">付款风险</button></div>
             <hr class="content-divider">
+
+            <!-- 首页只展示可演示的默认数据，打开页面时不按日账和风控规则重算。 -->
+            <section class="rbt-gua-panel" id="rbtHomeGuarantee"></section>
 
             <section class="rbt-risk-block">
                 <div class="rbt-risk-head"><h3>付款风险统计总览</h3></div>
@@ -119,16 +123,41 @@
     <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
     <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
     <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demo-tables.js?v=20261229-static2"></script>
     <script src="rbt-pay-offline-data.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261228-grade-layer"></script>
-    <script src="rbt-daily-fulfill.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-ledger.js?v=20261225-ledger-manual"></script>
-    <script src="rbt-guarantee-pay.js?v=20261229-repaid-tier"></script>
-    <script src="rbt-risk.js?v=20261228-grade-layer-ui"></script>
-    <script src="rbt-guarantee-ui.js?v=20261228-auto-settle"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261229-static2"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-static2"></script>
+    <script src="rbt-ledger.js?v=20261229-static2"></script>
+    <script src="rbt-guarantee-pay.js?v=20261229-static2"></script>
+    <script src="rbt-risk.js?v=20261229-static2"></script>
+    <script src="rbt-guarantee-ui.js?v=20261229-no-header-tip"></script>
     <script>
         (function () {
-            var api = window.RbtRisk;
+            /* 首页演示数据。数字和单号固定，不随当天日期、风控配置或代偿账变化。 */
+            var DEMO = {
+                guaranteeBalance: '296.20',
+                guaranteeTickets: [
+                    { id: 'DC13-2', ledger: 'FKDB13', demandCode: 'XQDB13', amount: '210.00', streak: 3, status: '待审批', note: '—' },
+                    { id: 'DC03', ledger: 'FKDB03', demandCode: 'XQDB03', amount: '210.60', streak: 3, status: '异常付款', note: '担保门店余额不足' }
+                ],
+                counts: { '正常': 4, '关注': 2, '预警': 1, '异常': 2 },
+                alerts: [
+                    { storeName: '西湖中心生鲜店', ledger: 'FK00023', demandCode: 'XQ00023', grade: '异常', alert: '西湖中心生鲜店 XQ00023 连续未付款 3 天，剩余付款额 ¥59641.29。提醒门店、贸易商、冷丰、服务商；建议停止该店新的需求，并核对担保金缴纳凭证' },
+                    { storeName: '西湖中心生鲜店', ledger: 'FK00024', demandCode: 'XQ00024', grade: '异常', alert: '西湖中心生鲜店 XQ00024 连续未付款 7 天，剩余付款额 ¥59205.54。提醒门店、贸易商、冷丰、服务商；建议停止该店新的需求，并核对担保金缴纳凭证' },
+                    { storeName: '东城和平里生鲜店', ledger: 'FK00016', demandCode: 'XQ00016', grade: '预警', alert: '东城和平里生鲜店 XQ00016 连续未付款 3 天，日均付款低于静态基准，剩余付款额 ¥47424.00。提醒门店、贸易商、冷丰；建议暂停该店新的需求' },
+                    { storeName: '拱墅运河生鲜店', ledger: 'FKDB13', demandCode: 'XQDB13', grade: '关注', alert: '拱墅运河生鲜店 XQDB13 连续欠款 3 天，欠款 ¥210.00，剩余付款额 ¥7650.00。提醒门店核对营业流水、所得佣金、结算比例' }
+                ],
+                pending: [
+                    { storeName: '西湖中心生鲜店', ledger: 'FK00023', demandCode: 'XQ00023', grade: '异常', gap: '59641.29', streak: 3, handleStatus: '处置中' },
+                    { storeName: '西湖中心生鲜店', ledger: 'FK00024', demandCode: 'XQ00024', grade: '异常', gap: '59205.54', streak: 7, handleStatus: '待处置' }
+                ],
+                todayDate: '2026-11-22',
+                todayRows: [
+                    { payNo: 'FK000162611221', settleStatus: '在途', storeName: '东城和平里生鲜店', demandCode: 'XQ00016', payeeRole: '贸易商', payeeName: '上海冷链融资租赁有限公司', payeeAccount: '6666000219007102', payWay: '自动扣款', payAccount: 'HF-ONS00002', due: '80.00', actual: '' },
+                    { payNo: 'FK000232611221', settleStatus: '在途', storeName: '西湖中心生鲜店', demandCode: 'XQ00023', payeeRole: '贸易商', payeeName: '杭州鲜达贸易有限公司', payeeAccount: '6666000219007101', payWay: '自动扣款', payAccount: 'HF-ONS00001', due: '55.52', actual: '' },
+                    { payNo: 'FK000242611221', settleStatus: '在途', storeName: '西湖中心生鲜店', demandCode: 'XQ00024', payeeRole: '贸易商', payeeName: '杭州鲜达贸易有限公司', payeeAccount: '6666000219007101', payWay: '自动扣款', payAccount: 'HF-ONS00001', due: '59.57', actual: '' }
+                ]
+            };
             function esc(value) {
                 return String(value == null ? '' : value)
                     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -136,82 +165,53 @@
             function tag(grade) {
                 return '<span class="rbt-risk-tag is-' + esc(grade) + '">' + esc(grade) + '</span>';
             }
+            function guaTag(status) {
+                var tone = status === '已代偿' ? 'ok' : (status === '异常付款' || status === '已驳回' ? 'bad' : (status === '待审批' || status === '待结款' ? 'warn' : ''));
+                return '<span class="rbt-gua-tag' + (tone ? ' is-' + tone : '') + '">' + esc(status) + '</span>';
+            }
             var dataApi = window.RbtDemandData;
-            var dailyApi = window.RbtDailyFulfill;
             function demandOf(code) {
                 var item = dataApi && dataApi.get ? dataApi.get(code) : null;
                 if (item) return item;
                 var gua = window.RbtGuaranteePay;
                 return gua && typeof gua.payDemandItem === 'function' ? gua.payDemandItem(code) : null;
             }
-            function ledgerOf(item) {
-                if (item && item.ledger) return item.ledger;
-                return item && dailyApi && typeof dailyApi.ledgerNo === 'function' ? (dailyApi.ledgerNo(item) || '') : '';
-            }
             function moneyText(value) {
                 if (value == null || value === '' || value === '—') return '—';
                 var text = String(value);
                 return text.charAt(0) === '¥' ? esc(text) : ('¥' + esc(text));
             }
-            function todayText() {
-                var now = new Date();
-                var month = String(now.getMonth() + 1);
-                var day = String(now.getDate());
-                if (month.length < 2) month = '0' + month;
-                if (day.length < 2) day = '0' + day;
-                return now.getFullYear() + '-' + month + '-' + day;
-            }
             function codeCell(text, kind, code) {
                 if (!code) return esc(text || '—');
                 return '<button type="button" class="rbt-risk-link" data-' + kind + '="' + esc(code) + '">' + esc(text || '—') + '</button>';
             }
-            function emptyRow(cols, text) {
-                return '<tr><td class="is-empty" colspan="' + cols + '">' + esc(text) + '</td></tr>';
-            }
-            var live = api.liveRows().map(function (row) {
-                row.ledger = row.ledger || ledgerOf(demandOf(row.demandCode));
-                return row;
-            });
-            var counts = { '正常': 0, '关注': 0, '预警': 0, '异常': 0 };
-            live.forEach(function (row) { counts[row.grade] = (counts[row.grade] || 0) + 1; });
+            document.getElementById('rbtHomeGuarantee').innerHTML =
+                '<h3>担保代偿待处理</h3>' +
+                '<p class="rbt-gua-panel__tip">担保门店余额 <strong>¥' + esc(DEMO.guaranteeBalance) + '</strong></p>' +
+                '<table class="rbt-gua-table"><thead><tr><th>代偿单号</th><th>付款单号</th><th>需求单号</th><th>代偿金额</th><th>连续未还清</th><th>状态</th><th>说明</th></tr></thead><tbody>' +
+                DEMO.guaranteeTickets.map(function (row) {
+                    return '<tr><td>' + esc(row.id) + '</td><td>' + esc(row.ledger) + '</td><td>' + esc(row.demandCode) + '</td><td class="is-money">' + moneyText(row.amount) + '</td><td>' + esc(row.streak) + ' 天</td><td>' + guaTag(row.status) + '</td><td>' + esc(row.note) + '</td></tr>';
+                }).join('') +
+                '</tbody></table>' +
+                '<p class="rbt-gua-panel__tip"><a href="rbt_guarantee_manage.html">去代偿管理</a>　<a href="rbt_risk_config.html?tab=compensate">去代偿触发配置</a>　<a href="rbt_risk_abnormal.html?tab=compensate">去异常付款数据审批和划款</a></p>';
             document.getElementById('rbtRiskCards').innerHTML = [
                 ['正常', 'is-ok'],
                 ['关注', 'is-watch'],
                 ['预警', 'is-warn'],
                 ['异常', 'is-bad']
             ].map(function (item) {
-                return '<div class="rbt-risk-card ' + item[1] + '"><span>' + item[0] + '</span><b>' + (counts[item[0]] || 0) + '</b></div>';
+                return '<div class="rbt-risk-card ' + item[1] + '"><span>' + item[0] + '</span><b>' + (DEMO.counts[item[0]] || 0) + '</b></div>';
             }).join('');
-            var alerts = live.filter(function (row) { return row.grade !== '正常'; });
-            document.getElementById('rbtRiskAlerts').innerHTML = alerts.length ? alerts.map(function (row) {
+            document.getElementById('rbtRiskAlerts').innerHTML = DEMO.alerts.map(function (row) {
                 return '<tr><td>' + esc(row.storeName) + '</td><td>' + codeCell(row.ledger, 'ledger', row.demandCode) + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + tag(row.grade) + '</td><td>' + esc(row.alert) + '</td></tr>';
-            }).join('') : emptyRow(5, '暂无异常提醒');
-
-            var pending = (typeof api.exceptionRows === 'function' ? api.exceptionRows() : []).filter(function (row) {
-                return row.source === '当前台账' && row.handleStatus === '待处置';
-            });
-            document.getElementById('rbtRiskPending').innerHTML = pending.length ? pending.map(function (row) {
-                var ledger = row.ledger || ledgerOf(demandOf(row.demandCode)) || '—';
-                return '<tr><td>' + esc(row.storeName) + '</td><td>' + codeCell(ledger, 'ledger', row.demandCode) + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + tag(row.grade) + '</td><td class="is-money">' + moneyText(row.gap) + '</td><td>' + esc(row.streak) + '</td><td>' + esc(row.handleStatus) + '</td></tr>';
-            }).join('') : emptyRow(7, '暂无待处理单据');
-
-            var today = todayText();
-            document.getElementById('rbtRiskTodayAll').href = 'rbt_daily_fulfill.html?date=' + encodeURIComponent(today);
-            var todayRows = (dailyApi && typeof dailyApi.partyRows === 'function' ? dailyApi.partyRows() : []).filter(function (row) {
-                return row && row.date === today;
-            });
-            document.getElementById('rbtRiskToday').innerHTML = todayRows.length ? todayRows.map(function (row) {
-                return '<tr><td>' + esc(row.payNo || '—') + '</td><td>' + esc(row.settleStatus || '—') + '</td><td>' + esc(row.storeName || '—') + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + esc(row.payeeRole || '—') + '</td><td>' + esc(row.payeeName || '—') + '</td><td>' + esc(row.payeeAccount || '—') + '</td><td>' + esc(row.payWay || row.channel || '—') + '</td><td>' + esc(row.payAccount || '—') + '</td><td class="is-money">' + moneyText(row.due) + '</td><td class="is-money">' + moneyText(row.actual) + '</td></tr>';
-            }).join('') : emptyRow(11, '当天暂无付款');
-            var todayWrap = document.getElementById('rbtRiskTodayWrap');
-            if (todayRows.length > 3) {
-                var head = todayWrap.querySelector('thead');
-                var sample = todayWrap.querySelector('tbody tr');
-                var headHeight = head ? head.getBoundingClientRect().height : 37;
-                var rowHeight = sample ? sample.getBoundingClientRect().height : 37;
-                todayWrap.classList.add('rbt-risk-scroll');
-                todayWrap.style.maxHeight = Math.ceil(headHeight + rowHeight * 3) + 'px';
-            }
+            }).join('');
+            document.getElementById('rbtRiskPending').innerHTML = DEMO.pending.map(function (row) {
+                return '<tr><td>' + esc(row.storeName) + '</td><td>' + codeCell(row.ledger, 'ledger', row.demandCode) + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + tag(row.grade) + '</td><td class="is-money">' + moneyText(row.gap) + '</td><td>' + esc(row.streak) + '</td><td>' + esc(row.handleStatus) + '</td></tr>';
+            }).join('');
+            document.getElementById('rbtRiskTodayAll').href = 'rbt_daily_fulfill.html?date=' + encodeURIComponent(DEMO.todayDate);
+            document.getElementById('rbtRiskToday').innerHTML = DEMO.todayRows.map(function (row) {
+                return '<tr><td>' + esc(row.payNo || '—') + '</td><td>' + esc(row.settleStatus || '—') + '</td><td>' + esc(row.storeName || '—') + '</td><td>' + codeCell(row.demandCode, 'demand', row.demandCode) + '</td><td>' + esc(row.payeeRole || '—') + '</td><td>' + esc(row.payeeName || '—') + '</td><td>' + esc(row.payeeAccount || '—') + '</td><td>' + esc(row.payWay || '—') + '</td><td>' + esc(row.payAccount || '—') + '</td><td class="is-money">' + moneyText(row.due) + '</td><td class="is-money">' + moneyText(row.actual) + '</td></tr>';
+            }).join('');
 
             document.querySelector('.main-content').addEventListener('click', function (event) {
                 var ledger = event.target.closest('[data-ledger]');

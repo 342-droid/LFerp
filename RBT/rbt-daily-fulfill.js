@@ -1235,6 +1235,8 @@
 
     /* 每日付款只记门店还给贸易商。货款、采购、服务费进结款台账。 */
     function partyRows() {
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.dailyRows === 'function') return demo.dailyRows();
         var rows = detailRows();
         var mapped = rows.map(function (row) {
             var doc = payDoc(row, rows);

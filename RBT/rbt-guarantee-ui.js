@@ -1063,7 +1063,6 @@
 
     function manageHtml(snap) {
         return '<section class="rbt-gua-panel">' +
-            '<div class="mdm-biz-tip" role="note">这里查看<strong>代偿单</strong>和<strong>担保代偿台账</strong>。有担保门店的付款单都在保，是否触发代偿在<a href="rbt_performance.html">付款单</a>查看。代偿单按付款单生成。审批在<a href="rbt_risk_abnormal.html?tab=compensate">异常付款数据 · 担保代偿审批</a>处理，通过后自动结款给贸易商。代偿入账后，台账记担保门店付给贸易商。</div>' +
             '<div class="pts-rule-card"><div class="pts-rule-card__title">代偿单</div><div class="pts-rule-card__body" id="guaTicketHost">' + triggerTicketTable(snap) + '</div></div>' +
             '<div class="pts-rule-card"><div class="pts-rule-card__title">担保代偿台账</div><div class="pts-rule-card__body" id="guaLedgerHost">' + ledgerTable() + '</div></div>' +
             '</section>';
@@ -1096,14 +1095,13 @@
 
     function renderPc() {
         var page = pageName();
+        /* 首页用固定演示数据，不在打开时按代偿账重算。 */
+        if (page === 'rbt_index') {
+            return;
+        }
         var snap = api.snapshot();
         var html = '';
-        if (page === 'rbt_index') {
-            html = '<section class="rbt-gua-panel"><h3>担保代偿待处理</h3>' +
-                '<p class="rbt-gua-panel__tip">付款单按连续未还清天数和欠款金额的条件关系触发后，按付款单生成代偿单。担保门店余额 <strong>' + yuan(snap.balance) + '</strong>。</p>' +
-                ticketTable(snap, false) +
-                '<p class="rbt-gua-panel__tip"><a href="rbt_guarantee_manage.html">去代偿管理</a>　<a href="rbt_risk_config.html?tab=compensate">去代偿触发配置</a>　<a href="rbt_risk_abnormal.html?tab=compensate">去异常付款数据审批和划款</a></p></section>';
-        } else if (page === 'rbt_performance') {
+        if (page === 'rbt_performance') {
             renderPayPage();
             return;
         } else if (page === 'rbt_daily_fulfill') {

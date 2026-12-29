@@ -299,12 +299,10 @@
 
     function settledOf(item) {
         /* 门店回款整笔记给贸易商。冷丰、服务商在贸易商划转时一次结清，已结款等于应收。 */
-        var days = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
-            ? window.RbtDailyFulfill.daysOf(item)
-            : [];
-        var pool = (days || []).reduce(function (total, row) {
-            return total + (Number(row.actual) || 0);
-        }, 0);
+        var demo = window.RbtDemoTables && typeof window.RbtDemoTables.payOf === 'function'
+            ? window.RbtDemoTables.payOf(item && (item.ledger || item.code))
+            : null;
+        var pool = demo ? (Number(demo.fulfilledAmount) || 0) : 0;
         function sameAsReceivable(key) {
             var value = receivableOf(item, key);
             if (value == null || String(value).trim() === '') return '';
@@ -787,32 +785,27 @@
         );
     }
 
+    function demoPayOf(item) {
+        var demo = window.RbtDemoTables;
+        if (!demo || typeof demo.payOf !== 'function' || !item) return null;
+        return demo.payOf(item.ledger || item.code);
+    }
+
     function displayStatus(item, performance) {
+        var demo = demoPayOf(item);
+        if (performance && demo && demo.fulfillPhase) return demo.fulfillPhase;
         var status = item && item.status;
         var daily = window.RbtDailyFulfill;
-        if (performance && daily && typeof daily.phaseOf === 'function') {
-            var remain = null;
-            if (typeof daily.performanceFact === 'function' && window.RbtRisk && typeof window.RbtRisk.assessDays === 'function') {
-                var fact = daily.performanceFact(item, window.RbtRisk.assessDays(
-                    typeof daily.daysOf === 'function' ? daily.daysOf(item) : [],
-                    typeof window.RbtRisk.receivableOf === 'function' ? window.RbtRisk.receivableOf(item) : 0,
-                    item && item.amount
-                ));
-                remain = fact && fact.gap;
-            }
-            return daily.phaseOf(item, remain);
-        }
+        if (performance && daily && typeof daily.phaseLabel === 'function') return daily.phaseLabel(status);
         return status || '—';
     }
 
     function dailyPanel(item) {
-        var api = window.RbtDailyFulfill;
-        var days = api && typeof api.daysOf === 'function' ? api.daysOf(item) : [];
-        var rows = item && item.guaranteeOverlay && window.RbtGuaranteePay && typeof window.RbtGuaranteePay.payDailyRows === 'function'
-            ? window.RbtGuaranteePay.payDailyRows(item.ledger || item.code)
-            : (api && typeof api.partyRows === 'function'
-                ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
-                : []);
+        var demo = window.RbtDemoTables;
+        var rows = demo && typeof demo.dailyOf === 'function'
+            ? demo.dailyOf(item && item.code)
+            : [];
+        var days = rows;
         var partyCents = { trader: 0, lengfeng: 0, provider: 0 };
         var hops = window.RbtLedger && typeof window.RbtLedger.settledHops === 'function'
             ? window.RbtLedger.settledHops(item && item.code)
@@ -820,6 +813,14 @@
         if (hops) {
             partyCents.lengfeng = Math.round((Number(hops.lengfeng) || 0) * 100);
             partyCents.provider = Math.round((Number(hops.provider) || 0) * 100);
+        }
+        var demoPay = demoPayOf(item);
+        if (demoPay) {
+            var inflight = 0;
+            rows.forEach(function (row) {
+                if (row && row.settleStatus === '在途') inflight += Number(row.due) || 0;
+            });
+            partyCents.trader = Math.round(Math.max(0, (Number(demoPay.fulfilledAmount) || 0) - inflight) * 100);
         }
         var channels = [
             { key: 'Pos', label: 'POS' },
@@ -846,7 +847,7 @@
         }
         var body = rows.length
             ? rows.map(function (row) {
-                if (row.settleStatus === '已结款') addCents('trader', row.settleAmount);
+                if (row.settleStatus === '已结款' && !demoPay) addCents('trader', row.settleAmount);
                 return (
                     '<tr><td>' + esc(row.date) +
                     '</td><td>' + esc(row.payNo || '—') +
@@ -899,14 +900,17 @@
 
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
     function dailySummary(item, rows, partyCents) {
-        var risk = window.RbtRisk;
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var fact = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(rows, base, item && item.amount, item)
+        var demo = demoPayOf(item);
+        var fact = demo
+            ? {
+                due: demo.fulfilledAmount,
+                actual: demo.fulfilledAmount,
+                gap: demo.fulfillGap,
+                progress: demo.fulfillProgress,
+                baseline: demo.fulfillBaseline,
+                grade: demo.riskGrade
+            }
             : { due: '0.00', actual: '0.00', gap: '0.00', progress: '—', baseline: '—', grade: '—' };
-        if (window.RbtDailyFulfill && typeof window.RbtDailyFulfill.performanceFact === 'function') {
-            fact = window.RbtDailyFulfill.performanceFact(item, fact);
-        }
         var grades = { '正常': 1, '关注': 1, '预警': 1, '异常': 1 };
         var grade = fact.grade && grades[fact.grade]
             ? '<span class="rbt-risk-tag is-' + fact.grade + '">' + esc(fact.grade) + '</span>'
@@ -960,13 +964,8 @@
     /* 付款单上的风险记录：历史预警按每日付款回放，处理工单与异常付款数据里提交的是同一批。 */
     function riskPanel(item) {
         var risk = window.RbtRisk;
-        var daily = window.RbtDailyFulfill;
-        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var now = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(days, base, item && item.amount, item)
-            : { grade: '—' };
-        if (daily && typeof daily.performanceFact === 'function') now = daily.performanceFact(item, now);
+        var demo = demoPayOf(item);
+        var now = { grade: demo && demo.riskGrade ? demo.riskGrade : '—' };
         var episodes = risk && typeof risk.alertHistory === 'function' ? risk.alertHistory(item) : [];
         var tickets = risk && typeof risk.handleHistory === 'function'
             ? risk.handleHistory('ledger:' + (item && item.code ? item.code : '')).slice().reverse()
