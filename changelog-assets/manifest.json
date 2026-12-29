@@ -596,6 +596,87 @@
     "status": "diff",
     "date": "2026-12-28"
   },
+  "3028328|MDM/mdm_archive_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|MDM/mdm_archive_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_admit_store.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_daily_fulfill.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_demand.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_guarantee_manage.html": {
+    "before": "changelog-assets/3028328/RBT__rbt_guarantee_manage.html.before.jpg",
+    "after": "changelog-assets/3028328/RBT__rbt_guarantee_manage.html.after.jpg",
+    "regions": 2,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_h5_provider.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_h5_store.html": {
+    "before": "changelog-assets/3028328/RBT__rbt_h5_store.html.before.jpg",
+    "after": "changelog-assets/3028328/RBT__rbt_h5_store.html.after.jpg",
+    "regions": 5,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_h5_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_index.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_ledger.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_performance.html": {
+    "before": "changelog-assets/3028328/RBT__rbt_performance.html.before.jpg",
+    "after": "changelog-assets/3028328/RBT__rbt_performance.html.after.jpg",
+    "regions": 10,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_risk_abnormal.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_risk_config.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "3028328|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
   "3222d8d|SCM/basic_settings_pay_route.html": {
     "before": "changelog-assets/3222d8d/SCM__basic_settings_pay_route.html.before.jpg",
     "after": "changelog-assets/3222d8d/SCM__basic_settings_pay_route.html.after.jpg",

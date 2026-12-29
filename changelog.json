@@ -1,10 +1,128 @@
 {
-  "latestSha": "1c00a3263506ba528f8ee896c0017f44e0daa2dc",
-  "total": 916,
+  "latestSha": "3028328b4da9fd30ac72d3b6f2c986bb15aa69d8",
+  "total": 917,
   "days": [
     {
       "date": "2026-12-29",
       "items": [
+        {
+          "sha": "3028328",
+          "type": "feat",
+          "text": "担保代偿按成功日入账，并校正欠款与日均",
+          "author": "sisi",
+          "time": "17:03",
+          "pages": [
+            {
+              "file": "MDM/mdm_archive_provider.html",
+              "module": "冷丰WMS",
+              "title": "服务商档案"
+            },
+            {
+              "file": "MDM/mdm_archive_trader.html",
+              "module": "冷丰WMS",
+              "title": "贸易商档案"
+            },
+            {
+              "file": "RBT/rbt_admit_store.html",
+              "module": "冷丰RBF",
+              "title": "门店准入管理"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "module": "冷丰RBF",
+              "title": "每日付款"
+            },
+            {
+              "file": "RBT/rbt_demand.html",
+              "module": "冷丰RBF",
+              "title": "需求单管理"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "module": "冷丰RBF",
+              "title": "代偿管理"
+            },
+            {
+              "file": "RBT/rbt_h5_provider.html",
+              "module": "冷丰RBF-移动端",
+              "title": "服务商端"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "module": "冷丰RBF-移动端",
+              "title": "门店端"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "module": "冷丰RBF",
+              "title": "首页"
+            },
+            {
+              "file": "RBT/rbt_ledger.html",
+              "module": "冷丰RBF",
+              "title": "结款台账"
+            },
+            {
+              "file": "RBT/rbt_performance.html",
+              "module": "冷丰RBF",
+              "title": "付款"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "module": "冷丰RBF",
+              "title": "异常付款数据"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "module": "冷丰RBF",
+              "title": "风控配置"
+            },
+            {
+              "file": "RBT/rbt_trade.html",
+              "module": "冷丰RBF",
+              "title": "交易单"
+            }
+          ],
+          "notes": [
+            {
+              "file": "RBT/rbt_performance.html",
+              "text": "当日应还先扣欠款，无流水日不新增最低额；代偿按成功日记账；担保演示单补齐日均，并增加已代偿的 XQDB02、XQDB06、XQDB14"
+            },
+            {
+              "file": "RBT/rbt_daily_fulfill.html",
+              "text": "无流水日当日应还为 0，实还不随应付改写"
+            },
+            {
+              "file": "RBT/rbt_guarantee_manage.html",
+              "text": "代偿单增加欠款所属日、申请日、成功日"
+            },
+            {
+              "file": "RBT/rbt_risk_abnormal.html",
+              "text": "担保代偿审批同样展示欠款所属日、申请日、成功日"
+            },
+            {
+              "file": "RBT/rbt_risk_config.html",
+              "text": "进度观察从第一笔营收起算，和治愈观察分开；代偿计入日均并打断连续未付款"
+            },
+            {
+              "file": "RBT/rbt_h5_store.html",
+              "text": "代偿记录展示欠款所属日、申请日、成功日"
+            },
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "text": "收款并入已代偿演示单，结款明细按成功日展示担保代偿"
+            },
+            {
+              "file": "RBT/rbt_index.html",
+              "text": "担保演示单的日均和风险等级与付款列表对齐"
+            }
+          ]
+        },
         {
           "sha": "1c00a32",
           "type": "fix",
