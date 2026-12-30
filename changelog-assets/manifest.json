@@ -445,6 +445,11 @@
     "status": "diff",
     "date": "2026-12-23"
   },
+  "23400b7|RBT/rbt_h5_trader.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-30"
+  },
   "246e91b|MDM/mdm_workbench.html": {
     "before": "changelog-assets/246e91b/MDM__mdm_workbench.html.before.jpg",
     "after": "changelog-assets/246e91b/MDM__mdm_workbench.html.after.jpg",
@@ -2157,6 +2162,28 @@
     "status": "diff",
     "date": "2026-12-28"
   },
+  "c2e072d|RBT/rbt_ledger.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-28"
+  },
+  "c2e072d|RBT/rbt_performance.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-28"
+  },
+  "c2e072d|RBT/rbt_risk_config.html": {
+    "before": "changelog-assets/c2e072d/RBT__rbt_risk_config.html.before.jpg",
+    "after": "changelog-assets/c2e072d/RBT__rbt_risk_config.html.after.jpg",
+    "regions": 1,
+    "status": "diff",
+    "date": "2026-12-28"
+  },
+  "c2e072d|RBT/rbt_trade.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-28"
+  },
   "c8058e7|MDM/mdm_workbench.html": {
     "before": "changelog-assets/c8058e7/MDM__mdm_workbench.html.before.jpg",
     "after": "changelog-assets/c8058e7/MDM__mdm_workbench.html.after.jpg",
@@ -2207,6 +2234,18 @@
   },
   "d1a10fb|RBT/rbt_h5_trader.html": {
     "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "d1a10fb|RBT/rbt_ledger.html": {
+    "regions": 0,
+    "status": "diff",
+    "date": "2026-12-29"
+  },
+  "d1a10fb|RBT/rbt_performance.html": {
+    "before": "changelog-assets/d1a10fb/RBT__rbt_performance.html.before.jpg",
+    "after": "changelog-assets/d1a10fb/RBT__rbt_performance.html.after.jpg",
+    "regions": 8,
     "status": "diff",
     "date": "2026-12-29"
   },

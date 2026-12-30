@@ -1,7 +1,26 @@
 {
-  "latestSha": "3028328b4da9fd30ac72d3b6f2c986bb15aa69d8",
-  "total": 917,
+  "latestSha": "23400b7fc5431d14914674b759c843c1d7e49a30",
+  "total": 918,
   "days": [
+    {
+      "date": "2026-12-30",
+      "items": [
+        {
+          "sha": "23400b7",
+          "type": "feat",
+          "text": "贸易商端支持查看担保门店经营数据",
+          "author": "u ｌ",
+          "time": "19:24",
+          "pages": [
+            {
+              "file": "RBT/rbt_h5_trader.html",
+              "module": "冷丰RBF-移动端",
+              "title": "贸易商端"
+            }
+          ]
+        }
+      ]
+    },
     {
       "date": "2026-12-29",
       "items": [
