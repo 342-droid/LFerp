@@ -56,6 +56,7 @@
     function backTarget() {
         if (!account) return '';
         if (screen === 'collect-bill') return 'collect';
+        if (screen === 'guarantor-biz') return 'detail';
         if (screen === 'detail') return 'hall-back';
         if (screen === 'sign') return 'hall';
         if (screen === 'password') return 'mine';
@@ -332,14 +333,34 @@
         return '<section class="rbt-hall-sheet"><h3>关联合同</h3>' + rows + '</section>';
     }
 
+    function guarantorText(item) {
+        if (!item) return '';
+        var name = String(item.guarantorStoreName || '').trim();
+        var code = String(item.guarantorStoreCode || '').trim();
+        if (!name && !code) return '';
+        return [name, code].filter(Boolean).join(' · ');
+    }
+
     function renderHallDetail(item) {
         var accepted = !!(item.traderName && item.traderName === traderName());
+        var guarantor = guarantorText(item);
+        var guarantorCard = '';
+        if (guarantor) {
+            guarantorCard = '<section class="rbt-hall-sheet rbt-hall-sheet--guarantor"><h3>担保门店</h3>' +
+                '<div class="rbt-hall-guarantor">' +
+                (item.guarantorStoreCode
+                    ? '<button type="button" class="rbt-hall-guarantor__store" data-guarantor-biz>' +
+                        esc(guarantor) + '</button>' +
+                        '<button type="button" data-guarantor-biz>查看经营数据</button>'
+                    : '<span>' + esc(guarantor || '—') + '</span>') + '</div></section>';
+        }
         return hallSummary(item, accepted) +
             '<p class="rbt-hall-card__meta">创建时间 ' + esc(item.createdAt || '—') + '</p>' +
             (accepted && item.acceptedAt
                 ? '<p class="rbt-hall-card__meta">接单时间 ' + esc(item.acceptedAt) + '</p>'
                 : '') +
             '</article>' +
+            guarantorCard +
             '<section class="rbt-hall-sheet"><h3>商品明细</h3>' + renderHallSkus(item) + '</section>' +
             renderHallContracts(item) +
             renderHallSettle(item);
@@ -364,7 +385,7 @@
         var on = tab === 'hall' && screen === 'home';
         if (phone) {
             phone.classList.toggle('is-home', on);
-            phone.classList.toggle('is-hall', screen === 'hall' || screen === 'detail');
+            phone.classList.toggle('is-hall', screen === 'hall' || screen === 'detail' || screen === 'guarantor-biz');
             phone.classList.toggle('is-sign', screen === 'sign');
         }
         if (scroll) scroll.classList.toggle('is-home', on);
@@ -1089,7 +1110,16 @@
         return hit ? hit.series || [] : [];
     }
 
-    function bizPackOf(item) {
+    function resetBiz() {
+        bizChannel = 'all';
+        bizRangeMode = 'overview';
+        bizFrom = '';
+        bizTo = '';
+        bizFocusDate = '';
+        bizPreset = '';
+    }
+
+    function bizPackOf(item, guarantorOverview) {
         var api = window.RbtTraderStoreBiz;
         if (!api || typeof api.buildCollectStoreBiz !== 'function') {
             return { ready: false, tip: '门店经营数据不可用', channels: [] };
@@ -1098,7 +1128,8 @@
             rangeMode: bizRangeMode,
             from: bizFrom,
             to: bizTo,
-            focusDate: bizFocusDate
+            focusDate: bizFocusDate,
+            guarantorOverview: guarantorOverview
         });
     }
 
@@ -1287,9 +1318,9 @@
             '</div>'
         );    }
 
-    function renderCollectBiz(item) {
+    function renderStoreBiz(item, guarantorOverview) {
         var api = window.RbtTraderStoreBiz;
-        var pack = bizPackOf(item);
+        var pack = bizPackOf(item, guarantorOverview);
         if (!pack.ready) {
             return '<section class="rbt-biz">' +
                 '<p class="rbt-ops__note">' + esc(pack.tip || '暂无门店经营数据') + '</p>' +
@@ -1425,10 +1456,13 @@
             ? '<button type="button" class="rbt-biz-clear" data-biz-clear-day>清除单日高亮</button>'
             : '';
         var tipHtml = pack.tip ? '<p class="rbt-ops__note">' + esc(pack.tip) + '</p>' : '';
+        var heroLabel = bizRangeMode === 'custom'
+            ? '时段营业额'
+            : (guarantorOverview ? '担保门店营业额' : '门店营业额');
         return '<section class="rbt-biz">' +
             tipHtml +
             rangeChips + rangePick +
-            '<div class="rbt-biz-hero"><span>' + (bizRangeMode === 'custom' ? '时段营业额' : '门店营业额') + '</span><b>' +
+            '<div class="rbt-biz-hero"><span>' + heroLabel + '</span><b>' +
             esc(bizMoney(pack.turnoverTotal)) + '</b></div>' +
             '<div class="rbt-biz-channels">' + channelCards + '</div>' +
             '<div class="rbt-biz-focus">' +
@@ -1534,7 +1568,7 @@
             fundTab === 'share'
                 ? renderShareSheet(shares)
                 : fundTab === 'biz'
-                        ? '<section class="rbt-bill__sheet">' + renderCollectBiz(item) + '</section>'
+                        ? '<section class="rbt-bill__sheet">' + renderStoreBiz(item) + '</section>'
                         : '<section class="rbt-bill__sheet">' +
                             baseSheet +
                             renderSignedContracts(item) +
@@ -2059,6 +2093,15 @@
             scroll.innerHTML = '<div class="rbt-h5-empty">暂无资产台账</div>';
             return;
         }
+        if (tab === 'hall' && screen === 'guarantor-biz') {
+            setHead('担保门店经营');
+            var demand = demandByCode(detailCode);
+            scroll.innerHTML = demand && demand.guarantorStoreCode
+                ? '<p class="rbt-hall-guarantor-name">' + esc(guarantorText(demand)) + '</p>' +
+                    renderStoreBiz(demand, true)
+                : '<div class="rbt-h5-empty">暂无担保门店经营数据</div>';
+            return;
+        }
         if (tab === 'hall' && screen === 'detail') {
             setHead('需求详情');
             var detailItem = null;
@@ -2474,6 +2517,13 @@
             render();
             return;
         }
+        if (screen === 'detail' && event.target.closest('[data-guarantor-biz]')) {
+            resetBiz();
+            screen = 'guarantor-biz';
+            render();
+            document.getElementById('rbtH5Scroll').scrollTop = 0;
+            return;
+        }
         var demandCard = event.target.closest('[data-demand]');
         if (demandCard && screen === 'hall' && !event.target.closest('.rbt-hall-card__btn')) {
             detailCode = demandCard.getAttribute('data-demand') || '';
@@ -2514,12 +2564,7 @@
             if (!collectId) return;
             collectCode = collectId;
             fundTab = 'base';
-            bizChannel = 'all';
-            bizRangeMode = 'overview';
-            bizFrom = '';
-            bizTo = '';
-            bizFocusDate = '';
-            bizPreset = '';
+            resetBiz();
             tab = 'hall';
             screen = 'collect-bill';
             render();
@@ -2532,11 +2577,11 @@
             render();
             return;
         }
+        var showingBiz = screen === 'guarantor-biz' || (screen === 'collect-bill' && fundTab === 'biz');
         var bizRangeBtn = event.target.closest('[data-biz-range]');
-        if (bizRangeBtn && screen === 'collect-bill') {
+        if (bizRangeBtn && showingBiz) {
             bizRangeMode = bizRangeBtn.getAttribute('data-biz-range') === 'custom' ? 'custom' : 'overview';
             bizFocusDate = '';
-            fundTab = 'biz';
             if (bizRangeMode === 'overview') {
                 bizFrom = '';
                 bizTo = '';
@@ -2546,18 +2591,17 @@
             return;
         }
         var bizPresetBtn = event.target.closest('[data-biz-preset]');
-        if (bizPresetBtn && screen === 'collect-bill') {
+        if (bizPresetBtn && showingBiz) {
             bizPreset = bizPresetBtn.getAttribute('data-biz-preset') || '';
             bizFrom = bizPresetBtn.getAttribute('data-biz-from-set') || '';
             bizTo = bizPresetBtn.getAttribute('data-biz-to-set') || '';
             bizRangeMode = 'custom';
             bizFocusDate = '';
-            fundTab = 'biz';
             render();
             return;
         }
         var bizApplyBtn = event.target.closest('[data-biz-apply]');
-        if (bizApplyBtn && screen === 'collect-bill') {
+        if (bizApplyBtn && showingBiz) {
             var fromInput = document.querySelector('[data-biz-from]');
             var toInput = document.querySelector('[data-biz-to]');
             bizFrom = fromInput ? fromInput.value : bizFrom;
@@ -2565,29 +2609,25 @@
             bizRangeMode = 'custom';
             bizFocusDate = '';
             bizPreset = '';
-            fundTab = 'biz';
             render();
             return;
         }
         var bizDayBtn = event.target.closest('[data-biz-day]');
-        if (bizDayBtn && screen === 'collect-bill') {
+        if (bizDayBtn && showingBiz) {
             bizFocusDate = bizDayBtn.getAttribute('data-biz-day') || '';
-            fundTab = 'biz';
             render();
             return;
         }
         var bizClearDay = event.target.closest('[data-biz-clear-day]');
-        if (bizClearDay && screen === 'collect-bill') {
+        if (bizClearDay && showingBiz) {
             bizFocusDate = '';
-            fundTab = 'biz';
             render();
             return;
         }
         var bizChannelBtn = event.target.closest('[data-biz-channel]');
-        if (bizChannelBtn && screen === 'collect-bill') {
+        if (bizChannelBtn && showingBiz) {
             var nextChannel = bizChannelBtn.getAttribute('data-biz-channel') || 'all';
             bizChannel = nextChannel === 'POS' || nextChannel === '直播' || nextChannel === '商城' ? nextChannel : 'all';
-            fundTab = 'biz';
             render();
             return;
         }
