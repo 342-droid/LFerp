@@ -460,6 +460,7 @@
    * 营业额＝POS／直播／商城渠道营业流水。贸易商端不展示收入。
    * 可查区间：签完合同 → 已结单（履约中截至演示当日）；已结束后冻结，不再并入后续。
    * opts.rangeMode=overview|custom；opts.from/to 自定义；opts.focusDate 点选单日。
+   * opts.guarantorOverview 用于需求详情，按担保门店的营业流水日期查询。
    */
   function buildCollectStoreBiz(demand, opts) {
     opts = opts || {};
@@ -505,12 +506,15 @@
     };
     if (!demand || !demand.code) return empty;
     var status = String(demand.status || '');
-    if (status !== '门店付款中' && status !== '还款中' && status !== '已完成') {
+    var guarantorOverview = opts.guarantorOverview && demand.guarantorStoreCode;
+    if (!guarantorOverview && status !== '门店付款中' && status !== '还款中' && status !== '已完成') {
       return empty;
     }
-    var viewStoreCode = String(opts.storeCode || demand.storeCode || '');
-    var viewStoreName = String(opts.storeName || (viewStoreCode === demand.storeCode ? demand.storeName : '') || '');
-    var viewingOtherStore = !!(viewStoreCode && demand.storeCode && viewStoreCode !== demand.storeCode);
+    var viewStoreCode = String(guarantorOverview || opts.storeCode || demand.storeCode || '');
+    var viewStoreName = guarantorOverview
+      ? String(demand.guarantorStoreName || viewStoreCode)
+      : String(opts.storeName || (viewStoreCode === demand.storeCode ? demand.storeName : '') || '');
+    var viewingOtherStore = guarantorOverview || (viewStoreCode && demand.storeCode && viewStoreCode !== demand.storeCode);
     var facts = viewingOtherStore
       ? storeOpsFacts(viewStoreCode)
       : (daily && typeof daily.opsFacts === 'function' ? daily.opsFacts(demand) : []);
@@ -537,7 +541,7 @@
     var allDates = Object.keys(byDate).sort();
     var frozen = viewingOtherStore ? false : demandEnded(demand);
     var dataEnd = allDates.length ? allDates[allDates.length - 1] : '';
-    var windowFrom = contractDoneDate(demand) || (allDates[0] || '');
+    var windowFrom = (guarantorOverview ? '' : contractDoneDate(demand)) || (allDates[0] || '');
     var windowTo = frozen ? dataEnd || windowFrom : DEMO_AS_OF;
     if (windowFrom && windowTo && windowFrom > windowTo) windowFrom = windowTo;
     var rangeMode = opts.rangeMode === 'custom' ? 'custom' : 'overview';

@@ -540,8 +540,27 @@
         }
         .rbt-hall-sheet h3 { margin: 0 0 10px; color: #222; font-size: 15px; font-weight: 700; }
         .rbt-hall-sheet--guarantor { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-        .rbt-hall-sheet--guarantor h3 { margin: 0; }
-        .rbt-hall-sheet--guarantor span { color: #222; font-size: 15px; font-weight: 400; text-align: right; }
+        .rbt-hall-sheet--guarantor h3 { flex-shrink: 0; margin: 0; }
+        .rbt-hall-guarantor { display: grid; justify-items: end; text-align: right; overflow-wrap: anywhere; }
+        .rbt-hall-guarantor span { color: #222; font-size: 15px; }
+        .rbt-hall-guarantor button {
+            min-height: 36px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #b84400;
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .rbt-hall-guarantor button.rbt-hall-guarantor__store {
+            min-height: 24px;
+            max-width: 100%;
+            font-size: 15px;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+        .rbt-hall-guarantor-name { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
         .rbt-hall-sheet__empty,
         .rbt-hall-sheet__text { margin: 0; color: #333; font-size: 13px; line-height: 1.5; }
         .rbt-hall-sku {
@@ -1628,10 +1647,10 @@
     <script src="rbt-guarantee-pay.js?v=20261229-due4"></script>
     <script src="../js/store-pay-password.js"></script>
     <script src="rbt-party-wallet.js?v=20261229-due4"></script>
-    <script src="rbt-trader-store-biz.js?v=20261229-gua-biz"></script>
+    <script src="rbt-trader-store-biz.js?v=20261229-guarantor-overview"></script>
     <script src="rbt-contract-sign.js?v=20261128-rbt-auto"></script>
     <script src="../js/contract-bodies.js?v=20261123-trader-read"></script>
-    <script src="rbt-h5-trader-app.js?v=20261229-due4"></script>
+    <script src="rbt-h5-trader-app.js?v=20261229-due4-guarantor-link"></script>
     <script src="rbt-h5-trader-login.js"></script>
 </body>
 </html>
