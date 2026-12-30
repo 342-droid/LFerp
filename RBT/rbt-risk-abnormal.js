@@ -88,6 +88,8 @@
                 { dataIndex: 'demand', title: '需求单号', minWidth: 128, search: { control: 'input' } },
                 { dataIndex: 'installmentName', title: '产品', minWidth: 140, align: 'left', showOverflowTooltip: true, search: { control: 'select', options: productOptions(), placeholder: '请选择' }, formatter: function (row) { return blank(row.installmentName) ? '—' : row.installmentName; } },
                 { dataIndex: 'streak', title: '连续未付款天数', minWidth: 120 },
+                { dataIndex: 'arrearsDays', title: '连续欠款天数', minWidth: 120, formatter: function (row) { return row.arrearsDays == null || row.arrearsDays === '' ? '—' : row.arrearsDays; } },
+                { dataIndex: 'arrears', title: '欠款', minWidth: 110, formatter: function (row) { return yuan(row.arrears); } },
                 { dataIndex: 'firstHit', title: '首次命中日', minWidth: 120, formatter: function (row) { return blank(row.firstHit) ? '—' : row.firstHit; } },
                 { dataIndex: 'gradeSince', title: '本档开始日', minWidth: 120, formatter: function (row) { return blank(row.gradeSince) ? '—' : row.gradeSince; } },
                 { dataIndex: 'gap', title: '剩余应付金额', minWidth: 120, formatter: function (row) { return yuan(row.gap); } },
@@ -113,11 +115,13 @@
                 var daily = window.RbtDailyFulfill;
                 var dataApi = window.RbtDemandData;
                 var matched = api.exceptionRows().map(function (row) {
-                    var item = dataApi && dataApi.get ? dataApi.get(row.demandCode) : null;
-                    var ledger = daily && typeof daily.ledgerNo === 'function'
+                    var item = demandItem(row);
+                    var ledger = row.ledger || (daily && typeof daily.ledgerNo === 'function'
                         ? daily.ledgerNo(item || { code: row.demandCode })
-                        : '';
-                    return Object.assign({ demand: row.demandCode, ledger: ledger, ledgerNo: ledger }, row, productOf(row.demandCode));
+                        : '');
+                    var product = productOf(row.demandCode);
+                    if (!product.installmentName && item && item.installmentName) product.installmentName = item.installmentName;
+                    return Object.assign({}, row, { demand: row.demandCode, ledger: ledger, ledgerNo: ledger }, product);
                 }).filter(function (row) {
                     if (!includesText(row.storeName, params.storeName) && !includesText(row.storeCode, params.storeName)) return false;
                     if (!includesText(row.ledger, params.ledger)) return false;
@@ -151,7 +155,12 @@
 
             function demandItem(row) {
                 var dataApi = window.RbtDemandData;
-                return dataApi && dataApi.get ? dataApi.get(row && row.demandCode) : null;
+                var item = dataApi && dataApi.get ? dataApi.get(row && row.demandCode) : null;
+                if (item) return item;
+                var gua = window.RbtGuaranteePay;
+                return gua && typeof gua.payDemandItem === 'function'
+                    ? gua.payDemandItem((row && (row.ledger || row.demandCode)) || '')
+                    : null;
             }
 
             function openLedger(row) {

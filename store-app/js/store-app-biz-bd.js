@@ -155,7 +155,7 @@
           '<div><div class="sa-bd-card__m-t">预警</div><div class="sa-bd-card__m-v">' +
           (s.alertCount ? String(s.alertCount) + ' 条' : '无') +
           '</div></div>' +
-          '<div><div class="sa-bd-card__m-t">RBT</div><div class="sa-bd-card__m-v">' +
+          '<div><div class="sa-bd-card__m-t">RBF</div><div class="sa-bd-card__m-v">' +
           esc(s.rbtStatus || '—') +
           '</div></div>' +
           '</div>' +

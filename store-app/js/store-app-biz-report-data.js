@@ -1417,7 +1417,7 @@
         lost:
           '流失会员：连续30天未在本店支付成功的会员。\n再次在本店支付成功后，不再计为流失。',
         rbt:
-          'RBT 表示本店联营采购的付款账单进度。\n· 约定付款：约定需要付清的总额。\n· 累计实付：已成功按日扣款的合计。\n· 剩余应付＝约定付款−累计实付。\n· 状态「付款中」＝仍在按日付款。\n· 预计回本周期：按本店投入与付款进度估算的天数；暂无法估算时显示「不适用」。\n本卡为当前进度，不随上方时间筛选变化。点指标可查看付款账单。',
+          'RBF 表示本店联营采购的付款账单进度。\n· 约定付款：约定需要付清的总额。\n· 累计实付：已成功按日扣款的合计。\n· 剩余应付＝约定付款−累计实付。\n· 状态「付款中」＝仍在按日付款。\n· 预计回本周期：按本店投入与付款进度估算的天数；暂无法估算时显示「不适用」。\n本卡为当前进度，不随上方时间筛选变化。点指标可查看付款账单。',
         pickupMerchant: '到店自提统一由本店核销。',
         aftersale:
           '售后按履约方式拆开看：\n· 快递到家：顾客收货后的退款／售后。\n· 到店自提：顾客到店核销相关的售后，与本店关联更强，请优先关注商品与核销问题。\n售后金额按退款成功时间统计，随本卡片右上角时间变化。',
@@ -1500,14 +1500,14 @@
     var panel = document.createElement('div');
     panel.id = 'saRbtDemoPanel';
     panel.className = 'sa-lp-demo sa-lp-demo--rbt';
-    panel.setAttribute('aria-label', 'RBT验收开关');
+    panel.setAttribute('aria-label', 'RBF验收开关');
     var cur = readRbtDemoMode();
     panel.innerHTML =
-      '<div class="sa-lp-demo__title">RBT验收开关</div>' +
-      '<label class="sa-lp-demo__row">RBT状态' +
-      '<select id="saRbtDemoMode" aria-label="RBT状态">' +
+      '<div class="sa-lp-demo__title">RBF验收开关</div>' +
+      '<label class="sa-lp-demo__row">RBF状态' +
+      '<select id="saRbtDemoMode" aria-label="RBF状态">' +
       '<option value="paying">付款中</option>' +
-      '<option value="none">无RBT模块</option>' +
+      '<option value="none">无RBF模块</option>' +
       '<option value="done">已完成付款</option>' +
       '</select></label>' +
       '<button type="button" class="sa-lp-demo__apply" id="saRbtDemoApply">应用并刷新</button>';

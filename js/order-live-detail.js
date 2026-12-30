@@ -4867,7 +4867,7 @@
       tagRows['应用名称'] = appName;
       tagRows['通道'] = payRoute;
       if (payRoute === '微信') {
-        tagRows['结算方式'] = '微信商户号 → 公司银行卡 → 线下汇款';
+        tagRows['结算方式'] = '线下汇款';
       } else if (payRoute === '汇付') {
         tagRows['结算方式'] = '汇付划拨';
       }

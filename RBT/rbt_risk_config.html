@@ -3,34 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰RBT - 风控配置</title>
+    <title>冷丰RBF - 风控配置</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
-    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
     <style>
-        .rbt-risk-config-tip { margin: 0 0 12px; }
         .rbt-risk-error { margin: 0 0 12px; color: #cf1322; font-size: 13px; }
-        .rbt-risk-grade { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-        .rbt-risk-grade th,
-        .rbt-risk-grade td { border: 1px solid #e5e7eb; padding: 10px 12px; text-align: left; vertical-align: middle; }
-        .rbt-risk-grade th { background: #f7f8fa; font-weight: 600; color: #303133; }
-        .rbt-risk-grade th:nth-child(1),
-        .rbt-risk-grade td:nth-child(1) { width: 108px; }
-        .rbt-risk-grade th:nth-child(2),
-        .rbt-risk-grade td:nth-child(2) { width: 168px; }
-        .rbt-risk-grade th:nth-child(3),
-        .rbt-risk-grade td:nth-child(3) { width: 112px; }
-        .rbt-risk-grade th:nth-child(4),
-        .rbt-risk-grade td:nth-child(4) { width: 196px; }
         .rbt-risk-grade__unit { display: flex; align-items: center; gap: 8px; }
         .rbt-risk-grade__unit .erp-input,
         .rbt-risk-grade__unit .erp-select { width: 72px; height: 36px; min-width: 0; flex: none; }
         .rbt-risk-grade__unit .erp-select { width: 72px; }
-        .rbt-risk-grade textarea.erp-input { width: 100%; min-width: 0; height: 64px; min-height: 64px; padding: 8px 10px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
-        .rbt-risk-grade__plain { color: #909399; }
+        .rbt-grade-card { width: 100%; margin: 0 0 12px; border: 1px solid #e5e7eb; border-radius: 4px; background: #fff; }
+        .rbt-grade-card__head { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 12px; background: #fafafa; border-bottom: 1px solid #eee; }
+        .rbt-grade-card__head span { color: #606266; font-size: 13px; }
+        .rbt-grade-path { padding: 12px 12px 4px; }
+        .rbt-grade-path + .rbt-grade-path { border-top: 1px solid #f0f0f0; }
+        .rbt-grade-path__title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #303133; }
+        .rbt-grade-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; margin: 0 0 8px; font-size: 13px; color: #333; }
+        .rbt-grade-line__label { flex: 0 0 88px; color: #606266; }
+        .rbt-grade-note { margin: 0 0 8px; color: #909399; font-size: 12px; line-height: 1.5; }
+        .rbt-grade-card textarea.erp-input { width: 100%; min-width: 0; height: 64px; min-height: 64px; padding: 8px 10px; line-height: 1.5; resize: vertical; box-sizing: border-box; }
+        .rbt-grade-summary { margin: 0; padding: 10px 12px; background: #fffbe6; color: #614700; font-size: 12px; line-height: 1.6; }
         .rbt-risk-tag { display: inline-block; padding: 0 8px; border-radius: 4px; line-height: 22px; font-size: 12px; }
         .rbt-risk-tag.is-正常 { color: #389e0d; background: #f6ffed; }
         .rbt-risk-tag.is-关注 { color: #d48806; background: #fffbe6; }
@@ -59,7 +54,6 @@
         .rbt-risk-pane__bar .btn { flex: none; }
         #rbtRiskGradeForm[hidden] { display: none !important; }
         .rbt-risk-grade-field > .pts-rule-field__label { line-height: 17.4px; padding-top: 0; }
-        .rbt-risk-grade-field .pts-rule-tip { margin-top: 0; line-height: 17.4px; }
         .rbt-baseline-field > .pts-rule-field__label { line-height: 36px; padding-top: 0; }
         .rbt-baseline-scroll.erp-table-scroll { width: 100%; }
         .rbt-baseline-table {
@@ -91,6 +85,10 @@
         .rbt-baseline-table tr:last-child td { border-bottom: none; }
         .rbt-baseline-table .is-money { text-align: right; font-variant-numeric: tabular-nums; }
         .rbt-baseline-table__empty { color: #909399; }
+        #rbtRiskOriginPane[hidden],
+        #rbtGuaTriggerPane[hidden],
+        #guaAutoTimesField[hidden],
+        #guaTriggerForm[hidden] { display: none !important; }
     </style>
 </head>
 <body>
@@ -100,12 +98,13 @@
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content mdm-edit-page">
-            <div class="content-tabs"><button type="button" class="active">风控配置</button></div>
+            <div class="content-tabs" id="rbtRiskTabs">
+                <button type="button" class="active" data-risk-tab="origin">风控配置</button>
+                <button type="button" data-risk-tab="compensate">代偿触发配置</button>
+            </div>
             <hr class="content-divider">
 
-            <div class="mdm-biz-tip rbt-risk-config-tip" role="note">
-                只按<strong>已发生营业日</strong>评级，日均付款额 = 实际付款合计 ÷ 营业日天数。上线用<strong>静态基准</strong>，可切换<strong>动态基准</strong>。先配<strong>通用阈值</strong>，产品要单独规则再点<strong>独立配置</strong>。保存后，<a href="rbt_risk_abnormal.html">异常付款数据</a>、付款列表和首页按产品重算。
-            </div>
+            <div id="rbtRiskOriginPane">
             <p class="rbt-risk-error" id="rbtRiskError" hidden></p>
 
             <form id="rbtRiskConfigForm">
@@ -175,102 +174,181 @@
                         <div class="pts-rule-field rbt-risk-grade-field">
                             <label class="pts-rule-field__label">等级规则</label>
                             <div class="pts-rule-field__control">
-                        <div class="pts-rule-tip">每档单独选择条件关系。<strong>或</strong>是满足一个就记入该档，<strong>且</strong>是两个都要满足。多档同时命中时取更重的等级。连续未付款天数递增。低于基准的比例递增，比例越大，日均付款额比基准越低。正常不用单独配置。</div>
-                        <table class="rbt-risk-grade">
-                            <thead>
-                                <tr>
-                                    <th>付款风险等级</th>
-                                    <th>连续未付款天数</th>
-                                    <th>条件关系</th>
-                                    <th>低于基准</th>
-                                    <th>异常提醒</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><span class="rbt-risk-tag is-正常">正常</span></td>
-                                    <td class="rbt-risk-grade__plain" colspan="3">未达到关注的条件</td>
-                                    <td class="rbt-risk-grade__plain">不提醒</td>
-                                </tr>
-                                <tr>
-                                    <td><span class="rbt-risk-tag is-关注">关注</span></td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <input class="erp-input" id="watchStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="关注连续未付款天数">
-                                            <span>天</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <select class="erp-select" id="watchJoin" aria-label="关注条件关系">
-                                                <option value="或">或</option>
-                                                <option value="且">且</option>
-                                            </select>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <span>低于</span>
-                                            <input class="erp-input" id="watchProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="关注低于基准">
-                                            <span>%</span>
-                                        </div>
-                                    </td>
-                                    <td><textarea class="erp-input" id="watchAlert" aria-label="关注异常提醒"></textarea></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="rbt-risk-tag is-预警">预警</span></td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <input class="erp-input" id="warnStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="预警连续未付款天数">
-                                            <span>天</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <select class="erp-select" id="warnJoin" aria-label="预警条件关系">
-                                                <option value="或">或</option>
-                                                <option value="且">且</option>
-                                            </select>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <span>低于</span>
-                                            <input class="erp-input" id="warnProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="预警低于基准">
-                                            <span>%</span>
-                                        </div>
-                                    </td>
-                                    <td><textarea class="erp-input" id="warnAlert" aria-label="预警异常提醒"></textarea></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="rbt-risk-tag is-异常">异常</span></td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <input class="erp-input" id="badStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="异常连续未付款天数">
-                                            <span>天</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <select class="erp-select" id="badJoin" aria-label="异常条件关系">
-                                                <option value="或">或</option>
-                                                <option value="且">且</option>
-                                            </select>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="rbt-risk-grade__unit">
-                                            <span>低于</span>
-                                            <input class="erp-input" id="badProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="异常低于基准">
-                                            <span>%</span>
-                                        </div>
-                                    </td>
-                                    <td><textarea class="erp-input" id="badAlert" aria-label="异常等级提醒"></textarea></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="rbt-grade-card">
+                            <div class="rbt-grade-card__head"><span class="rbt-risk-tag is-正常">正常</span><span>未达到关注的条件，不提醒</span></div>
+                        </div>
+                        <div class="rbt-grade-card">
+                            <div class="rbt-grade-card__head"><span class="rbt-risk-tag is-关注">关注</span><span>任一信号命中即进入</span></div>
+                            <div class="rbt-grade-path">
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">连续未付款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="watchStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="关注连续未付款天数">
+                                        <span>天</span>
+                                    </div>
+                                </div>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">低于基准</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>低于</span>
+                                        <input class="erp-input" id="watchProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="关注低于基准">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">欠款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="watchArrearsDays" type="number" min="1" step="1" inputmode="numeric" aria-label="关注连续欠款天数">
+                                        <span>天</span>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <select class="erp-select" id="watchArrearsJoin" aria-label="关注欠款条件关系">
+                                            <option value="或">或</option>
+                                            <option value="且">且</option>
+                                        </select>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="watchArrearsAmount" type="number" min="0.01" step="0.01" inputmode="decimal" aria-label="关注欠款金额">
+                                        <span>元</span>
+                                    </div>
+                                </div>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">异常提醒</span>
+                                </div>
+                                <textarea class="erp-input" id="watchAlert" aria-label="关注异常提醒"></textarea>
+                            </div>
+                            <p class="rbt-grade-summary" id="watchSummary"></p>
+                        </div>
+                        <div class="rbt-grade-card">
+                            <div class="rbt-grade-card__head"><span class="rbt-risk-tag is-预警">预警</span><span>单独进入或进度进入，满足一条即可</span></div>
+                            <div class="rbt-grade-path">
+                                <p class="rbt-grade-path__title">单独进入</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">连续未付款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>满</span>
+                                        <input class="erp-input" id="warnStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="预警连续未付款天数">
+                                        <span>天</span>
+                                    </div>
+                                </div>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">欠款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="warnArrearsDays" type="number" min="1" step="1" inputmode="numeric" aria-label="预警连续欠款天数">
+                                        <span>天</span>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <select class="erp-select" id="warnArrearsJoin" aria-label="预警欠款条件关系">
+                                            <option value="或">或</option>
+                                            <option value="且">且</option>
+                                        </select>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="warnArrearsAmount" type="number" min="0.01" step="0.01" inputmode="decimal" aria-label="预警欠款金额">
+                                        <span>元</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rbt-grade-path">
+                                <p class="rbt-grade-path__title">进度进入，下面三条要同时满足</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">低于基准</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>低于</span>
+                                        <input class="erp-input" id="warnProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="预警低于基准">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <p class="rbt-grade-note">同时有未付款或欠款：连续未付款至少 1 天，或欠款大于 0。不要求达到本档未付款天数或欠款金额。</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">进度观察</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>满</span>
+                                        <input class="erp-input" id="warnObserveDays" type="number" min="1" step="1" inputmode="numeric" aria-label="预警进度观察天数">
+                                        <span>个营业日</span>
+                                    </div>
+                                </div>
+                                <p class="rbt-grade-note">从第一笔营收起累计营业日。纯低进度和有欠款共用这段观察期。</p>
+                            </div>
+                            <div class="rbt-grade-path">
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">异常提醒</span>
+                                </div>
+                                <textarea class="erp-input" id="warnAlert" aria-label="预警异常提醒"></textarea>
+                            </div>
+                            <p class="rbt-grade-summary" id="warnSummary"></p>
+                        </div>
+                        <div class="rbt-grade-card">
+                            <div class="rbt-grade-card__head"><span class="rbt-risk-tag is-异常">异常</span><span>单独进入或进度进入，满足一条即可</span></div>
+                            <div class="rbt-grade-path">
+                                <p class="rbt-grade-path__title">单独进入</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">连续未付款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>满</span>
+                                        <input class="erp-input" id="badStreak" type="number" min="1" step="1" inputmode="numeric" aria-label="异常连续未付款天数">
+                                        <span>天</span>
+                                    </div>
+                                </div>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">欠款</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="badArrearsDays" type="number" min="1" step="1" inputmode="numeric" aria-label="异常连续欠款天数">
+                                        <span>天</span>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <select class="erp-select" id="badArrearsJoin" aria-label="异常欠款条件关系">
+                                            <option value="或">或</option>
+                                            <option value="且">且</option>
+                                        </select>
+                                    </div>
+                                    <div class="rbt-risk-grade__unit">
+                                        <input class="erp-input" id="badArrearsAmount" type="number" min="0.01" step="0.01" inputmode="decimal" aria-label="异常欠款金额">
+                                        <span>元</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rbt-grade-path">
+                                <p class="rbt-grade-path__title">进度进入，下面三条要同时满足</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">低于基准</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>低于</span>
+                                        <input class="erp-input" id="badProgress" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" aria-label="异常低于基准">
+                                        <span>%</span>
+                                    </div>
+                                </div>
+                                <p class="rbt-grade-note">同时有未付款或欠款：连续未付款至少 1 天，或欠款大于 0。不要求达到本档未付款天数或欠款金额。</p>
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">进度观察</span>
+                                    <div class="rbt-risk-grade__unit">
+                                        <span>满</span>
+                                        <input class="erp-input" id="badObserveDays" type="number" min="1" step="1" inputmode="numeric" aria-label="异常进度观察天数">
+                                        <span>个营业日</span>
+                                    </div>
+                                </div>
+                                <p class="rbt-grade-note">日均低于本档比例，但没有未付款、欠款为 0 时，最高记预警，不进异常。进入预警前同样要观察满预警进度观察天数。</p>
+                            </div>
+                            <div class="rbt-grade-path">
+                                <div class="rbt-grade-line">
+                                    <span class="rbt-grade-line__label">异常提醒</span>
+                                </div>
+                                <textarea class="erp-input" id="badAlert" aria-label="异常等级提醒"></textarea>
+                            </div>
+                            <p class="rbt-grade-summary" id="badSummary"></p>
+                        </div>
                             </div>
                         </div>
+                        </div>
+                        <div class="pts-rule-field">
+                            <label class="pts-rule-field__label" for="cureDays">治愈观察</label>
+                            <div class="pts-rule-field__control">
+                                <div class="rbt-risk-grade__unit">
+                                    <input class="erp-input" id="cureDays" type="number" min="1" step="1" inputmode="numeric" aria-label="治愈观察天数">
+                                    <span>天</span>
+                                </div>
+                                <div class="pts-rule-tip">欠款下降或恢复付款后，连续好转满该天数才下调付款风险等级。</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -278,19 +356,24 @@
                 <div class="mdm-edit-page__footer">
                     <button type="button" class="btn btn-secondary" id="rbtRiskCancel">取消</button>
                     <button type="button" class="btn btn-secondary" id="rbtRiskReset">重置</button>
-                    <button type="button" class="btn btn-primary" id="rbtRiskSave">保存配置</button>
+                    <button type="button" class="btn btn-primary" id="rbtRiskSave">保存</button>
                 </div>
             </form>
+            </div>
+            <div id="rbtGuaTriggerPane" hidden></div>
         </main>
     </div>
 
     <script src="rbt-fresh.js"></script>
     <script src="../js/common.js"></script>
     <script src="rbt-store-data.js"></script>
-    <script src="rbt-settle-ratio.js"></script>
-    <script src="rbt-demand-data.js"></script>
-    <script src="rbt-daily-fulfill.js?v=20261206-day-one"></script>
-    <script src="rbt-risk.js?v=20261204-grade-ticket"></script>
-    <script src="rbt-risk-config.js?v=20261126-by-product"></script>
+    <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demo-tables.js?v=20261229-due4"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-due3"></script>
+    <script src="rbt-risk.js?v=20261229-due3"></script>
+    <script src="rbt-risk-config.js?v=20261229-due3"></script>
+    <script src="rbt-guarantee-pay.js?v=20261229-due4"></script>
+    <script src="rbt-guarantee-ui.js?v=20261229-due2"></script>
 </body>
 </html>

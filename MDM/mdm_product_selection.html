@@ -7,7 +7,8 @@
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
-    <link rel="stylesheet" href="../css/lf-product.css?v=20261130-selection-tag">
+    <link rel="stylesheet" href="../css/lf-order-filter-switch.css">
+    <link rel="stylesheet" href="../css/lf-product.css?v=20261224-sku-code-filter">
     <link rel="stylesheet" href="../css/lf-product-selection-tag.css?v=20260902-tag">
     <link rel="stylesheet" href="../css/mdm-oplog-drawer.css">
 </head>
@@ -26,8 +27,17 @@
                         <form class="product-filter-form" id="productSelectionFilterForm" onsubmit="return false;">
                             <div class="product-filter-grid">
                                 <div class="product-filter-field">
-                                    <label class="product-filter-field__label" for="qProductCode">商品编码</label>
-                                    <input class="product-filter-field__input" id="qProductCode" type="text" placeholder="请输入商品编码">
+                                    <div class="order-filter-switch" id="qProductCodeSwitch">
+                                        <button type="button" class="order-filter-switch__trigger" aria-expanded="false" aria-haspopup="listbox" aria-controls="qProductCodeMenu">
+                                            <span class="order-filter-switch__text">SPU商品编码</span>
+                                        </button>
+                                        <div class="order-filter-switch__menu" id="qProductCodeMenu" hidden role="listbox">
+                                            <button type="button" class="order-filter-switch__item is-active" role="option" aria-selected="true" data-value="spu" data-placeholder="请输入SPU商品编码">SPU商品编码</button>
+                                            <button type="button" class="order-filter-switch__item" role="option" aria-selected="false" data-value="sku" data-placeholder="请输入SKU商品编码">SKU商品编码</button>
+                                        </div>
+                                        <input type="hidden" id="qProductCodeType" value="spu">
+                                    </div>
+                                    <input class="product-filter-field__input" id="qProductCode" type="text" placeholder="请输入SPU商品编码" aria-label="SPU商品编码" autocomplete="off">
                                 </div>
                                 <div class="product-filter-field">
                                     <label class="product-filter-field__label" for="qProductName">商品名称</label>
@@ -244,7 +254,7 @@
     <script src="../js/business-tag-prototype-store.js?v=20260905-product-tag-sync"></script>
     <script src="../js/mdm-product-selection-tag-store.js?v=20260905-domain-owned-tag"></script>
     <script src="../js/mdm-product-add-drawer.js?v=20260923-spec-client-help"></script>
-    <script src="../js/mdm-product-selection.js?v=20261130-product-tag"></script>
+    <script src="../js/mdm-product-selection.js?v=20261224-sku-code-filter"></script>
     <script src="../js/mdm-product-selection-tag.js?v=20260905-domain-owned-tag"></script>
     <script src="../js/mdm-oplog-dict.js?v=20261207-no-delete"></script>
     <script src="../js/mdm-oplog-drawer.js?v=20261207-no-delete"></script>

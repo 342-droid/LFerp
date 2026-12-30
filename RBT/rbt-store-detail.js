@@ -79,6 +79,9 @@
     function quotaSection(store) {
         var quotaApi = window.RbtStoreData && window.RbtStoreData.quotaOf;
         var quota = quotaApi ? quotaApi(store) : null;
+        var guarantorCode = store.guarantorStoreCode;
+        var guarantor = guarantorCode && window.RbtStoreData ? window.RbtStoreData.get(guarantorCode) : null;
+        var guarantorText = guarantor && guarantor.name ? guarantor.name + '（' + guarantorCode + '）' : guarantorCode || '—';
         return section(
             '额度信息',
             cell('门店总额度', money(quota && quota.total)) +
@@ -87,7 +90,8 @@
                 cell('可用额度', money(quota && quota.available)) +
                 cell('需求次数', (window.RbtStoreData && window.RbtStoreData.demandLimitOf ? window.RbtStoreData.demandLimitOf(store) : 1) + ' 次') +
                 cell('保证金是否缴纳', store.depositPaid === true ? '是' : store.depositPaid === false ? '否' : '—') +
-                cell('缴纳凭证', store.depositPaid === true && store.depositVoucher && store.depositVoucher.name ? store.depositVoucher.name : '—')
+                cell('缴纳凭证', store.depositPaid === true && store.depositVoucher && store.depositVoucher.name ? store.depositVoucher.name : '—') +
+                cell('担保门店', guarantorText)
         );
     }
 
@@ -109,9 +113,9 @@
                     cell('事业线', store.bizLine) +
                     cell('品牌名称', store.brandName) +
                     cell('业务线', store.bizLines) +
-                    cell('RBT等级', store.rbtLevel) +
+                    cell('RBF等级', store.rbtLevel) +
                     tagCell('状态', store.enabled === false ? '禁用' : '启用') +
-                    '<div class="supplier-detail-cell"><div class="supplier-detail-cell__label">RBT标签</div><div class="supplier-detail-cell__body" id="rbtBaseTags"></div></div>' +
+                    '<div class="supplier-detail-cell"><div class="supplier-detail-cell__label">RBF标签</div><div class="supplier-detail-cell__body" id="rbtBaseTags"></div></div>' +
                     cell('绑定BD', store.bd) +
                     cell('配送仓库', store.warehouse) +
                     cell('省市区', region) +
@@ -196,7 +200,7 @@
         var rows = logs.length
             ? logs.map(function (item) {
                 return (
-                    '<tr><td>' + esc(item.content) + '</td><td class="rbt-store-log__who">' +
+                    '<tr><td>' + esc(String(item.content || '').replace(/^RBT(?=等级|标签)/, 'RBF')) + '</td><td class="rbt-store-log__who">' +
                     esc(item.operator) + '</td><td class="rbt-store-log__time">' +
                     esc(item.time) + '</td></tr>'
                 );
@@ -274,7 +278,7 @@
             esc(store.storeStatus === '正常' ? '门店正常' : store.storeStatus) +
             '</span><span class="store-drawer__tag store-drawer__tag--gray">' +
             esc(store.opStatus) +
-            '</span><span class="store-drawer__tag store-drawer__tag--gray">RBT ' +
+            '</span><span class="store-drawer__tag store-drawer__tag--gray">RBF ' +
             esc(store.rbtLevel) +
             '</span></div>' +
             '<div class="store-drawer__meta">门店编码：' +

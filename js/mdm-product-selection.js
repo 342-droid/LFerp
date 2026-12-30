@@ -6,7 +6,7 @@
     filtered: [],
     page: 1,
     pageSize: 20,
-    filters: { code: '', name: '', category: '', tag: '', status: '' }
+    filters: { code: '', codeType: 'spu', name: '', category: '', tag: '', status: '' }
   };
 
   function formatPrice(num) {
@@ -31,10 +31,34 @@
     return true;
   }
 
+  function skuCodesOf(item) {
+    var catalog = window.MdmProductCatalog;
+    var detail = catalog && typeof catalog.getByCode === 'function' ? catalog.getByCode(item && item.code) : null;
+    var specs = (detail && detail.specs) || (item && item.specs) || [];
+    var codes = [];
+    specs.forEach(function (spec) {
+      var code = String((spec && (spec.skuCode || spec.code)) || '').trim();
+      if (code) codes.push(code);
+    });
+    if (item && item.sku) codes.push(String(item.sku));
+    return codes;
+  }
+
+  function matchCodeFilter(item, filters) {
+    var query = String((filters && filters.code) || '').trim().toLowerCase();
+    if (!query) return true;
+    if (filters.codeType === 'sku') {
+      return skuCodesOf(item).some(function (code) {
+        return code.toLowerCase().indexOf(query) >= 0;
+      });
+    }
+    return String((item && item.code) || '').toLowerCase().indexOf(query) >= 0;
+  }
+
   function applyFilters() {
     var f = state.filters;
     state.filtered = ALL_PRODUCTS.filter(function (item) {
-      if (f.code && item.code.toLowerCase().indexOf(f.code.toLowerCase()) < 0) return false;
+      if (!matchCodeFilter(item, f)) return false;
       if (f.name && item.name.indexOf(f.name) < 0) return false;
       if (f.category && item.category !== f.category) return false;
       if (f.tag && (item.tag || '') !== f.tag) return false;
@@ -334,8 +358,49 @@
     pagesEl.innerHTML = html;
   }
 
+  function currentCodeType() {
+    var typeEl = document.getElementById('qProductCodeType');
+    return typeEl && typeEl.value === 'sku' ? 'sku' : 'spu';
+  }
+
+  function closeCodeTypeMenu() {
+    var sw = document.getElementById('qProductCodeSwitch');
+    if (!sw) return;
+    sw.classList.remove('is-open');
+    var trigger = sw.querySelector('.order-filter-switch__trigger');
+    var menu = document.getElementById('qProductCodeMenu');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (menu) menu.hidden = true;
+  }
+
+  function applyCodeType(type, options) {
+    var next = type === 'sku' ? 'sku' : 'spu';
+    var sw = document.getElementById('qProductCodeSwitch');
+    var typeEl = document.getElementById('qProductCodeType');
+    var input = document.getElementById('qProductCode');
+    var label = next === 'sku' ? 'SKU商品编码' : 'SPU商品编码';
+    var placeholder = '请输入' + label;
+    if (typeEl) typeEl.value = next;
+    if (sw) {
+      var textEl = sw.querySelector('.order-filter-switch__text');
+      if (textEl) textEl.textContent = label;
+      sw.querySelectorAll('.order-filter-switch__item').forEach(function (btn) {
+        var active = btn.getAttribute('data-value') === next;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+    if (input) {
+      input.placeholder = placeholder;
+      input.setAttribute('aria-label', label);
+      if (options && options.clear) input.value = '';
+    }
+    closeCodeTypeMenu();
+  }
+
   function readFiltersFromForm() {
     state.filters.code = (document.getElementById('qProductCode') || {}).value.trim();
+    state.filters.codeType = currentCodeType();
     state.filters.name = (document.getElementById('qProductName') || {}).value.trim();
     state.filters.category = (document.getElementById('qProductCategory') || {}).value;
     state.filters.tag = (document.getElementById('qProductTag') || {}).value || '';
@@ -367,10 +432,43 @@
       document.getElementById('productFilterReset').addEventListener('click', function () {
         var form = document.getElementById('productSelectionFilterForm');
         if (form) form.reset();
+        applyCodeType('spu', { clear: true });
         var statusEl = document.getElementById('productStatusFilter');
         if (statusEl) statusEl.value = '';
         refresh(true);
       });
+
+    var codeSwitch = document.getElementById('qProductCodeSwitch');
+    if (codeSwitch) {
+      var codeTrigger = codeSwitch.querySelector('.order-filter-switch__trigger');
+      var codeMenu = document.getElementById('qProductCodeMenu');
+      if (codeTrigger && codeMenu) {
+        codeTrigger.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var willOpen = !codeSwitch.classList.contains('is-open');
+          closeCodeTypeMenu();
+          if (willOpen) {
+            codeSwitch.classList.add('is-open');
+            codeTrigger.setAttribute('aria-expanded', 'true');
+            codeMenu.hidden = false;
+          }
+        });
+        codeMenu.addEventListener('click', function (e) {
+          var item = e.target.closest('.order-filter-switch__item');
+          if (!item) return;
+          e.preventDefault();
+          applyCodeType(item.getAttribute('data-value'), { clear: true });
+        });
+      }
+      document.addEventListener('click', function (e) {
+        if (e.target.closest('#qProductCodeSwitch')) return;
+        closeCodeTypeMenu();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeCodeTypeMenu();
+      });
+    }
 
     document.getElementById('productStatusFilter') &&
       document.getElementById('productStatusFilter').addEventListener('change', function () {

@@ -506,14 +506,21 @@
     };
     if (!demand || !demand.code) return empty;
     var status = String(demand.status || '');
-    var guarantorCode = opts.guarantorOverview ? demand.guarantorStoreCode : '';
-    if (!guarantorCode && status !== '门店付款中' && status !== '还款中' && status !== '已完成') {
+    var guarantorOverview = opts.guarantorOverview && demand.guarantorStoreCode;
+    if (!guarantorOverview && status !== '门店付款中' && status !== '还款中' && status !== '已完成') {
       return empty;
     }
-    var facts = guarantorCode
-      ? storeOpsFacts(guarantorCode)
+    var viewStoreCode = String(guarantorOverview || opts.storeCode || demand.storeCode || '');
+    var viewStoreName = guarantorOverview
+      ? String(demand.guarantorStoreName || viewStoreCode)
+      : String(opts.storeName || (viewStoreCode === demand.storeCode ? demand.storeName : '') || '');
+    var viewingOtherStore = guarantorOverview || (viewStoreCode && demand.storeCode && viewStoreCode !== demand.storeCode);
+    var facts = viewingOtherStore
+      ? storeOpsFacts(viewStoreCode)
       : (daily && typeof daily.opsFacts === 'function' ? daily.opsFacts(demand) : []);
-    var splits = !guarantorCode && daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(demand) : [];
+    var splits = viewingOtherStore
+      ? []
+      : (daily && typeof daily.payeeSplit === 'function' ? daily.payeeSplit(demand) : []);
     var byDate = {};
     function ensureDate(date) {
       if (!byDate[date]) byDate[date] = emptyChannelPack();
@@ -532,9 +539,9 @@
       ensureDate(row.date)[ch].credit = round2(ensureDate(row.date)[ch].credit + numOf(row.trader));
     });
     var allDates = Object.keys(byDate).sort();
-    var frozen = !guarantorCode && demandEnded(demand);
+    var frozen = viewingOtherStore ? false : demandEnded(demand);
     var dataEnd = allDates.length ? allDates[allDates.length - 1] : '';
-    var windowFrom = (guarantorCode ? '' : contractDoneDate(demand)) || (allDates[0] || '');
+    var windowFrom = (guarantorOverview ? '' : contractDoneDate(demand)) || (allDates[0] || '');
     var windowTo = frozen ? dataEnd || windowFrom : DEMO_AS_OF;
     if (windowFrom && windowTo && windowFrom > windowTo) windowFrom = windowTo;
     var rangeMode = opts.rangeMode === 'custom' ? 'custom' : 'overview';
@@ -651,8 +658,8 @@
       windowTo: windowTo,
       from: from,
       to: to,
-      storeCode: guarantorCode || demand.storeCode || '',
-      storeName: guarantorCode ? (demand.guarantorStoreName || guarantorCode) : (demand.storeName || ''),
+      storeCode: viewStoreCode,
+      storeName: viewStoreName || demand.storeName || '',
       turnoverTotal: series.length ? turnoverTotal : 0,
       creditTotal: series.length ? creditTotal : 0,
       focusLabel: focusLabel,

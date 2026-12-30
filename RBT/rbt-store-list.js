@@ -99,13 +99,23 @@
             var occupiedVisible = ref(false);
             var occupiedTitle = ref('已占用需求单');
             var occupiedRows = ref([]);
+            var demandListEmpty = ref('暂无占用中的需求单');
+            var guaranteeLevelVisible = ref(false);
+            var guaranteeLevel = ref('');
+            var guarantorVisible = ref(false);
+            var guarantorCode = ref('');
+            var guarantorOptions = ref([]);
+            var currentGuarantor = ref('—');
+            var guarantorHistory = ref([]);
+            var linkedStoreCode = '';
             var slots = {
                 code: 'cell-code',
                 phone: 'cell-phone',
                 legalphone: 'cell-legalPhone',
                 tags: 'cell-storeTags',
                 status: 'cell-enabled',
-                occupied: 'cell-occupiedQuota'
+                occupied: 'cell-occupiedQuota',
+                locked: 'cell-lockedQuota'
             };
             var tagOptions = (window.BusinessTagPrototypeStore.listTags('RBT_STORE', false) || []).map(function (tag) {
                 return { label: tag.name, value: tag.id };
@@ -113,11 +123,12 @@
             var columns = [
                 { dataIndex: 'code', title: '门店编码', minWidth: 140, fixed: 'left', search: { control: 'input' } },
                 { dataIndex: 'name', title: '门店名称', minWidth: 160, align: 'left', showOverflowTooltip: true, search: { control: 'input' } },
-                { dataIndex: 'rbtLevel', title: 'RBT等级', width: 100, search: { control: 'select', options: optionList(dataApi.levels) } },
+                { dataIndex: 'guarantorLabel', title: '担保门店', minWidth: 180, align: 'left', showOverflowTooltip: true },
+                { dataIndex: 'rbtLevel', title: 'RBF等级', width: 100, search: { control: 'select', options: optionList(dataApi.levels) } },
                 { dataIndex: 'enabled', title: '状态', width: 100 },
                 { dataIndex: 'contactQuery', title: '联系人姓名', hideInTable: true, search: { control: 'input' } },
                 { dataIndex: 'contactPhone', title: '联系人手机号', hideInTable: true, search: { control: 'input' } },
-                { dataIndex: 'storeTags', title: 'RBT标签', minWidth: 180, align: 'left' },
+                { dataIndex: 'storeTags', title: 'RBF标签', minWidth: 180, align: 'left' },
                 {
                     dataIndex: 'storeQuota',
                     title: '门店总额度',
@@ -179,7 +190,7 @@
                 { dataIndex: 'phone', title: '联系人手机号', minWidth: 150 },
                 { dataIndex: 'legalName', title: '法人姓名', minWidth: 100, search: { control: 'input' } },
                 { dataIndex: 'legalPhone', title: '法人手机号', minWidth: 150, search: { control: 'input' } },
-                { dataIndex: 'tagQuery', title: 'RBT标签', hideInTable: true, search: { control: 'select', options: tagOptions, placeholder: '请选择' } },
+                { dataIndex: 'tagQuery', title: 'RBF标签', hideInTable: true, search: { control: 'select', options: tagOptions, placeholder: '请选择' } },
                 { dataIndex: 'warehouse', title: '配送仓库', minWidth: 140, align: 'left', showOverflowTooltip: true },
                 { dataIndex: 'region', title: '省市区', minWidth: 180, align: 'left', showOverflowTooltip: true, formatter: regionText },
                 { dataIndex: 'address', title: '详细地址', minWidth: 200, align: 'left', showOverflowTooltip: true },
@@ -219,7 +230,7 @@
                         }
                     }
                 },
-                { field: 'rbtLevel', label: 'RBT等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
+                { field: 'rbtLevel', label: 'RBF等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
                 { field: 'status', label: '状态', control: 'select', required: true, defaultValue: '启用', options: optionList(['启用', '禁用']), placeholder: '请选择' },
                 {
                     field: 'storequota',
@@ -253,7 +264,7 @@
                     defaultValue: null,
                     colSpan: 24
                 },
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
                 lockedField('code', '门店编码'),
                 lockedField('name', '门店名称'),
                 lockedField('partnerType', '门店合作类型'),
@@ -279,7 +290,7 @@
                     options: archiveOptions,
                     placeholder: '请选择门店档案中的门店'
                 },
-                { field: 'rbtLevel', label: 'RBT等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
+                { field: 'rbtLevel', label: 'RBF等级', control: 'select', required: true, options: optionList(dataApi.levels), placeholder: '请选择' },
                 { field: 'status', label: '状态', control: 'select', required: true, defaultValue: '启用', options: optionList(['启用', '禁用']), placeholder: '请选择' },
                 {
                     field: 'storequota',
@@ -313,7 +324,7 @@
                     defaultValue: null,
                     colSpan: 24
                 },
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, defaultValue: [], colSpan: 24, options: tagOptions, placeholder: '可不选' },
                 lockedField('code', '门店编码'),
                 lockedField('name', '门店名称'),
                 lockedField('partnerType', '门店合作类型'),
@@ -330,7 +341,7 @@
                 lockedField('address', '详细地址', { colSpan: 24 })
             ];
             var batchFields = [
-                { field: 'storeTags', label: 'RBT标签', control: 'select', multiple: true, required: true, defaultValue: [], options: tagOptions, placeholder: '请选择标签' }
+                { field: 'storeTags', label: 'RBF标签', control: 'select', multiple: true, required: true, defaultValue: [], options: tagOptions, placeholder: '请选择标签' }
             ];
 
             function requestRows(params) {
@@ -338,7 +349,9 @@
                 if (demandApi && typeof demandApi.rebuildStoreOccupiedAmounts === 'function') {
                     demandApi.rebuildStoreOccupiedAmounts();
                 }
-                var matched = dataApi.list().filter(function (row) {
+                var stores = dataApi.list();
+                var storesByCode = new Map(stores.map(function (store) { return [store.code, store]; }));
+                var matched = stores.filter(function (row) {
                     if (!includesText(row.code, params.code)) return false;
                     if (!includesText(row.name, params.name)) return false;
                     if (!blank(params.rbtLevel) && row.rbtLevel !== params.rbtLevel) return false;
@@ -351,6 +364,11 @@
                         if (bound.indexOf(params.tagQuery) < 0) return false;
                     }
                     return true;
+                }).map(function (row) {
+                    var code = row.guarantorStoreCode;
+                    var guarantor = storesByCode.get(code);
+                    var label = guarantor && guarantor.name ? guarantor.name + '（' + code + '）' : code || '—';
+                    return Object.assign({}, row, { guarantorLabel: label });
                 });
                 return Promise.resolve(paginate(matched, params));
             }
@@ -370,8 +388,28 @@
                 var rows = demandApi && typeof demandApi.listOccupyingDemands === 'function'
                     ? demandApi.listOccupyingDemands(row.code)
                     : [];
+                demandListEmpty.value = '暂无占用中的需求单';
                 occupiedTitle.value = '已占用需求单 · ' + (row.name || row.code || '');
                 occupiedRows.value = rows || [];
+                occupiedVisible.value = true;
+            }
+
+            function lockedText(row) {
+                return moneyText(dataApi.quotaOf(row).locked);
+            }
+
+            function canOpenLocked(row) {
+                return dataApi.quotaOf(row).locked > 0;
+            }
+
+            function openLocked(row) {
+                if (!row || !canOpenLocked(row)) return;
+                var demandApi = window.RbtDemandData;
+                occupiedRows.value = demandApi ? demandApi.list().filter(function (item) {
+                    return item.storeCode === row.code && item.dealLocked;
+                }) : [];
+                occupiedTitle.value = '已成交需求单 · ' + (row.name || row.code);
+                demandListEmpty.value = '暂无已成交需求单';
                 occupiedVisible.value = true;
             }
 
@@ -457,6 +495,91 @@
                 }));
             }
 
+            function openGuaranteeLevel() {
+                guaranteeLevel.value = dataApi.getGuaranteeLevel();
+                guaranteeLevelVisible.value = true;
+            }
+
+            function saveGuaranteeLevel() {
+                try {
+                    if (!dataApi.setGuaranteeLevel(guaranteeLevel.value)) {
+                        ElMessage.error('请选择 RBF 等级');
+                        return;
+                    }
+                } catch (error) {
+                    ElMessage.error('RBF 等级配置保存失败');
+                    return;
+                }
+                guaranteeLevelVisible.value = false;
+                if (table.value) table.value.fetchData();
+                ElMessage.success('RBF 等级配置已保存');
+            }
+
+            function openGuarantor(row) {
+                var store = dataApi.get(row.code) || row;
+                if (!dataApi.canLinkGuarantor(store)) return;
+                linkedStoreCode = store.code;
+                var demandApi = window.RbtDemandData;
+                var demands = demandApi ? demandApi.list().filter(function (demand) {
+                    return demand.storeCode === store.code && !demandApi.CLOSED_STATUSES.includes(demand.status);
+                }) : [];
+                guarantorHistory.value = (store.guarantorHistory || []).map(function (entry, index, history) {
+                    var previous = history[index + 1];
+                    var demandCodes = demands.filter(function (demand) {
+                        if (demand.guarantorStoreCode !== entry.code) return false;
+                        if (!demand.createdAt) return true;
+                        return (!previous || !previous.endedAt || demand.createdAt >= previous.endedAt) &&
+                            (!entry.endedAt || demand.createdAt <= entry.endedAt);
+                    }).map(function (demand) { return demand.code; });
+                    return Object.assign({}, entry, { demandCodes: demandCodes });
+                }).filter(function (entry) { return entry.demandCodes.length > 0; });
+                var linkedCode = store.guarantorStoreCode;
+                var linkedStore = linkedCode ? dataApi.get(linkedCode) : null;
+                currentGuarantor.value = linkedStore && linkedStore.name
+                    ? linkedStore.name + '（' + linkedCode + '）'
+                    : linkedCode || '—';
+                guarantorOptions.value = dataApi.guarantorsFor(store.code);
+                guarantorCode.value = guarantorOptions.value.some(function (option) {
+                    return option.code === store.guarantorStoreCode;
+                }) ? store.guarantorStoreCode : '';
+                guarantorVisible.value = true;
+            }
+
+            function openGuarantorDemand(code) {
+                var demandApi = window.RbtDemandData;
+                var detail = window.RbtDemandDetail;
+                var demand = demandApi && demandApi.get(code);
+                if (!demand || !detail) {
+                    ElMessage.error('无法打开需求单详情');
+                    return;
+                }
+                guarantorVisible.value = false;
+                detail.open(demand);
+            }
+
+            function saveGuarantor() {
+                if (!dataApi.canLinkGuarantor(dataApi.get(linkedStoreCode))) {
+                    ElMessage.error('仅被担保门店或达到担保等级门槛的门店可关联担保门店');
+                    return;
+                }
+                var demandApi = window.RbtDemandData;
+                var hasUnpaidDemand = demandApi && demandApi.list().some(function (demand) {
+                    return demand.storeCode === linkedStoreCode && !demand.paidAt &&
+                        demand.status !== '已完成' && !demandApi.CLOSED_STATUSES.includes(demand.status);
+                });
+                if (hasUnpaidDemand) {
+                    ElMessage.error('当前该门店与担保门店存在进行中的需求单，不允许修改');
+                    return;
+                }
+                if (!dataApi.linkGuarantor(linkedStoreCode, guarantorCode.value)) {
+                    ElMessage.error('请选择有效的担保门店');
+                    return;
+                }
+                guarantorVisible.value = false;
+                ElMessage.success('已关联担保门店');
+                refreshTable();
+            }
+
             function openTags() {
                 if (window.BusinessTagPrototypeUI && typeof window.BusinessTagPrototypeUI.openManager === 'function') {
                     window.BusinessTagPrototypeUI.openManager('RBT_STORE', '门店标签库', '已绑定门店');
@@ -478,7 +601,7 @@
             function beforeSubmitBatch(values) {
                 var picked = values.storeTags || [];
                 if (!picked.length) {
-                    ElMessage.error('请选择RBT标签');
+                    ElMessage.error('请选择RBF标签');
                     return false;
                 }
                 return values;
@@ -506,7 +629,7 @@
 
             function logTagChange(code, before, after) {
                 if (!dataApi || typeof dataApi.appendLog !== 'function' || sameTagIds(before, after)) return;
-                dataApi.appendLog(code, 'RBT标签：' + tagNames(before) + ' → ' + tagNames(after));
+                dataApi.appendLog(code, 'RBF标签：' + tagNames(before) + ' → ' + tagNames(after));
             }
 
             function applyBatchTags(values) {
@@ -528,7 +651,7 @@
                     return false;
                 }
                 if (!values.rbtLevel) {
-                    ElMessage.error('请选择RBT等级');
+                    ElMessage.error('请选择RBF等级');
                     return false;
                 }
                 if (values.status !== '启用' && values.status !== '禁用') {
@@ -546,7 +669,7 @@
 
             function beforeSubmitEdit(values) {
                 if (!values.rbtLevel) {
-                    ElMessage.error('请选择RBT等级');
+                    ElMessage.error('请选择RBF等级');
                     return false;
                 }
                 if (values.status !== '启用' && values.status !== '禁用') {
@@ -639,9 +762,27 @@
                 occupiedText: occupiedText,
                 canOpenOccupied: canOpenOccupied,
                 openOccupied: openOccupied,
+                demandListEmpty: demandListEmpty,
+                lockedText: lockedText,
+                canOpenLocked: canOpenLocked,
+                openLocked: openLocked,
                 openDetail: openDetail,
                 openAdd: openAdd,
                 openEdit: openEdit,
+                guaranteeLevelVisible: guaranteeLevelVisible,
+                guaranteeLevel: guaranteeLevel,
+                guaranteeLevels: dataApi.levels,
+                openGuaranteeLevel: openGuaranteeLevel,
+                saveGuaranteeLevel: saveGuaranteeLevel,
+                openGuarantor: openGuarantor,
+                canLinkGuarantor: dataApi.canLinkGuarantor,
+                saveGuarantor: saveGuarantor,
+                guarantorVisible: guarantorVisible,
+                guarantorCode: guarantorCode,
+                guarantorOptions: guarantorOptions,
+                currentGuarantor: currentGuarantor,
+                guarantorHistory: guarantorHistory,
+                openGuarantorDemand: openGuarantorDemand,
                 toggleEnabled: toggleEnabled,
                 openTags: openTags,
                 openBatch: openBatch,

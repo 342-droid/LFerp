@@ -1,6 +1,8 @@
 /* RBT 门店列表演示数据。详情含基础信息、进件信息、操作记录，不含收货信息、运营评估、商户进件。 */
 (function () {
     var KEY = 'rbt_store_list_v5';
+    var GUARANTEE_LEVEL_KEY = 'rbt_guarantee_level';
+    var LEVELS = ['A', 'B', 'C', 'D'];
 
     function toAmount(value) {
         var num = Number(value);
@@ -55,7 +57,7 @@
 
     var FIELD_LABELS = {
         name: '门店名称',
-        rbtLevel: 'RBT等级',
+        rbtLevel: 'RBF等级',
         partnerType: '门店合作类型',
         storeType: '门店类型',
         contact: '联系人',
@@ -391,7 +393,10 @@
     function guaranteeDemoStores() {
         return [
             { code: 'ONS00006', name: '滨江星光生鲜店', region: '浙江省/杭州市/滨江区', address: '星光大道商圈', contact: '许宁', phone: '13000000006' },
-            { code: 'ONS00007', name: '拱墅运河生鲜店', region: '浙江省/杭州市/拱墅区', address: '运河广场商圈', contact: '徐晨', phone: '13000000007' },
+            { code: 'ONS00007', name: '拱墅运河生鲜店', region: '浙江省/杭州市/拱墅区', address: '运河广场商圈', contact: '徐晨', phone: '13000000007',
+                guarantorStoreCode: 'ONS00006',
+                guarantorHistory: [{ code: 'ONS00006', name: '滨江星光生鲜店', endedAt: '2026-12-23 09:30:00' }]
+            },
             { code: 'ONS00008', name: '上城钱江生鲜店', region: '浙江省/杭州市/上城区', address: '钱江新城商圈', contact: '林晓', phone: '13000000008' },
             { code: 'ONS00009', name: '萧山市心生鲜店', region: '浙江省/杭州市/萧山区', address: '市心路商圈', contact: '周玥', phone: '13000000009' },
             { code: 'ONS00010', name: '临平银泰生鲜店', region: '浙江省/杭州市/临平区', address: '临平银泰商圈', contact: '沈悦', phone: '13000000010' }
@@ -616,7 +621,18 @@
         }
         var changed = false;
         guaranteeDemoStores().forEach(function (store) {
-            if (current.some(function (item) { return item.code === store.code; })) return;
+            var existing = current.find(function (item) { return item.code === store.code; });
+            if (existing) {
+                if (store.guarantorStoreCode && !Object.prototype.hasOwnProperty.call(existing, 'guarantorStoreCode')) {
+                    existing.guarantorStoreCode = store.guarantorStoreCode;
+                    changed = true;
+                }
+                if (store.guarantorHistory && !Object.prototype.hasOwnProperty.call(existing, 'guarantorHistory')) {
+                    existing.guarantorHistory = store.guarantorHistory;
+                    changed = true;
+                }
+                return;
+            }
             current.push(store);
             changed = true;
         });
@@ -898,9 +914,67 @@
         return target;
     }
 
+    function guarantorsFor(code) {
+        var tags = window.BusinessTagPrototypeStore;
+        if (!tags) return [];
+        return list().filter(function (store) {
+            return store.code !== code && store.enabled !== false && tags.getBinding('RBT_STORE', store.code).includes('rbt-guarantor-store');
+        });
+    }
+
+    function getGuaranteeLevel() {
+        var level = localStorage.getItem(GUARANTEE_LEVEL_KEY);
+        return LEVELS.includes(level) ? level : 'B';
+    }
+
+    function setGuaranteeLevel(level) {
+        if (!LEVELS.includes(level)) return false;
+        localStorage.setItem(GUARANTEE_LEVEL_KEY, level);
+        return true;
+    }
+
+    function requiresGuarantor(code, store) {
+        var tags = window.BusinessTagPrototypeStore;
+        if (tags && tags.getBinding('RBT_STORE', code).includes('rbt-guarantee-required-store')) return true;
+        var row = store || get(code);
+        return !!row && LEVELS.indexOf(row.rbtLevel) >= LEVELS.indexOf(getGuaranteeLevel());
+    }
+
+    function canLinkGuarantor(store) {
+        return !!store && requiresGuarantor(store.code, store);
+    }
+
+    function linkGuarantor(code, guarantorCode) {
+        var guarantor = guarantorsFor(code).find(function (store) { return store.code === guarantorCode; });
+        if (!guarantor) return null;
+        var items = list();
+        var target = items.find(function (store) { return store.code === code; });
+        if (!canLinkGuarantor(target)) return null;
+        if (target.guarantorStoreCode === guarantor.code) return target;
+        var changedAt = nowText();
+        if (target.guarantorStoreCode) {
+            var previous = items.find(function (store) { return store.code === target.guarantorStoreCode; });
+            target.guarantorHistory = target.guarantorHistory || [];
+            target.guarantorHistory.unshift({
+                code: target.guarantorStoreCode,
+                name: previous && previous.name || '',
+                endedAt: changedAt
+            });
+        }
+        target.guarantorStoreCode = guarantor.code;
+        target.updater = '用户名';
+        target.updatedAt = changedAt;
+        pushLog(target, '关联担保门店：' + guarantor.name + '（' + guarantor.code + '）', target.updater, target.updatedAt);
+        write(items);
+        return target;
+    }
+
     window.RbtStoreData = {
         KEY: KEY,
-        levels: ['A', 'B', 'C', 'D'],
+        levels: LEVELS,
+        getGuaranteeLevel: getGuaranteeLevel,
+        setGuaranteeLevel: setGuaranteeLevel,
+        requiresGuarantor: requiresGuarantor,
         partnerTypes: ['直营店', '加盟店', '联营店'],
         storeTypes: ['社区生鲜店', '团购自提点', '快闪零售', '社区便利店'],
         list: list,
@@ -913,6 +987,9 @@
         },
         archiveByCode: archiveByCode,
         update: update,
+        guarantorsFor: guarantorsFor,
+        linkGuarantor: linkGuarantor,
+        canLinkGuarantor: canLinkGuarantor,
         get: get,
         adjustOccupied: adjustOccupied,
         adjustLocked: adjustLocked,

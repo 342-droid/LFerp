@@ -28,7 +28,7 @@
     function statusType(status) {
         if (status === '已结款') return 'success';
         if (status === '结款失败') return 'danger';
-        if (status === '待付款' || status === '在途') return 'warning';
+        if (status === '待结款' || status === '结款中' || status === '待付款' || status === '在途') return 'warning';
         return '';
     }
 
@@ -66,11 +66,35 @@
         return type.indexOf('image/') === 0 || /^data:image\//.test(String((voucher && voucher.data) || '')) || /\.(png|jpe?g|gif|webp)$/i.test(name);
     }
 
-    function refreshTable() {
+    function schemaTable() {
         var tableVm = tableRef && tableRef.value;
+        if (tableVm && (typeof tableVm.fetchData === 'function' || typeof tableVm.reload === 'function')) return tableVm;
+        var host = document.querySelector('#rbtLedgerApp');
+        var app = host && host.__vue_app__;
+        var found = null;
+        function walk(vnode, depth) {
+            if (!vnode || found || depth > 8) return;
+            var comp = vnode.component;
+            if (comp) {
+                var proxy = comp.proxy;
+                if (proxy && (typeof proxy.fetchData === 'function' || typeof proxy.reload === 'function')) {
+                    found = proxy;
+                    return;
+                }
+                walk(comp.subTree, depth + 1);
+            }
+            var children = vnode.children;
+            if (Array.isArray(children)) children.forEach(function (child) { walk(child, depth + 1); });
+        }
+        if (app && app._instance) walk(app._instance.subTree, 0);
+        return found;
+    }
+
+    function refreshTable() {
+        var tableVm = schemaTable();
         if (!tableVm) return;
-        if (typeof tableVm.reload === 'function') tableVm.reload();
-        else if (typeof tableVm.fetchData === 'function') tableVm.fetchData();
+        if (typeof tableVm.fetchData === 'function') tableVm.fetchData();
+        else if (typeof tableVm.reload === 'function') tableVm.reload();
     }
 
     function voucherCard(title, voucher, options) {
@@ -78,11 +102,11 @@
         var uploaded = !!(voucher && voucher.name);
         var isImage = uploaded && voucherIsImage(voucher) && voucher.data;
         var preview = isImage
-            ? '<button type="button" class="rbt-supplement__preview-btn" data-rbt-ledger-preview="image" data-src="' + esc(voucher.data) + '" data-title="' + esc(title) + '" aria-label="查看' + esc(title) + '大图">' +
-                '<img class="rbt-supplement__preview" src="' + esc(voucher.data) + '" alt="' + esc(title) + '"></button>'
+            ? '<button type="button" class="rbt-supplement__preview-btn" data-rbt-ledger-preview="image" data-src="' + escAttr(voucher.data) + '" data-title="' + escAttr(title) + '" aria-label="查看' + esc(title) + '大图">' +
+                '<img class="rbt-supplement__preview" src="' + escAttr(voucher.data) + '" alt="' + esc(title) + '"></button>'
             : '';
         var fileHtml = uploaded && voucher.data
-            ? '<button type="button" class="rbt-supplement__file-link" data-rbt-ledger-preview="' + (isImage ? 'image' : 'file') + '" data-src="' + esc(voucher.data) + '" data-title="' + esc(title) + '">' + esc(voucher.name) + '</button>'
+            ? '<button type="button" class="rbt-supplement__file-link" data-rbt-ledger-preview="' + (isImage ? 'image' : 'file') + '" data-src="' + escAttr(voucher.data) + '" data-title="' + escAttr(title) + '">' + esc(voucher.name) + '</button>'
             : esc(voucher && voucher.name);
         var meta = uploaded
             ? '<p class="rbt-supplement__file">' + fileHtml + '</p>' +
@@ -126,19 +150,45 @@
             '</div>';
     }
 
+    function purchaseTarget(row) {
+        if (row && (row.purchaseKind === 'offline' || row.purchaseId)) {
+            return { kind: 'offline', id: row.purchaseId };
+        }
+        return { kind: 'demand', demandCode: row && row.demandCode };
+    }
+
     function voucherHtml(row) {
         if (!row || !row.needVoucher) return '';
         if (row.kind === 'purchase') {
+            var files = (row.vouchers || []).filter(function (item) { return item && item.name && !item.supplierName; });
+            if (files.length) {
+                return '<div class="supplier-detail-section-title">付款凭证</div>' +
+                    files.map(function (file) { return voucherCard(row.voucherTitle || '付款凭证', file, { readonly: true }); }).join('');
+            }
             var pay = (row.vouchers || [])[0] || {};
             return '<div class="supplier-detail-section-title">付款凭证</div>' +
-                voucherCard(row.voucherTitle, pay.voucher, {
+                voucherCard(row.voucherTitle, pay.voucher || row.voucher, {
                     supplierName: pay.supplierName,
                     amount: pay.amount,
                     readonly: true
                 });
         }
+        if (row.kind === 'supplement') {
+            return '<div class="supplier-detail-section-title">补缴凭证</div>' +
+                voucherCard(row.voucherTitle || '补缴凭证', row.voucher, { readonly: true }) +
+                '<p class="rbt-ledger-note">补缴凭证在需求单上传成功后，台账才记录这笔门店付给贸易商的货款补缴。</p>';
+        }
+        var files = (row.vouchers || []).filter(function (item) { return item && item.name; });
+        if (!files.length && row.voucher) files = [row.voucher];
         return '<div class="supplier-detail-section-title">付款凭证</div>' +
-            voucherCard(row.voucherTitle, row.voucher, { readonly: true });
+            (files.length ? files.map(function (file) {
+                return voucherCard(row.voucherTitle, file, {
+                    readonly: true
+                });
+            }).join('') : voucherCard(row.voucherTitle, row.voucher, {
+                readonly: !row.canUpload,
+                inputAttr: row.canUpload ? 'data-rbt-ledger-fee-file' : ''
+            }));
     }
 
     function closePreview() {
@@ -159,7 +209,7 @@
             '<div class="mdm-photo-lightbox__head">' +
             '<div class="mdm-photo-lightbox__title">' + esc(title || '查看大图') + '</div>' +
             '<button type="button" class="erp-modal__header-btn" data-rbt-ledger-lightbox-close aria-label="关闭">&times;</button></div>' +
-            '<img class="mdm-photo-lightbox__img" src="' + esc(src) + '" alt="' + esc(title || '付款凭证') + '"></div>';
+            '<img class="mdm-photo-lightbox__img" src="' + escAttr(src) + '" alt="' + esc(title || '付款凭证') + '"></div>';
         document.body.appendChild(mask);
         mask.addEventListener('click', function (event) {
             if (event.target === mask || event.target.closest('[data-rbt-ledger-lightbox-close]')) closePreview();
@@ -178,7 +228,12 @@
     }
 
     function onDetailKey(event) {
-        if (event.key === 'Escape') closeDetail();
+        if (event.key !== 'Escape') return;
+        if (document.querySelector('[data-rbt-ledger-lightbox]')) {
+            closePreview();
+            return;
+        }
+        closeDetail();
     }
 
     function readFile(file, done) {
@@ -208,7 +263,13 @@
             return false;
         }
         refreshTable();
-        openDetail(dataApi.get(row.id) || row);
+        var next = dataApi.get(row.id);
+        if (!next && row.demandCode) {
+            next = (dataApi.list() || []).filter(function (item) {
+                return item && item.demandCode === row.demandCode && item.kind === 'purchase' && item.purchaseKind === (row.purchaseKind || 'demand') && item.status === '已结款';
+            })[0];
+        }
+        openDetail(next || row);
         return true;
     }
 
@@ -217,7 +278,9 @@
         drawer.querySelectorAll('[data-rbt-ledger-preview]').forEach(function (node) {
             node.addEventListener('click', function (event) {
                 event.preventDefault();
-                openPreview(node.getAttribute('data-src'), node.getAttribute('data-title'), node.getAttribute('data-rbt-ledger-preview'));
+                var img = node.querySelector('img');
+                var src = (img && img.getAttribute('src')) || node.getAttribute('data-src') || '';
+                openPreview(src, node.getAttribute('data-title'), node.getAttribute('data-rbt-ledger-preview'));
             });
         });
         var feeInput = drawer.querySelector('[data-rbt-ledger-fee-file]');
@@ -256,6 +319,15 @@
                 openDetail(dataApi.get(item.id) || item);
             });
         }
+        var addBtn = drawer.querySelector('[data-rbt-ledger-purchase-add]');
+        if (addBtn) {
+            addBtn.addEventListener('click', function () {
+                var host = drawer.querySelector('.rbt-ledger-sheet');
+                if (!host || drawer.querySelector('[data-rbt-ledger-payform]')) return;
+                addBtn.closest('.rbt-ledger-ops').insertAdjacentHTML('afterend', purchaseFormHtml(item, {}));
+                bindDetail(drawer, item);
+            });
+        }
         var form = drawer.querySelector('[data-rbt-ledger-payform]');
         var addInput = form && form.querySelector('[data-rbt-ledger-purchase-file]');
         if (addInput) {
@@ -276,7 +348,7 @@
                 readFile(file, function (payload) {
                     var api = window.RbtDemandData;
                     var result = api && api.savePurchasePay ? api.savePurchasePay(
-                        item.source === '线下采购' ? { kind: 'offline', id: item.purchaseId } : { kind: 'demand', demandCode: item.demandCode },
+                        purchaseTarget(item),
                         { payId: payId, supplierName: pay.supplierName, amount: pay.amount, file: payload },
                         '王丽'
                     ) : null;
@@ -329,6 +401,7 @@
             field('付款单号', item.payNo) +
             field('门店', item.storeName ? ((item.storeName || '—') + '（' + (item.storeCode || '—') + '）') : '—') +
             field('产品', item.installmentName) +
+            field('备注', item.remark) +
             '</div>' +
             voucherHtml(item) +
             '</div></div>';
@@ -425,6 +498,214 @@
         });
     }
 
+    var uploadRowId = '';
+    var uploadMode = '';
+    var uploadProofs = [];
+
+    function toast(message, type) {
+        if (typeof window.showToast === 'function') window.showToast(message, type || 'error');
+        else window.alert(message);
+    }
+
+    function uploadModal() {
+        return document.getElementById('rbtLedgerUploadModal');
+    }
+
+    function resetUploadPreview() {
+        var input = document.getElementById('rbtLedgerUploadInput');
+        var remark = document.getElementById('rbtLedgerUploadRemark');
+        uploadProofs = [];
+        if (input) input.value = '';
+        if (remark) remark.value = '';
+        renderUploadPreview();
+        closePreview();
+    }
+
+    function renderUploadPreview() {
+        var preview = document.getElementById('rbtLedgerUploadPreview');
+        var input = document.getElementById('rbtLedgerUploadInput');
+        if (!preview) return;
+        var html = uploadProofs.map(function (file, index) {
+            var title = file.name || '付款凭证';
+            return '<div class="rbt-ledger-upload-thumb">' +
+                '<button type="button" class="rbt-supplement__preview-btn" data-rbt-ledger-upload-preview="' + index + '" aria-label="查看' + esc(title) + '大图">' +
+                '<img class="rbt-supplement__preview" src="' + escAttr(file.data) + '" alt="' + esc(title) + '"></button>' +
+                '<button type="button" class="rbt-ledger-upload-thumb__remove" data-rbt-ledger-upload-remove="' + index + '" aria-label="移除' + esc(title) + '">×</button>' +
+                '</div>';
+        }).join('');
+        if (uploadProofs.length < 3) {
+            html += '<button type="button" class="rbt-ledger-upload-add" id="rbtLedgerUploadAdd" aria-label="上传凭证">+</button>';
+        }
+        preview.innerHTML = html;
+        preview.querySelectorAll('[data-rbt-ledger-upload-preview]').forEach(function (node) {
+            node.addEventListener('click', function (event) {
+                event.preventDefault();
+                var index = Number(node.getAttribute('data-rbt-ledger-upload-preview'));
+                var file = uploadProofs[index];
+                var img = node.querySelector('img');
+                var src = (img && img.getAttribute('src')) || (file && file.data) || '';
+                openPreview(src, (file && file.name) || '付款凭证', 'image');
+            });
+        });
+        preview.querySelectorAll('[data-rbt-ledger-upload-remove]').forEach(function (node) {
+            node.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                var index = Number(node.getAttribute('data-rbt-ledger-upload-remove'));
+                if (index >= 0) uploadProofs.splice(index, 1);
+                renderUploadPreview();
+            });
+        });
+        var addBtn = document.getElementById('rbtLedgerUploadAdd');
+        if (addBtn && input) {
+            addBtn.addEventListener('click', function () {
+                if (uploadProofs.length >= 3) return;
+                input.click();
+            });
+        }
+    }
+
+    function closeUpload() {
+        var modal = uploadModal();
+        if (modal) {
+            modal.style.display = 'none';
+            modal.setAttribute('aria-hidden', 'true');
+        }
+        uploadRowId = '';
+        uploadMode = '';
+        resetUploadPreview();
+    }
+
+    function canConvert(row) {
+        return !!(row && row.payWay === '线上支付' && (row.status === '结款失败' || row.status === '结款中'));
+    }
+
+    function openUpload(row, mode) {
+        var item = dataApi && dataApi.get ? dataApi.get(row && (row.id || row.code)) : row;
+        var convert = mode === 'convert';
+        if (!item) return;
+        if (convert) {
+            if (!canConvert(item)) return;
+        } else if (!(item.payWay === '线下转账' && item.status === '待结款' && item.needVoucher && item.kind !== 'supplement')) {
+            return;
+        }
+        uploadRowId = item.id;
+        uploadMode = convert ? 'convert' : 'upload';
+        resetUploadPreview();
+        var amount = document.getElementById('rbtLedgerUploadAmount');
+        if (amount) amount.textContent = item.amount ? ('¥' + item.amount) : '—';
+        var modal = uploadModal();
+        if (!modal) return;
+        modal.style.display = 'block';
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function confirmUpload() {
+        var item = dataApi && dataApi.get ? dataApi.get(uploadRowId) : null;
+        if (!item) return;
+        if (!uploadProofs.length) {
+            toast('请上传付款凭证', 'error');
+            return;
+        }
+        var remarkEl = document.getElementById('rbtLedgerUploadRemark');
+        var remark = remarkEl ? String(remarkEl.value || '').trim() : '';
+        if (remark.length > 100) {
+            toast('备注不能超过 100 字', 'error');
+            return;
+        }
+        var convert = uploadMode === 'convert';
+        var stamp = '';
+        try {
+            stamp = window.RbtDemandData && window.RbtDemandData.nowText ? window.RbtDemandData.nowText() : '';
+        } catch (e) {}
+        uploadProofs.forEach(function (file) {
+            file.uploadedAt = stamp || file.uploadedAt || '';
+            file.uploadedBy = '王丽';
+        });
+        var result = dataApi && dataApi.saveManualSettle
+            ? dataApi.saveManualSettle(item.id, {
+                convert: convert,
+                vouchers: uploadProofs,
+                remark: remark
+            })
+            : null;
+        if (!result || !result.ok) {
+            toast((result && result.reason) || '上传失败', 'error');
+            return;
+        }
+        closeUpload();
+        refreshTable();
+        toast(convert ? '已转线下转账' : '付款凭证已上传', 'success');
+        openDetail((result && result.row) || (dataApi.get ? dataApi.get(item.id) : item));
+    }
+
+    function bindUploadModal() {
+        var modal = uploadModal();
+        var input = document.getElementById('rbtLedgerUploadInput');
+        var remark = document.getElementById('rbtLedgerUploadRemark');
+        var closeBtn = document.getElementById('rbtLedgerUploadClose');
+        var cancelBtn = document.getElementById('rbtLedgerUploadCancel');
+        var confirmBtn = document.getElementById('rbtLedgerUploadConfirm');
+        if (input) {
+            input.addEventListener('change', function () {
+                var files = Array.prototype.slice.call(input.files || []);
+                input.value = '';
+                if (!files.length) return;
+                var room = 3 - uploadProofs.length;
+                if (room <= 0 || files.length > room) {
+                    toast('最多上传 3 张图片', 'error');
+                    if (room <= 0) return;
+                    files = files.slice(0, room);
+                }
+                var invalid = files.filter(function (file) {
+                    var okType = file.type === 'image/jpeg' || file.type === 'image/png' || /\.jpe?g$/i.test(file.name) || /\.png$/i.test(file.name);
+                    return !okType || file.size > 10 * 1024 * 1024;
+                })[0];
+                if (invalid) {
+                    toast(invalid.size > 10 * 1024 * 1024 ? '单张图片不能超过 10MB' : '仅支持 JPG/JPEG/PNG 格式', 'error');
+                    return;
+                }
+                var pending = files.length;
+                var next = [];
+                files.forEach(function (file) {
+                    readFile(file, function (payload) {
+                        payload.uploadedAt = payload.uploadedAt || '';
+                        payload.uploadedBy = '王丽';
+                        next.push(payload);
+                        pending -= 1;
+                        if (!pending) {
+                            uploadProofs = uploadProofs.concat(next).slice(0, 3);
+                            renderUploadPreview();
+                        }
+                    });
+                });
+            });
+        }
+        if (remark) {
+            remark.addEventListener('input', function () {
+                if (remark.value.length > 100) remark.value = remark.value.slice(0, 100);
+            });
+        }
+        if (closeBtn) closeBtn.addEventListener('click', closeUpload);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeUpload);
+        if (confirmBtn) confirmBtn.addEventListener('click', confirmUpload);
+        if (modal) {
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) closeUpload();
+            });
+        }
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            if (document.querySelector('[data-rbt-ledger-lightbox]')) {
+                closePreview();
+                return;
+            }
+            if (modal && modal.style.display === 'block') closeUpload();
+        });
+    }
+
+    bindUploadModal();
+
     OctopusPrototype.mount({
         setup: function () {
             var table = ref(null);
@@ -442,7 +723,8 @@
                         placeholder: '请选择',
                         options: [
                             { label: '货款', value: '货款' },
-                            { label: '服务费', value: '服务费' }
+                            { label: '服务费', value: '服务费' },
+                            { label: '货款补缴', value: '货款补缴' }
                         ]
                     }
                 },
@@ -460,8 +742,7 @@
                         placeholder: '请选择',
                         options: [
                             { label: '线上支付', value: '线上支付' },
-                            { label: '线下转账', value: '线下转账' },
-                            { label: '线下支付', value: '线下支付' }
+                            { label: '线下转账', value: '线下转账' }
                         ]
                     }
                 },
@@ -474,8 +755,10 @@
                         control: 'select',
                         placeholder: '请选择',
                         options: [
-                            { label: '待付款', value: '待付款' },
-                            { label: '已结款', value: '已结款' }
+                            { label: '待结款', value: '待结款' },
+                            { label: '结款中', value: '结款中' },
+                            { label: '已结款', value: '已结款' },
+                            { label: '结款失败', value: '结款失败' }
                         ]
                     }
                 },
@@ -530,7 +813,11 @@
             }
 
             function canUpload(row) {
-                return !!(row && row.canUpload);
+                return !!(row && row.payWay === '线下转账' && row.status === '待结款' && row.needVoucher && row.kind !== 'supplement');
+            }
+
+            function canConvertRow(row) {
+                return canConvert(row);
             }
 
             return {
@@ -544,7 +831,9 @@
                 openPay: openPay,
                 openPo: openPo,
                 openCreate: openCreate,
-                canUpload: canUpload
+                openUpload: openUpload,
+                canUpload: canUpload,
+                canConvert: canConvertRow
             };
         }
     }, '#rbtLedgerApp', {

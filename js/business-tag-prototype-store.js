@@ -146,8 +146,8 @@
       tag('rbt-open-stock', '开业铺货', '#ff7019', 0),
       tag('rbt-store-image', '门店形象', '#1677ff', 0),
       tag('rbt-open-ops', '开业运营', '#52c41a', 0),
-      tag('rbt-guarantor-store', '担保门店', '#722ed1', 0),
-      tag('rbt-guarantee-required-store', '需担保门店', '#eb2f96', 0)
+      tag('rbt-guarantor-store', '提供担保门店', '#722ed1', 0),
+      tag('rbt-guarantee-required-store', '被担保门店', '#eb2f96', 0)
     ];
     var demoBind = {
       ONS00001: ['rbt-open-stock'],
@@ -163,14 +163,21 @@
     };
     var catalog = next.catalogs.RBT_STORE || [];
     var ids = {};
-    catalog.forEach(function (item) {
-      if (item && item.id) ids[item.id] = true;
-    });
     var changed = false;
+    var legacyNames = { 'rbt-guarantor-store': '担保门店', 'rbt-guarantee-required-store': '需担保门店' };
+    catalog.forEach(function (item) {
+      if (item && item.id) ids[item.id] = item;
+    });
     demoTags.forEach(function (item) {
-      if (ids[item.id]) return;
+      var current = ids[item.id];
+      if (current) {
+        if (current.name === legacyNames[item.id]) {
+          current.name = item.name;
+          changed = true;
+        }
+        return;
+      }
       catalog.push(clone(item));
-      ids[item.id] = true;
       changed = true;
     });
     next.catalogs.RBT_STORE = catalog;

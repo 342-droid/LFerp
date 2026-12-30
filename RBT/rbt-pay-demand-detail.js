@@ -299,12 +299,10 @@
 
     function settledOf(item) {
         /* 门店回款整笔记给贸易商。冷丰、服务商在贸易商划转时一次结清，已结款等于应收。 */
-        var days = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
-            ? window.RbtDailyFulfill.daysOf(item)
-            : [];
-        var pool = (days || []).reduce(function (total, row) {
-            return total + (Number(row.actual) || 0);
-        }, 0);
+        var demo = window.RbtDemoTables && typeof window.RbtDemoTables.payOf === 'function'
+            ? window.RbtDemoTables.payOf(item && (item.ledger || item.code))
+            : null;
+        var pool = demo ? (Number(demo.fulfilledAmount) || 0) : 0;
         function sameAsReceivable(key) {
             var value = receivableOf(item, key);
             if (value == null || String(value).trim() === '') return '';
@@ -787,30 +785,30 @@
         );
     }
 
+    function demoPayOf(item) {
+        var demo = window.RbtDemoTables;
+        if (!demo || typeof demo.payOf !== 'function' || !item) return null;
+        return demo.payOf(item.ledger || item.code);
+    }
+
     function displayStatus(item, performance) {
+        var demo = demoPayOf(item);
+        if (performance && demo && demo.fulfillPhase) return demo.fulfillPhase;
         var status = item && item.status;
         var daily = window.RbtDailyFulfill;
-        if (performance && daily && typeof daily.phaseOf === 'function') {
-            var remain = null;
-            if (typeof daily.performanceFact === 'function' && window.RbtRisk && typeof window.RbtRisk.assessDays === 'function') {
-                var fact = daily.performanceFact(item, window.RbtRisk.assessDays(
-                    typeof daily.daysOf === 'function' ? daily.daysOf(item) : [],
-                    typeof window.RbtRisk.receivableOf === 'function' ? window.RbtRisk.receivableOf(item) : 0,
-                    item && item.amount
-                ));
-                remain = fact && fact.gap;
-            }
-            return daily.phaseOf(item, remain);
-        }
+        if (performance && daily && typeof daily.phaseLabel === 'function') return daily.phaseLabel(status);
         return status || '—';
     }
 
     function dailyPanel(item) {
-        var api = window.RbtDailyFulfill;
-        var days = api && typeof api.daysOf === 'function' ? api.daysOf(item) : [];
-        var rows = api && typeof api.partyRows === 'function'
-            ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
-            : [];
+        var demo = window.RbtDemoTables;
+        var gua = window.RbtGuaranteePay;
+        var rows = item && item.guaranteeOverlay && gua && typeof gua.payDailyRows === 'function'
+            ? gua.payDailyRows(item.ledger || item.code)
+            : (demo && typeof demo.dailyOf === 'function'
+                ? demo.dailyOf(item && item.code)
+                : []);
+        var days = rows;
         var partyCents = { trader: 0, lengfeng: 0, provider: 0 };
         var hops = window.RbtLedger && typeof window.RbtLedger.settledHops === 'function'
             ? window.RbtLedger.settledHops(item && item.code)
@@ -818,6 +816,14 @@
         if (hops) {
             partyCents.lengfeng = Math.round((Number(hops.lengfeng) || 0) * 100);
             partyCents.provider = Math.round((Number(hops.provider) || 0) * 100);
+        }
+        var demoPay = demoPayOf(item);
+        if (demoPay) {
+            var inflight = 0;
+            rows.forEach(function (row) {
+                if (row && row.settleStatus === '在途') inflight += Number(row.due) || 0;
+            });
+            partyCents.trader = Math.round(Math.max(0, (Number(demoPay.fulfilledAmount) || 0) - inflight) * 100);
         }
         var channels = [
             { key: 'Pos', label: 'POS' },
@@ -844,7 +850,7 @@
         }
         var body = rows.length
             ? rows.map(function (row) {
-                if (row.settleStatus === '已结款') addCents('trader', row.settleAmount);
+                if (row.settleStatus === '已结款' && !demoPay) addCents('trader', row.settleAmount);
                 return (
                     '<tr><td>' + esc(row.date) +
                     '</td><td>' + esc(row.payNo || '—') +
@@ -856,12 +862,14 @@
                     '</td><td>' + esc(row.payAccount || '—') +
                     '</td><td class="is-money">' + money(row.turnover) +
                     '</td>' + moneyCells([row.commission, row.incomePos, row.incomeLive, row.incomeMall]) +
+                    '<td>' + esc(row.ratioMode || '—') + '</td>' +
                     channels.map(function (channel) {
                         return '<td>' + esc(row['ratio' + channel.key] || '—') + '</td>';
                     }).join('') +
                     moneyCells([row.due, row.duePos, row.dueLive, row.dueMall]) +
                     '<td class="is-money">' + money(row.actual) +
-                    '</td>' + moneyCells([row.settleAmount, row.goodsPay, row.feePay]) +
+                    '</td><td class="is-money">' + money(row.settleAmount) +
+                    '</td><td class="is-money">' + money(row.arrears) +
                     '</tr>'
                 );
             }).join('')
@@ -877,46 +885,52 @@
             '<th rowspan="2">角色</th><th rowspan="2">收款方名称</th><th rowspan="2">支付方式</th><th rowspan="2">付款账户</th>' +
             '<th class="is-money" rowspan="2">营业流水</th>' +
             '<th class="rbt-amount-group" colspan="4">所得收入</th>' +
-            '<th class="rbt-amount-group" colspan="3">结算比例</th>' +
+            '<th class="rbt-amount-group" colspan="4">结算比例</th>' +
             '<th class="rbt-amount-group" colspan="4">应付款</th>' +
-            '<th class="is-money" rowspan="2">实际付款</th>' +
-            '<th class="rbt-amount-group" colspan="3">结款</th>' +
+            '<th class="is-money" rowspan="2">实付</th>' +
+            '<th class="is-money" rowspan="2">已结</th>' +
+            '<th class="is-money" rowspan="2">欠款</th>' +
             '</tr><tr>' +
             '<th class="is-money">总额</th>' +
             channels.map(function (channel) { return '<th class="is-money">' + esc(channel.label) + '</th>'; }).join('') +
+            '<th>方式</th>' +
             channels.map(function (channel) { return '<th>' + esc(channel.label) + '</th>'; }).join('') +
             '<th class="is-money">应付</th>' +
             channels.map(function (channel) { return '<th class="is-money">' + esc(channel.label) + '</th>'; }).join('') +
-            '<th class="is-money">已结</th><th class="is-money">货款</th><th class="is-money">服务费</th>' +
             '</tr></thead><tbody>' + body + '</tbody></table></div></div>'
         );
     }
 
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
     function dailySummary(item, rows, partyCents) {
-        var risk = window.RbtRisk;
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var fact = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(rows, base, item && item.amount, item)
-            : { due: '0.00', actual: '0.00', gap: '0.00', progress: '—', baseline: '—', grade: '—' };
-        if (window.RbtDailyFulfill && typeof window.RbtDailyFulfill.performanceFact === 'function') {
-            fact = window.RbtDailyFulfill.performanceFact(item, fact);
+        var demo = demoPayOf(item);
+        var live = null;
+        if (item && item.guaranteeOverlay && window.RbtRisk && typeof window.RbtRisk.assessDays === 'function') {
+            var liveDays = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
+                ? window.RbtDailyFulfill.daysOf(item)
+                : [];
+            live = window.RbtRisk.assessDays(liveDays, window.RbtRisk.receivableOf(item), item.amount, item);
         }
+        var fact = demo
+            ? {
+                due: demo.fulfilledAmount,
+                actual: demo.fulfilledAmount,
+                gap: demo.fulfillGap,
+                progress: live && live.progress ? live.progress : demo.fulfillProgress,
+                baseline: demo.fulfillBaseline,
+                grade: live && live.grade ? live.grade : demo.riskGrade
+            }
+            : { due: '0.00', actual: '0.00', gap: '0.00', progress: '—', baseline: '—', grade: '—' };
         var grades = { '正常': 1, '关注': 1, '预警': 1, '异常': 1 };
         var grade = fact.grade && grades[fact.grade]
             ? '<span class="rbt-risk-tag is-' + fact.grade + '">' + esc(fact.grade) + '</span>'
             : esc(fact.grade || '—');
-        /* 已付款只计结给贸易商、并且已经结款的金额，全部记货款。冷丰收款、服务商收款看结款台账里已结款的货款和服务费。 */
-        var parts = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.settledParts === 'function'
-            ? window.RbtDailyFulfill.settledParts(item, fact.actual)
-            : { goods: fact.actual || '', fee: '' };
+        /* 已付款只计结给贸易商、并且已经结款的金额。冷丰收款、服务商收款看结款台账里已结款的货款和服务费。 */
         ensureAmountGroupStyle();
         var cells = [
             { text: money(item && item.amount), money: true },
             { text: money(fact.due), money: true },
             { text: money(fact.actual), money: true },
-            { text: money(parts.goods), money: true },
-            { text: money(parts.fee), money: true },
             { text: money(fact.gap), money: true },
             { text: fact.progress || '—', money: false },
             { text: fact.baseline || '—', money: false },
@@ -926,18 +940,16 @@
             { text: money(partyCents.provider / 100), money: true }
         ];
         var head = '<tr>' +
-            '<th class="is-money" rowspan="2">总金额</th>' +
-            '<th class="is-money" rowspan="2">应付款</th>' +
-            '<th class="rbt-amount-group" colspan="3">已付款</th>' +
-            '<th class="is-money" rowspan="2">剩余付款额</th>' +
-            '<th rowspan="2">日均付款额</th>' +
-            '<th rowspan="2">生效基准</th>' +
-            '<th rowspan="2">付款风险等级</th>' +
-            '<th class="is-money" rowspan="2">贸易商收款</th>' +
-            '<th class="is-money" rowspan="2">冷丰收款</th>' +
-            '<th class="is-money" rowspan="2">服务商收款</th>' +
-            '</tr><tr>' +
-            '<th class="is-money">已付</th><th class="is-money">货款</th><th class="is-money">服务费</th>' +
+            '<th class="is-money">总金额</th>' +
+            '<th class="is-money">应付款</th>' +
+            '<th class="is-money">已付款</th>' +
+            '<th class="is-money">剩余付款额</th>' +
+            '<th>日均付款额</th>' +
+            '<th>生效基准</th>' +
+            '<th>付款风险等级</th>' +
+            '<th class="is-money">贸易商收款</th>' +
+            '<th class="is-money">冷丰收款</th>' +
+            '<th class="is-money">服务商收款</th>' +
             '</tr>';
         var body = '<tr>' + cells.map(function (cell) {
             if (cell.html) return '<td>' + cell.html + '</td>';
@@ -962,13 +974,15 @@
     /* 付款单上的风险记录：历史预警按每日付款回放，处理工单与异常付款数据里提交的是同一批。 */
     function riskPanel(item) {
         var risk = window.RbtRisk;
-        var daily = window.RbtDailyFulfill;
-        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var now = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(days, base, item && item.amount, item)
-            : { grade: '—' };
-        if (daily && typeof daily.performanceFact === 'function') now = daily.performanceFact(item, now);
+        var demo = demoPayOf(item);
+        var now = { grade: demo && demo.riskGrade ? demo.riskGrade : '—' };
+        if (item && item.guaranteeOverlay && risk && typeof risk.assessDays === 'function') {
+            var liveDays = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
+                ? window.RbtDailyFulfill.daysOf(item)
+                : [];
+            var liveFact = risk.assessDays(liveDays, risk.receivableOf(item), item.amount, item);
+            if (liveFact && liveFact.grade) now.grade = liveFact.grade;
+        }
         var episodes = risk && typeof risk.alertHistory === 'function' ? risk.alertHistory(item) : [];
         var tickets = risk && typeof risk.handleHistory === 'function'
             ? risk.handleHistory('ledger:' + (item && item.code ? item.code : '')).slice().reverse()
@@ -998,7 +1012,7 @@
         ensureAmountGroupStyle();
         return '<div class="supplier-detail-tab">' +
             '<div class="supplier-detail-section-title">历史预警</div>' +
-            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。' +
+            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。信号回落后，连续好转满治愈观察天数才降级。' +
             currentText + '</p>' +
             '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
             '<th>开始日期</th><th>结束日期</th><th>付款风险等级</th><th>连续未付款天数</th><th>日均付款额</th><th class="is-money">剩余应付</th>' +
@@ -1943,6 +1957,25 @@
         }
     }
 
+    function guarantorStoreText(item) {
+        var value = (item && (item.guarantorStoreName || item.guarantorStoreCode)) || '—';
+        if (item && item.guarantorStoreName && item.guarantorStoreCode) {
+            value += '（' + item.guarantorStoreCode + '）';
+        }
+        return value;
+    }
+
+    /* 付款详情担保代偿独立页签。没有担保门店、也没有代偿单时，汇总和明细为空。 */
+    function guaranteePanel(item) {
+        if (window.RbtGuaranteeUi && typeof window.RbtGuaranteeUi.guaranteePanelHtml === 'function') {
+            return window.RbtGuaranteeUi.guaranteePanelHtml(item);
+        }
+        return '<div class="supplier-detail-tab"><div class="supplier-detail-section-title">代偿汇总</div>' +
+            '<div class="rbt-demand-empty">暂无代偿记录</div>' +
+            '<div class="supplier-detail-section-title">代偿明细</div>' +
+            '<div class="rbt-demand-empty">暂无代偿记录</div></div>';
+    }
+
     function basePanel(item, performance, manage) {
         var statusText = displayStatus(item, performance);
         return (
@@ -1952,12 +1985,13 @@
             textCell('需求单号', item.code) +
             statusCell('状态', item.status, statusText) +
             textCell('门店', show(item.storeName) + '（' + show(item.storeCode) + '）') +
+            (performance ? textCell('担保门店', guarantorStoreText(item)) : '') +
             textCell('产品', show(item.installmentName) + '（' + show(item.installmentCode) + '）') +
             textCell('商品包', show(item.packageName) + '（' + show(item.packageCode) + '）') +
             textCell('结算周期', item.repayCycle) +
             textCell('结算方式', item.repayMethod) +
             textCell('付款方式', item.paymentMethod) +
-            (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length ? '' : textCell(periodLabel(item), periodValue(item))) +
+            (performance || (item.repayMethod === '比例付' && ((item.settleRatioTiers && item.settleRatioTiers.length) || (item.settleRatios && item.settleRatios.length))) ? '' : textCell(periodLabel(item), periodValue(item))) +
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +
@@ -1975,16 +2009,13 @@
             '</div>' +
             '<div class="supplier-detail-section-title">金额信息</div>' +
             amountTable(item, performance, manage) +
-            (manage && !performance ? paymentVoucherSection(item) : '') +
-            offlineVoucherSection(item, performance) +
             (performance ? payeeSection(item) : '') +
             '<div class="supplier-detail-section-title">商品明细</div>' +
             skuTable(item.skus) +
             (performance ? '' : shipSection(item)) +
-            supplementSection(item) +
             settleRatioSection(item, performance) +
             contractSection(item, performance) +
-            voucherSection(item) +
+            (performance ? '' : voucherSection(item)) +
             relatedDocsSection(item) +
             '</div>'
         );
@@ -2213,8 +2244,8 @@
         ensureAmountGroupStyle();
         var title = performance ? '付款详情' : '需求单详情';
         var dailyApi = window.RbtDailyFulfill;
-        var headNo = performance && dailyApi && typeof dailyApi.ledgerNo === 'function'
-            ? (dailyApi.ledgerNo(item) || item.code)
+        var headNo = performance
+            ? (item.ledger || (dailyApi && typeof dailyApi.ledgerNo === 'function' ? dailyApi.ledgerNo(item) : '') || item.code)
             : item.code;
         var statusText = displayStatus(item, performance);
         closeDrawer();
@@ -2239,6 +2270,7 @@
             '<div class="store-drawer__tabs store-drawer__tabs--sticky" id="rbtDemandTabs">' +
             '<button type="button" class="store-drawer__tab is-active" data-tab="base">基础信息</button>' +
             (performance ? '<button type="button" class="store-drawer__tab" data-tab="daily">每日付款</button>' : '') +
+            (performance ? '<button type="button" class="store-drawer__tab" data-tab="compensate">担保代偿</button>' : '') +
             (performance ? '<button type="button" class="store-drawer__tab" data-tab="risk">风险记录</button>' : '') +
             (performance ? '' : '<button type="button" class="store-drawer__tab" data-tab="logs">操作记录</button>') +
             '</div>' +
@@ -2257,6 +2289,7 @@
             });
             if (id === 'logs') body.innerHTML = logPanel(item);
             else if (id === 'daily') body.innerHTML = dailyPanel(item);
+            else if (id === 'compensate') body.innerHTML = guaranteePanel(item);
             else if (id === 'risk') body.innerHTML = riskPanel(item);
             else {
                 body.innerHTML = basePanel(item, performance, manage);

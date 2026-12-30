@@ -3,16 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>冷丰RBT - 异常付款数据</title>
+    <title>冷丰RBF - 异常付款数据</title>
     <link rel="stylesheet" href="../css/common.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/lf-mdm-from-master.css">
     <link rel="stylesheet" href="../css/lf-contract.css?v=20261210-contract-no">
+    <link rel="stylesheet" href="../css/lf-mdm-biz-tip.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/runtime.css">
     <link rel="stylesheet" href="../vendor/octopus-prototype-runtime/theme.css">
     <style>
         [v-cloak] { display: none; }
         .rbt-abnormal-host { min-height: 480px; margin-top: 16px; }
+        #rbtAbnormalPane[hidden],
+        #rbtGuaApprovePane[hidden] { display: none !important; }
+        #rbtGuaApprovePane { min-height: 480px; margin-top: 16px; }
+        #rbtGuaApprovePane .el-table th.el-table__cell { background: #f7f8fa; color: #303133; }
         .rbt-abnormal-host .el-table .el-table-fixed-column--left,
         .rbt-abnormal-host .el-table .el-table-fixed-column--right {
             position: static !important;
@@ -64,8 +69,12 @@
     <div id="header-container"></div>
     <div class="container">
         <main class="main-content">
-            <div class="content-tabs"><button type="button" class="active">异常付款数据</button></div>
+            <div class="content-tabs" id="rbtAbnormalTabs">
+                <button type="button" class="active" data-abn-tab="abnormal">异常付款数据</button>
+                <button type="button" data-abn-tab="compensate">担保代偿审批</button>
+            </div>
             <hr class="content-divider">
+            <div id="rbtAbnormalPane">
             <div id="rbtAbnormalApp" class="rbt-abnormal-host" v-cloak>
                 <vab-schema-table
                     ref="table"
@@ -90,6 +99,38 @@
                         <el-button :size="elSize" text type="primary" @click="openHandle(row)">处置</el-button>
                     </template>
                 </vab-schema-table>
+            </div>
+            </div>
+            <div id="rbtGuaApprovePane" class="rbt-abnormal-host" hidden>
+                <div id="rbtGuaApproveApp" v-cloak>
+                    <vab-schema-table
+                        ref="table"
+                        :columns="columns"
+                        :request="requestRows"
+                        row-key="id"
+                        search-label-width="128px"
+                        action-column-width="200"
+                        :default-page-size="20"
+                        :auto-format-time="false">
+                        <template v-slot:[slots.ticketno]="{row}">
+                            <doc-no-link :value="row.id" @open="openTicket(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.ledger]="{row}">
+                            <doc-no-link :value="row.ledger" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.demand]="{row}">
+                            <doc-no-link :value="row.demandCode" @open="openDetail(row)"></doc-no-link>
+                        </template>
+                        <template v-slot:[slots.status]="{row,elSize}">
+                            <el-tag :size="elSize" effect="light" :type="ticketType(row.status)">{{ row.status }}</el-tag>
+                        </template>
+                        <template #actions="{row,elSize}">
+                            <el-button :size="elSize" text type="primary" @click="openTicket(row)">查看</el-button>
+                            <el-button v-if="canApprove(row)" :size="elSize" text type="primary" @click="audit(row)">审核</el-button>
+                            <el-button v-if="canPay(row)" :size="elSize" text type="primary" @click="pay(row)">划给贸易商</el-button>
+                        </template>
+                    </vab-schema-table>
+                </div>
             </div>
         </main>
     </div>
@@ -148,13 +189,17 @@
     <script src="../vendor/octopus-prototype-runtime/runtime.js"></script>
     <script src="rbt-store-data.js"></script>
     <script src="rbt-huifu-account.js?v=20261222-huifu"></script>
-    <script src="rbt-settle-ratio.js?v=20261207-demand-detail"></script>
-    <script src="rbt-demand-data.js?v=20261221-tail-suffix-payment-voucher"></script>
-    <script src="rbt-pay-offline-data.js?v=20261223-online-po"></script>
-    <script src="rbt-pay-demand-detail.js?v=20261223-online-po"></script>
-    <script src="rbt-daily-fulfill.js?v=20261222-huifu"></script>
-    <script src="rbt-ledger.js?v=20261223-offline-pay"></script>
-    <script src="rbt-risk.js?v=20261206-first-hit"></script>
-    <script src="rbt-risk-abnormal.js?v=20261206-date-order"></script>
+    <script src="rbt-settle-ratio.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demand-data.js?v=20261228-rbf-align"></script>
+    <script src="rbt-demo-tables.js?v=20261229-due4"></script>
+    <script src="rbt-pay-offline-data.js?v=20261229-repaid-tier"></script>
+    <script src="rbt-pay-demand-detail.js?v=20261229-due3"></script>
+    <script src="rbt-daily-fulfill.js?v=20261229-due3"></script>
+    <script src="rbt-ledger.js?v=20261229-static2"></script>
+    <script src="rbt-guarantee-pay.js?v=20261229-due4"></script>
+    <script src="rbt-risk.js?v=20261229-due3"></script>
+    <script src="rbt-risk-abnormal.js?v=20261228-arrears-grade"></script>
+    <script src="rbt-guarantee-ui.js?v=20261229-due2"></script>
+    <script src="rbt-guarantee-abnormal-page.js?v=20261229-due3"></script>
 </body>
 </html>

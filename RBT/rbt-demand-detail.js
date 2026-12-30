@@ -35,7 +35,7 @@
     function statusKind(status) {
         if (status === '已完成' || status === '已签署') return 'success';
         if (status === '已作废' || status === '已取消' || status === '已驳回') return 'neutral';
-        if (status === '待门店确认发布' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
+        if (status === '待门店确认发布' || status === '待签署担保协议' || status === '待贸易商确认签约' || status === '待平台重新发布' || status === '待各方签署' || status === '待付款' || status === '平台履约中') return 'warning';
         if (status === '门店付款中') return 'danger';
         return 'neutral';
     }
@@ -277,12 +277,10 @@
 
     function settledOf(item) {
         /* 门店回款整笔记给贸易商。冷丰、服务商在贸易商划转时一次结清，已结款等于应收。 */
-        var days = window.RbtDailyFulfill && typeof window.RbtDailyFulfill.daysOf === 'function'
-            ? window.RbtDailyFulfill.daysOf(item)
-            : [];
-        var pool = (days || []).reduce(function (total, row) {
-            return total + (Number(row.actual) || 0);
-        }, 0);
+        var demo = window.RbtDemoTables && typeof window.RbtDemoTables.payOf === 'function'
+            ? window.RbtDemoTables.payOf(item && (item.ledger || item.code))
+            : null;
+        var pool = demo ? (Number(demo.fulfilledAmount) || 0) : 0;
         function sameAsReceivable(key) {
             var value = receivableOf(item, key);
             if (value == null || String(value).trim() === '') return '';
@@ -316,7 +314,7 @@
     }
 
     function canShowContract(item) {
-        if (item && item.contractsVoided) return true;
+        if (item && (item.contractsVoided || item.guaranteeAgreement)) return true;
         var api = window.RbtDemandData;
         if (api && typeof api.hasContractStatus === 'function') {
             return api.hasContractStatus(item && item.status);
@@ -344,6 +342,11 @@
     }
 
     function contractBody(item, contract) {
+        if (contract && contract.key === 'guarantee') {
+            return ['担保协议', '协议编号：' + contract.code, '关联需求单：' + item.code].concat(contract.parties.map(function (party) {
+                return party.roleLabel + '：' + party.name + '（' + party.code + '）';
+            })).join('\n');
+        }
         var skuLines = (item.skus || []).map(function (row, index) {
             var qty = Number(row && row.qty);
             if (!isFinite(qty) || qty < 1) qty = 1;
@@ -448,6 +451,7 @@
     }
 
     function contractReadBody(item, contract) {
+        if (contract && contract.key === 'guarantee') return { body: contractBody(item, contract) };
         var api = window.LfContract;
         var tplId = contract && contract.key === 'purchase' ? 'TPL004' : 'TPL001';
         var tplName = contract && contract.key === 'purchase' ? '冷丰平台供应商资金清分结算合同' : '冷丰品牌合作合同';
@@ -765,31 +769,39 @@
         );
     }
 
+    function demoPayOf(item) {
+        var demo = window.RbtDemoTables;
+        if (!demo || typeof demo.payOf !== 'function' || !item) return null;
+        return demo.payOf(item.ledger || item.code);
+    }
+
     function displayStatus(item, performance) {
+        var demo = demoPayOf(item);
+        if (performance && demo && demo.fulfillPhase) return demo.fulfillPhase;
         var status = item && item.status;
         var daily = window.RbtDailyFulfill;
-        if (performance && daily && typeof daily.phaseOf === 'function') {
-            var remain = null;
-            if (typeof daily.performanceFact === 'function' && window.RbtRisk && typeof window.RbtRisk.assessDays === 'function') {
-                var fact = daily.performanceFact(item, window.RbtRisk.assessDays(
-                    typeof daily.daysOf === 'function' ? daily.daysOf(item) : [],
-                    typeof window.RbtRisk.receivableOf === 'function' ? window.RbtRisk.receivableOf(item) : 0,
-                    item && item.amount
-                ));
-                remain = fact && fact.gap;
-            }
-            return daily.phaseOf(item, remain);
-        }
+        if (performance && daily && typeof daily.phaseLabel === 'function') return daily.phaseLabel(status);
         return status || '—';
     }
 
     function dailyPanel(item) {
         var api = window.RbtDailyFulfill;
-        var days = api && typeof api.daysOf === 'function' ? api.daysOf(item) : [];
-        var rows = api && typeof api.partyRows === 'function'
-            ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
-            : [];
+        var demo = window.RbtDemoTables;
+        var rows = demo && typeof demo.dailyOf === 'function'
+            ? demo.dailyOf(item && item.code)
+            : (api && typeof api.partyRows === 'function'
+                ? api.partyRows().filter(function (row) { return row && item && row.demandCode === item.code; })
+                : []);
+        var days = rows;
         var partyCents = { trader: 0, lengfeng: 0, provider: 0 };
+        var demoPay = demoPayOf(item);
+        if (demoPay) {
+            var inflight = 0;
+            rows.forEach(function (row) {
+                if (row && row.settleStatus === '在途') inflight += Number(row.due) || 0;
+            });
+            partyCents.trader = Math.round(Math.max(0, (Number(demoPay.fulfilledAmount) || 0) - inflight) * 100);
+        }
         var channels = [
             { key: 'Pos', label: 'POS' },
             { key: 'Live', label: '直播' },
@@ -818,7 +830,7 @@
                 if (row.settleStatus === '已结款') {
                     if (row.payeeRole === '冷丰') addCents('lengfeng', row.settleAmount);
                     else if (row.payeeRole === '服务商') addCents('provider', row.settleAmount);
-                    else addCents('trader', row.settleAmount);
+                    else if (!demoPay) addCents('trader', row.settleAmount);
                 }
                 return (
                     '<tr><td>' + esc(row.date) +
@@ -869,14 +881,17 @@
 
     /* 付款汇总与付款列表、首页同一口径：剩余付款额 = 总金额 − 已付款金额。日均付款额 = 累计付款额 ÷ 已付款天数。 */
     function dailySummary(item, rows, partyCents) {
-        var risk = window.RbtRisk;
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var fact = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(rows, base, item && item.amount, item)
+        var demoPay = demoPayOf(item);
+        var fact = demoPay
+            ? {
+                due: demoPay.fulfilledAmount,
+                actual: demoPay.fulfilledAmount,
+                gap: demoPay.fulfillGap,
+                progress: demoPay.fulfillProgress,
+                baseline: demoPay.fulfillBaseline,
+                grade: demoPay.riskGrade
+            }
             : { due: '0.00', actual: '0.00', gap: '0.00', progress: '—', baseline: '—', grade: '—' };
-        if (window.RbtDailyFulfill && typeof window.RbtDailyFulfill.performanceFact === 'function') {
-            fact = window.RbtDailyFulfill.performanceFact(item, fact);
-        }
         var grades = { '正常': 1, '关注': 1, '预警': 1, '异常': 1 };
         var grade = fact.grade && grades[fact.grade]
             ? '<span class="rbt-risk-tag is-' + fact.grade + '">' + esc(fact.grade) + '</span>'
@@ -937,13 +952,8 @@
     /* 付款单上的风险记录：历史预警按每日付款回放，处理工单与异常付款数据里提交的是同一批。 */
     function riskPanel(item) {
         var risk = window.RbtRisk;
-        var daily = window.RbtDailyFulfill;
-        var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
-        var base = risk && typeof risk.receivableOf === 'function' ? risk.receivableOf(item) : 0;
-        var now = risk && typeof risk.assessDays === 'function'
-            ? risk.assessDays(days, base, item && item.amount, item)
-            : { grade: '—' };
-        if (daily && typeof daily.performanceFact === 'function') now = daily.performanceFact(item, now);
+        var demoPay = demoPayOf(item);
+        var now = { grade: demoPay && demoPay.riskGrade ? demoPay.riskGrade : '—' };
         var episodes = risk && typeof risk.alertHistory === 'function' ? risk.alertHistory(item) : [];
         var tickets = risk && typeof risk.handleHistory === 'function'
             ? risk.handleHistory('ledger:' + (item && item.code ? item.code : '')).slice().reverse()
@@ -973,7 +983,7 @@
         ensureAmountGroupStyle();
         return '<div class="supplier-detail-tab">' +
             '<div class="supplier-detail-section-title">历史预警</div>' +
-            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。' +
+            '<p class="rbt-risk-record-tip">按这张付款单的每日付款逐日回放。连续几天是同一等级就并成一段；等级变了，或回到正常，就另起一段。信号回落后，连续好转满治愈观察天数才降级。' +
             currentText + '</p>' +
             '<div class="rbt-demand-table-wrap"><table class="rbt-demand-table"><thead><tr>' +
             '<th>开始日期</th><th>结束日期</th><th>付款风险等级</th><th>连续未付款天数</th><th>日均付款额</th><th class="is-money">剩余应付</th>' +
@@ -1050,12 +1060,15 @@
             preview +
             '<div class="rbt-supplement__main">' +
             '<div class="rbt-supplement__head"><span>' + esc(title) + '</span>' +
-            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? '已上传' : esc(pendingLabel)) + '</em></div>' +
+            '<em class="rbt-supplement__tag' + (uploaded ? ' is-done' : '') + '">' + (uploaded ? (voucher.confirmed ? '已确认' : '已上传') : esc(pendingLabel)) + '</em></div>' +
             (description ? '<p class="rbt-supplement__gap">' + esc(description) + '</p>' : '') +
             meta +
             '</div>' +
+            (uploaded && voucher.confirmed ? '</div>' :
             '<label class="rbt-supplement__upload">' + (uploaded ? '重新上传' : '上传凭证') +
-            '<input type="file" accept="image/*,.pdf" ' + inputAttr + ' hidden></label></div>';
+            '<input type="file" accept="image/*,.pdf" ' + inputAttr + ' hidden></label>' +
+            (uploaded && inputAttr === 'data-rbt-payment-voucher'
+                ? '<button type="button" class="btn btn-primary" data-confirm-voucher>确认</button>' : '') + '</div>');
     }
 
     function supplementSection(item) {
@@ -1122,15 +1135,17 @@
         return { text: money(plain), plain: plain };
     }
 
-    function confirmShippingWithoutVoucher(item) {
+    function canShipWithVoucher(item) {
         var api = window.RbtDemandData;
         var current = api && api.get(item.code);
-        return !api || !api.missingPaymentVoucher(current || item) ||
-            window.confirm('贸易商付款凭证还未上传，是否执行后续发货操作？');
+        var reason = api && api.paymentVoucherBlock(current || item);
+        if (!reason) return true;
+        window.alert(reason);
+        return false;
     }
 
     function openShipDialog(item) {
-        if (!confirmShippingWithoutVoucher(item)) return;
+        if (!canShipWithVoucher(item)) return;
         var shipped = shippedBySku(item);
         var rows = (item.skus || []).map(function (sku) {
             var done = shipped[sku.code] || { qty: 0, amount: 0 };
@@ -1237,7 +1252,7 @@
     }
 
     function openAddSkuDialog(item) {
-        if (!confirmShippingWithoutVoucher(item)) return;
+        if (!canShipWithVoucher(item)) return;
         var api = window.RbtDemandData;
         var catalog = api && typeof api.shipCatalog === 'function' ? api.shipCatalog() : [];
         var used = {};
@@ -1395,7 +1410,7 @@
             textCell('结算周期', item.repayCycle) +
             textCell('结算方式', item.repayMethod) +
             textCell('付款方式', item.paymentMethod) +
-            (item.repayMethod === '比例付' && item.settleRatios && item.settleRatios.length ? '' : textCell(periodLabel(item), periodValue(item))) +
+            (item.repayMethod === '比例付' && ((item.settleRatioTiers && item.settleRatioTiers.length) || (item.settleRatios && item.settleRatios.length)) ? '' : textCell(periodLabel(item), periodValue(item))) +
             textCell('接单贸易商', item.traderName || '—') +
             textCell('服务商', item.providerName || '—') +
             textCell('接单时间', item.acceptedAt) +
@@ -1520,6 +1535,17 @@
         }
         bindVoucherUpload('[data-rbt-supplement]', api && api.saveSupplement);
         bindVoucherUpload('[data-rbt-payment-voucher]', api && api.savePaymentVoucher);
+        var confirmVoucher = drawer.querySelector('[data-confirm-voucher]');
+        if (confirmVoucher) confirmVoucher.addEventListener('click', function () {
+            var flag = 'data-rbt-confirm-voucher-dialog';
+            mountFloat(flag, '确认付款凭证', '确认付款凭证',
+                '确认之后无法再次重新上传付款凭证，请谨慎操作！', function () {
+                    var result = api.confirmPaymentVoucher(item.code, '王丽');
+                    if (!result.ok) return window.alert(result.reason);
+                    closeFloat(flag);
+                    reopenDemand(item.code);
+                });
+        });
         drawer.querySelectorAll('[data-rbt-trade-open]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var code = btn.getAttribute('data-rbt-trade-open');

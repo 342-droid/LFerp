@@ -1,16 +1,19 @@
-/* 付款风险：从第一笔营收开始观察。一旦开始，到观察结束之间没有流水的日子也计入营业日天数。在途那天先不计入。当天实际付款为 0 才连续计数。单店日均付款额 = 实际付款合计 ÷ 营业日天数，再和生效基准比。不使用百分比进度。 */
+/* 付款风险：从第一笔营收开始观察。一旦开始，到观察结束之间没有流水的日子也计入营业日天数。在途那天先不计入。当天还款为 0 才连续计数。担保代偿算门店还款，类目是代偿，不算门店自付，但计入日均，并打断连续未付款。日终欠款大于 0 的连续天数记为连续欠款，部分还款也算。单店日均付款额 = 还款合计 ÷ 营业日天数，还款合计含门店自付和担保代偿，再和生效基准比。不使用百分比进度。每档三个信号：连续未付款、低于基准、欠款。关注任一信号命中即记入。预警、异常里连续未付款和欠款可单独进入；低于基准须同时有未付款或欠款，并观察满该档进度观察天数。日均单独低于异常线时最高记预警，同样要观察满预警进度观察天数。欠款组里连续欠款天数和欠款金额按该档条件关系判断，默认关注为或、预警和异常为且。信号回落后，连续好转满治愈观察天数才降级。自己还或代偿还之后，按还款后的欠款和其余条件重算等级。 */
 (function (global) {
     var GRADES = ['正常', '关注', '预警', '异常'];
-    var CONFIG_KEY = 'rbt_risk_config_v3';
+    var CONFIG_KEY = 'rbt_risk_config_v4';
     var HANDLE_KEY = 'rbt_risk_handle_v1';
     /* 原型工单挂在付款单上。同一付款单的当前台账和样例行共用这批工单，列表条数与处置、付款详情一致。没列在这里的付款单就是 0 条。 */
     var DEMO_HANDLES = {
         'ledger:XQ00023': [
             { no: 'GD20261108101500', status: '待处置', measure: '已联系门店核对流水', result: '', handler: '张敏', note: '门店反馈周末流水未入账', pauseNew: false, at: '2026-11-08T10:15:00', grade: '预警', streak: 1, gap: '60416.53' },
-            { no: 'GD20261118143000', status: '处置中', measure: '已要求贸易商复核结算比例', result: '贸易商复核中', handler: '李强', note: '', pauseNew: false, at: '2026-11-18T14:30:00', grade: '异常', streak: 8, gap: '60104.77' }
+            { no: 'GD20261121143000', status: '处置中', measure: '已要求贸易商复核结算比例', result: '贸易商复核中', handler: '李强', note: '', pauseNew: false, at: '2026-11-21T14:30:00', grade: '异常', streak: 3, gap: '59641.29' }
         ],
         'ledger:XQ00024': [
-            { no: 'GD20251222110000', status: '待处置', measure: '已电话提醒门店补报营业流水', result: '', handler: '王丽', note: '连续多日未付款，先由门店核对', pauseNew: false, at: '2025-12-22T11:00:00', grade: '异常', streak: 11, gap: '59909.72' }
+            { no: 'GD20251222110000', status: '待处置', measure: '已电话提醒门店补报营业流水', result: '', handler: '王丽', note: '连续多日未付款，先由门店核对', pauseNew: false, at: '2025-12-22T11:00:00', grade: '异常', streak: 7, gap: '59205.54' }
+        ],
+        'ledger:XQDB13': [
+            { no: 'GD20261113100000', status: '已关闭', measure: '门店已补足欠款', result: '欠款已还清，工单关闭', handler: '周倩', note: '', pauseNew: false, at: '2026-11-13T10:00:00', grade: '关注', streak: 0, gap: '7650.00' }
         ]
     };
     var HANDLE_STATUSES = ['待处置', '处置中', '已关闭'];
@@ -30,12 +33,20 @@
             watchStreak: 1,
             warnStreak: 3,
             badStreak: 7,
+            warnObserveDays: 3,
+            badObserveDays: 7,
             watchProgress: 33,
             warnProgress: 60,
             badProgress: 80,
-            watchJoin: '或',
-            warnJoin: '或',
-            badJoin: '或',
+            watchArrearsDays: 1,
+            warnArrearsDays: 3,
+            badArrearsDays: 7,
+            watchArrearsAmount: 100,
+            warnArrearsAmount: 300,
+            badArrearsAmount: 500,
+            watchArrearsJoin: '或',
+            warnArrearsJoin: '且',
+            badArrearsJoin: '且',
             watchAlert: '提醒门店核对营业流水、所得佣金、结算比例',
             warnAlert: '提醒门店、贸易商、冷丰；建议暂停该店新的需求',
             badAlert: '提醒门店、贸易商、冷丰、服务商；建议停止该店新的需求，并核对担保金缴纳凭证'
@@ -46,6 +57,7 @@
         return {
             enabled: true,
             baselineMode: 'static',
+            cureDays: 3,
             profiles: {
                 static: blankProfile(),
                 dynamic: blankProfile()
@@ -72,6 +84,28 @@
         return next;
     }
 
+    function ruleFrom(raw) {
+        var pack = blankProfile();
+        if (!raw || typeof raw !== 'object') return pack;
+        Object.keys(pack).forEach(function (key) {
+            if (key === 'durationTiers' || key === 'productRules') return;
+            if (raw[key] == null || raw[key] === '') return;
+            pack[key] = raw[key];
+        });
+        pack.watchProgress = percentOf(pack.watchProgress, 33);
+        pack.warnProgress = percentOf(pack.warnProgress, 60);
+        pack.badProgress = percentOf(pack.badProgress, 80);
+        pack.watchArrearsAmount = moneyAmount(pack.watchArrearsAmount, 100);
+        pack.warnArrearsAmount = moneyAmount(pack.warnArrearsAmount, 300);
+        pack.badArrearsAmount = moneyAmount(pack.badArrearsAmount, 500);
+        if (!raw || raw.warnObserveDays == null || raw.warnObserveDays === '') pack.warnObserveDays = pack.warnStreak;
+        if (!raw || raw.badObserveDays == null || raw.badObserveDays === '') pack.badObserveDays = pack.badStreak;
+        liftShortfall(pack);
+        pack.durationTiers = pack.durationTiers;
+        pack.productRules = {};
+        return pack;
+    }
+
     function profileFrom(raw) {
         var pack = blankProfile();
         if (!raw || typeof raw !== 'object') return pack;
@@ -86,12 +120,17 @@
         var rules = raw.productRules && typeof raw.productRules === 'object' ? raw.productRules : {};
         Object.keys(rules).forEach(function (name) {
             if (rules[name] && typeof rules[name] === 'object') {
-                pack.productRules[name] = JSON.parse(JSON.stringify(rules[name]));
+                pack.productRules[name] = ruleFrom(rules[name]);
             }
         });
         pack.watchProgress = percentOf(pack.watchProgress, 33);
         pack.warnProgress = percentOf(pack.warnProgress, 60);
         pack.badProgress = percentOf(pack.badProgress, 80);
+        pack.watchArrearsAmount = moneyAmount(pack.watchArrearsAmount, 100);
+        pack.warnArrearsAmount = moneyAmount(pack.warnArrearsAmount, 300);
+        pack.badArrearsAmount = moneyAmount(pack.badArrearsAmount, 500);
+        if (!raw || raw.warnObserveDays == null || raw.warnObserveDays === '') pack.warnObserveDays = pack.warnStreak;
+        if (!raw || raw.badObserveDays == null || raw.badObserveDays === '') pack.badObserveDays = pack.badStreak;
         liftShortfall(pack);
         Object.keys(pack.productRules).forEach(function (name) { liftShortfall(pack.productRules[name]); });
         return pack;
@@ -127,6 +166,7 @@
             if (!saved || typeof saved !== 'object') return applyActive(base);
             base.enabled = saved.enabled !== false;
             base.baselineMode = saved.baselineMode === 'dynamic' ? 'dynamic' : 'static';
+            base.cureDays = cureDaysOf(saved.cureDays, 3);
             if (saved.profiles && saved.profiles.static && saved.profiles.dynamic) {
                 base.profiles.static = profileFrom(saved.profiles.static);
                 base.profiles.dynamic = profileFrom(saved.profiles.dynamic);
@@ -153,6 +193,15 @@
         if (!(Number(cfg.watchStreak) < Number(cfg.warnStreak) && Number(cfg.warnStreak) < Number(cfg.badStreak))) {
             return '连续未付款天数须按关注、预警、异常递增';
         }
+        var observeDays = [cfg.warnObserveDays, cfg.badObserveDays];
+        for (i = 0; i < observeDays.length; i++) {
+            if (!/^\d+$/.test(String(observeDays[i])) || Number(observeDays[i]) < 1) {
+                return '进度观察天数须为大于 0 的整数';
+            }
+        }
+        if (!(Number(cfg.warnObserveDays) < Number(cfg.badObserveDays))) {
+            return '进度观察天数须按预警、异常递增';
+        }
         for (i = 0; i < progresses.length; i++) {
             var progress = Number(progresses[i]);
             if (!isFinite(progress) || progress <= 0 || progress >= 100) return '低于基准的比例须大于 0，且小于 100';
@@ -160,14 +209,43 @@
         if (!(Number(cfg.watchProgress) < Number(cfg.warnProgress) && Number(cfg.warnProgress) < Number(cfg.badProgress))) {
             return '低于基准的比例须按关注、预警、异常递增';
         }
+        var arrearsDays = [cfg.watchArrearsDays, cfg.warnArrearsDays, cfg.badArrearsDays];
+        for (i = 0; i < arrearsDays.length; i++) {
+            if (!/^\d+$/.test(String(arrearsDays[i])) || Number(arrearsDays[i]) < 1) {
+                return '连续欠款天数须为大于 0 的整数';
+            }
+        }
+        if (!(Number(cfg.watchArrearsDays) < Number(cfg.warnArrearsDays) && Number(cfg.warnArrearsDays) < Number(cfg.badArrearsDays))) {
+            return '连续欠款天数须按关注、预警、异常递增';
+        }
+        var arrearsAmounts = [cfg.watchArrearsAmount, cfg.warnArrearsAmount, cfg.badArrearsAmount];
+        for (i = 0; i < arrearsAmounts.length; i++) {
+            var amount = Number(arrearsAmounts[i]);
+            if (!isFinite(amount) || amount <= 0) return '欠款金额须大于 0';
+        }
+        if (!(Number(cfg.watchArrearsAmount) < Number(cfg.warnArrearsAmount) && Number(cfg.warnArrearsAmount) < Number(cfg.badArrearsAmount))) {
+            return '欠款金额须按关注、预警、异常递增';
+        }
         if (cfg.durationTiers != null && !tiersOf(cfg.durationTiers).length) return '预期时长至少保留一个按月档位';
-        var joins = [cfg.watchJoin, cfg.warnJoin, cfg.badJoin];
+        var joins = [cfg.watchArrearsJoin, cfg.warnArrearsJoin, cfg.badArrearsJoin];
         for (i = 0; i < joins.length; i++) {
-            if (joins[i] !== '或' && joins[i] !== '且') return '条件关系请选择或、且';
+            if (joins[i] !== '或' && joins[i] !== '且') return '欠款条件关系请选择或、且';
         }
         if (!String(cfg.watchAlert || '').trim() || !String(cfg.warnAlert || '').trim() || !String(cfg.badAlert || '').trim()) {
             return '三个等级的异常提醒都要填写';
         }
+        return '';
+    }
+
+    function cureDaysOf(value, fallback) {
+        var num = Number(value);
+        if (!/^\d+$/.test(String(value)) || num < 1) return fallback;
+        return num;
+    }
+
+    function issuesOfCure(cfg) {
+        if (!cfg || cfg.cureDays == null || cfg.cureDays === '') return '治愈观察天数须为大于 0 的整数';
+        if (!/^\d+$/.test(String(cfg.cureDays)) || Number(cfg.cureDays) < 1) return '治愈观察天数须为大于 0 的整数';
         return '';
     }
 
@@ -188,14 +266,29 @@
         var next = defaults();
         next.enabled = !!(cfg && cfg.enabled);
         next.baselineMode = cfg && cfg.baselineMode === 'dynamic' ? 'dynamic' : 'static';
+        next.cureDays = cureDaysOf(cfg && cfg.cureDays, previous.cureDays || 3);
         var given = cfg && cfg.profiles;
         next.profiles.static = profileFrom(given && given.static ? given.static : previous.profiles.static);
         next.profiles.dynamic = profileFrom(given && given.dynamic ? given.dynamic : previous.profiles.dynamic);
-        ['watchStreak', 'warnStreak', 'badStreak'].forEach(function (key) {
+        ['watchStreak', 'warnStreak', 'badStreak', 'warnObserveDays', 'badObserveDays', 'watchArrearsDays', 'warnArrearsDays', 'badArrearsDays'].forEach(function (key) {
             next.profiles.static[key] = Number(next.profiles.static[key]);
             next.profiles.dynamic[key] = Number(next.profiles.dynamic[key]);
+            Object.keys(next.profiles.static.productRules || {}).forEach(function (name) {
+                var rule = next.profiles.static.productRules[name];
+                if (rule && rule[key] != null && rule[key] !== '') rule[key] = Number(rule[key]);
+            });
+            Object.keys(next.profiles.dynamic.productRules || {}).forEach(function (name) {
+                var rule = next.profiles.dynamic.productRules[name];
+                if (rule && rule[key] != null && rule[key] !== '') rule[key] = Number(rule[key]);
+            });
         });
-        var issue = issuesOfProfile(next.profiles.static, '静态基准');
+        ['watchArrearsAmount', 'warnArrearsAmount', 'badArrearsAmount'].forEach(function (key) {
+            next.profiles.static[key] = moneyAmount(next.profiles.static[key], next.profiles.static[key]);
+            next.profiles.dynamic[key] = moneyAmount(next.profiles.dynamic[key], next.profiles.dynamic[key]);
+        });
+        var issue = issuesOfCure(cfg);
+        if (issue) return issue;
+        issue = issuesOfProfile(next.profiles.static, '静态基准');
         if (issue) return issue;
         issue = issuesOfProfile(next.profiles.dynamic, '动态基准');
         if (issue) return issue;
@@ -215,6 +308,12 @@
         return isFinite(num) ? num : 0;
     }
 
+    function moneyAmount(value, fallback) {
+        var num = Number(value);
+        if (!isFinite(num) || num <= 0) return fallback;
+        return Math.round(num * 100) / 100;
+    }
+
     /* 剩余付款额 = 总金额 − 已付款金额。已付款金额是已发生营业日的实际付款合计。 */
     function remainingOf(total, actual) {
         return money(Math.max(0, Math.round((amountOf(total) - amountOf(actual)) * 100) / 100));
@@ -231,21 +330,107 @@
         return value === '且' ? '且' : '或';
     }
 
-    /* 有营收并开始给各方结款（已有营业日）后即评级。或：连续未付款、日均低于基准满足一个即命中。且：两个都要满足。 */
-    function hits(streak, daily, elapsed, days, line, join) {
-        var started = Number(elapsed) >= 1;
-        var byDay = started && streak >= Number(days);
-        var byRate = started && belowProgress(daily, line);
-        return joinMode(join) === '且' ? (byDay && byRate) : (byDay || byRate);
+    function started(elapsed) {
+        return Number(elapsed) >= 1;
     }
 
-    function gradeOf(streak, daily, elapsed, cfg) {
+    /* 连续未付款是硬信号，达到该档天数即可单独记入。 */
+    function unpaidHits(streak, elapsed, days) {
+        return started(elapsed) && streak >= Number(days);
+    }
+
+    function rateHits(daily, elapsed, line) {
+        return started(elapsed) && belowProgress(daily, line);
+    }
+
+    /* 低于基准是软信号。预警、异常要同时看到未付款或欠款，才确认进度已经伤到还款。 */
+    function confirmed(streak, arrearsAmount) {
+        return Number(streak) >= 1 || Number(arrearsAmount) > 0;
+    }
+
+    /* 连续欠款天数、欠款金额按该档欠款条件关系判断。欠款为 0 时这组不命中。 */
+    function arrearsHits(arrearsDays, arrearsAmount, days, amount, join) {
+        if (!(Number(arrearsAmount) > 0)) return false;
+        var byDay = Number(arrearsDays) >= Number(days);
+        var byAmount = Number(arrearsAmount) >= Number(amount);
+        return joinMode(join) === '且' ? (byDay && byAmount) : (byDay || byAmount);
+    }
+
+    function watchHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount) {
+        return unpaidHits(streak, elapsed, rule.watchStreak) ||
+            rateHits(daily, elapsed, rule.watchProgress) ||
+            arrearsHits(arrearsDays, arrearsAmount, rule.watchArrearsDays, rule.watchArrearsAmount, rule.watchArrearsJoin);
+    }
+
+    function warnHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount) {
+        if (unpaidHits(streak, elapsed, rule.warnStreak)) return true;
+        if (arrearsHits(arrearsDays, arrearsAmount, rule.warnArrearsDays, rule.warnArrearsAmount, rule.warnArrearsJoin)) return true;
+        return rateHits(daily, elapsed, rule.warnProgress) &&
+            Number(elapsed) >= Number(rule.warnObserveDays) &&
+            confirmed(streak, arrearsAmount);
+    }
+
+    function badHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount) {
+        if (unpaidHits(streak, elapsed, rule.badStreak)) return true;
+        if (arrearsHits(arrearsDays, arrearsAmount, rule.badArrearsDays, rule.badArrearsAmount, rule.badArrearsJoin)) return true;
+        return rateHits(daily, elapsed, rule.badProgress) &&
+            Number(elapsed) >= Number(rule.badObserveDays) &&
+            confirmed(streak, arrearsAmount);
+    }
+
+    /* 有无担保以付款单上的担保门店为准，不看门店当前是否达到担保等级。 */
+    function hasGuarantor(item) {
+        return !!(item && (item.guaranteeOverlay || item.guarantorStoreCode || item.guarantorStoreName));
+    }
+
+    function gradeOf(streak, daily, elapsed, cfg, extra) {
         var rule = cfg || readConfig();
+        extra = extra || {};
         if (!rule.enabled) return '正常';
-        if (hits(streak, daily, elapsed, rule.badStreak, rule.badProgress, rule.badJoin)) return '异常';
-        if (hits(streak, daily, elapsed, rule.warnStreak, rule.warnProgress, rule.warnJoin)) return '预警';
-        if (hits(streak, daily, elapsed, rule.watchStreak, rule.watchProgress, rule.watchJoin)) return '关注';
-        return '正常';
+        var arrearsDays = Number(extra.arrearsDays) || 0;
+        var arrearsAmount = Number(extra.arrearsAmount) || 0;
+        var grade = '正常';
+        if (badHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount)) {
+            grade = '异常';
+        } else if (warnHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount)) {
+            grade = '预警';
+        } else if (rateHits(daily, elapsed, rule.badProgress) && !confirmed(streak, arrearsAmount) &&
+            Number(elapsed) >= Number(rule.warnObserveDays)) {
+            /* 日均单独跌到异常线，先停在预警。纯低进度和有欠款共用预警进度观察天数。 */
+            grade = '预警';
+        } else if (watchHits(streak, daily, elapsed, rule, arrearsDays, arrearsAmount)) {
+            grade = '关注';
+        }
+        /* 付款风险等级只按本页风控配置计算。代偿触发配置只决定有担保门店时是否出代偿单。 */
+        return grade;
+    }
+
+    function gradeRank(grade) {
+        var index = GRADES.indexOf(grade);
+        return index < 0 ? 0 : index;
+    }
+
+    /* 升级当天生效。降级要连续好转满治愈观察天数，避免一天还清就退出关注。 */
+    function applyCure(rawGrades, cureDays) {
+        var need = Number(cureDays) >= 1 ? Number(cureDays) : 3;
+        var held = '正常';
+        var better = 0;
+        return (rawGrades || []).map(function (raw) {
+            var next = raw || '正常';
+            if (gradeRank(next) > gradeRank(held)) {
+                held = next;
+                better = 0;
+            } else if (gradeRank(next) < gradeRank(held)) {
+                better += 1;
+                if (better >= need) {
+                    held = next;
+                    better = 0;
+                }
+            } else {
+                better = 0;
+            }
+            return held;
+        });
     }
 
     function alertSentence(grade, cfg) {
@@ -263,6 +448,12 @@
         return Infinity;
     }
 
+    function observeLine(grade, rule) {
+        if (grade === '异常') return Number(rule.badObserveDays);
+        if (grade === '预警') return Number(rule.warnObserveDays);
+        return 1;
+    }
+
     function progressLine(grade, rule) {
         if (grade === '异常') return rule.badProgress;
         if (grade === '预警') return rule.warnProgress;
@@ -270,23 +461,59 @@
         return 0;
     }
 
-    function joinOf(grade, rule) {
-        if (grade === '异常') return joinMode(rule.badJoin);
-        if (grade === '预警') return joinMode(rule.warnJoin);
-        if (grade === '关注') return joinMode(rule.watchJoin);
+    function arrearsDaysLine(grade, rule) {
+        if (grade === '异常') return Number(rule.badArrearsDays);
+        if (grade === '预警') return Number(rule.warnArrearsDays);
+        if (grade === '关注') return Number(rule.watchArrearsDays);
+        return Infinity;
+    }
+
+    function arrearsAmountLine(grade, rule) {
+        if (grade === '异常') return Number(rule.badArrearsAmount);
+        if (grade === '预警') return Number(rule.warnArrearsAmount);
+        if (grade === '关注') return Number(rule.watchArrearsAmount);
+        return Infinity;
+    }
+
+    function arrearsJoinOf(grade, rule) {
+        if (grade === '异常') return joinMode(rule.badArrearsJoin);
+        if (grade === '预警') return joinMode(rule.warnArrearsJoin);
+        if (grade === '关注') return joinMode(rule.watchArrearsJoin);
         return '或';
     }
 
-    function driverText(grade, streak, daily, elapsed, cfg) {
+    function driverText(grade, streak, daily, elapsed, cfg, extra) {
         var rule = cfg || readConfig();
+        extra = extra || {};
         var dayText = '连续未付款 ' + streak + ' 天';
         var progressText = '日均付款低于' + (rule.baselineMode === 'dynamic' ? '动态' : '静态') + '基准';
         var byDay = Number(elapsed) >= 1 && streak >= dayLine(grade, rule);
         var byRate = Number(elapsed) >= 1 && belowProgress(daily, progressLine(grade, rule));
-        if (joinOf(grade, rule) === '且') return dayText + '，且' + progressText;
-        if (byDay && !byRate) return dayText;
-        if (byRate && !byDay) return progressText;
-        return byDay ? dayText : progressText;
+        var arrearsDays = Number(extra.arrearsDays) || 0;
+        var arrearsAmount = Number(extra.arrearsAmount) || 0;
+        if (grade !== '关注') {
+            byRate = byRate && confirmed(streak, arrearsAmount) && Number(elapsed) >= observeLine(grade, rule);
+        }
+        var payText = '';
+        if (byDay && byRate) payText = dayText + '，' + progressText;
+        else if (byDay) payText = dayText;
+        else if (byRate) payText = progressText;
+        else if (grade === '预警' && belowProgress(daily, rule.badProgress) && !confirmed(streak, arrearsAmount) &&
+            Number(elapsed) >= Number(rule.warnObserveDays)) {
+            payText = progressText;
+        }
+        var byArrearsDay = arrearsAmount > 0 && arrearsDays >= arrearsDaysLine(grade, rule);
+        var byArrearsAmount = arrearsAmount >= arrearsAmountLine(grade, rule);
+        var arrearsHit = arrearsHits(arrearsDays, arrearsAmount, arrearsDaysLine(grade, rule), arrearsAmountLine(grade, rule), arrearsJoinOf(grade, rule));
+        var arrearsText = '';
+        if (arrearsHit && arrearsJoinOf(grade, rule) === '且') {
+            arrearsText = '连续欠款 ' + arrearsDays + ' 天，且欠款 ¥' + money(arrearsAmount);
+        } else if (arrearsHit && byArrearsDay && !byArrearsAmount) arrearsText = '连续欠款 ' + arrearsDays + ' 天';
+        else if (arrearsHit && byArrearsAmount && !byArrearsDay) arrearsText = '欠款 ¥' + money(arrearsAmount);
+        else if (arrearsHit) arrearsText = '连续欠款 ' + arrearsDays + ' 天，欠款 ¥' + money(arrearsAmount);
+        var reason = [payText, arrearsText].filter(Boolean).join('，');
+        if (extra.held) return (reason || '风险信号已回落') + '，仍在治愈观察';
+        return reason || dayText;
     }
 
     /* 自然日跨度。评级起算用的是已发生营业日天数，不用这段自然日。 */
@@ -441,8 +668,17 @@
         return isoOf(date);
     }
 
-    /* 履约中观察到当天。已结束停在结束日，之后的日子不再计入。 */
+    /* 履约中观察到当天。已结束停在结束日，之后的日子不再计入。担保演示单停在演示账最后一天。 */
     function observeEnd(item) {
+        if (item && item.guaranteeOverlay) {
+            var daily = global.RbtDailyFulfill;
+            var rows = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
+            var last = '';
+            (rows || []).forEach(function (row) {
+                if (row && row.date && row.date > last) last = row.date;
+            });
+            if (last) return last;
+        }
         var today = todayIso();
         var status = item && item.status;
         if (status === '已完成' || status === '已作废' || status === '已驳回') {
@@ -501,7 +737,7 @@
         return { cents: cents, dates: occurredDates(rows) };
     }
 
-    /* 动态基准日均 = 该产品下 RBT 门店的已结款合计 ÷ 这些门店的已发生营业日总和。
+    /* 动态基准日均 = 该产品下 RBF 门店的已结款合计 ÷ 这些门店的已发生营业日总和。
        同一门店同一天只算 1 天。在途那天计入天数，金额不进已结款。 */
     function dynamicBaseline(productCode) {
         var byStore = {};
@@ -541,7 +777,7 @@
     }
 
     /* 从第一笔营收观察到结束日。没有流水的日子按 0 元计入。在途、缺报、已冻结整天跳过，不当成 0 元未付款。提前支付只进分子。asOf 用来回放某一天当时的等级，观察停在这一天。 */
-    function assessDays(days, receivable, totalAmount, item, asOf) {
+    function assessDaysRaw(days, receivable, totalAmount, item, asOf) {
         var cap = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf) ? asOf : '';
         var sorted = (days || []).filter(function (row) {
             return !cap || !row || !row.date || row.date <= cap;
@@ -550,10 +786,19 @@
         });
         var due = 0;
         var actual = 0;
+        var repaid = 0;
         var early = 0;
         var byDate = {};
         sorted.forEach(function (row) {
             if (!row || !row.date) return;
+            /* 担保代偿计入累计还款和日均，不算门店自付，成功日打断连续未付款。 */
+            if (row.kind === 'compensate') {
+                var compPay = Number(row.actual) || 0;
+                actual += compPay;
+                if (byDate[row.date] == null) byDate[row.date] = 0;
+                byDate[row.date] += compPay;
+                return;
+            }
             due += Number(row.due) || 0;
             if (row.kind === 'manual') {
                 early += Number(row.actual) || Number(row.due) || 0;
@@ -575,8 +820,10 @@
             byDate[row.date] += Number(row.actual) || Number(row.due) || 0;
         });
         actual += early;
+        repaid += actual;
         due = Math.round(due * 100) / 100;
         actual = Math.round(actual * 100) / 100;
+        repaid = Math.round(repaid * 100) / 100;
         var streak = 0;
         var lastMiss = '';
         var i;
@@ -589,26 +836,105 @@
                 break;
             }
         }
+        var dueByDate = {};
+        sorted.forEach(function (row) {
+            if (!row || !row.date || row.kind === 'manual' || row.kind === 'compensate' || fundOpen(row)) return;
+            if (dueByDate[row.date] == null) dueByDate[row.date] = 0;
+            dueByDate[row.date] += Number(row.due) || 0;
+        });
+        var book = storedArrearsBook(sorted);
+        if (!book) book = rollingArrearsBook(dates, dueByDate, byDate);
         var businessDays = dates.length;
         var storeDailyExact = businessDays ? actual / businessDays : null;
         var storeDaily = storeDailyExact == null ? null : Math.round(storeDailyExact * 100) / 100;
         var rule = productRule(item);
         var baseline = baselineAmount(item, rule);
         var ratio = storeDailyExact != null && baseline > 0 ? storeDailyExact / baseline : null;
-        var grade = gradeOf(streak, ratio, businessDays, rule);
+        var extra = {
+            arrearsDays: book.streak,
+            arrearsAmount: book.arrears,
+            hasGuarantor: hasGuarantor(item),
+            item: item
+        };
+        var grade = gradeOf(streak, ratio, businessDays, rule, extra);
         return {
             due: money(due),
             actual: money(actual),
-            gap: remainingOf(totalAmount, actual),
+            gap: remainingOf(totalAmount, repaid),
             progress: storeDaily == null ? '—' : ('¥' + money(storeDaily)),
             progressRate: ratio,
             baseline: baselineText(item, rule, baseline),
             elapsed: businessDays,
             streak: streak,
+            arrears: money(book.arrears),
+            arrearsDays: book.streak,
             lastMiss: lastMiss || '—',
             grade: grade,
+            extra: extra,
             bizLine: bizLineOf(item)
         };
+    }
+
+    function assessDays(days, receivable, totalAmount, item, asOf) {
+        var current = assessDaysRaw(days, receivable, totalAmount, item, asOf);
+        var daily = global.RbtDailyFulfill;
+        if (item && daily && typeof daily.isSettled === 'function' && daily.isSettled(item.code)) {
+            current.grade = '正常';
+            current.rawGrade = '正常';
+            return current;
+        }
+        var cfg = readConfig();
+        var dates = watchDates(item, days);
+        if (asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+            dates = dates.filter(function (date) { return date <= asOf; });
+        }
+        if (!dates.length) {
+            current.rawGrade = current.grade;
+            return current;
+        }
+        var rawGrades = dates.map(function (date) {
+            return assessDaysRaw(days, receivable, totalAmount, item, date).grade;
+        });
+        var held = applyCure(rawGrades, cfg.cureDays);
+        var lastRaw = rawGrades[rawGrades.length - 1] || '正常';
+        var lastHeld = held[held.length - 1] || lastRaw;
+        current.rawGrade = lastRaw;
+        current.grade = lastHeld;
+        current.extra = current.extra || {};
+        current.extra.held = gradeRank(lastHeld) > gradeRank(lastRaw);
+        return current;
+    }
+
+    /* 担保演示日账已经记了日终欠款和连续欠款。有这些字段时直接用，避免代偿入账被当成当日应还。 */
+    function storedArrearsBook(rows) {
+        var last = null;
+        (rows || []).forEach(function (row) {
+            if (!row || fundOpen(row)) return;
+            if (row.arrears === '' || row.arrears == null) return;
+            last = row;
+        });
+        if (!last) return null;
+        return {
+            arrears: Math.round((Number(last.arrears) || 0) * 100) / 100,
+            streak: Number(last.streak != null ? last.streak : last.arrearsDays) || 0
+        };
+    }
+
+    /* 每天先冲当日应还，余量再补历史欠款。没有流水的日子欠款保持，欠款仍大于 0 就继续连续计数。 */
+    function rollingArrearsBook(dates, dueByDate, actualByDate) {
+        var arrears = 0;
+        var streak = 0;
+        (dates || []).forEach(function (date) {
+            var due = Math.round((Number(dueByDate[date]) || 0) * 100) / 100;
+            var paid = Math.round((Number(actualByDate[date]) || 0) * 100) / 100;
+            var takeDue = Math.min(paid, due);
+            var extra = Math.max(0, Math.round((paid - takeDue) * 100) / 100);
+            var takeArrears = Math.min(extra, arrears);
+            var dayGap = Math.max(0, Math.round((due - takeDue) * 100) / 100);
+            arrears = Math.round((arrears - takeArrears + dayGap) * 100) / 100;
+            streak = arrears > 0 ? streak + 1 : 0;
+        });
+        return { arrears: arrears, streak: streak };
     }
 
     function receivableOf(item) {
@@ -628,17 +954,34 @@
         });
     }
 
+    function overlayDemands() {
+        var gua = global.RbtGuaranteePay;
+        if (!gua || typeof gua.payListRows !== 'function' || typeof gua.payDemandItem !== 'function') return [];
+        return gua.payListRows().map(function (row) {
+            return gua.payDemandItem(row.ledger || row.code);
+        }).filter(function (item) {
+            return item && (item.status === '门店付款中' || item.status === '还款中' || !item.status);
+        });
+    }
+
     function liveRows() {
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.liveRows === 'function') return demo.liveRows();
         var daily = global.RbtDailyFulfill;
-        return activeDemands().map(function (item) {
-            var fact = assessDays(daily.daysOf(item), receivableOf(item), item.amount, item);
+        return activeDemands().concat(overlayDemands()).map(function (item) {
+            var days = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
+            var fact = assessDays(days, receivableOf(item), item.amount, item);
             return {
                 id: item.code,
                 storeName: item.storeName || '—',
                 storeCode: item.storeCode || '',
                 bizLine: fact.bizLine,
                 demandCode: item.code,
+                ledger: item.ledger || (daily && typeof daily.ledgerNo === 'function' ? (daily.ledgerNo(item) || '') : ''),
+                guaranteeOverlay: !!item.guaranteeOverlay,
                 streak: fact.streak,
+                arrears: fact.arrears,
+                arrearsDays: fact.arrearsDays,
                 due: fact.due,
                 actual: fact.actual,
                 gap: fact.gap,
@@ -646,7 +989,7 @@
                 baseline: fact.baseline,
                 grade: fact.grade,
                 lastMiss: fact.lastMiss,
-                alert: alertText(fact.grade, item.storeName, item.code, fact.streak, fact.gap, fact.progressRate, fact.elapsed, productRule(item))
+                alert: alertText(fact.grade, item.storeName, item.code, fact.streak, fact.gap, fact.progressRate, fact.elapsed, productRule(item), fact.extra)
             };
         });
     }
@@ -680,7 +1023,13 @@
             shown = '¥' + money(storeDaily);
             baseline = baselineText(item, line, bench);
         }
-        var grade = gradeOf(script.streak, progress, elapsed, line);
+        var sampleExtra = {
+            arrearsDays: script.lowProgress ? 0 : fact.arrearsDays,
+            arrearsAmount: script.lowProgress ? 0 : fact.arrears,
+            hasGuarantor: hasGuarantor(item),
+            item: item
+        };
+        var grade = gradeOf(script.streak, progress, elapsed, line, sampleExtra);
         return {
             name: script.name,
             item: item,
@@ -693,7 +1042,7 @@
             baseline: baseline,
             progressRate: progress,
             grade: grade,
-            alert: alertText(grade, item && item.storeName, item && item.code, script.streak, gap, progress, elapsed, line)
+            alert: alertText(grade, item && item.storeName, item && item.code, script.streak, gap, progress, elapsed, line, sampleExtra)
         };
     }
 
@@ -701,20 +1050,36 @@
         return SAMPLE_SCRIPTS.map(function (script) { return scenario(script); });
     }
 
-    function alertText(grade, storeName, code, streak, gap, daily, elapsed, cfg) {
+    function alertText(grade, storeName, code, streak, gap, daily, elapsed, cfg, extra) {
         if (grade === '正常') return '';
         var who = (storeName || '该门店') + ' ' + (code || '');
-        var reason = driverText(grade, streak, daily, elapsed, cfg);
+        var reason = driverText(grade, streak, daily, elapsed, cfg, extra);
         return who + ' ' + reason + '，剩余付款额 ¥' + gap + '。' + alertSentence(grade, cfg);
     }
 
     function rules(cfg) {
         var rule = cfg || readConfig();
+        var mode = baselineModeText(rule);
+        function arrearsText(days, join, amount) {
+            return '连续欠款达到 ' + days + ' 天，' + joinMode(join) + '欠款达到 ' + money(amount) + ' 元';
+        }
         return [
             { grade: '正常', rule: '未达到关注的条件', alert: '不提醒' },
-            { grade: '关注', rule: '连续未付款达到 ' + rule.watchStreak + ' 天，' + joinMode(rule.watchJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.watchProgress + '%', alert: rule.watchAlert },
-            { grade: '预警', rule: '连续未付款达到 ' + rule.warnStreak + ' 天，' + joinMode(rule.warnJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.warnProgress + '%', alert: rule.warnAlert },
-            { grade: '异常', rule: '连续未付款达到 ' + rule.badStreak + ' 天，' + joinMode(rule.badJoin) + '日均付款比' + baselineModeText(rule) + '低 ' + rule.badProgress + '%', alert: rule.badAlert }
+            {
+                grade: '关注',
+                rule: '连续未付款达到 ' + rule.watchStreak + ' 天，或日均付款比' + mode + '低 ' + rule.watchProgress + '%，或' + arrearsText(rule.watchArrearsDays, rule.watchArrearsJoin, rule.watchArrearsAmount) + '。任一信号命中即记入',
+                alert: rule.watchAlert
+            },
+            {
+                grade: '预警',
+                rule: '连续未付款达到 ' + rule.warnStreak + ' 天，或' + arrearsText(rule.warnArrearsDays, rule.warnArrearsJoin, rule.warnArrearsAmount) + '，可单独进入。日均付款比' + mode + '低 ' + rule.warnProgress + '% 时，须同时有未付款或欠款，并观察满 ' + rule.warnObserveDays + ' 天。日均单独低于异常线时最高记预警，同样观察满 ' + rule.warnObserveDays + ' 天',
+                alert: rule.warnAlert
+            },
+            {
+                grade: '异常',
+                rule: '连续未付款达到 ' + rule.badStreak + ' 天可单独进入。' + arrearsText(rule.badArrearsDays, rule.badArrearsJoin, rule.badArrearsAmount) + '。日均付款比' + mode + '低 ' + rule.badProgress + '% 时，须同时有未付款或欠款，并观察满 ' + rule.badObserveDays + ' 天',
+                alert: rule.badAlert
+            }
         ];
     }
 
@@ -791,6 +1156,18 @@
         return demandCode ? ('ledger:' + demandCode) : '';
     }
 
+    function overlayItem(row) {
+        var gua = global.RbtGuaranteePay;
+        if (!row || !gua || typeof gua.payDemandItem !== 'function') return null;
+        return gua.payDemandItem(row.ledger || row.demandCode) || null;
+    }
+
+    function demandItemOf(row) {
+        var dataApi = global.RbtDemandData;
+        var item = dataApi && dataApi.get ? dataApi.get(row && row.demandCode) : null;
+        return item || overlayItem(row);
+    }
+
     /* 当前这一段连续同一等级的开始日。等级升高或降低，或中间回到过正常，都从新的一段算。 */
     function currentGradeSince(item, grade) {
         if (!item || !grade || grade === '正常' || grade === '—') return '';
@@ -855,13 +1232,13 @@
             var progress = floor > 0 ? floor * 0.8 : 0;
             var anchors = dates.length ? dates : (end ? [end] : []);
             return replayMarks(anchors.map(function (date, index) {
-                return { date: date, grade: gradeOf(0, progress, Math.max(index + 1, 1), line) };
+                return { date: date, grade: gradeOf(0, progress, Math.max(index + 1, 1), line, { hasGuarantor: hasGuarantor(item) }) };
             }));
         }
         var streak = Number(script && script.streak) || 0;
         var anchors = tailDates(dates, streak, end);
         return replayMarks(anchors.map(function (date, index) {
-            return { date: date, grade: gradeOf(index + 1, 1, Math.max(dates.length, index + 1), line) };
+            return { date: date, grade: gradeOf(index + 1, 1, Math.max(dates.length, index + 1), line, { hasGuarantor: hasGuarantor(item) }) };
         }));
     }
 
@@ -912,6 +1289,11 @@
 
     /* 付款单上的历史预警：按每日付款逐日回放。连续几天同一等级并成一段，等级变了或回到正常就断开。 */
     function alertHistory(item) {
+        var demo = global.RbtDemoTables;
+        /* 担保演示单按当前日账回放，代偿计入日均并打断连续未付款，日均和等级跟付款详情同一口径。 */
+        if (!(item && item.guaranteeOverlay) && demo && typeof demo.alertHistoryOf === 'function') {
+            return demo.alertHistoryOf(item && (item.code || item.demandCode));
+        }
         var daily = global.RbtDailyFulfill;
         var rows = daily && typeof daily.daysOf === 'function' ? daily.daysOf(item) : [];
         var dates = watchDates(item, rows);
@@ -998,7 +1380,7 @@
     function ledgerRows() {
         return liveRows().filter(function (row) { return row.grade !== '正常'; }).map(function (row) {
             var id = paymentHandleId(row.demandCode);
-            var item = global.RbtDemandData && global.RbtDemandData.get ? global.RbtDemandData.get(row.demandCode) : null;
+            var item = demandItemOf(row);
             var handle = handleOf(id, row.grade, currentGradeSince(item, row.grade));
             var history = handleHistory(id);
             return {
@@ -1007,7 +1389,11 @@
                 storeCode: row.storeCode,
                 bizLine: row.bizLine || '',
                 demandCode: row.demandCode,
+                ledger: row.ledger || '',
+                guaranteeOverlay: !!row.guaranteeOverlay,
                 streak: row.streak,
+                arrears: row.arrears,
+                arrearsDays: row.arrearsDays,
                 due: row.due,
                 actual: row.actual,
                 gap: row.gap,
@@ -1015,8 +1401,8 @@
                 baseline: row.baseline,
                 grade: row.grade,
                 lastMiss: row.lastMiss,
-                gradeSince: currentGradeSince(item, row.grade),
-                firstHit: firstRiskHit(item),
+                gradeSince: currentGradeSince(item || overlayItem(row), row.grade),
+                firstHit: firstRiskHit(item || overlayItem(row)),
                 alert: row.alert,
                 source: '当前台账',
                 scene: '当前台账',
@@ -1035,6 +1421,22 @@
 
     function exceptionRows() {
         if (!readConfig().enabled) return [];
+        var demo = global.RbtDemoTables;
+        if (demo && typeof demo.abnormalRows === 'function') {
+            return demo.abnormalRows().map(function (row) {
+                var handle = handleOf(row.handleId, row.grade, row.gradeSince);
+                var history = handleHistory(row.handleId);
+                row.handleStatus = handle.status;
+                row.handleNote = handle.note;
+                row.handleMeasure = handle.measure;
+                row.handleResult = handle.result;
+                row.handleHandler = handle.handler;
+                row.handlePause = handle.pauseNew;
+                row.handleAt = handle.at;
+                row.handleCount = history.length;
+                return row;
+            });
+        }
         return ledgerRows().concat(sampleRows());
     }
 
@@ -1072,7 +1474,7 @@
                 kind: 'list',
                 columns: ['产品', '基准日均'],
                 moneyAt: [1],
-                tip: '已结款取该产品下 RBT 门店已经到账核销的金额，含手动付款，不含已冻结和在途。营业日按各门店分别计数后相加，同一门店同一天只算 1 天。每个营业日重算一次，不能手改。',
+                tip: '已结款取该产品下 RBF 门店已经到账核销的金额，含手动付款，不含已冻结和在途。营业日按各门店分别计数后相加，同一门店同一天只算 1 天。每个营业日重算一次，不能手改。',
                 rows: rows
             };
         }

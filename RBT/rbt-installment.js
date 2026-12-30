@@ -765,8 +765,6 @@
                 goods: '50000', storeRate: '', traderRate: '', providerRate: '',
                 channels: emptyCalcChannels(), posPick: '', posNewTurnover: '', posNewRatio: '', posSubs: []
             });
-            var posSubPick = ref('');
-            var posSubRatio = ref('');
             var posSubNames = (window.RbtSettleRatio && window.RbtSettleRatio.POS_SUBS) || ['堂食', '外卖', '团购'];
             var afterSave = 'add';
             var slots = { code: 'cell-code', status: 'cell-enabled', ratios: 'cell-settleRatios' };
@@ -858,73 +856,20 @@
                 var pageNum = Number(params.pageNum) || 1;
                 var pageSize = Number(params.pageSize) || 20;
                 var start = (pageNum - 1) * pageSize;
-                return Promise.resolve({ list: matched.slice(start, start + pageSize), total: matched.length });
+                var rows = matched.slice(start, start + pageSize).map(function (row) {
+                    return Object.assign({}, row, { settleRatioTiers: productTiers(row) });
+                });
+                return Promise.resolve({ list: rows, total: matched.length });
             }
 
             function onDecimal(form, key, value, digits) {
                 form[key] = decimalText(value, digits);
             }
 
-            function ensureChannel(form, channel) {
-                var draft = form.channelratio && typeof form.channelratio === 'object' ? form.channelratio : {};
-                var current = draft[channel] || { fallback: '', rows: [], subs: [] };
-                return {
-                    draft: draft,
-                    current: {
-                        fallback: current.fallback || '',
-                        rows: [],
-                        subs: channel === 'POS' ? (current.subs || []).map(function (row) {
-                            return { name: row.name, ratio: row.ratio };
-                        }) : []
-                    }
-                };
-            }
-
-            function writeChannel(form, channel, nextChannel) {
-                var pack = ensureChannel(form, channel);
-                var next = {};
-                ((window.RbtSettleRatio && window.RbtSettleRatio.CHANNELS) || ['POS', '直播', '商城']).forEach(function (name) {
-                    next[name] = name === channel ? nextChannel : (pack.draft[name] || { fallback: '', rows: [] });
-                });
-                form.channelratio = next;
-            }
-
-            function channelFallback(form, channel) {
-                var item = form.channelratio && form.channelratio[channel];
-                return item ? item.fallback || '' : '';
-            }
-
-            function onChannelFallback(form, channel, value) {
-                var pack = ensureChannel(form, channel);
-                writeChannel(form, channel, { fallback: decimalText(value), rows: [], subs: pack.current.subs });
-            }
-
-            function posSubs(form) {
-                var item = form.channelratio && form.channelratio.POS;
-                return item && item.subs ? item.subs : [];
-            }
-
-            function posSubChoices(form) {
-                return availablePosSubs(posSubs(form));
-            }
-
             function availablePosSubs(subs) {
                 return posSubNames.filter(function (name) {
                     return !subs.some(function (row) { return row.name === name; });
                 });
-            }
-
-            function onPosSubPick(value) {
-                posSubPick.value = value || '';
-            }
-
-            function onPosSubRatio(value) {
-                posSubRatio.value = decimalText(value);
-            }
-
-            function writePosSubs(form, subs) {
-                var pack = ensureChannel(form, 'POS');
-                writeChannel(form, 'POS', { fallback: pack.current.fallback, rows: [], subs: subs });
             }
 
             function newPosSub(name, value, subs) {
@@ -942,26 +887,6 @@
                     return;
                 }
                 return { name: name, ratio: ratio };
-            }
-
-            function addPosSub(form) {
-                var subs = posSubs(form);
-                var row = newPosSub(posSubPick.value, posSubRatio.value, subs);
-                if (!row) return;
-                writePosSubs(form, subs.concat(row));
-                posSubPick.value = '';
-                posSubRatio.value = '';
-            }
-
-            function onPosSubRow(form, index, value) {
-                var subs = posSubs(form).map(function (row, rowIndex) {
-                    return rowIndex === index ? { name: row.name, ratio: decimalText(value) } : { name: row.name, ratio: row.ratio };
-                });
-                writePosSubs(form, subs);
-            }
-
-            function removePosSub(form, index) {
-                writePosSubs(form, posSubs(form).filter(function (row, rowIndex) { return rowIndex !== index; }));
             }
 
             function onPeriodRate(form, period, kind, value) {
@@ -1003,6 +928,10 @@
                 return found;
             }
 
+            function productTiers(row) {
+                return window.RbtSettleRatio.asTiers(row.settleRatios, row.settleRatioTiers);
+            }
+
             function openDetail(row) {
                 var current = findRow(row.code) || row;
                 if (!window.RbtInstallmentDetail) return;
@@ -1013,8 +942,7 @@
                     repayCycle: show(current.repayCycle),
                     repayMethod: show(current.repayMethod),
                     rateRange: rateText(current),
-                    settleRatios: current.settleRatios || [],
-                    settleRatioTiers: current.settleRatioTiers || [],
+                    settleRatioTiers: productTiers(current),
                     amountRange: amountText(current),
                     packageNames: Array.isArray(current.packages) ? current.packages.filter(Boolean) : [],
                     creator: show(current.creator),
@@ -1029,21 +957,11 @@
                 afterSave = 'add';
                 dialogTitle.value = '新增产品';
                 syncPackageOptions();
-                addDialog.value && addDialog.value.showEdit({
-                    status: '启用',
-                    repayCycle: '日结',
-                    repayMethod: '比例付',
-                    periodRatio: '',
-                    storeRate: '',
-                    traderRate: '',
-                    providerRate: '',
-                    settleRatioMode: '渠道比例',
-                    ratioTierDrafts: [],
-                    channelratio: window.RbtSettleRatio ? window.RbtSettleRatio.emptyDraft() : {},
-                    periodsText: '',
-                    periods: [],
-                    periodRates: {}
-                });
+                if (addDialog.value) addDialog.value.showEdit();
+            }
+
+            function initProductForm(form, isEdit) {
+                if (!isEdit) form.ratioTierDrafts = [ratioTierDraft()];
             }
 
             function ratioTierDraft(tier) {
@@ -1052,8 +970,11 @@
                 });
                 var pos = ratios.find(function (ratio) { return ratio.channel === 'POS'; });
                 return {
+                    dailyMinimum: String(tier?.dailyMinimum ?? '').trim() || '0',
                     max: tier && tier.max !== null ? (tier.max / 100).toFixed(2) : '',
-                    ratios: ratios,
+                    ratios: ratios.map(function (ratio) {
+                        return { channel: ratio.channel, fallback: ratio.fallback };
+                    }),
                     posSubs: (pos && pos.subs || []).map(function (sub) { return Object.assign({}, sub); }),
                     posSubPick: '',
                     posSubRatio: ''
@@ -1066,6 +987,7 @@
                 dialogTitle.value = '编辑产品';
                 syncPackageOptions(current.packages);
                 var periods = Array.isArray(current.periods) ? orderedPeriods(current.periods) : [];
+                var tiers = productTiers(current);
                 addDialog.value && addDialog.value.showEdit({
                     code: current.code,
                     name: current.name,
@@ -1076,9 +998,7 @@
                     storeRate: current.storeRate || '',
                     traderRate: current.traderRate || '',
                     providerRate: current.providerRate || '',
-                    settleRatioMode: current.settleRatioTiers && current.settleRatioTiers.length ? '金额阶梯' : '渠道比例',
-                    ratioTierDrafts: (current.settleRatioTiers || []).map(ratioTierDraft),
-                    channelratio: window.RbtSettleRatio ? window.RbtSettleRatio.draftFrom({ settleRatios: current.settleRatios }) : {},
+                    ratioTierDrafts: tiers.length ? tiers.map(ratioTierDraft) : [ratioTierDraft()],
                     periodsText: periodsDisplay(periods),
                     periods: periods,
                     periodRates: cloneRates(current.periodRates),
@@ -1149,44 +1069,19 @@
                         ElMessage.error(LENG_WARN);
                         return false;
                     }
-                    var ratioApi = window.RbtSettleRatio;
-                    if (values.settleRatioMode === '金额阶梯') {
-                        var drafts = values.ratioTierDrafts || [];
-                        var result = ratioApi.collectTiers(drafts.map(function (draft, index) {
-                            return Object.assign({}, draft, {
-                                min: index === 0 ? '0' : drafts[index - 1].max,
-                                max: index === drafts.length - 1 ? '∞' : draft.max
-                            });
-                        }));
-                        if (result.error) {
-                            ElMessage.error(result.error);
-                            return false;
-                        }
-                        values.settleRatioTiers = result.tiers;
-                        values.settleRatios = [];
-                    } else {
-                        var channelDraft = values.channelratio || {};
-                        Object.keys(channelDraft).forEach(function (name) {
-                            if (!channelDraft[name]) return;
-                            channelDraft[name] = {
-                                fallback: channelDraft[name].fallback || '',
-                                rows: [],
-                                subs: name === 'POS' ? (channelDraft[name].subs || []) : []
-                            };
+                    var drafts = values.ratioTierDrafts || [];
+                    var result = window.RbtSettleRatio.collectTiers(drafts.map(function (draft, index) {
+                        return Object.assign({}, draft, {
+                            min: index === 0 ? '0' : drafts[index - 1].max,
+                            max: index === drafts.length - 1 ? '∞' : draft.max
                         });
-                        var settleRatios = ratioApi && typeof ratioApi.collectDraft === 'function'
-                            ? ratioApi.collectDraft(channelDraft)
-                            : null;
-                        if (!settleRatios) {
-                            var badSub = !!(ratioApi && (channelDraft.POS && channelDraft.POS.subs || []).some(function (row) {
-                                return !row || posSubNames.indexOf(row.name) < 0 || !ratioApi.parseRatio(row.ratio);
-                            }));
-                            ElMessage.error(badSub ? '二级渠道比例须大于 0 且不超过 100' : '每个渠道都要填写默认比例');
-                            return false;
-                        }
-                        values.settleRatios = settleRatios;
-                        values.settleRatioTiers = [];
+                    }));
+                    if (result.error) {
+                        ElMessage.error(result.error);
+                        return false;
                     }
+                    values.settleRatioTiers = result.tiers;
+                    values.settleRatios = [];
                 }
                 var amountError = pairError(values.amountMin, values.amountMax, '请输入货款区间', '金额仅支持数字，最多两位小数', '金额下限不能大于上限');
                 if (amountError) {
@@ -1568,12 +1463,6 @@
                 orderedPeriods: orderedPeriods,
                 periodsDisplay: periodsDisplay,
                 onDecimal: onDecimal,
-                channelNames: (window.RbtSettleRatio && window.RbtSettleRatio.CHANNELS) || ['POS', '直播', '商城'],
-                onSettleRatioModeChange: function (form, mode) {
-                    if (mode === '金额阶梯' && !(form.ratioTierDrafts && form.ratioTierDrafts.length)) {
-                        form.ratioTierDrafts = [ratioTierDraft()];
-                    }
-                },
                 addRatioTier: function (form) {
                     if (!form.ratioTierDrafts) form.ratioTierDrafts = [];
                     var last = form.ratioTierDrafts[form.ratioTierDrafts.length - 1];
@@ -1589,23 +1478,13 @@
                     tier.posSubPick = '';
                     tier.posSubRatio = '';
                 },
-                channelFallback: channelFallback,
-                onChannelFallback: onChannelFallback,
-                posSubPick: posSubPick,
-                posSubRatio: posSubRatio,
-                posSubs: posSubs,
-                posSubChoices: posSubChoices,
-                onPosSubPick: onPosSubPick,
-                onPosSubRatio: onPosSubRatio,
-                addPosSub: addPosSub,
-                onPosSubRow: onPosSubRow,
-                removePosSub: removePosSub,
                 onPeriodRate: onPeriodRate,
                 onPeriodsInput: onPeriodsInput,
                 periodRateValue: periodRateValue,
                 requestRows: requestRows,
                 openDetail: openDetail,
                 openAdd: openAdd,
+                initProductForm: initProductForm,
                 openEdit: openEdit,
                 calcOpen: calcOpen,
                 calcForm: calcForm,
