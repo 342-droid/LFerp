@@ -319,6 +319,9 @@
             #desk .work-count { padding:10px 12px 0; gap:4px 14px; }
         }
     </style>
+    <link rel="stylesheet" href="../css/lf-mdm-edit-page.css">
+    <link rel="stylesheet" href="../css/lf-mdm-points-rule.css">
+    <link rel="stylesheet" href="../css/mdm-personal-center.css">
 </head>
 <body>
     <div id="sidebar-container"></div>
@@ -502,7 +505,11 @@
         const originalButton=(url,title)=>'<a class="primary" target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(title)+' ↗</a>';
         const messages = [];
         let person = people[0], scope = 'all', view = 5, query = '', inbox = 0, timer;
-        try { const saved = sessionStorage.getItem('lf1117.person'); if (people.includes(saved)) person = saved; } catch {}
+        try {
+            const saved = sessionStorage.getItem('lf1117.person');
+            const last = people.includes(saved) ? saved : sessionStorage.getItem('lf1117.lastEmployee');
+            if (people.includes(last)) person = last;
+        } catch {}
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
         const el = id => document.getElementById(id);
         const stamp = () => new Date().toLocaleTimeString('zh-CN', {hour:'2-digit',minute:'2-digit',hour12:false});
@@ -1022,8 +1029,13 @@
             clearTimeout(timer);
             timer=setTimeout(()=>feedback.textContent='',3200);
         }
+        let wasPlatform = platform();
         function draw() {
             const enabled=platform();
+            // 供应商页未加载平台任务，切回平台时先恢复当前标签页的进度。
+            if (enabled && !wasPlatform) restoreDemo();
+            wasPlatform = enabled;
+            if (enabled) sessionStorage.setItem('lf1117.lastEmployee', person);
             sessionStorage.setItem('lf1117.person',enabled?person:'非平台');
             saveDemo();
             el('originalWorkbench').hidden=enabled;
@@ -1612,7 +1624,13 @@
             const {act,key,version}=control.dataset;
             if (act==='close') return closePanel();
             if (act==='share') return copyLink(control);
-            if(act==='allTodos'){hideBell();scope='all';view=5;resetSearch();draw();return;}
+            if(act==='allTodos'){
+                if(el('personalCenter')){
+                    location.assign(wmsPath.page('mdm_workbench.html'));
+                    return;
+                }
+                hideBell();scope='all';view=5;resetSearch();draw();return;
+            }
             if(act==='process'&&!version){
                 const a=reviewMine().find(item=>item.id===key);
                 if(!a)return open('操作已失效','当前审批任务已结束或已移交。');
@@ -1699,5 +1717,11 @@
         else startDesk();
     })();
     </script>
+    <script src="../js/pagination.js"></script>
+    <script src="../js/form-utils.js"></script>
+    <script src="../js/modal-manager.js"></script>
+    <script src="../js/page-manager.js"></script>
+    <script src="../store-app/js/store-app-login-pwd.js"></script>
+    <script src="../js/mdm-personal-center.js"></script>
 </body>
 </html>

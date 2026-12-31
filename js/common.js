@@ -170,9 +170,13 @@ function loadHeader() {
                             <span class="user-menu-arrow">▼</span>
                         </div>
                         <div class="user-menu-dropdown" id="userMenuDropdown">
-                            <a href="${wp.page('user_profile.html')}" class="user-menu-item">
+                            <a href="${wp.page('mdm_workbench.html')}?view=personal" class="user-menu-item">
                                 <span class="user-menu-icon">👤</span>
                                 <span>个人中心</span>
+                            </a>
+                            <a href="${wp.page('mdm_workbench.html')}?view=personal&amp;action=password" class="user-menu-item">
+                                <span class="user-menu-icon">🔐</span>
+                                <span>修改登录密码</span>
                             </a>
                             <div class="user-menu-divider"></div>
                             <a href="javascript:void(0)" class="user-menu-item user-menu-logout" onclick="logout()">
@@ -433,6 +437,10 @@ function initHeaderOrgSwitcher() {
 
     function pickOrg(id) {
         var prev = getCurrentHeaderOrg();
+        if (prev && id === prev.id) {
+            close();
+            return;
+        }
         var next = setCurrentHeaderOrg(id);
         close();
         renderHeaderOrgDropdownList();
